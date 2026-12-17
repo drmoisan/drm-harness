@@ -53,10 +53,10 @@ Both patched versions satisfy the ranges that the dependents declare, so a lockf
 
 ## Acceptance Criteria
 
-- [ ] Every `semver` entry in `package-lock.json` and `extensions/drm-harness/package-lock.json` is at 6.3.2 or later in major 6, or 7.8.6 or later in major 7, and no other package entry changes.
-- [ ] `config/npm-audit-exceptions.json` keeps `version` 1 and has an empty `exceptions` array.
-- [ ] `NAG-EXC-COMMITTED-FILE` asserts that the committed file is valid and has zero entries, and the npm audit gate Pester files pass.
-- [ ] `npm ci` succeeds from both changed lockfiles, and the gate script exits 0 for `.`, `extensions/drm-harness`, and `packages/mcp-server`.
+- [x] Every `semver` entry in `package-lock.json` and `extensions/drm-harness/package-lock.json` is at 6.3.2 or later in major 6, or 7.8.6 or later in major 7, and no other package entry changes.
+- [x] `config/npm-audit-exceptions.json` keeps `version` 1 and has an empty `exceptions` array.
+- [x] `NAG-EXC-COMMITTED-FILE` asserts that the committed file is valid and has zero entries, and the npm audit gate Pester files pass.
+- [x] `npm ci` succeeds from both changed lockfiles, and the gate script exits 0 for `.`, `extensions/drm-harness`, and `packages/mcp-server`.
 
 ## Proposed Fix / Validation Ideas
 
