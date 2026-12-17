@@ -78,17 +78,13 @@ Describe 'NpmAuditGate.psm1 exception file' {
         @($result.Entries).Count | Should -Be 0
     }
 
-    It 'NAG-EXC-COMMITTED-FILE accepts the committed config/npm-audit-exceptions.json with its single excepted advisory' {
+    It 'NAG-EXC-COMMITTED-FILE accepts the committed config/npm-audit-exceptions.json with no excepted advisory' {
         $path = Join-Path -Path $PSScriptRoot -ChildPath '../../../config/npm-audit-exceptions.json'
 
         $result = ConvertFrom-NpmAuditException -Json (Get-Content -Raw -LiteralPath $path)
 
         $result.Valid | Should -BeTrue -Because $result.ErrorDetail
-        @($result.Entries).Count | Should -Be 1
-        $result.Entries[0].Id | Should -BeExactly 'GHSA-fc5q-39xc-vjpf'
-        $result.Entries[0].Package | Should -BeExactly 'picomatch'
-        $result.Entries[0].Expires | Should -BeExactly '2026-12-18'
-        [string]::CompareOrdinal($result.Entries[0].ApprovedAt, $result.Entries[0].Expires) | Should -BeLessThan 0
+        @($result.Entries).Count | Should -Be 0
     }
 
     It 'NAG-EXC-VALID-PASSES leaves the module free of clock and file cmdlets' {
