@@ -23,14 +23,14 @@ Every live reference names `drmoisan/drm-harness`. The scanner reports a destina
 
 ## Acceptance Criteria
 
-- [ ] `repository.url`, `bugs.url`, and `homepage` in `extensions/drm-harness/package.json` and `packages/mcp-server/package.json` name `drmoisan/drm-harness`.
-- [ ] `CI_HARNESS_REPOSITORY` is `drmoisan/drm-harness`, and reference-mode callers render it in `uses:` lines and in the `harness_repository` input.
-- [ ] The three `.devcontainer` files, the push-down `reference` mode text in the extension README, and the four copies of the `execution-environment` skill name `drmoisan/drm-harness`, and the harness generation check reports no drift.
-- [ ] The legacy-name scanner reports a `uses:` line that names the old repository and does not report one that names the current repository.
-- [ ] Validate rule V4 accepts a reference-mode job that names the repository by its current or its old name, and rejects an unrelated repository.
-- [ ] The protected span of the old repository name in `scripts/product-rename/rename-mapping.json` applies only to `.dev/**`, `extensions/*/test/**`, and `tests/**`, the guard reports the old name elsewhere, and the guard passes on the repository.
-- [ ] The extension changelog states the change and the destination action.
-- [ ] The extension and Pester suites pass, and no release is published and no tag is pushed.
+- [x] `repository.url`, `bugs.url`, and `homepage` in `extensions/drm-harness/package.json` and `packages/mcp-server/package.json` name `drmoisan/drm-harness`.
+- [x] `CI_HARNESS_REPOSITORY` is `drmoisan/drm-harness`, and reference-mode callers render it in `uses:` lines and in the `harness_repository` input.
+- [x] The three `.devcontainer` files, the push-down `reference` mode text in the extension README, and the four copies of the `execution-environment` skill name `drmoisan/drm-harness`, and the harness generation check reports no drift.
+- [x] The legacy-name scanner reports a `uses:` line that names the old repository and does not report one that names the current repository.
+- [x] Validate rule V4 accepts a reference-mode job that names the repository by its current or its old name, and rejects an unrelated repository.
+- [x] The protected span of the old repository name in `scripts/product-rename/rename-mapping.json` applies only to `.dev/**`, `extensions/*/test/**`, and `tests/**`, the guard reports the old name elsewhere, and the guard passes on the repository.
+- [x] The extension changelog states the change and the destination action.
+- [x] The extension and Pester suites pass, and no release is published and no tag is pushed.
 
 ## Constraints & Risks
 
