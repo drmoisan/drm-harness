@@ -159,7 +159,7 @@ RUN npm install -g --include=optional "@openai/codex@${CODEX_VERSION}" \
 
 # Use the selected base Python for cswap and keep tool environments outside the workspace.
 ARG UV_VERSION=0.13.7
-ARG CLAUDE_SWAP_VERSION=0.29.0
+ARG CLAUDE_SWAP_VERSION=1.9.0
 RUN curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" \
     | env UV_UNMANAGED_INSTALL=/usr/local/bin sh \
     && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_DOWNLOADS=never \

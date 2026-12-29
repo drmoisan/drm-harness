@@ -294,7 +294,7 @@ Limitations: the push-down never deletes destination files, so a file already pr
 
 The Windows host manifest and both devcontainers use Python 3.13.18, Node.js 26.13.0/npm 11.20.0, PowerShell 7.6.9, and Poetry 2.5.1. Shell validation uses shfmt 3.14.1, ShellCheck 0.11.0, and actionlint 1.7.12. Both containers accept later Python patches within 3.13 and retain their separate platform settings.
 
-Both images also install Git >=2.56.0, GitHub CLI 2.103.3, .NET SDK 10.0.403, uv 0.13.7, Claude Code 2.1.318, claude-swap 0.29.0, Codex 0.166.0, Pester 6.2.0, and PSScriptAnalyzer 1.25.0. See [.devcontainer/README.md](.devcontainer/README.md) for the shared setup and local Linux dependency volumes.
+Both images also install Git >=2.56.0, GitHub CLI 2.103.3, .NET SDK 10.0.403, uv 0.13.7, Claude Code 2.1.318, claude-swap 1.9.0, Codex 0.166.0, Pester 6.2.0, and PSScriptAnalyzer 1.25.0. See [.devcontainer/README.md](.devcontainer/README.md) for the shared setup and local Linux dependency volumes.
 
 Run `scripts/dev-tools/bootstrap-host.ps1` without `-Apply` to preview missing or below-minimum managed tools. Apply mode installs or upgrades them according to `scripts/host-tools.manifest.json`; equal or newer host versions remain unchanged, and unreadable versions fail explicitly.
 

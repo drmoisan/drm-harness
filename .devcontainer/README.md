@@ -45,7 +45,7 @@ This directory contains the Docker Dev Container configuration for the DRM Harne
 - **Node.js 26.13.0 / npm 11.20.0** for development and CI
 - **PowerShell 7.6.9** for cross-platform scripting
 - **Git >=2.56.0** and **GitHub CLI 2.103.3** (`gh`)
-- **.NET SDK 10.0.403**, **uv 0.13.7**, and **claude-swap 0.29.0** (`cswap`)
+- **.NET SDK 10.0.403**, **uv 0.13.7**, and **claude-swap 1.9.0** (`cswap`)
 - **Claude Code 2.1.318** and **Codex CLI 0.166.0**, including the native Codex package
 - **Graphite CLI** (`gt`) for the Graphite VS Code extension
 - **GitHub Copilot CLI** (`copilot`) for the `atomic_executor` tool
