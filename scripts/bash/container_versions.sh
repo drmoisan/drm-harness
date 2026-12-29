@@ -30,7 +30,7 @@ container_tool_version_supported() {
 	dotnet) expected=10.0.403 ;;
 	uv) expected=0.13.7 ;;
 	claude) expected=2.1.318 ;;
-	cswap) expected=0.29.0 ;;
+	cswap) expected=1.9.0 ;;
 	codex) expected=0.166.0 ;;
 	pester) expected=6.2.0 ;;
 	pssa) expected=1.25.0 ;;

@@ -111,7 +111,7 @@ gh|2.103.3|gh version 2.103.3 (2026-10-28)
 dotnet|10.0.403|10.0.403
 uv|0.13.7|uv 0.13.7 (build)
 claude|2.1.318|2.1.318 (Claude Code)
-cswap|0.29.0|cswap 0.29.0
+cswap|1.9.0|cswap 1.9.0
 codex|0.166.0|codex-cli 0.166.0
 shfmt|v3.14.1|v3.14.1
 shellcheck|0.11.0|ShellCheck - shell script analysis tool\nversion: 0.11.0\nlicense: GNU

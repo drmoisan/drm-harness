@@ -68,7 +68,7 @@ def test_container_installations_match_managed_host_minimums(environment: str) -
         "PSSA_VERSION": "1.25.0",
         "UV_VERSION": "0.13.7",
         "CLAUDE_CODE_VERSION": "2.1.318",
-        "CLAUDE_SWAP_VERSION": "0.29.0",
+        "CLAUDE_SWAP_VERSION": "1.9.0",
         "CODEX_VERSION": "0.166.0",
     }
     assert {key: arguments[key] for key in expected} == expected
@@ -90,7 +90,7 @@ def test_container_installations_match_managed_host_minimums(environment: str) -
         ("dotnet", "10.0.403"),
         ("uv", "0.13.7"),
         ("claude", "2.1.318"),
-        ("cswap", "0.29.0"),
+        ("cswap", "1.9.0"),
         ("codex", "0.166.0"),
         ("pester", "6.2.0"),
         ("pssa", "1.25.0"),

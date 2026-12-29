@@ -8,7 +8,7 @@ setup() {
 @test "container versions accept every pinned tool and optional v prefixes" {
 	local pair tool version
 	# Each configured tool must accept its exact baseline with no emitted output.
-	for pair in node=26.13.0 npm=11.20.0 pwsh=7.6.9 poetry=2.5.1 gh=2.103.3 dotnet=10.0.403 uv=0.13.7 claude=2.1.318 cswap=0.29.0 codex=0.166.0 pester=6.2.0 pssa=1.25.0 gt=1.7.14 copilot=0.0.377 kcov=43 shfmt=3.14.1 shellcheck=0.11.0 actionlint=1.7.12; do
+	for pair in node=26.13.0 npm=11.20.0 pwsh=7.6.9 poetry=2.5.1 gh=2.103.3 dotnet=10.0.403 uv=0.13.7 claude=2.1.318 cswap=1.9.0 codex=0.166.0 pester=6.2.0 pssa=1.25.0 gt=1.7.14 copilot=0.0.377 kcov=43 shfmt=3.14.1 shellcheck=0.11.0 actionlint=1.7.12; do
 		IFS='=' read -r tool version <<<"$pair"
 		run container_tool_version_supported "$tool" "v$version"
 		[ "$status" -eq 0 ] || {
