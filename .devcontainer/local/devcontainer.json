@@ -98,6 +98,9 @@
       "version": "latest"
     }
   },
+  "hostRequirements": {
+    "gpu": "optional"
+  },
   "mounts": [
     "source=${localWorkspaceFolderBasename}-local-venv,target=/workspaces/drm-harness/.venv,type=volume,volume-nocopy",
     "source=${localWorkspaceFolderBasename}-local-node-modules,target=/workspaces/drm-harness/node_modules,type=volume,volume-nocopy",
