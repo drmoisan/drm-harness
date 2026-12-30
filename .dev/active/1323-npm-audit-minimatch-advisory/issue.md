@@ -53,10 +53,10 @@ Both manifests pin `minimatch` through an `overrides` entry of `^11.0.3`, which 
 
 ## Acceptance Criteria
 
-- [ ] The `minimatch` override in `package.json` and in `extensions/drm-harness/package.json` is `^11.0.25`, so a lockfile cannot resolve a vulnerable version.
-- [ ] Every `minimatch` entry in `package-lock.json` and `extensions/drm-harness/package-lock.json` is 11.0.25 or later, and no unrelated package entry changes.
-- [ ] `config/npm-audit-exceptions.json` is unchanged and holds no exception for GHSA-p9q2-3w37-w9wr.
-- [ ] `npm ci` succeeds from both changed lockfiles, and the gate script exits 0 for `.`, `extensions/drm-harness`, and `packages/mcp-server`.
+- [x] The `minimatch` override in `package.json` and in `extensions/drm-harness/package.json` is `^11.0.25`, so a lockfile cannot resolve a vulnerable version.
+- [x] Every `minimatch` entry in `package-lock.json` and `extensions/drm-harness/package-lock.json` is 11.0.25 or later, and no unrelated package entry changes.
+- [x] `config/npm-audit-exceptions.json` is unchanged and holds no exception for GHSA-p9q2-3w37-w9wr.
+- [x] `npm ci` succeeds from both changed lockfiles, and the gate script exits 0 for `.`, `extensions/drm-harness`, and `packages/mcp-server`.
 
 ## Proposed Fix / Validation Ideas
 
