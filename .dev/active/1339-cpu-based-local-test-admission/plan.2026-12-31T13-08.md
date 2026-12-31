@@ -115,7 +115,7 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
   - Updated tests in `Invoke-TestSuite.Tests.ps1`: the fixture uses the lock table, and the cases on the seven-field record, throw release, stale record, `policyVersion`, default seams, and disabled lock assert the run record and new event order. In Describe `Invoke-TestSuite.ps1 script-file entry (issue #1158, D18)`, the separate `TestSuiteLauncherSeams` table passes `StateFileSeam` in place of `OpenLockStream`, which is no longer a parameter; its assertions are kept. All other cases keep their assertions.
   - Updated test in `Invoke-TestSuite.RunScope.Tests.ps1`: fixture only. Every existing `RSCOPE-LAUNCH-*` assertion stays.
   - Acceptance: every named case passes; the launcher is below 500 lines; task check over SEL-PS, SEL-PY, and SEL-JEST.
-- [ ] [P1-T6] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T6] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Stages 1 to 6: PowerShell format, analyzer, leak scan, and generator `-Check`. Unit stage: SEL-PS, SEL-PY, and SEL-JEST.
   - Acceptance: one clean pass, with `PoshQC.McpTemplateLock.Tests.ps1` unmodified against the merge base of `origin/main` and `HEAD`.
 
