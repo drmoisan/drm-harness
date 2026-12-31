@@ -126,13 +126,13 @@ The plan has 20 tasks. It exceeds 250 physical lines because it carries one `## 
 
 ### Phase 1 — G14 Modules
 
-- [ ] [P1-T1] [expect-fail] Create `tests/scripts/dev_tools/test_plan_gate_inventory.py` with every `PY` predicate case that the inventory assigns to this task.
+- [x] [P1-T1] [expect-fail] Create `tests/scripts/dev_tools/test_plan_gate_inventory.py` with every `PY` predicate case that the inventory assigns to this task.
   - The cases call `evaluate_inventory_gates(report, text)` on in-memory text and compare whole finding strings.
   - In `test_g14_section_continues`, the cases `fenced-level-one` and `fenced-level-two` place a fenced heading of that level in an open section, followed after the fence by a malformed bullet that must still be reported.
   - In `test_g14_reports_malformed_row`, the case `wrapped-row` splits a row before its coverage field, with that field on an indented next line; the row is reported once as malformed at its first line. The next line starts with `TEST:` after its indent, so it is not a bullet and gives no finding of its own.
   - Evidence: `<FEATURE>/evidence/regression-testing/g14-python-fail-before.<timestamp>.md`.
   - Acceptance: the run fails because `scripts.dev_tools.plan_gate_inventory` does not exist, and the artifact records this. The task check accepts only type findings caused by the missing `plan_gate_inventory` module: the unresolved import and the unknown types of the names imported from it. P1-T2 removes all of them.
-- [ ] [P1-T2] Create `scripts/dev_tools/plan_gate_inventory.py` with `G14_SEVERITY: str = BLOCKING_CHANNEL` and `evaluate_inventory_gates(report, text)`, implementing requirements 5 to 16.
+- [x] [P1-T2] Create `scripts/dev_tools/plan_gate_inventory.py` with `G14_SEVERITY: str = BLOCKING_CHANNEL` and `evaluate_inventory_gates(report, text)`, implementing requirements 5 to 16.
   - Reuse `unfenced_lines`, `G13_TASK_PATTERN`, and `BLOCKING_CHANNEL` from `plan_gate_document.py`, and `normalize_plan_whitespace` from `plan_gate_commands.py`. Do not edit those modules. Do not call the new function from another module in this phase.
   - Acceptance: every test of P1-T1 passes, and format, lint, and type check report no finding for both files.
 - [ ] [P1-T3] [expect-fail] Create `<ext>/test/lib/validate/plan-gate-inventory.test.ts` with every `TS` predicate case that the inventory assigns to this task, with the same case names and input texts as P1-T1.
