@@ -127,8 +127,6 @@ For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these 
 - baseline command-step artifacts with at least: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` for each baseline check executed.
 - approved-plan checklist state MUST remain unchecked for any Phase 0 task whose artifact is absent or whose artifact fields are incomplete.
 
-`Output Summary:` is mandatory for each command-step artifact and must concisely summarize the essential result signal (for example: pass/fail status, key counts, coverage headline, or primary diagnostic).
-
 ## Evidence Filename Timestamps in Plans
 
 Plans name evidence artifacts `<name>.<timestamp>.md` and never fix a plan-time stamp in an evidence filename. An acceptance condition identifies a consumed evidence artifact by the derivation in `evidence-and-timestamp-conventions` (`### Evidence Filename Timestamp`): the lexicographically greatest file matching `<name>.*.md`, not a pre-stamped literal path. This section governs artifact paths only: asserted search tokens remain concrete.
@@ -209,6 +207,13 @@ For command-bearing tasks in approved plans (especially Phase 2 final-QC tasks):
 ## Expect-Fail Test Tasks
 
 Any regression test task expected to fail must be tagged with `[expect-fail]` and include an auditable evidence artifact per `evidence-and-timestamp-conventions`.
+
+## Final-Phase Self-Review Rows (Mandatory)
+
+The final-phase self-review also records these two rows, each PASS, FAIL, or N/A.
+
+- **Superseded statements.** When the diff changes a rule, a default, a command, or the order of a procedure, search the repository for the old wording and for the name of the thing changed, and read the rest of any changed procedure document. Record each other statement as updated, still correct, or out of scope with a reason. A statement that is now false is a FAIL. The row is N/A when the diff changes none of these.
+- **Multi-runtime edge values.** When the diff changes a rule implemented in two or more of Python, TypeScript, and PowerShell, the shared test corpus has a row for each applicable value: null, blank, whitespace-only, case-variant key or value, and non-ASCII text. An omitted value is recorded with a reason. A missing applicable row is a FAIL. The row is N/A when no such rule changed.
 
 ## Planner Adversarial Self-Review (Mandatory)
 

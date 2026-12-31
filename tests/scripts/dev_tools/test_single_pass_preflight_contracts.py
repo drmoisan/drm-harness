@@ -525,3 +525,80 @@ def test_staging_step_numbering_unchanged(
     steps = _steps(path, heading)
     assert list(steps) == [1, 2, 3, 4, 5]
     assert following in steps[number + 1]
+
+
+# Issue #1335: the two added self-review rows and the removed duplicate paragraph.
+_ROWS_HEADING = "## Final-Phase Self-Review Rows (Mandatory)"
+
+
+def _self_review_row(relative_path: str, label: str) -> str:
+    """Return the one self-review row that begins with the label."""
+
+    lines = _section_lines(relative_path, _ROWS_HEADING)
+    rows = [line for line in lines if line.startswith(f"- **{label}.**")]
+    assert len(rows) == 1, f"{relative_path}: {label}"
+    return rows[0]
+
+
+@pytest.mark.parametrize("path", _CONTRACT_COPIES)
+def test_self_review_rows_section_placement(path: str) -> None:
+    """The section stands between the headings stated for each runtime."""
+
+    text = (_REPO_ROOT / path).read_text(encoding="utf-8")
+    headings = [line for line in text.splitlines() if line.startswith("## ")]
+    position = headings.index(_ROWS_HEADING)
+    following = (
+        "## Planner Adversarial Self-Review (Mandatory)"
+        if ".claude/" in path
+        else "## Preflight Validation (Planner ↔ Executor)"
+    )
+    assert headings[position - 1] == "## Expect-Fail Test Tasks"
+    assert headings[position + 1] == following
+
+
+@pytest.mark.parametrize("path", _CONTRACT_COPIES)
+def test_superseded_statement_row(path: str) -> None:
+    """The row states its triggers, searches, dispositions, and outcomes."""
+
+    row = _self_review_row(path, "Superseded statements")
+    fragments = (
+        "changes a rule, a default, a command, or the order of a procedure",
+        "search the repository for the old wording and for the name of the thing",
+        "read the rest of any changed procedure document",
+        "as updated, still correct, or out of scope with a reason",
+        "A statement that is now false is a FAIL.",
+        "The row is N/A when the diff changes none of these.",
+    )
+    assert [text for text in fragments if text not in row] == []
+
+
+@pytest.mark.parametrize("path", _CONTRACT_COPIES)
+def test_multi_runtime_edge_value_row(path: str) -> None:
+    """The row states its trigger, the five values, and its outcomes."""
+
+    row = _self_review_row(path, "Multi-runtime edge values")
+    fragments = (
+        "implemented in two or more of Python, TypeScript, and PowerShell",
+        "null, blank, whitespace-only, case-variant key or value, and non-ASCII text",
+        "An omitted value is recorded with a reason.",
+        "A missing applicable row is a FAIL.",
+        "The row is N/A when no such rule changed.",
+    )
+    assert [text for text in fragments if text not in row] == []
+
+
+@pytest.mark.parametrize("path", _CONTRACT_COPIES)
+def test_output_summary_paragraph_appears_once(path: str) -> None:
+    """The paragraph stays under Phase 0 only, and the lines above the other stay."""
+
+    prefix = "`Output Summary:` is mandatory for each command-step artifact"
+    text = (_REPO_ROOT / path).read_text(encoding="utf-8")
+    phase_zero = _section_lines(path, "## Phase 0 Requirements")
+    clause = _section_lines(path, "## Non-Overridable Evidence Path Clause")
+    assert text.count(prefix) == 1
+    assert len([line for line in phase_zero if line.startswith(prefix)]) == 1
+    assert [line.split(" ")[0:3] for line in clause if line][-3:] == [
+        ["For", "short-path/minimal-audit", "plans,"],
+        ["-", "baseline", "command-step"],
+        ["-", "approved-plan", "checklist"],
+    ]
