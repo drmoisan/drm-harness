@@ -4,9 +4,9 @@ integration_branch: epic/ux-gated-workflow-integration
 created_at: 2026-12-31T01:15:06Z
 fast_mode: true
 child_ci: integration_only
-# PLANNING MANIFEST. issue_num values are placeholders (0) until each child's promotion receipt
-# back-fills them; depends_on uses feature_folder hints until back-fill. The final resolved form
-# is committed before the kickoff artifact is written.
+# FINAL RESOLVED MANIFEST (2026-12-31). All issue_num values are real issues; every child
+# cleared preflight and is fanned in to the integration branch; depends_on uses issue_num
+# values. Kickoff: epic-kickoff.md in this folder.
 intent:
   epic_type: enabler
   business_outcome_hypothesis: A consuming application repository can run a gated UX workflow (brief, structure, visual direction, interaction and readiness) through one coordinating entry point, where each of the four gates records an owner-typed approval bound to hashed review material, early prototype or production writes are denied by hook, material changes invalidate only the affected downstream decisions, and the approved scope hands off to the existing engineering orchestration without a second scheduler.
@@ -21,28 +21,28 @@ intent:
     - Credentials and approval receipts are never committed; receipts live outside the workspace (D6, D11).
     - Line coverage >= 85% on new PowerShell (no branch gate); line >= 85% and branch >= 75% on new Python and TypeScript; files stay within the 500/700/800 line tiers.
 features:
-  - issue_num: 0
-    feature_folder: ux-run-state-and-approval-manifest
+  - issue_num: 1326
+    feature_folder: 1326-ux-run-state-and-approval-manifest
     depends_on: []
-  - issue_num: 0
-    feature_folder: ux-approval-capture-and-write-boundaries
-    depends_on: [ux-run-state-and-approval-manifest]
-  - issue_num: 0
-    feature_folder: ux-visual-evidence-and-design-tools
-    depends_on: [ux-run-state-and-approval-manifest]
-  - issue_num: 0
-    feature_folder: ux-skills-and-agents
-    depends_on: [ux-run-state-and-approval-manifest, ux-approval-capture-and-write-boundaries, ux-visual-evidence-and-design-tools]
-  - issue_num: 0
-    feature_folder: ux-engineering-handoff-and-distribution
-    depends_on: [ux-skills-and-agents]
+  - issue_num: 1327
+    feature_folder: 1327-ux-approval-capture-and-write-boundaries
+    depends_on: [1326]
+  - issue_num: 1329
+    feature_folder: 1329-ux-visual-evidence-and-design-tools
+    depends_on: [1326]
+  - issue_num: 1328
+    feature_folder: 1328-ux-skills-and-agents
+    depends_on: [1326, 1327, 1329]
+  - issue_num: 1330
+    feature_folder: 1330-ux-engineering-handoff-and-distribution
+    depends_on: [1328]
 ---
 
 # ux-gated-workflow - Epic
 
 - Epic issue: #1325
 - Owner: Dan Moisan
-- Last Updated: 2026-12-31
+- Last Updated: 2026-12-31 (final resolved manifest)
 
 ## Intake Records
 
