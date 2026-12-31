@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "stage": "preparation",
+  "issue_num": "1293",
+  "parallel_slug": "open-bugs-20261230",
+  "branch_name": "bug/coordinator-cannot-adopt-external-child-1293",
+  "research_path": ".dev/active/1293-coordinator-cannot-adopt-external-child/research/research.2026-12-31T01-26.md",
+  "spec_path": ".dev/active/1293-coordinator-cannot-adopt-external-child/spec.md",
+  "plan_path": ".dev/active/1293-coordinator-cannot-adopt-external-child/plan.2026-12-30T20-22.md",
+  "plan_hash": "2e700d42def9ec16ae0343b283d921dd227cd66b",
+  "plan_hash_algorithm": "git-blob-sha1",
+  "plan_sha256": "1fe34f7ad2c8b35a920d15a2ba71acd28c5ea85cc2e1d352abc7d0c304d79620",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 2,
+  "recorded_at": "2026-12-31T01:42:46Z"
+}
