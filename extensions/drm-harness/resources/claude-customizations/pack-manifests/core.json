@@ -374,6 +374,7 @@
     ".claude/lib/parallel-admission/ParallelAdmissionPrecedenceGate.psm1",
     ".claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1",
     ".claude/lib/parallel-admission/ParallelAdmissionJson.psm1",
+    ".claude/lib/parallel-admission/ParallelSchedulingInput.psm1",
     ".claude/rules/parallel-orchestration.md",
     ".claude/rules/shell.md",
     ".claude/lib/bash/abandon-parallel-item.sh",
