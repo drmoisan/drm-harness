@@ -99,7 +99,7 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
   - Behavior: spec `### Decision order` rules 2 to 6 and `### Ordering`, with the time boundaries above.
   - Tests: new `tests/scripts/claude-hooks/test-execution-admission-decision.Tests.ps1`, run against both helper copies; inventory groups DEC, TIME, and RSV.
   - Acceptance: every named case passes; the decision helper is below 500 lines; task check over SEL-PS and SEL-PY.
-- [ ] [P1-T3] Add defaults and validation of the new configuration keys to `.claude/hooks/test-execution-policy.ps1` and its three helper copies
+- [x] [P1-T3] Add defaults and validation of the new configuration keys to `.claude/hooks/test-execution-policy.ps1` and its three helper copies
   - Behavior: spec `### Configuration`. The default budget is 80 and no default suite declares a cost. Errors name the full field, for example `suites.pester.cpuPercent.full`, or `suites.pester.cpuPercent` when it is not an object.
   - Tests: extend `tests/scripts/claude-hooks/test-execution-policy.Tests.ps1`; inventory group CFG. Its existing cases stay unchanged except the defaults case, which gains the budget and the absence of `cpuPercent`.
   - Acceptance: every named case passes; the policy helper is below 500 lines; task check over SEL-PS and SEL-PY.
