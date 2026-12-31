@@ -200,6 +200,22 @@ Describe 'Get-DocsOrderedFinding' {
         { Get-DocsOrderedFinding -Finding @() -Limit $Limit } | Should -Throw -ErrorId 'ParameterArgumentValidationError,Get-DocsOrderedFinding'
     }
 
+    It 'preserves Test-DocsFindingHasError across the bound: <Case>' -TestCases @(
+        @{ Case = 'no error'; Severities = @('warning', 'info', 'warning', 'info', 'warning') }
+        @{ Case = 'errors only kept'; Severities = @('error', 'warning', 'error', 'warning', 'info') }
+        @{ Case = 'only error dropped'; Severities = @('warning', 'info', 'warning', 'warning', 'error') }
+    ) {
+        # Arrange: five distinct findings bounded at three; Pester supplies $Case and $Severities.
+        $items = @(1..5 | ForEach-Object { New-TestFinding -Code ('DOCS_N' + $_) -Severity $Severities[$_ - 1] })
+        $expected = Test-DocsFindingHasError -Finding $items
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items -Limit 3
+
+        # Assert
+        Test-DocsFindingHasError -Finding $ordered | Should -Be $expected -Because "bounding must neither create nor remove an error for the case '$Case'"
+    }
+
     It 'returns an empty array for no findings' {
         # Act
         $ordered = Get-DocsOrderedFinding -Finding @()
