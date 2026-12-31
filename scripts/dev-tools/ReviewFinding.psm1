@@ -373,7 +373,128 @@ function Get-ReviewFindingCause {
     return [pscustomobject]@{ Cause = 'unclassified'; SubType = ''; Disposition = $disposition }
 }
 
+# Returns text in lower case with repeated whitespace collapsed, for title comparison.
+function ConvertTo-ReviewFindingTitleKey {
+    param([string]$Text)
+    return ($Text -replace '\s+', ' ').Trim().ToLowerInvariant()
+}
+
+# Returns true when no word is left after the identifier, the word "Finding", and any parenthesized review reference
+# are removed.
+function Test-ReviewFindingGenericTitle {
+    param([string]$Title)
+    $reference = "\((?:\s|[,;:/&+]|$script:IdentifierPattern|(?i:\b(?:code|policy|feature|review|audit|findings?|from|see|and|the)\b)|-)+\)"
+    $rest = $Title -creplace $reference, ' '
+    $identifier = Get-ReviewFindingIdentifier -Title $rest
+    if ($identifier) { $rest = ([regex]::new([regex]::Escape($identifier))).Replace($rest, ' ', 1) }
+    return ($rest -replace '(?i)\bfinding\b', ' ') -notmatch '[\p{L}\p{N}]'
+}
+
+# Returns the ordinal sort key of an occurrence: date with 'undated' last, path, position.
+function Get-ReviewFindingOrderKey {
+    param([pscustomobject]$Occurrence)
+    # Digits sort before the letter u, so 'undated' is last without a special case.
+    return "{0}`0{1}`0{2:D8}" -f $Occurrence.Date, $Occurrence.RelativePath, $Occurrence.Position
+}
+
+function Merge-ReviewFinding {
+    <#
+    .SYNOPSIS
+        Counts each carried finding once and returns the findings in the order of first occurrence.
+    .DESCRIPTION
+        Occurrences are one finding when they share an identifier within a file, or an identifier and a title within a
+        feature. Without an identifier the title alone decides, and a generic title is replaced by the first
+        description line. The earliest occurrence supplies every value; Sources lists the paths of all occurrences.
+    #>
+    param([pscustomobject[]]$Occurrence)
+    # A path and a position occur once, so each order key names one occurrence.
+    $byKey = [System.Collections.Generic.SortedDictionary[string, object]]::new([System.StringComparer]::Ordinal)
+    foreach ($item in $Occurrence) { $byKey[(Get-ReviewFindingOrderKey -Occurrence $item)] = $item }
+
+    $groupOf = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+    $groups = [System.Collections.Generic.List[object]]::new()
+    foreach ($item in $byKey.Values) {
+        $titleKey = if (Test-ReviewFindingGenericTitle -Title $item.Title) {
+            "line`0" + (ConvertTo-ReviewFindingTitleKey -Text (@($item.Description -split '\r?\n') | Where-Object { $_.Trim() } | Select-Object -First 1 | Out-String))
+        } else {
+            "title`0" + (ConvertTo-ReviewFindingTitleKey -Text $item.Title)
+        }
+        $keys = @("feature`0$($item.Feature)`0$($item.Identifier)`0$titleKey")
+        if ($item.Identifier) { $keys += "file`0$($item.RelativePath)`0$($item.Identifier)" }
+
+        $matched = @($keys | Where-Object { $groupOf.ContainsKey($_) } | ForEach-Object { $groupOf[$_] })
+        $group = if ($matched.Count -gt 0) { $matched[0] } else { [pscustomobject]@{ Keys = @(); Items = @(); Merged = $false } }
+        if ($matched.Count -eq 0) { $groups.Add($group) }
+        foreach ($other in $matched) {
+            # One occurrence can link two groups; the group with the earlier first occurrence stays.
+            if ([object]::ReferenceEquals($other, $group)) { continue }
+            $first, $second = if ($groups.IndexOf($other) -lt $groups.IndexOf($group)) { $other, $group } else { $group, $other }
+            $first.Keys += $second.Keys
+            $first.Items += $second.Items
+            $second.Merged = $true
+            foreach ($key in $second.Keys) { $groupOf[$key] = $first }
+            $group = $first
+        }
+        $group.Items += $item
+        $group.Keys += $keys
+        foreach ($key in $keys) { $groupOf[$key] = $group }
+    }
+
+    foreach ($group in $groups) {
+        if ($group.Merged) { continue }
+        $finding = $group.Items[0].PSObject.Copy()
+        $finding | Add-Member -NotePropertyName Sources -NotePropertyValue @($group.Items | ForEach-Object { $_.RelativePath } | Select-Object -Unique)
+        $finding
+    }
+}
+
+function Get-ReviewFindingSet {
+    <#
+    .SYNOPSIS
+        Parses, classifies, and merges the findings of all files, and counts the files.
+
+    .PARAMETER Source
+        Objects with RelativePath and Text, in any order.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory = $true)] [AllowEmptyCollection()] [pscustomobject[]]$Source)
+    $withoutFinding = 0
+    $onlyNonBlocking = 0
+    $occurrences = @(foreach ($file in $Source) {
+            $parsed = @(ConvertFrom-ReviewFindingText -Text $file.Text)
+            $blocking = @($parsed | Where-Object { $_.IsBlocking })
+            if ($parsed.Count -eq 0) { $withoutFinding++ } elseif ($blocking.Count -eq 0) { $onlyNonBlocking++ }
+            $date = Get-ReviewFindingDate -RelativePath $file.RelativePath -Text $file.Text
+            $feature = Get-ReviewFindingFeature -RelativePath $file.RelativePath
+            foreach ($item in $blocking) {
+                $class = Get-ReviewFindingCause -Title $item.Title -Description $item.Description -Remediability $item.Remediability
+                [pscustomobject]@{
+                    RelativePath = $file.RelativePath
+                    Feature      = $feature
+                    Date         = $date
+                    Position     = $item.Position
+                    Identifier   = $item.Identifier
+                    Title        = $item.Title
+                    Description  = $item.Description
+                    Text         = $item.Text
+                    Cause        = $class.Cause
+                    SubType      = $class.SubType
+                    Disposition  = $class.Disposition
+                }
+            }
+        })
+    [pscustomobject]@{
+        FilesRead            = $Source.Count
+        FilesWithoutFinding  = $withoutFinding
+        FilesOnlyNonBlocking = $onlyNonBlocking
+        Occurrences          = $occurrences.Count
+        Findings             = @(Merge-ReviewFinding -Occurrence $occurrences)
+    }
+}
+
 Export-ModuleMember -Function @(
     'Read-ReviewFindingSource', 'Get-ReviewFindingDate', 'Get-ReviewFindingFeature'
-    'ConvertFrom-ReviewFindingText', 'Get-ReviewFindingCause'
+    'ConvertFrom-ReviewFindingText', 'Get-ReviewFindingCause', 'Merge-ReviewFinding'
+    'Get-ReviewFindingSet'
 )

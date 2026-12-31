@@ -418,3 +418,108 @@ Describe 'Get-ReviewFindingCause' {
         (Get-ReviewFindingCause -Title 'F1' -Description "The value is`npending CI").Cause | Should -BeExactly 'ci_pending'
     }
 }
+
+Describe 'Carried findings and ordering' {
+    BeforeAll {
+        function Get-Merged {
+            param([pscustomobject[]]$Source)
+            (Get-ReviewFindingSet -Source $Source).Findings
+        }
+    }
+
+    It 'RF-R7-FILE counts an identifier once in one file' {
+        $findings = @(Get-Merged (New-SourceFile 'active/a/remediation-inputs.md' '## F1 first (Blocking)', '## F1 second (Blocking)'))
+
+        $findings.Title | Should -Be @('F1 first (Blocking)')
+    }
+
+    It 'RF-R7-FILE keeps <First> and <Second> separate' -TestCases @(
+        @{ First = 'PA-B1'; Second = 'FA-B1' }
+        @{ First = 'FR-614-001'; Second = 'FR-614-003' }
+        @{ First = 'R1-1'; Second = 'R1-2' }
+        @{ First = 'R1-F1'; Second = 'R2-F1' }
+        @{ First = 'PA-1'; Second = 'PA-1R' }
+    ) {
+        param($First, $Second)
+        @(Get-Merged (New-SourceFile 'active/a/remediation-inputs.md' "## $First x (Blocking)", "## $Second x (Blocking)")).Identifier | Should -Be @($First, $Second)
+    }
+
+    It 'RF-R7-ACROSS gives <Expected> finding(s) for <Case>' -TestCases @(
+        @{ Case = 'the same identifier and title'; Path = 'active/a/2/remediation-inputs.md'; Title = 'F1 (Blocking) wrong path'; Expected = 1 }
+        @{ Case = 'another case and repeated whitespace'; Path = 'active/a/2/remediation-inputs.md'; Title = 'F1  (blocking)  Wrong   PATH'; Expected = 1 }
+        @{ Case = 'a different title'; Path = 'active/a/2/remediation-inputs.md'; Title = 'F1 (Blocking) other'; Expected = 2 }
+        @{ Case = 'a different feature'; Path = 'active/b/remediation-inputs.md'; Title = 'F1 (Blocking) wrong path'; Expected = 2 }
+        @{ Case = 'a different identifier'; Path = 'active/a/2/remediation-inputs.md'; Title = 'F2 (Blocking) wrong path'; Expected = 2 }
+    ) {
+        param($Path, $Title, $Expected)
+        $sources = @((New-SourceFile 'active/a/1/remediation-inputs.md' '## F1 (Blocking) wrong path'), (New-SourceFile $Path "## $Title"))
+
+        @(Get-Merged $sources).Count | Should -Be $Expected
+    }
+
+    It 'RF-R7-ACROSS joins findings that a later file links' {
+        # The third file holds the titles of both earlier findings under one identifier.
+        $sources = @(
+            (New-SourceFile 'active/a/1/remediation-inputs.md' '## F1 (Blocking) x')
+            (New-SourceFile 'active/a/2/remediation-inputs.md' '## F1 (Blocking) y')
+            (New-SourceFile 'active/a/3/remediation-inputs.md' '## F1 (Blocking) y', '## F1 (Blocking) x')
+        )
+        $findings = @(Get-Merged $sources)
+
+        $findings.Title | Should -Be @('F1 (Blocking) x')
+        $findings[0].Sources | Sort-Object | Should -Be @('active/a/1/remediation-inputs.md', 'active/a/2/remediation-inputs.md', 'active/a/3/remediation-inputs.md')
+    }
+
+    It 'RF-R7-NOID merges by title and separates by title' {
+        $sources = @(
+            (New-SourceFile 'active/a/1/remediation-inputs.md' '## Wrong path (Major)', '## Wrong path (Major)')
+            (New-SourceFile 'active/a/2/remediation-inputs.md' '## wrong path (major)', '## Other (Major)')
+        )
+        @(Get-Merged $sources).Title | Should -Be @('Wrong path (Major)', 'Other (Major)')
+    }
+
+    It 'RF-R7-GENERIC compares "<Title>" by the first description line' -TestCases @(@{ Title = 'Finding R1 (code review F1)' }, @{ Title = 'R1' }, @{ Title = 'Finding R1' }) {
+        param($Title)
+        $number = 0
+        $files = foreach ($case in @('Severity: Blocking', 'The path is wrong.'), @('- **Severity:** Major', 'File: `a`', '', 'The path  is wrong.', 'More.'), @('Severity: Blocking', 'The name is wrong.')) {
+            $number++
+            New-SourceFile "active/a/$number/remediation-inputs.md" (@("## $Title") + $case)
+        }
+
+        @(Get-Merged $files[0, 1]).Count | Should -Be 1
+        @(Get-Merged $files[0, 2]).Count | Should -Be 2
+    }
+
+    It 'RF-R7-EARLIEST takes every value from the earliest occurrence (<Case>)' -TestCases @(
+        @{ Case = 'the earlier path sorts later'; First = 'active/a/z/remediation-inputs.2026-10-01.md'; Later = 'active/a/b/remediation-inputs.2026-11-01.md'; Date = '2026-10-01' }
+        @{ Case = 'undated sorts last'; First = 'active/a/z/remediation-inputs.2026-10-01.md'; Later = 'active/a/b/remediation-inputs.md'; Date = '2026-10-01' }
+        @{ Case = 'equal dates use path order'; First = 'active/a/B/remediation-inputs.2026-10-01.md'; Later = 'active/a/a/remediation-inputs.2026-10-01.md'; Date = '2026-10-01' }
+    ) {
+        param($First, $Later, $Date)
+        $sources = @(
+            (New-SourceFile $Later '## F1 (Blocking) x', 'Remediability: awaiting_ci')
+            (New-SourceFile $First '## F1 (Blocking) x', 'Remediability: autonomous', 'Pyright fails.')
+        )
+        $findings = @(Get-Merged $sources)
+
+        $findings.Count | Should -Be 1
+        $findings[0].Date | Should -BeExactly $Date
+        $findings[0].Cause | Should -BeExactly 'static_analysis'
+        $findings[0].Disposition | Should -BeExactly 'rework'
+        $findings[0].Sources | Should -Be @($First, $Later)
+    }
+
+    It 'RF-STABLE gives identical findings, report, and sample for a reversed file order' {
+        $sources = @(
+            (New-SourceFile 'active/a/remediation-inputs.md' '## F2 (Blocking) x', '## F1 (Blocking) y')
+            (New-SourceFile 'active/B/remediation-inputs.md' '## F3 (Blocking) z', '## F4 (Major) z')
+            (New-SourceFile 'active/A/remediation-inputs.md' '## F5 (Blocking) w')
+        )
+        $forward = Get-ReviewFindingSet -Source $sources
+        $reversed = Get-ReviewFindingSet -Source $sources[2, 1, 0]
+
+        # Ordinal order puts upper case before lower case, and findings keep their file position.
+        $forward.Findings.Identifier | Should -Be @('F5', 'F3', 'F4', 'F2', 'F1')
+        ($reversed | ConvertTo-Json -Depth 5) | Should -BeExactly ($forward | ConvertTo-Json -Depth 5)
+    }
+}
