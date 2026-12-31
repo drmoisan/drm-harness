@@ -352,9 +352,16 @@ concurrently.
 2. Validate the radius and record the findings under the item's `radius_validation` entry. Then
    derive read_paths with access-paths:
    `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 access-paths -Entry <json carrying items with issue_num, plan_path, and blast_radius>`
-   prints one `read_paths` list per `issue_num`: the radius paths that every naming task reads
+   prints one `read_paths` list per `issue_num`. When the plan carries exactly one well-formed
+   `## Write Set` section (defined in `## Canonical Plan Format` of the `atomic-plan-contract`
+   skill), the list holds every radius path that no write-set entry equals or overlaps, except the
+   item's feature-folder glob, so a path cited only in a write-task body or in prose is read-only.
+   When the section is absent or malformed, the title heuristic applies: the list holds the radius
+   paths that every naming task reads
    (first title word Read, Verify, Confirm, Inspect, Review, Baseline, Run, or Execute, no write
-   verb in the title, and no Create task naming the path). Record the list on the item as
+   verb in the title, and no Create task naming the path). Declaring an item's writes in the plan's
+   `## Write Set` is the sanctioned way to keep its read citations from being priced as writes; the
+   section lowers a pair's merge time and never narrows `blast_radius.paths`. Record the list on the item as
    `read_paths`. Declare `separable_paths` for radius paths whose edits sit in separable sections
    of a shared file, with a one-line rationale per path recorded in the planner checkpoint item's
    `separable_rationale` map. Both lists stay members of `blast_radius.paths`: a declaration never
