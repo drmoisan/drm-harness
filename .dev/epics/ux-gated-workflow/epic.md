@@ -114,6 +114,25 @@ matrix, and the pack manifests (D1).
   schema, the application profile schema, the approval manifest format and hash recomputation
   function, the approval record shape, and the invalidation function.
 
+## Planned Contract Names
+
+Children are prepared concurrently, so the names below are fixed here as the planning contract.
+The wave-0 child adopts them; a child that must change one records the change in its spec and
+the downstream plans' Phase 0 verification tasks reconcile against the integration branch.
+
+| Contract | Owner | Planned name |
+| --- | --- | --- |
+| Run-state artifact type | ux-run-state-and-approval-manifest | `artifact_type: "ux-state"`, path `artifacts/orchestration/ux-state.json`; Python validator `scripts/dev_tools/validate_ux_state.py`; TypeScript port under `extensions/drm-harness/src/lib/validate/`; MCP valid-type list entry `ux-state`. |
+| Shared PowerShell library | ux-run-state-and-approval-manifest | `.claude/lib/ux-workflow/` (module `UxWorkflow.psm1`): approval-manifest build and recompute, staleness check, dependency-tag invalidation, gate-state query, application-profile read. |
+| Application profile | ux-run-state-and-approval-manifest | Profile schema plus two shipped profiles, `electron-react-sidecar` and `web-react`, each declaring `production_paths` and `preview_paths`. |
+| Durable record layout | ux-run-state-and-approval-manifest | `.dev/ux/<workflow-slug>/` in the consuming repository (brief, alternatives, evidence, approval records, handoff). |
+| Approval record | ux-run-state-and-approval-manifest | Fields: gate, repository and workflow scope, option, `manifest_sha256`, receipt reference (`receipt_sha256`, session, time), accepted uncertainties, next permitted scope, `depends_on` tags. |
+| Approval receipt store and capture | ux-approval-capture-and-write-boundaries | Owner command form `/ux-approve <gate> <option>`; receipts stored outside the workspace; Claude UserPromptSubmit hook and Codex hook extending the `authorize-root-epic-invocation.ps1` pattern; a receipt lookup function consumed by the coordinator. |
+| Write-boundary hook | ux-approval-capture-and-write-boundaries | One PreToolUse hook for Claude and Codex reading the profile paths and current gate state. |
+| Evidence capture | ux-visual-evidence-and-design-tools | HTML/CSS evidence captured to PNG by headless Chrome at profile-defined window sizes; output is a set of approval-manifest entries in the wave-0 format. |
+| Penpot adapter | ux-visual-evidence-and-design-tools | Fixture-tested adapter, Penpot file/page/board IDs and export hashes as manifest entries, live-check runbook. |
+| Skills and agents | ux-skills-and-agents, ux-engineering-handoff-and-distribution | Skills `ux-orchestrate`, `ux-brief`, `ux-design`, `ux-review` (wave 2) and `ux-implementation-handoff` (wave 3); agents `ux-brief-facilitator`, `ux-designer`, `ux-reviewer`. |
+
 ## Decomposition and Waves
 
 | Wave | Feature | Depends on | Complexity | Rationale |
