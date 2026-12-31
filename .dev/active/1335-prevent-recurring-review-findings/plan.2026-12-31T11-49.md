@@ -165,7 +165,7 @@ If any step fails or rewrites a file, fix it and restart at P3-T1. A change to `
 
 - [x] [P3-T1] Run the final static checks: PowerShell format and analyzer, and Python Black, Ruff, and Pyright, into `<FEATURE>/evidence/qa-gates/`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-static-powershell.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/final-static-python.<timestamp>.md` record each command, exit code 0, zero files rewritten, and no finding that is absent from the baseline.
-- [ ] [P3-T2] Run the full Pester suite once with coverage and compare it with the P0-T2 artifact in `<FEATURE>/evidence/baseline/`.
+- [x] [P3-T2] Run the full Pester suite once with coverage and compare it with the P0-T2 artifact in `<FEATURE>/evidence/baseline/`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-pester.<timestamp>.md` records baseline and post-change figures, no new failing test, no repo-wide drop, and line coverage of at least 85 percent for each of the two new PowerShell files.
 - [ ] [P3-T3] Run the full pytest suite once with coverage and a terminal report and compare it with the P0-T3 artifact in `<FEATURE>/evidence/baseline/`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-pytest.<timestamp>.md` records baseline and post-change line and branch figures, no new failing test, and no repo-wide drop.
