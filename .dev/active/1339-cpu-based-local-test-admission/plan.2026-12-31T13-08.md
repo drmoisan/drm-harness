@@ -26,7 +26,7 @@
 - From P1-T4 on, the prefix no longer changes the lock directory of this worktree: its runs use the shared per-user directory. If OD-1 expires (2027-01-01T18:34:46Z) before P1-T4 is complete, later commands omit the prefix.
 - The prefix is the only permitted change to locking. `machineLock` settings are not changed to shorten a wait.
 - Exit 75 is a queue timeout: re-run the same command within 60 seconds and record it as such.
-- Memory check, added by the orchestrator on 2026-12-31 at the coordinator's direction, because this machine is close to running out of memory: immediately before every launcher suite, run `sh <session scratchpad>/watch/wait-for-memory.sh` (`<session scratchpad>` is the parent directory of `SCRATCH`). Exit 0: start the suite. Exit 75: memory is still low; run the check again. It is not a test failure, and no suite or check is dropped. A run already in progress is left to finish.
+- Memory check, added by the orchestrator on 2026-12-31 at the coordinator's direction, because this machine is close to running out of memory: immediately before every launcher suite, run `sh <session scratchpad>/watch/wait-for-memory.sh` (`<session scratchpad>` is the parent directory of `SCRATCH`). Exit 0: start the suite. Exit 75: there is no room yet; run the check again. It is not a test failure, and no suite or check is dropped. A run already in progress is left to finish.
 - Other suites overlap with this run. A failure on timing or a timeout is re-run alone for that file before it is treated as a defect. A failure caused by the variable is re-run for that file without the prefix. Each such re-run is recorded in the artifact of its task, with the first result.
 
 ### File groups
@@ -87,6 +87,8 @@ Function and seam names below are binding, because tests cite them.
   - Acceptance: pass and fail counts, and overall line and branch coverage. The sampler was confirmed running as in P0-T2, and the artifact states whether the sample file has rows of this run.
 
 ### Phase 1 — Admission Logic and Launcher
+
+After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as described at the start of Phase 3 (added by the orchestrator on 2026-12-31; main then holds #1338, #1341, and #1342). The P2-T1 task-check file records the merge commit and the exit codes of `npm ci`.
 
 - [ ] [P1-T1] Add the cost, output-key, and ticket-hash functions to `.claude/hooks/test-execution-lock-decision.ps1` and its three helper copies
   - Behavior: spec `### Output key`, `### Cost of a run`, and the identity rule of `### Ordering`. The hash input keeps argument boundaries, so `a b` and `a`, `b` differ, and uses the normalized root.
