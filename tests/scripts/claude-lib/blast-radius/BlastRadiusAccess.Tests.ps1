@@ -272,6 +272,23 @@ Describe 'Write-set read-only derivation' {
         Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/extra.md', 'src/app.py') | Should -Be @('docs/extra.md')
     }
 
+    It 'ends the section at end of text' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            'The plan cites `docs/extra.md` before any task.',
+            '',
+            '- [ ] [P1-T1] Update `src/app.py`.',
+            '',
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)'
+        )
+
+        foreach ($text in @($plan, "$plan`n")) {
+            Get-BlastRadiusReadOnlyPath -PlanText $text -RadiusPath @('docs/extra.md', 'src/app.py') |
+                Should -Be @('docs/extra.md') -Because 'a write set that is the last section applies with and without a trailing newline'
+        }
+    }
+
     It 'keeps a path equal to a write-set entry written' {
         $plan = Join-WriteSetPlanLine -Line @(
             '## Write Set',
