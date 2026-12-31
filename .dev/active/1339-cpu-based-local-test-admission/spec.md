@@ -49,7 +49,7 @@ A new pure function in the decision helper returns the cost as an integer percen
 
 | Runner | Selection condition | Cost when met |
 |---|---|---|
-| pester | Every `-TestPath` value is a `*.Tests.ps1` file (ignoring case) with no wildcard character | `ceil(full * min(files, workers) / workers)` |
+| pester | Every `-TestPath` value is a `*.Tests.ps1` file (ignoring case) with no wildcard character, and there are fewer distinct files than `workers` | `min(full, selection * files)`, because a scoped run starts one shard per file |
 | pytest | At least one operand, every operand is a `.py` file or a `::` node, at most four distinct files, and no `--deselect`, `--ignore`, or `--ignore-glob` option in either form | `selection` |
 | jest | At least one operand, every operand is a `.test.` or `.spec.` JavaScript or TypeScript file, at most four distinct files, and no `-t`, `-o`, `--onlyChanged`, `--changedSince`, `--findRelatedTests`, `--testPathPattern*`, or `--testNamePattern*` option | `selection` |
 | any other | none | not applicable |
@@ -82,7 +82,7 @@ New keys in `config/test-execution-policy.json`:
 |---|---|---|---|
 | `machineLock.cpuBudgetPercent` | integer 0 to 100 | 80 | Summed cost allowed while more than one suite runs. 0 restores one suite at a time. |
 | `suites.<name>.cpuPercent.full` | integer 1 to 100 | 100 | Cost of a full run |
-| `suites.<name>.cpuPercent.selection` | integer 1 to 100 | value of `full` | Cost of a small selection; read for the pytest and jest runners only |
+| `suites.<name>.cpuPercent.selection` | integer 1 to 100 | value of `full` | pytest and jest: cost of a small selection. pester: cost of one selected test file. |
 
 - An invalid value is reported like every other invalid field: `TEST_EXECUTION_POLICY_BLOCKED:`, exit 2, before any lock file is touched.
 - The built-in defaults of the policy helper declare no suite cost, so a destination without configuration runs one suite at a time.
@@ -99,7 +99,7 @@ New keys in `config/test-execution-policy.json`:
 
 ### Files in the lock directory
 
-`Get-TestExecutionCurrentLockDirectory` is unchanged. Searches cover this directory only and never its subfolders, which #1334 may use.
+`Get-TestExecutionCurrentLockDirectory` returns the per-user default directory and no longer reads `XDG_STATE_HOME`: `LocalApplicationData` on Windows and `$HOME/.local/state` elsewhere, each joined with `drm-copilot/test-execution`. The state describes the machine, so an environment override must not split the budget; on 2026-12-31 worktrees ran with a per-worktree `XDG_STATE_HOME`, and a run that inherits it still joins the shared state. The launcher, the hook, and the templates all use this function, so they agree. `Get-TestExecutionLockDirectory` keeps its parameters. Searches cover this directory only and never its subfolders, which #1334 may use.
 
 | File | Held by | Purpose |
 |---|---|---|
@@ -151,10 +151,10 @@ The launcher command line does not change.
 The configured values are data derived by this rule and recorded, with the raw samples or a reference to them, in `evidence/other/cost-measurements.<timestamp>.md` of this feature folder.
 
 1. Sample `/proc` every 5 seconds during a real launcher run and sum CPU use over its process tree.
-2. CPU percent is the highest one-minute mean, as a percent of logical CPUs. For a run shorter than one minute, use the mean of the whole run. Sustained load is used because peaks of separate runs rarely coincide.
+2. CPU percent is the highest one-minute mean, as a percent of logical CPUs. For a run shorter than one minute, use the mean of the whole run. Sustained load is used because peaks of separate runs rarely coincide. A run that competed for CPU understates its cost, so a window counts only when the whole machine was less than 95 percent busy or no other launcher suite was running. With several eligible runs of one suite and scope, the highest value is used.
 3. Memory percent is the highest summed PSS of the process tree, as a percent of physical memory.
 4. The declared cost is the larger of the two, rounded up to a multiple of 5. This is how memory is limited; there is no separate memory budget.
-5. A `selection` value comes from a run of four files, the largest selection it applies to.
+5. A pytest or jest `selection` value comes from a run of four files, the largest selection it applies to. A pester `selection` value comes from one-file runs.
 6. A suite without a recorded measurement declares no cost and so costs 100. A scope without one declares no `selection` value and so costs the value of `full`.
 7. The evidence also records the mean non-suite load as a percent of logical CPUs. The configured budget must not exceed 100 minus that load, rounded to the nearest multiple of 5.
 
@@ -163,7 +163,7 @@ Evidence files contain no absolute worktree path.
 ## Constraints & Risks
 
 - **Unchanged:** worker counts, test selection, coverage arguments, lane exclusions, the results of `Get-TestSuiteRunScope`, the wait limit, and the poll interval.
-- **Rollout:** an old launcher or template and a new run never overlap, in either order. An old launcher leaves no ticket, so overlapping new runs can delay it without a bound until its branch takes this change. It may also report "an unidentified process" as the holder.
+- **Rollout:** an old launcher or template that uses the default state directory and a new run never overlap, in either order. An old launcher started with a different `XDG_STATE_HOME` is invisible to new runs, as it is to other old launchers today; this ends when its command drops the override or its branch takes this change. An old launcher leaves no ticket, so overlapping new runs can delay it without a bound until its branch takes this change. It may also report "an unidentified process" as the holder.
 - **Known limitation, Windows:** file-sharing behavior follows the documented rules but was not probed. Linux behavior is recorded as evidence.
 - **Known limitation, declared cost:** the budget limits declared cost, not actual CPU use. Load outside the launcher is covered only by the unallocated share of the machine.
 - **Known limitation, surviving children:** if a launcher is killed and its suite survives, the budget is released while the suite still runs. This gap exists today.
@@ -201,7 +201,7 @@ All branching belongs in the decision helper as pure functions. Each I/O default
 
 Replace text that becomes false; do not extend it, and do not edit text that stays true.
 
-- `test-execution-policy/SKILL.md`: the introduction ("at most one suite runs on a machine at a time"), the configuration table, `Disable switches`, and `## Machine Test-Suite Lock`.
+- `test-execution-policy/SKILL.md`: the introduction ("at most one suite runs on a machine at a time"), the configuration table, `Disable switches`, `## Machine Test-Suite Lock` (including the `XDG_STATE_HOME` statement), and the sentence of `## Hook` that says the second launcher waits and exits 75.
 - `execution-environment/SKILL.md`: "one suite at a time per machine under the machine test-suite lock".
 - Comment-based help in the changed scripts that describes the single exclusive lock.
 
@@ -232,7 +232,7 @@ Exit 75 still means "machine test-suite lock busy", so agents and other skills n
 - [ ] AC-8: Every CPU cost in `config/test-execution-policy.json` equals the value that the Cost Measurement Method gives for a measurement recorded in this feature's `evidence/other/`; a suite or scope without a recorded measurement declares no value and costs 100, or the value of `full` for a selection.
 - [ ] AC-9: The configured budget satisfies the non-suite load rule of the Cost Measurement Method, using the load recorded in the same evidence.
 - [ ] AC-10: The hook denies an MCP Pester run exactly when that run could not be admitted, which is whenever any suite is running, and names a running suite from its run record.
-- [ ] AC-11: An old launcher or MCP template and a new launcher run never overlap, whichever starts first, and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
+- [ ] AC-11: An old launcher or MCP template that uses the default state directory and a new launcher run never overlap, whichever starts first; new launchers with different `XDG_STATE_HOME` values share one state directory; and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
 - [ ] AC-12: `machineLock.cpuBudgetPercent: 0` allows one suite at a time, and a run started with 0 stays alone even when a later launcher has a higher budget.
 - [ ] AC-13: An out-of-range or non-integer value of a new configuration key stops the launcher with exit 2 and a `TEST_EXECUTION_POLICY_BLOCKED:` line that names the field, before any lock file is touched.
 - [ ] AC-14: A recorded Linux probe with real files shows that shared opens coexist, that shared and exclusive opens exclude each other in both directions, and that a killed holder's lock is released.

@@ -45,7 +45,7 @@ The identifiers and text match `spec.md`, which also holds the criteria for conf
 - [ ] AC-7: Worker counts, test selection, coverage arguments, lane exclusions, the meaning of exit codes 75 and 2, and the results of `Get-TestSuiteRunScope` are unchanged.
 - [ ] AC-8: Every CPU cost in `config/test-execution-policy.json` equals the value that the Cost Measurement Method gives for a measurement recorded in this feature's `evidence/other/`; a suite or scope without a recorded measurement declares no value and costs 100, or the value of `full` for a selection.
 - [ ] AC-10: The hook denies an MCP Pester run exactly when that run could not be admitted, which is whenever any suite is running, and names a running suite from its run record.
-- [ ] AC-11: An old launcher or MCP template and a new launcher run never overlap, whichever starts first, and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
+- [ ] AC-11: An old launcher or MCP template that uses the default state directory and a new launcher run never overlap, whichever starts first; new launchers with different `XDG_STATE_HOME` values share one state directory; and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
 - [ ] AC-12: `machineLock.cpuBudgetPercent: 0` allows one suite at a time, and a run started with 0 stays alone even when a later launcher has a higher budget.
 
 ## Non-Goals
