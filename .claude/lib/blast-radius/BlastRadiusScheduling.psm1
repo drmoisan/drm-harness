@@ -40,6 +40,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusConflict.psm
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusValidation.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusAggregate.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusAccess.psm1') -Force -ErrorAction Stop
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusSpeedFirst.psm1') -Force -ErrorAction Stop
 
 # Truth-table key and the label every reader error carries.
 $script:ToleranceKey = 'conflict_tolerance'
@@ -60,6 +61,9 @@ $script:SeparableWeightName = 'separable'
 # Python reference by a Pester parity row.
 $script:CombinationThresholdName = 'combination_threshold_percent'
 $script:CombinationThresholdDefault = 400
+
+# The optional speed_first member (issue #1294), validated by BlastRadiusSpeedFirst.psm1.
+$script:SpeedFirstMemberName = 'speed_first'
 
 # Reason kinds that make a conflict an edge at every tolerance: a shared surface
 # or a contract dependency cannot be reconciled by a merge step.
@@ -193,8 +197,11 @@ function Get-ConfigConflictTolerance {
     # The optional member joins the exact name set only when it is present, so
     # every other unknown name is still rejected.
     $hasThreshold = $member.ContainsKey($script:CombinationThresholdName)
-    $names = if ($hasThreshold) { @($script:MemberName) + $script:CombinationThresholdName } else { $script:MemberName }
+    $names = if ($hasThreshold) { @($script:MemberName) + $script:CombinationThresholdName } else { @($script:MemberName) }
+    if ($member.ContainsKey($script:SpeedFirstMemberName)) { $names = @($names) + $script:SpeedFirstMemberName }
     Assert-ExactMemberName -Mapping $member -Name $names -FieldName $script:ToleranceLabel
+    # The speed_first member (issue #1294) is validated by its own reader.
+    [void](Get-BlastRadiusSpeedFirstConfig -Config $mapping)
     $defaultBand = $member['default_band']
     if ($defaultBand -isnot [string] -or $script:BandName -cnotcontains $defaultBand) {
         throw "$script:ToleranceLabel[""default_band""] must be one of $($script:BandName -join ', ')."
