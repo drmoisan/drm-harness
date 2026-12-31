@@ -231,7 +231,7 @@ Mirror parity and regression:
 - [x] `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` reports no drift, and `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1` passes.
 - [x] `tests/scripts/claude-runtime/parallel-scheduling-rule-wording.Tests.ps1`, `planning-contract-wording.Tests.ps1`, `test-cadence-wording.Tests.ps1`, `runtime-tier-wording.Tests.ps1`, and `parallel-gate-wording.Tests.ps1` pass, and the pinned sentence `Hard classes are always edges` is unchanged.
 - [x] The plan-template suites `tests/scripts/dev_tools/test_new_active_feature_folder_part2.py` and `tests/scripts/dev_tools/test_single_pass_preflight_contracts.py`, together with `test_claude_rules_frontmatter.py` and `test_push_down_issue_824_follow_ups.py`, pass.
-- [ ] No change is made to `Get-BlastRadius`, `Get-WriteIntentPlanPath`, `Get-BlastRadiusConflictEdge`, `Get-BlastRadiusPairDecision`, `.claude/lib/bash/compute-cohorts.sh`, or `scripts/dev_tools/_blast_radius_scheduling.py`, and no logic is added to `.claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1`.
+- [x] No change is made to `Get-BlastRadius`, `Get-WriteIntentPlanPath`, `Get-BlastRadiusConflictEdge`, `Get-BlastRadiusPairDecision`, `.claude/lib/bash/compute-cohorts.sh`, or `scripts/dev_tools/_blast_radius_scheduling.py`, and no logic is added to `.claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1`.
 - [x] Changed lines in `BlastRadiusAccess.psm1` (and any new module) are covered, and its line coverage meets the repository threshold against the `Phase 0 baseline`.
 - [ ] Full toolchain pass completed for every language in scope (format, lint, type-check where applicable, tests) in one clean pass.
 
