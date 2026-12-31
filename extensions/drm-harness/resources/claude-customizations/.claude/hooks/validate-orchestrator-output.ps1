@@ -64,6 +64,7 @@ Set-StrictMode -Version Latest
 
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-resolution.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-resolution.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'subagentstop-target-worktree.ps1') } catch { Add-HookDependencyFailure -Name 'subagentstop-target-worktree.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'subagentstop-running-child.ps1') } catch { Add-HookDependencyFailure -Name 'subagentstop-running-child.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-target.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-target.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-routing.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-routing.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-rejection.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-rejection.ps1' -ErrorRecord $_ }
@@ -253,6 +254,11 @@ function Invoke-OrchestratorOutputValidation {
     $envelope = if ($PSBoundParameters.ContainsKey('InputText')) { Read-SubagentStopEnvelope -InputText $InputText } else { Read-SubagentStopEnvelope }
     if (-not $envelope.IsValid) { $decision = @{ Ok = $false; Repairable = $false; Message = ('{0} payload anomaly - {1}' -f 'orchestrator hook:', (Get-SubagentStopEnvelopeAnomalyReason -Anomaly $envelope.Anomaly)) } }
     else {
+        # Issue #1333: a stop while an attributed child agent runs is a pause, so completion is not evaluated.
+        $runningChild = @(Get-SubagentStopRunningChildId -Envelope $envelope.Envelope)
+        if ($runningChild.Count -gt 0) {
+            return @{ Ok = $true; Message = $null; Note = ('ORCHESTRATOR_STOP_PAUSED: {0} child agent(s) launched by this agent are still running; completion was not evaluated.' -f $runningChild.Count) }
+        }
         $agentOutput = $envelope.AssistantText
         # Issue #1145: the orchestrator-state worktree comes from the delegation prompt; seams are forwarded only when bound.
         $targetArguments = @{ ArtifactType = $ArtifactType; Envelope = $envelope.Envelope; AgentOutput = ([string]$agentOutput); CheckpointPath = $CheckpointPath; SessionRoot = $SessionRoot }
