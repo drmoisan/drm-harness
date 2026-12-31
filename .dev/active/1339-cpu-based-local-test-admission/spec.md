@@ -235,6 +235,6 @@ Exit 75 still means "machine test-suite lock busy", so agents and other skills n
 - [ ] AC-11: An old launcher or MCP template that uses the default state directory and a new launcher run never overlap, whichever starts first; new launchers with different `XDG_STATE_HOME` values share one state directory; and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
 - [ ] AC-12: `machineLock.cpuBudgetPercent: 0` allows one suite at a time, and a run started with 0 stays alone even when a later launcher has a higher budget.
 - [ ] AC-13: An out-of-range or non-integer value of a new configuration key stops the launcher with exit 2 and a `TEST_EXECUTION_POLICY_BLOCKED:` line that names the field, before any lock file is touched.
-- [ ] AC-14: A recorded Linux probe with real files shows that shared opens coexist, that shared and exclusive opens exclude each other in both directions, and that a killed holder's lock is released.
+- [x] AC-14: A recorded Linux probe with real files shows that shared opens coexist, that shared and exclusive opens exclude each other in both directions, and that a killed holder's lock is released.
 - [ ] AC-15: No instruction or message in the changed files states that only one suite can run per machine or that the lock serializes suites; `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the helper, hook, and skill bundle copies match their sources.
 - [ ] AC-16: Each changed PowerShell file has line coverage of at least 85 percent, with no regression on changed lines, and the full toolchain passes.
