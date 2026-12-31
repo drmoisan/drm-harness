@@ -119,15 +119,15 @@ New sibling `.claude/hooks/subagentstop-running-child.ps1` (functions only, no s
 
 ### Phase 1 — Failing Tests
 
-- [ ] [P1-T1] [expect-fail] Create `tests/scripts/claude-hooks/subagentstop-running-child.Tests.ps1` with rows RC-1 to RC-13, and the fixtures `tests/fixtures/subagentstop-running-child/agent-child-1.meta.json` (`parentAgentId` `parent-1`) and `agent-child-2.meta.json` (`parentAgentId` `parent-2`).
+- [x] [P1-T1] [expect-fail] Create `tests/scripts/claude-hooks/subagentstop-running-child.Tests.ps1` with rows RC-1 to RC-13, and the fixtures `tests/fixtures/subagentstop-running-child/agent-child-1.meta.json` (`parentAgentId` `parent-1`) and `agent-child-2.meta.json` (`parentAgentId` `parent-2`).
   - Rows other than RC-12 use an in-memory recording reader passed through `-ReadChildMetadata`.
   - Acceptance: every RC row fails because the sibling does not exist, recorded by name in `<FEATURE>/evidence/regression-testing/fail-before-running-child.<timestamp>.md` with `ExpectedExitCode` equal to the observed non-zero exit code.
-- [ ] [P1-T2] [expect-fail] Create `tests/scripts/claude-hooks/validate-orchestrator-output.PauseAndHalt.Tests.ps1` with rows PH-1 to PH-18.
+- [x] [P1-T2] [expect-fail] Create `tests/scripts/claude-hooks/validate-orchestrator-output.PauseAndHalt.Tests.ps1` with rows PH-1 to PH-18.
   - Pause rows build `agent_transcript_path` as `agent-parent-1.jsonl` in the fixture folder, so the default metadata reader runs; the transcript file does not exist and `-ReadTranscriptHead` supplies its text. The throwing-reader case of PH-3 and the two-children case of PH-1 mock `Get-SubagentStopChildMetadataText`. PH-15 dot-sources `enforce-completion-consistency.ps1` inside its own `Describe`.
   - One case (`It`) covers both stops where its row names both or states a block followed by a release.
   - Expected failures: PH-1, PH-2, the throwing-reader case of PH-3, PH-7, PH-8, PH-9, PH-11, PH-12, PH-13, PH-15, PH-16, PH-17, PH-18; every case of these rows fails, including the two-children case of PH-1 and the precedence case of PH-11 (released today without the halted note). Expected passes, which pin current behavior: the other cases of PH-3, and every case of PH-4, PH-5, PH-6, PH-10 (including both `none` runs, null, and the one-element array), and PH-14 (including the `human_interaction` halt with a completion claim for both types).
   - Acceptance: the failing and passing cases match these lists, recorded by name in `<FEATURE>/evidence/regression-testing/fail-before-pause-and-halt.<timestamp>.md` with `ExpectedExitCode` equal to the observed non-zero exit code.
-- [ ] [P1-T3] [phase-gate] Run the phase gate: format, lint, leak scan, generator check, and one parallel Pester run over the two new suites and `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation*.Tests.ps1`. The pytest and Jest unions are empty ("no selected tests").
+- [x] [P1-T3] [phase-gate] Run the phase gate: format, lint, leak scan, generator check, and one parallel Pester run over the two new suites and `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation*.Tests.ps1`. The pytest and Jest unions are empty ("no selected tests").
   - Acceptance: the only failures are the rows [P1-T1] and [P1-T2] list as expected failures, listed by name in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
 
 ### Phase 2 — Fix
