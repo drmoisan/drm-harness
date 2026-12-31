@@ -102,13 +102,13 @@ COMMITTED_CONFLICT_TOLERANCE: dict[str, object] = {
         "quality-tiers.yml",
         BUNDLED_RESOURCES,
     ],
-    "combination_threshold_percent": 400,
     # The speed-first pricing member (issue #1294).
     "speed_first": {
         "merge_pass_minutes": 15,
         "remediation_minutes": 60,
         "regenerated_paths": list(COMMITTED_REGENERATED_PATHS),
     },
+    "combination_threshold_percent": 400,
 }
 
 

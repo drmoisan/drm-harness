@@ -142,7 +142,6 @@ export const SOURCE_BLAST_RADIUS = `${JSON.stringify(
         "quality-tiers.yml",
         "extensions/drm-harness/resources/**",
       ],
-      combination_threshold_percent: 400,
       speed_first: {
         merge_pass_minutes: 15,
         remediation_minutes: 60,
@@ -154,6 +153,7 @@ export const SOURCE_BLAST_RADIUS = `${JSON.stringify(
           ".github/instructions/**",
         ],
       },
+      combination_threshold_percent: 400,
     },
     write_intent_extraction: true,
     path_roots: [],
