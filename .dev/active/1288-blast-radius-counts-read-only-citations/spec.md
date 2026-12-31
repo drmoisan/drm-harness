@@ -226,7 +226,7 @@ Documentation surfaces:
 
 Mirror parity and regression:
 
-- [ ] `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusAccess.psm1` (and any new blast-radius module with its `pack-manifests/core.json` entry) is byte-identical to its source, and `test_push_down_claude_resource_contracts.py` and `test_push_down_claude_pack_manifest_completeness.py` pass (plus `test_push_down_pack_manifest_dependency_closure.py` when a new module is added).
+- [x] `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusAccess.psm1` (and any new blast-radius module with its `pack-manifests/core.json` entry) is byte-identical to its source, and `test_push_down_claude_resource_contracts.py` and `test_push_down_claude_pack_manifest_completeness.py` pass (plus `test_push_down_pack_manifest_dependency_closure.py` when a new module is added).
 - [ ] The bundle copies of `parallel-plan`, `parallel-add`, `parallel-planner`, and the `atomic-plan-contract` skills match their sources, and `test_push_down_codex_and_agents_resource_contracts.py` and `test_push_down_codex_and_agents_pack_manifest_completeness.py` pass.
 - [ ] `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` reports no drift, and `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1` passes.
 - [ ] `tests/scripts/claude-runtime/parallel-scheduling-rule-wording.Tests.ps1`, `planning-contract-wording.Tests.ps1`, `test-cadence-wording.Tests.ps1`, `runtime-tier-wording.Tests.ps1`, and `parallel-gate-wording.Tests.ps1` pass, and the pinned sentence `Hard classes are always edges` is unchanged.
