@@ -5,7 +5,7 @@
 reduction: 0018
 Date: 2026-12-31
 Issue: #1332
-Merge commit: pending (PR #1332)
+Merge commit: pending (PR #1344)
 
 Moves one defect class of single-pass preflight. A missing test that an existing plan task can own moves from "returned to the planner" to "fixed in place": the preflight executor adds a `PF-` row to `## Requirement Test Inventory` and reports it as `PREFLIGHT-FIX:`. A requirement with no implementing task, and a test that no existing task can own, are still returned as `PREFLIGHT-DEFECT:`. In the same change, preflight lists every testable requirement before it reads the plan's inventory, new plans carry the inventory, validator rule G14 checks its rows, the executor confirms every named test before completion, and feature review verifies every row as a Blocking check. The two short-path Phase 0 paragraphs that `## Non-Overridable Evidence Path Clause` repeated are removed there and stay in `## Phase 0 Requirements`. The `Merge commit:` line carries the issue number as a stand-in until the orchestrator writes the pull request number.
 
