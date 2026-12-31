@@ -128,7 +128,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
 - [x] [P4-T4] Record the scope, contract budget, and coverage comparison in `<FEATURE>/evidence/qa-gates/` (AC-18, AC-19).
   - Compare the merge base of `origin/main` and `HEAD` with the working tree, and pair the name list with `git -C <W> status --porcelain`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/scope-and-coverage.<timestamp>.md` records: no path under `.github/workflows/`; every changed test with its reason, and no removed test, threshold, review step, or CI check; for each of the four contract copies, net lines at most 2, net words at most 250, and byte-equal text in `## Preflight Validation (Planner ↔ Executor)` and its subsections; and baseline, post-change, and changed-file coverage per language, with the drop judgment for a CI baseline stated as made at S9.
-- [ ] [P4-T5] Write the self-review in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P4-T5] Write the self-review in `<FEATURE>/evidence/qa-gates/`.
   - Resolve the `template`, `code-review-template`, and `feature-audit-template` selectors with `resolve_policy_audit_template_asset`, and walk each checklist against the branch diff from the merge base. List AC-6 and AC-23 as pending-CI. If P2-T4 recorded AC-17 as unmet, list it separately as an unmet criterion for the owner's decision, not as PASS or N/A. Fix each other FAIL row and run P4 again from P4-T1.
   - Acceptance: `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` holds PASS, FAIL, or N/A per row, with no FAIL row, plus the separate AC-17 entry when it is unmet.
 
