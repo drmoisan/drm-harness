@@ -137,6 +137,7 @@
     ".claude/hooks/premortem-section.ps1",
     ".claude/hooks/record-discovery-agent-start.ps1",
     ".claude/hooks/subagentstop-envelope.ps1",
+    ".claude/hooks/subagentstop-running-child.ps1",
     ".claude/hooks/subagentstop-target-worktree.ps1",
     ".claude/hooks/validate-bash.ps1",
     ".claude/hooks/validate-discovery-artifact-gate.ps1",

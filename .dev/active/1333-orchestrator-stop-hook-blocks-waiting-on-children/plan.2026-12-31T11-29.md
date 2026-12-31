@@ -134,7 +134,7 @@ New sibling `.claude/hooks/subagentstop-running-child.ps1` (functions only, no s
 
 Task checks in this phase may still report PH rows that a later task of this phase makes pass; each check lists them by name.
 
-- [ ] [P2-T1] Add `.claude/hooks/subagentstop-running-child.ps1` as described in `## Design`, its byte-identical copy at `<BUNDLE>/.claude/hooks/subagentstop-running-child.ps1`, and its entry in `<BUNDLE>/pack-manifests/core.json` beside the other `subagentstop-` entries. It reads the `background_tasks` property value directly, not through `Get-JsonPropertyValue`.
+- [x] [P2-T1] Add `.claude/hooks/subagentstop-running-child.ps1` as described in `## Design`, its byte-identical copy at `<BUNDLE>/.claude/hooks/subagentstop-running-child.ps1`, and its entry in `<BUNDLE>/pack-manifests/core.json` beside the other `subagentstop-` entries. It reads the `background_tasks` property value directly, not through `Get-JsonPropertyValue`.
   - Acceptance: RC-1 to RC-13 pass, and `test_push_down_claude_resource_contracts.py`, `test_push_down_claude_pack_manifest_completeness.py`, and the four bundle-reading files of the Jest contract selection pass.
 - [ ] [P2-T2] Add the guarded load and the pause check to `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy. The note is `ORCHESTRATOR_STOP_PAUSED:` followed by the number of attributed running child agents and the statement that completion was not evaluated.
   - Acceptance: PH-1 to PH-5 and PH-16 pass; the B1 row of `hook-dependency-failure.Claude.Tests.ps1` for this hook and `subagentstop-running-child.ps1` passes; `hook-dependency-guard-completeness.Tests.ps1` passes.
