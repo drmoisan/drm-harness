@@ -388,3 +388,37 @@ function Get-TestExecutionAdmissionDecision {
     if ($readable.Count -eq 0 -or $runningCost + [int] $Run.CpuPercent -le $budget) { return [pscustomobject]@{ Decision = 'Admit'; Reason = '' } }
     return (& $wait 'Budget')
 }
+
+function ConvertFrom-TestExecutionStateText {
+    <#
+    .SYNOPSIS
+        Parse run-record or ticket text; Readable is false when a required field is missing or invalid.
+    .PARAMETER Ticket
+        Also require lastSeenUtc.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([AllowNull()][AllowEmptyString()][string] $Text, [switch] $Ticket)
+
+    $unreadable = [pscustomobject]@{ Readable = $false }
+    $holder = ConvertFrom-TestExecutionHolderText -Text $Text
+    if ($holder.State -ne 'Parsed') { return $unreadable }
+    $record = $holder.Record
+    if ($record['outputKey'] -isnot [string] -or [string]::IsNullOrWhiteSpace($record['outputKey'])) { return $unreadable }
+    foreach ($field in @(@('cpuPercent', 1), @('budgetPercent', 0))) {
+        $value = $record[$field[0]]
+        if (($value -isnot [int] -and $value -isnot [long]) -or $value -lt $field[1] -or $value -gt 100) { return $unreadable }
+    }
+    $firstSeen = ConvertTo-TestExecutionUtcTick $record['firstSeenUtc']
+    $lastSeen = ConvertTo-TestExecutionUtcTick $record['lastSeenUtc']
+    if ($null -eq $firstSeen -or ($Ticket -and $null -eq $lastSeen)) { return $unreadable }
+    return [pscustomobject]@{
+        Readable      = $true
+        Hash          = ''
+        OutputKey     = $record['outputKey']
+        CpuPercent    = [int] $record['cpuPercent']
+        BudgetPercent = [int] $record['budgetPercent']
+        FirstSeenUtc  = [datetime]::new($firstSeen, [System.DateTimeKind]::Utc)
+        LastSeenUtc   = if ($null -ne $lastSeen) { [datetime]::new($lastSeen, [System.DateTimeKind]::Utc) } else { $null }
+    }
+}
