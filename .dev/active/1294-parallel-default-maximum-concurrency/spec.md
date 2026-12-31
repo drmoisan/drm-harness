@@ -246,7 +246,7 @@ Records and validators
 
 Replay
 
-- [ ] AC-20: A new fixture `tests/fixtures/blast_radius/historical-runs/harness-learnings-2026-11-09.json`, built from the radii in `.dev/parallel/harness-learnings-2026-11-09/parallel.md` and `estimated_minutes` derived from the `plan_tasks` of `parallel-scheduling-policy.json` with the stated defaults, pins a `safety_first` section equal to the entry point's output under today's rule and a `speed_first` section in which every detected pair is a tolerated overlap and `compute-cohorts.sh` places every item in the same cohort; the `speed_first` edge set is a subset of the `safety_first` edge set; and Python and PowerShell produce the same member sets for both sections (pytest and Pester historical-run suites).
+- [x] AC-20: A new fixture `tests/fixtures/blast_radius/historical-runs/harness-learnings-2026-11-09.json`, built from the radii in `.dev/parallel/harness-learnings-2026-11-09/parallel.md` and `estimated_minutes` derived from the `plan_tasks` of `parallel-scheduling-policy.json` with the stated defaults, pins a `safety_first` section equal to the entry point's output under today's rule and a `speed_first` section in which every detected pair is a tolerated overlap and `compute-cohorts.sh` places every item in the same cohort; the `speed_first` edge set is a subset of the `safety_first` edge set; and Python and PowerShell produce the same member sets for both sections (pytest and Pester historical-run suites).
 
 Concurrency cap
 
