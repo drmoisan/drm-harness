@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "preparation",
+  "issue_num": "1008",
+  "parallel_slug": "open-bugs-20261230",
+  "branch_name": "bug/discovery-shell-deny-observation-lacks-hash-ttl-checks-1008",
+  "research_path": ".dev/active/1008-discovery-shell-deny-observation-lacks-hash-ttl-checks/research/2026-12-30-discovery-shell-deny-hash-ttl-research.md",
+  "spec_path": ".dev/active/1008-discovery-shell-deny-observation-lacks-hash-ttl-checks/spec.md",
+  "plan_path": ".dev/active/1008-discovery-shell-deny-observation-lacks-hash-ttl-checks/plan.2026-12-30T18-59.md",
+  "plan_hash": "bd2d7a6dddc03e56bc1170320c11db98fdb1fdde",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 2,
+  "recorded_at": "2026-12-31T00:16:03Z"
+}
