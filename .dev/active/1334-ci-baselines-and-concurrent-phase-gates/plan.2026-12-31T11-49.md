@@ -118,7 +118,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
 
 ### Phase 4 — Final QA
 
-- [ ] [P4-T1] Run `check` and the static and contract stages, recorded in `<FEATURE>/evidence/qa-gates/` (AC-21, AC-22).
+- [x] [P4-T1] Run `check` and the static and contract stages, recorded in `<FEATURE>/evidence/qa-gates/` (AC-21, AC-22).
   - Run `check` first; a nonzero exit stops the loop. Then format, lint, and type check per language, `Invoke-HarnessGeneration.ps1 -Check`, and `generate_codex_agent_variants.py --check`. Any failure or rewrite in P4 restarts here.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-static-powershell.<timestamp>.md`, `final-static-typescript.<timestamp>.md`, and `final-static-python.<timestamp>.md` record each command, exit code, and finding count; the PowerShell file also records the `check` and generator results.
 - [ ] [P4-T2] Run the full pester suite once with coverage, recorded in `<FEATURE>/evidence/qa-gates/` (AC-22).
