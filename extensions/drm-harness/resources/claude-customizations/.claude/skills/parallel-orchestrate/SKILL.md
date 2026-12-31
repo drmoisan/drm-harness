@@ -472,6 +472,11 @@ condition 2 and step S9 of `.claude/skills/orchestrate/SKILL.md`. The child chec
 off in its own worktree, pushes the check-off commit to its pull-request branch, and re-runs S9
 before DONE. The parent never commits acceptance-criteria check-offs from the coordinator root.
 
+This procedure runs as a handler inside the coordinator event loop defined in
+`### Coordinator Event Loop (issue #1287)`, for every in-flight item on each event. Steps 2 to 5
+apply to every item whose `merge_status` is `pr_open` or `ci_green`, not only to the item whose
+child reported.
+
 Procedure, per item:
 
 1. The item's child orchestration runs unmodified, with `epic_mode` `false` or absent, and finishes
@@ -496,10 +501,12 @@ Procedure, per item:
    pending. On every child completion, read the child checkpoint
    `<worktree>/artifacts/orchestration/orchestrator-state.json`, with the worktree path located by
    `git worktree list --porcelain`. When its `step9_status` is not `passed` or its `blocked_reason`
-   is `awaiting_ci`, keep `merge_status: pr_open` and treat the item as not done: poll
-   `gh pr checks` through the parser above until the conclusion is terminal, then
-   re-delegate the child once to resume at the CI green gate, by the same re-delegation mechanism as
-   `## Per-Item Merge-Conflict Handling`; a CI-failure cycle counts toward `remediation_loop`.
+   is `awaiting_ci`, keep `merge_status: pr_open` and treat the item as not done. Its CI is checked
+   by the per-event re-read of `gh pr checks` through the parser above, not by an inline wait. At
+   the first re-read whose conclusion is `success` or `failure`,
+   re-delegate the child once to resume at the CI green gate, with `run_in_background: true`, by the
+   same re-delegation mechanism as `## Per-Item Merge-Conflict Handling`; a CI-failure cycle counts
+   toward `remediation_loop`.
    Record `ci_green` only after that resumed run reports its CI green gate `passed`.
    **Concurrent review.** When the child checkpoint records `review_mode: "concurrent"`, do not
    record `merge_status: ci_green` and do not run `gh pr merge` until its last
@@ -512,21 +519,24 @@ Procedure, per item:
 3. Execute `gh pr merge --merge <PR>` for that item's pull request, whose base is `main`.
    Do not pass `--delete-branch` or `--auto`. A zero exit status does not prove a merge: when
    `main` uses a merge queue, `gh pr merge` exits 0 after it enqueues the pull request or enables
-   auto-merge (issue #952). Confirm the merge before step 4. Every 30 seconds, for at most 90
-   minutes, read the pull-request state with
+   auto-merge (issue #952). Confirm the merge before step 4. When `gh pr merge` is issued, the
+   enqueue time is recorded in a `completed_steps` entry. The confirmation is a per-event re-read of
+   the coordinator event loop: at each event, read the pull-request state with
    `gh api graphql -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){state mergedAt isInMergeQueue mergeCommit{oid} autoMergeRequest{enabledAt}}}}' -F owner='{owner}' -F name='{repo}' -F number=<PR> --jq .data.repository.pullRequest`
    and classify it with
    `pwsh -NoProfile -File .claude/lib/ci-gate/Invoke-MergeConfirmationParser.ps1 -PrJson <snapshot-json> -AsJson`.
-   On `pending`, read again. When the 90 minutes are exhausted, report the item as
+   On `pending`, read again at the next event. The confirmation is bounded at 90 minutes, measured
+   from the recorded enqueue time and evaluated at each per-event re-read; it is not a blocking
+   wait. When the 90 minutes are exhausted, report the item as
    `awaiting_merge_queue`, leave its `merge_status` at `ci_green`, and do not record `merged`.
    On `merged`, run `git fetch origin main` and
    `git merge-base --is-ancestor <merge-commit-oid> origin/main`; the merge is confirmed only
    when that command exits 0. On `not_queued`, read `gh pr view <PR> --json mergeable`: a
    `CONFLICTING` value enters `## Per-Item Merge-Conflict Handling`, and any other value is a
-   merge-group CI failure that re-delegates the item's child to merge `origin/main` and re-run
-   S9 as one CI-failure remediation cycle, consuming a remediation attempt. On `closed`, stop
-   and report a failure for the item. Never re-issue `gh pr merge` in a loop after a
-   `not_queued` outcome.
+   merge-group CI failure that re-delegates the item's child, with `run_in_background: true`, to
+   merge `origin/main` and re-run S9 as one CI-failure remediation cycle, consuming a remediation
+   attempt. On `closed`, stop and report a failure for the item. Never re-issue `gh pr merge`
+   in a loop after a `not_queued` outcome.
 4. Record `merge_commit_sha`, `merged_at`, and `merge_status: merged` only after the merge is
    confirmed by polling and ancestry check, then regenerate
    `.dev/parallel/<slug>/parallel-status.md`.
@@ -591,7 +601,7 @@ requires branches to be up to date, an automated `gh pr update-branch` plus re-g
 inserted between same-cohort merges, which serializes those merges in practice while remaining
 unattended. When `main` uses a merge queue, the queue replaces that `gh pr update-branch` cycle:
 step 3 enqueues each green pull request, the queue validates it against the latest `main`
-together with the entries ahead of it, and step 3's confirmation polling waits for the merge.
+together with the entries ahead of it, and step 3's per-event re-read confirms the merge.
 
 **Resolution telemetry write (issue #1013).** When step 4 records `merge_status: merged` for an
 item that is the later-merging item of a tolerated pair (an entry of the checkpoint's
