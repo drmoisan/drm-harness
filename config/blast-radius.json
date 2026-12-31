@@ -55,7 +55,18 @@
       "quality-tiers.yml",
       "extensions/drm-harness/resources/**"
     ],
-    "combination_threshold_percent": 400
+    "combination_threshold_percent": 400,
+    "speed_first": {
+      "merge_pass_minutes": 15,
+      "remediation_minutes": 60,
+      "regenerated_paths": [
+        "poetry.lock",
+        "package-lock.json",
+        "**/package-lock.json",
+        ".claude/rules/**",
+        ".github/instructions/**"
+      ]
+    }
   },
   "write_intent_extraction": true,
   "path_roots": [
