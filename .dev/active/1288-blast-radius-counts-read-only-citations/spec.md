@@ -222,7 +222,7 @@ Documentation surfaces:
 - [x] `scripts/harness-generation/sources/rules/parallel-orchestration.md` (`**Soft-overlap handling.**`) describes write-set derivation of `read_paths`, keeps the token `never removes it from blast_radius.paths`, and `.claude/rules/parallel-orchestration.md` and its bundle copy are produced by `scripts/harness-generation/Invoke-HarnessGeneration.ps1`, not by hand edits.
 - [x] `.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, `extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md`, and `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md` each define the optional `## Write Set` section under `## Canonical Plan Format`, including the entry format, the well-formedness rule, and the fallback behavior.
 - [x] `.dev/templates/feature/plan.yyyy-MM-ddTHH-mm.md`, `.dev/templates/bug/plan.yyyy-MM-ddTHH-mm.md`, `.dev/templates/refactor/plan.yyyy-MM-ddTHH-mm.md`, and their copies under `extensions/drm-harness/resources/feature-templates/` each carry a `## Write Set` section placeholder.
-- [ ] Residuals R1, R2, and R3 are recorded as follow-up candidates (non-goals) in the feature's review or PR description.
+- [x] Residuals R1, R2, and R3 are recorded as follow-up candidates (non-goals) in the feature's review or PR description.
 
 Mirror parity and regression:
 
