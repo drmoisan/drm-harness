@@ -235,7 +235,7 @@ Duration estimates
 Running runs, admission, and drift
 
 - [x] AC-14: A `/parallel-add` admission over a checkpoint recorded `speed_first` returns a tolerated overlap for a new item that shares a shared surface which the existing item only reads, and the same admission over a checkpoint with no `scheduling_mode` returns an edge for that pair; `test-precedence -Mode speed_first` rejects a `kind: "cost"` entry for that tolerated pair with `precedence_not_justified` and reports the speed-first gain (Pester).
-- [ ] AC-15: Drift detection in Python and PowerShell does not report a pair as newly conflicting when the checkpoint is `speed_first` and the observed overlap of a tolerated pair is a write-write shared surface whose remediation cost does not exceed the recorded estimates' benefit, and reports the same pair as newly conflicting when the checkpoint has no `scheduling_mode` (pytest and Pester parity).
+- [x] AC-15: Drift detection in Python and PowerShell does not report a pair as newly conflicting when the checkpoint is `speed_first` and the observed overlap of a tolerated pair is a write-write shared surface whose remediation cost does not exceed the recorded estimates' benefit, and reports the same pair as newly conflicting when the checkpoint has no `scheduling_mode` (pytest and Pester parity).
 - [x] AC-16: `reuse-edges -Mode speed_first` returns `recompute` with reason `scheduling_mode_changed` for a record whose `scheduling_mode` is `safety_first` or absent, and returns the recorded edges for a record whose `scheduling_mode` is `speed_first` and whose `plan_hash` matches (Pester).
 
 Records and validators
