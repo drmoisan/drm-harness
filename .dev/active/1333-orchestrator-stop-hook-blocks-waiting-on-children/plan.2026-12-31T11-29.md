@@ -110,11 +110,11 @@ New sibling `.claude/hooks/subagentstop-running-child.ps1` (functions only, no s
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture the static PowerShell baseline over the repository: format check, PSScriptAnalyzer with the repository settings, `Invoke-PoshQCLeakScan`, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check`.
+- [x] [P0-T1] Capture the static PowerShell baseline over the repository: format check, PSScriptAnalyzer with the repository settings, `Invoke-PoshQCLeakScan`, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check`.
   - Acceptance: `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md` records each command, exit code, and finding count.
-- [ ] [P0-T2] Run the `Phase 0 baseline` of the full Pester suite over the scan folders of `config/poshqc-scan.json` once, in parallel with coverage.
+- [x] [P0-T2] Run the `Phase 0 baseline` of the full Pester suite over the scan folders of `config/poshqc-scan.json` once, in parallel with coverage.
   - Acceptance: `<FEATURE>/evidence/baseline/pester-full.<timestamp>.md` records pass and fail counts, repository line coverage, and the line coverage of `validate-orchestrator-output.ps1` and `validate-orchestrator-output-routing.ps1`.
-- [ ] [P0-T3] Run the pytest contract selection (`tests/scripts/dev_tools/` files listed in `## Test Selections`) and the Jest contract selection (`extensions/drm-harness/test/` files listed there) once each before any change. When `extensions/drm-harness/node_modules` is absent, first install it from the committed lock file with `npm ci`, which changes no tracked file.
+- [x] [P0-T3] Run the pytest contract selection (`tests/scripts/dev_tools/` files listed in `## Test Selections`) and the Jest contract selection (`extensions/drm-harness/test/` files listed there) once each before any change. When `extensions/drm-harness/node_modules` is absent, first install it from the committed lock file with `npm ci`, which changes no tracked file.
   - Acceptance: `<FEATURE>/evidence/baseline/pytest-contracts.<timestamp>.md` and `<FEATURE>/evidence/baseline/jest-contracts.<timestamp>.md` each record `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:` with the selection and the pass and fail counts. The first states that no Python file is in scope; the second states that no TypeScript file changes, so no TypeScript static or coverage baseline applies.
 
 ### Phase 1 — Failing Tests
