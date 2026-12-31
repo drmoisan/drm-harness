@@ -6,8 +6,9 @@ Set-StrictMode -Version Latest
     Contract test for the CI-baseline and concurrent-gate wording of issue #1334.
 .DESCRIPTION
     Each row names one behavior of the spec (A1 to A7, B1 to B8, or C), one surface, the heading that scopes
-    it, and phrases that section must hold. Text is compared after whitespace is folded. Bundle copies are
-    not read here, because the parity tests hold them equal to these files. The suite writes nothing.
+    it, and phrases that section must hold. SCRIPT rows cover the text on the gate script itself. Text is
+    compared after whitespace is folded. Bundle copies are not read here, because the parity tests hold them
+    equal to these files. The suite writes nothing.
 #>
 
 BeforeDiscovery {
@@ -17,6 +18,7 @@ BeforeDiscovery {
     $review = @('.claude/skills/feature-review-workflow/SKILL.md', '.agents/skills/feature-review-workflow/SKILL.md')
     $evidence = @('.agents/skills/evidence-and-timestamp-conventions/SKILL.md', '.claude/skills/evidence-and-timestamp-conventions/SKILL.md')
     $brief = @('.agents/skills/execution-environment/SKILL.md', '.claude/skills/execution-environment/SKILL.md')
+    $policy = @('.agents/skills/test-execution-policy/SKILL.md', '.claude/skills/test-execution-policy/SKILL.md')
     $phase0 = '## Phase 0 Requirements'
     $s9 = 'Runtime-tier coverage gate (issue #1244):'
     $script:BaselineRow = @(
@@ -57,6 +59,9 @@ BeforeDiscovery {
         @{ Rule = 'B7'; File = $orchestrate; Heading = '## Pre-Feature-Review Commit'; Token = @('Run `Invoke-PhaseGate.ps1 check`', 'A nonzero exit blocks this commit, and so the review and the pull request') }
         @{ Rule = 'B8'; File = $contract; Heading = $phaseGate; Token = @('On Claude Code, a gate', 'every Codex gate') }
         @{ Rule = 'B8'; File = $executor; Heading = $executorGate; Token = @('including every Codex gate, run the gate inline') }
+        @{ Rule = 'SCRIPT'; File = $policy; Heading = '## Concurrent Phase Gate'; Token = @('Invoke-PhaseGate.ps1 run', 'Invoke-PhaseGate.ps1 check', '`phase-gate/<key>/checkout`', '`artifacts/phase-gates/phase-gate.P<N>.<stamp>.json`', '3 the checkout could not be prepared', '60 minutes', 'never deleted to clear a blocker') }
+        @{ Rule = 'SCRIPT'; File = $brief; Heading = '## Test Execution Policy'; Token = @('`Invoke-PhaseGate.ps1`', 'detached shared clone', 'not a registered worktree') }
+        @{ Rule = 'SCRIPT'; File = $brief; Heading = '## Contract Tests That Pin Mirrored Files'; Token = @('`tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`') }
     ) | ForEach-Object { foreach ($path in $_.File) { @{ Rule = $_.Rule; File = $path; Heading = $_.Heading; Token = $_.Token } } }
 }
 

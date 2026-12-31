@@ -128,3 +128,19 @@ The entry script Invoke-TestCadence.ps1 in the `scripts/` folder of this skill i
 | restart-decision | Return scoped or full for a final-QA restart at the 4-minute tier. |
 
 `config/test-cadence.json` holds the boundaries, caps inputs, restart triggers, and the CI job mapping of each mapped suite. It is repository-local and is not pushed down; a repository without it resolves every suite to CURRENT with reason TIER_CONFIG_MISSING.
+
+## Concurrent Phase Gate
+
+`Invoke-PhaseGate.ps1`, beside the launcher, runs the unit stage of a phase gate on a fixed commit in a separate checkout, so that the next phase can proceed (issue #1334). `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states when a gate may use it and how the gate closes. Name the script by its absolute path in the item worktree.
+
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 run <phase> <full sha> --suite <suite> [words] [--suite <suite> [words]]` runs the suites in order, each through the launcher of the checkout. The SHA is HEAD or one of its ancestors. The words after a suite name reach the launcher unchanged. Start `Invoke-PhaseGate.ps1 run` as a background command.
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 check` judges the newest result of each phase. `Invoke-PhaseGate.ps1 check` passes only when each is `passed` for a commit in HEAD's history.
+
+| Action | Exit codes |
+|---|---|
+| `run` | 0 passed; 1 failed; 2 invalid input, nothing started; 3 the checkout could not be prepared, so the gate runs inline; 75 the time limit was reached |
+| `check` | 0 clean or no results; 1 a newest result is not clean, or a result is unreadable |
+
+- **Checkout.** One detached shared clone per repository at `phase-gate/<key>/checkout` beneath the machine lock directory above, with its own lock. It is reused and is not a registered worktree. Each run forces it to the commit, removes other files except `.venv` and `node_modules`, and reinstalls dependencies only when a lockfile changed or the last installation did not complete. A suite that needs untracked build output fails there and runs inline.
+- **Limit.** A run takes at most 60 minutes, including preparation, the checkout lock, and repeated queue timeouts. A suite still running at the limit is stopped.
+- **Result.** Each run writes `artifacts/phase-gates/phase-gate.P<N>.<stamp>.json` in the item worktree, as `running` before any checkout work and as `passed`, `failed`, or `timeout` at the end. It records run and queue seconds per suite. A killed run stays `running`. A result is never deleted to clear a blocker: a later clean run of the same phase replaces it. If the script stays unusable while an earlier result blocks `check`, report a blocker.

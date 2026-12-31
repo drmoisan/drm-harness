@@ -19,6 +19,7 @@ In the #1294 run on 2026-12-31, the Phase 0 baseline and the first phase gate us
 - Measured on one machine: a local baseline took 520 s for pester and 127 s for pytest, and the CI baseline read took 4 s and 6 s.
 - CI runs Pester on Windows. On an unchanged base, 5 of 520 files had lower local coverage than CI, so a local comparison with CI figures would report false drops. A comparison of CI with CI gave no finding for pester and pytest on six recent CI runs. A Pester coverage drop visible only on Linux is no longer compared with a baseline; the thresholds still apply to it locally.
 - The research estimates a saving of at most about 11 minutes per item from R2 and about 10.5 minutes from R1, from one sample each.
+- Measured in this item's own run, one gate: the concurrent P2 gate took 593 s (587 s of suite run time) and passed on the first run, and P3-T1 overlapped it for all 593 s. The gate itself was 6 s slower than its inline equivalent. The gate and the P3 task check held different locks in that run; under the normal single machine lock the P3 Pester check would have waited about 500 s for the gate, which leaves about 80 s of useful overlap. The benefit of R2 is therefore not established by this sample.
 
 ## Files Changed
 
@@ -28,6 +29,7 @@ Every path the item changes outside its feature folder. Each path carries one ki
 - `.agents/skills/evidence-and-timestamp-conventions/SKILL.md`, source
 - `.agents/skills/execution-environment/SKILL.md`, source
 - `.agents/skills/feature-review-workflow/SKILL.md`, source
+- `.agents/skills/test-execution-policy/SKILL.md`, source
 - `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, source (created)
 - `.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, source
 - `.claude/agents/atomic-executor.md`, generated
@@ -36,6 +38,7 @@ Every path the item changes outside its feature folder. Each path carries one ki
 - `.claude/skills/execution-environment/SKILL.md`, generated
 - `.claude/skills/feature-review-workflow/SKILL.md`, source
 - `.claude/skills/orchestrate/SKILL.md`, source
+- `.claude/skills/test-execution-policy/SKILL.md`, generated
 - `.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, generated (created)
 - `.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, generated
 - `.codex/agents/atomic-executor-c1.toml`, generated
@@ -53,6 +56,7 @@ Every path the item changes outside its feature folder. Each path carries one ki
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/feature-review-workflow/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/orchestrate/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json`, source
@@ -60,6 +64,7 @@ Every path the item changes outside its feature folder. Each path carries one ki
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/evidence-and-timestamp-conventions/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/feature-review-workflow/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c1.toml`, bundle copy
@@ -143,11 +148,13 @@ Phase 0 must also capture static baselines (format, lint, type check, and analyz
 ### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
 
 ````Current
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 
 **Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
 ````
 
 ````Prior
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 ````
 
 ### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
@@ -193,11 +200,13 @@ The Phase 0 baseline and the final gate are each one run of these gates, and the
 ### Revert Block: .claude/agents/atomic-executor.md
 
 ````Current
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 
 **Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
 ````
 
 ````Prior
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 ````
 
 ### Revert Block: .claude/agents/atomic-executor.md
@@ -243,11 +252,13 @@ The Phase 0 baseline and the final gate are each one run of these gates, and the
 ### Revert Block: .codex/agents/atomic-executor.toml
 
 ````Current
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 
 **Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
 ````
 
 ````Prior
+**Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
 ````
 
 ### Revert Block: .codex/agents/atomic-executor.toml
@@ -348,6 +359,28 @@ For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of th
 ### Revert Block: .agents/skills/execution-environment/SKILL.md
 
 ````Current
+- `tests/scripts/claude-runtime/child-worktree-resume-recovery-skill-contract.Tests.ps1`: the child resume and recovery text of issue #1274 in the child-worktree-recovery, epic-run, parallel-orchestrate, and orchestrate skills, the orchestrator-state rule, every atomic-executor copy, and this brief, in every copy.
+- `tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`: the CI-baseline and concurrent-gate wording of issue #1334 in the contract, executor, orchestrate, review, evidence, and test-execution surfaces and in this brief.
+````
+
+````Prior
+- `tests/scripts/claude-runtime/child-worktree-resume-recovery-skill-contract.Tests.ps1`: the child resume and recovery text of issue #1274 in the child-worktree-recovery, epic-run, parallel-orchestrate, and orchestrate skills, the orchestrator-state rule, every atomic-executor copy, and this brief, in every copy.
+````
+
+### Revert Block: .agents/skills/execution-environment/SKILL.md
+
+````Current
+- Run-scope record (#1228): after each suite run the launcher writes `artifacts/test-execution/run-scope.<suite>.json` with scope `selection` or `full` and the run's start and end instants; a write failure prints a line starting `TEST_EXECUTION_RUN_SCOPE_UNWRITTEN:` and leaves the exit code unchanged.
+- Phase-gate script (#1334): `Invoke-PhaseGate.ps1`, beside the launcher, runs a gate's unit stage on a fixed commit through the launcher of one detached shared clone per repository. The clone lies beneath the machine lock directory and is not a registered worktree. The call names the script by its absolute path in the item worktree, because a direct launcher call inside the clone is denied; results are under `artifacts/phase-gates/`.
+````
+
+````Prior
+- Run-scope record (#1228): after each suite run the launcher writes `artifacts/test-execution/run-scope.<suite>.json` with scope `selection` or `full` and the run's start and end instants; a write failure prints a line starting `TEST_EXECUTION_RUN_SCOPE_UNWRITTEN:` and leaves the exit code unchanged.
+````
+
+### Revert Block: .agents/skills/execution-environment/SKILL.md
+
+````Current
 - At CURRENT the `Phase 0 baseline` of `pester` and `pytest` is the CI merge-base evidence when it is usable, and S9 compares CI with CI (issue #1334); `## Phase 0 Requirements` of the `atomic-plan-contract` skill lists the runs that keep the local baseline. At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
 ````
 
@@ -358,11 +391,85 @@ For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of th
 ### Revert Block: .claude/skills/execution-environment/SKILL.md
 
 ````Current
+- `tests/scripts/claude-runtime/child-worktree-resume-recovery-skill-contract.Tests.ps1`: the child resume and recovery text of issue #1274 in the child-worktree-recovery, epic-run, parallel-orchestrate, and orchestrate skills, the orchestrator-state rule, every atomic-executor copy, and this brief, in every copy.
+- `tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`: the CI-baseline and concurrent-gate wording of issue #1334 in the contract, executor, orchestrate, review, evidence, and test-execution surfaces and in this brief.
+````
+
+````Prior
+- `tests/scripts/claude-runtime/child-worktree-resume-recovery-skill-contract.Tests.ps1`: the child resume and recovery text of issue #1274 in the child-worktree-recovery, epic-run, parallel-orchestrate, and orchestrate skills, the orchestrator-state rule, every atomic-executor copy, and this brief, in every copy.
+````
+
+### Revert Block: .claude/skills/execution-environment/SKILL.md
+
+````Current
+- Run-scope record (#1228): after each suite run the launcher writes `artifacts/test-execution/run-scope.<suite>.json` with scope `selection` or `full` and the run's start and end instants; a write failure prints a line starting `TEST_EXECUTION_RUN_SCOPE_UNWRITTEN:` and leaves the exit code unchanged.
+- Phase-gate script (#1334): `Invoke-PhaseGate.ps1`, beside the launcher, runs a gate's unit stage on a fixed commit through the launcher of one detached shared clone per repository. The clone lies beneath the machine lock directory and is not a registered worktree. The call names the script by its absolute path in the item worktree, because a direct launcher call inside the clone is denied; results are under `artifacts/phase-gates/`.
+````
+
+````Prior
+- Run-scope record (#1228): after each suite run the launcher writes `artifacts/test-execution/run-scope.<suite>.json` with scope `selection` or `full` and the run's start and end instants; a write failure prints a line starting `TEST_EXECUTION_RUN_SCOPE_UNWRITTEN:` and leaves the exit code unchanged.
+````
+
+### Revert Block: .claude/skills/execution-environment/SKILL.md
+
+````Current
 - At CURRENT the `Phase 0 baseline` of `pester` and `pytest` is the CI merge-base evidence when it is usable, and S9 compares CI with CI (issue #1334); `## Phase 0 Requirements` of the `atomic-plan-contract` skill lists the runs that keep the local baseline. At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
 ````
 
 ````Prior
 - At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
+````
+
+### Revert Block: .agents/skills/test-execution-policy/SKILL.md
+
+````Current
+
+## Concurrent Phase Gate
+
+`Invoke-PhaseGate.ps1`, beside the launcher, runs the unit stage of a phase gate on a fixed commit in a separate checkout, so that the next phase can proceed (issue #1334). `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states when a gate may use it and how the gate closes. Name the script by its absolute path in the item worktree.
+
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 run <phase> <full sha> --suite <suite> [words] [--suite <suite> [words]]` runs the suites in order, each through the launcher of the checkout. The SHA is HEAD or one of its ancestors. The words after a suite name reach the launcher unchanged. Start `Invoke-PhaseGate.ps1 run` as a background command.
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 check` judges the newest result of each phase. `Invoke-PhaseGate.ps1 check` passes only when each is `passed` for a commit in HEAD's history.
+
+| Action | Exit codes |
+|---|---|
+| `run` | 0 passed; 1 failed; 2 invalid input, nothing started; 3 the checkout could not be prepared, so the gate runs inline; 75 the time limit was reached |
+| `check` | 0 clean or no results; 1 a newest result is not clean, or a result is unreadable |
+
+- **Checkout.** One detached shared clone per repository at `phase-gate/<key>/checkout` beneath the machine lock directory above, with its own lock. It is reused and is not a registered worktree. Each run forces it to the commit, removes other files except `.venv` and `node_modules`, and reinstalls dependencies only when a lockfile changed or the last installation did not complete. A suite that needs untracked build output fails there and runs inline.
+- **Limit.** A run takes at most 60 minutes, including preparation, the checkout lock, and repeated queue timeouts. A suite still running at the limit is stopped.
+- **Result.** Each run writes `artifacts/phase-gates/phase-gate.P<N>.<stamp>.json` in the item worktree, as `running` before any checkout work and as `passed`, `failed`, or `timeout` at the end. It records run and queue seconds per suite. A killed run stays `running`. A result is never deleted to clear a blocker: a later clean run of the same phase replaces it. If the script stays unusable while an earlier result blocks `check`, report a blocker.
+
+````
+
+````Prior
+
+````
+
+### Revert Block: .claude/skills/test-execution-policy/SKILL.md
+
+````Current
+
+## Concurrent Phase Gate
+
+`Invoke-PhaseGate.ps1`, beside the launcher, runs the unit stage of a phase gate on a fixed commit in a separate checkout, so that the next phase can proceed (issue #1334). `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states when a gate may use it and how the gate closes. Name the script by its absolute path in the item worktree.
+
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 run <phase> <full sha> --suite <suite> [words] [--suite <suite> [words]]` runs the suites in order, each through the launcher of the checkout. The SHA is HEAD or one of its ancestors. The words after a suite name reach the launcher unchanged. Start `Invoke-PhaseGate.ps1 run` as a background command.
+- `pwsh -NoProfile -File <item worktree>/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1 check` judges the newest result of each phase. `Invoke-PhaseGate.ps1 check` passes only when each is `passed` for a commit in HEAD's history.
+
+| Action | Exit codes |
+|---|---|
+| `run` | 0 passed; 1 failed; 2 invalid input, nothing started; 3 the checkout could not be prepared, so the gate runs inline; 75 the time limit was reached |
+| `check` | 0 clean or no results; 1 a newest result is not clean, or a result is unreadable |
+
+- **Checkout.** One detached shared clone per repository at `phase-gate/<key>/checkout` beneath the machine lock directory above, with its own lock. It is reused and is not a registered worktree. Each run forces it to the commit, removes other files except `.venv` and `node_modules`, and reinstalls dependencies only when a lockfile changed or the last installation did not complete. A suite that needs untracked build output fails there and runs inline.
+- **Limit.** A run takes at most 60 minutes, including preparation, the checkout lock, and repeated queue timeouts. A suite still running at the limit is stopped.
+- **Result.** Each run writes `artifacts/phase-gates/phase-gate.P<N>.<stamp>.json` in the item worktree, as `running` before any checkout work and as `passed`, `failed`, or `timeout` at the end. It records run and queue seconds per suite. A killed run stays `running`. A result is never deleted to clear a blocker: a later clean run of the same phase replaces it. If the script stays unusable while an earlier result blocks `check`, report a blocker.
+
+````
+
+````Prior
+
 ````
 
 ### Revert Block: .agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1
@@ -378,24 +485,29 @@ For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of th
 ### Revert Block: extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json
 
 ````Current
+    ".claude/skills/test-execution-policy/scripts/run-test-suite.sh",
     ".claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
 ````
 
 ````Prior
+    ".claude/skills/test-execution-policy/scripts/run-test-suite.sh",
 ````
 
 ### Revert Block: extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json
 
 ````Current
+    ".agents/skills/test-execution-policy/scripts/run-test-suite.sh",
     ".agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
 ````
 
 ````Prior
+    ".agents/skills/test-execution-policy/scripts/run-test-suite.sh",
 ````
 
 ### Revert Block: extensions/drm-harness/src/lib/push-down/push-down-shared-layer.ts
 
 ````Current
+  Object.freeze([
     Object.freeze({
       path: ".agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
       layer: "codex",
@@ -405,6 +517,7 @@ For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of th
 ````
 
 ````Prior
+  Object.freeze([
 ````
 
 ### Revert Block: extensions/drm-harness/test/lib/push-down/push-down-shared-layer.test.ts

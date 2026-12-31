@@ -143,7 +143,7 @@ Test names are the identifiers the implementation must use. `IPG` tests are in `
 
 - [ ] AC-18: The diff removes no test, threshold, review step, or CI check, and changes no file under `.github/workflows/`. Proof: observation of the branch diff, recorded in the feature audit.
 - [ ] AC-19: The contract skill stays within the line budget and its preflight section is unchanged. Proof: diff figures recorded in evidence.
-- [ ] AC-20: Ledger entry 0018 exists with its README row and reverts cleanly, and `RTL-BLOCK-ORDER` still fails for an unrecorded change to a 0016 block. Proof: `ProcessReductionChain.Ledger` and `runtime-tier-ledger` tests.
+- [x] AC-20: Ledger entry 0018 exists with its README row and reverts cleanly, and `RTL-BLOCK-ORDER` still fails for an unrecorded change to a 0016 block. Proof: `ProcessReductionChain.Ledger` and `runtime-tier-ledger` tests.
 - [ ] AC-21: Generated files, bundle copies, and pack manifests match their sources, including the new script. Proof: generator `-Check`, the bundle parity tests, and `push-down-harness.real-bundle.test.ts`.
 - [ ] AC-22: The final QA loop passes locally with thresholds met, and the new script's line coverage meets the repository threshold. Proof: final-QA evidence.
 - [ ] AC-23 (CI-dependent): CI is green on the PR head. Proof: `ci_gate` with conclusion `success` at the final head.

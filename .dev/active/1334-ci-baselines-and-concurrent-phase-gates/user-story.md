@@ -26,8 +26,8 @@ In the #1294 run on 2026-12-31, the Phase 0 baseline and the first phase gate us
 These are outcomes for the owner. `spec.md` holds the detailed criteria and their proofs.
 
 - [ ] US-1: From this feature's evidence alone, the owner can tell where each suite's baseline came from, why any local run was needed, and how long each baseline and gate took.
-- [ ] US-2: The owner can compare the recorded gate time and overlap with an inline gate and decide whether to keep the concurrent gate.
-- [ ] US-3: The owner can revert both changes by following ledger entry 0018, which states the reason, the evidence, and the signals that would justify a revert.
+- [x] US-2: The owner can compare the recorded gate time and overlap with an inline gate and decide whether to keep the concurrent gate.
+- [x] US-3: The owner can revert both changes by following ledger entry 0018, which states the reason, the evidence, and the signals that would justify a revert.
 
 ## Non-Goals
 
