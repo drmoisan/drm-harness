@@ -65,7 +65,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
   - Behavior: the remaining `run` rules, the checkout lock, the time limit, and `## Data & State` "Result file".
   - Tests: `IPG-RUN-PROCESS-ALLOWLIST`, `IPG-RUN-ARGUMENTS`, `IPG-RUN-CHECKOUT-ISOLATION`, `IPG-CHECKOUT-LOCK`, `IPG-RUN-RETRY`, `IPG-RUN-TIMEOUT`, `IPG-RESULT-STATES`, `IPG-RESULT-FIELDS`, `IPG-RESULT-INTERRUPTED`, with the cases of the rule table.
   - Acceptance: every `IPG` test passes, the copies match, generator `-Check` reports no drift, and the script and its test file are each at most 800 lines, with a split as stated above if the script passes 500.
-- [ ] [P1-T5] [phase-gate] Run the Phase 1 gate inline and record it in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P1-T5] [phase-gate] Run the Phase 1 gate inline and record it in `<FEATURE>/evidence/qa-gates/`.
   - Stages 1 to 6, with the unit stage over the union of the P1 test selections: Pester, pytest (bundle and manifest parity), and Jest (push-down).
   - Acceptance: one clean pass, recorded in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` with the union, its rule, the reason the gate is inline, and the seconds of each suite.
 

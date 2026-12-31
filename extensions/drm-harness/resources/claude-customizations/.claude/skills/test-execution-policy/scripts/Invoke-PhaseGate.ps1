@@ -21,7 +21,8 @@
 #>
 
 $script:PhaseGateItemRoot = Split-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent) -Parent
-. (Join-Path $PSScriptRoot 'Invoke-TestSuite.ps1')
+$script:PhaseGateLauncherPath = Join-Path $PSScriptRoot 'Invoke-TestSuite.ps1'
+. $script:PhaseGateLauncherPath
 foreach ($phaseGateHelperFolder in @('.claude/hooks', '.codex/hooks')) {
     if (Test-Path -LiteralPath (Join-Path $script:PhaseGateItemRoot "$phaseGateHelperFolder/test-execution-policy.ps1") -PathType Leaf) {
         . (Join-Path $script:PhaseGateItemRoot "$phaseGateHelperFolder/test-execution-policy.ps1")
@@ -307,9 +308,8 @@ function Get-PhaseGateEnvironment {
 function Get-PhaseGateRunSecond {
     <#
     .SYNOPSIS
-        Return the seconds the suite itself ran, from the launcher's run-scope record of the last attempt.
-    .DESCRIPTION
-        Without a record that is as new as the attempt, returns the attempt's duration, or 0 after a queue timeout.
+        Return the seconds the suite itself ran, from the launcher's run-scope record of the last attempt; without
+        a record as new as the attempt, return the attempt's duration, or 0 after a queue timeout.
     #>
     [CmdletBinding()]
     [OutputType([double])]
@@ -335,7 +335,7 @@ function Invoke-PhaseGateSuite {
     [OutputType([bool])]
     param([Parameter(Mandatory)][hashtable] $Context, [Parameter(Mandatory)][System.Collections.IDictionary] $Entry)
 
-    $words = @('-NoProfile', '-File', [System.IO.Path]::Join($Context.Checkout, $Context.LauncherFolder, 'Invoke-TestSuite.ps1'), $Entry['suite']) + $Entry['arguments']
+    $words = @('-NoProfile', '-File', [System.IO.Path]::Join($Context.Checkout, $Context.LauncherPath), $Entry['suite']) + $Entry['arguments']
     $begin = [datetime] (& $Context.Clock)
     $timedOut = $false
     while ($true) {
@@ -484,7 +484,7 @@ function Invoke-PhaseGate {
         ResultDirectory = [System.IO.Path]::Join($ItemRoot, 'artifacts', 'phase-gates')
         StartProcess    = $StartProcess; ReadText = $ReadText; ListResult = $ListResult
         WriteLine       = $WriteLine; WriteError = $WriteStandardError
-        LauncherFolder  = [System.IO.Path]::GetRelativePath($script:PhaseGateItemRoot, $PSScriptRoot)
+        LauncherPath    = [System.IO.Path]::GetRelativePath($script:PhaseGateItemRoot, $script:PhaseGateLauncherPath)
         WriteText       = $WriteText; RemovePath = $RemovePath; GetLockDirectory = $GetLockDirectory; OpenLockStream = $OpenLockStream
         Clock           = $Clock; Sleep = $Sleep; PollMilliseconds = 2000
         SearchPath      = $SearchPath; IsWindowsPlatform = $IsWindowsPlatform
