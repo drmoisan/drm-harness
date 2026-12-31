@@ -299,7 +299,7 @@ function Invoke-OrchestratorOutputValidation {
     if (-not $decision.Repairable) {
         if ($envelope.StopHookActive) {
             $released = @{ Ok = $true; Message = $null }
-            if ($decision.ContainsKey('Halted') -and $decision['Halted']) { $released['Note'] = 'ORCHESTRATOR_STOP_HALTED: the checkpoint records a halt that an earlier stop was blocked for; the run is halted, not complete.' }
+            if ($decision.ContainsKey('Halted') -and $decision['Halted']) { $released['Note'] = 'ORCHESTRATOR_STOP_HALTED: the checkpoint records a halt and an earlier stop was blocked; the run is halted, not complete.' }
             return $released
         }
         if (-not $decision.Message.Contains('to the operator and halt.')) { $decision.Message = $decision.Message + "`n" + $script:SubagentStopReportAndHaltLine }
