@@ -101,6 +101,91 @@ BeforeDiscovery {
         @{ Id = 'ARCHITECTURE-DOC'; Path = '.dev/engineering/claude-code-architecture.md'; Forbidden = $surfaceForbidden + @('Phase 0 policy reads') }
         @{ Id = 'REVIEW-PROMPT'; Path = '.github/prompts/review-feature.prompt.md'; Forbidden = $surfaceForbidden }
     )
+
+    # The requirement test inventory of issue #1332: each contract sentence is read from its own section.
+    $inventoryPreflight = [ordered]@{
+        'LIST-FIRST'        = 'Before reading the plan''s inventory, the preflight executor lists every testable requirement of the feature''s spec.md'
+        'LIST-FALLBACK'     = 'or the Acceptance Criteria of issue.md when the folder has no spec.md'
+        'LIST-KINDS'        = 'section by section: each rule, parameter, field, boundary, and error code'
+        'COMPARE'           = 'compares that list with the inventory and the task text'
+        'ROUND-ONE'         = 'settles every difference in round one, either in place or as a `PREFLIGHT-DEFECT:` line'
+        'OWN-IMPLEMENTS'    = 'An existing task can own a test when the task implements the requirement and the test verifies behavior that the task delivers'
+        'OWN-PREREQUISITES' = 'everything the test needs is delivered by that task or by an earlier one'
+        'OWN-NO-RESHAPE'    = 'adding the test requires no added, removed, split, or reordered task and no change to the design or scope'
+        'OWN-NEW-FILE'      = 'Naming a new test file in the task text is not, by itself, a scope change'
+        'ADD-ROW'           = 'add a `PF-` row to `## Requirement Test Inventory` and report `PREFLIGHT-FIX:`'
+        'ADD-TASK-PATH'     = 'add the test file path to that task''s text when the plan does not name it'
+        'ADD-WRITE-SET'     = 'and to `## Write Set` when the plan has that section'
+        'CREATE-SECTION'    = 'When the plan has no inventory section, create it only if a test is missing, with only the missing rows'
+        'ABSENCE-VALID'     = 'The absence of the section is not a defect'
+        'TASK-TEXT-ONLY'    = 'When a test is named only in task text and the section exists, add the row in place'
+        'CORRECT-ROW'       = 'Correct in place a row that names the wrong existing task or test, or that uses `NO-TEST:` although a test is possible, when an existing task can own the test'
+        'NO-TASK'           = 'A requirement with no implementing task, or whose test no existing task can own, is a substantive defect'
+        'OTHER-SUBSTANTIVE' = 'Every design, scope, ordering, or unsatisfiable-condition defect remains substantive'
+        'SIZE-LINE'         = 'When added rows take the plan over the size guideline, add a one-line `## Size Justification` if the plan has none'
+        'RUN-VALIDATOR'     = 'Run the validator of `## Validator Gate` on the edited plan before returning'
+        'FIX-SCOPE'         = 'in task text and the test inventory only'
+        'FIX-REGIONS'       = 'edits task text, plan preamble, and test-inventory rows'
+        'CLEAR-AFTER-FIX'   = '`PREFLIGHT: ALL CLEAR` may follow in-place fixes'
+        'FIX-RECORD'        = '`<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`'
+        'ONE-RETURN'        = 'At most one return.'
+    }
+    $inventoryGate = [ordered]@{
+        'GATE-CLAUSE' = @('G14 reports a `## Requirement Test Inventory` section with no row or with an invalid row', 'The installed MCP validator applies G14 only after the extension release that carries it is installed')
+    }
+    $inventoryDesign = [ordered]@{
+        'SECTION-PLACE' = 'A new plan carries `## Requirement Test Inventory` after its last phase'
+        'ONE-ROW'       = 'with one row per testable requirement of the spec'
+        'ONE-LINE'      = 'Each row is one physical line'
+        'ROW-FORMS'     = @('`- R-001 | <requirement> | <task IDs> | TEST: <named test>`', '`NO-TEST: <reason and evidence>`')
+        'ID-PREFIX'     = '`R-` marks a planner row and `PF-` marks a preflight row'
+        'EXISTING-TEST' = '`TEST:` may name an existing test that the plan does not edit'
+        'NO-TEST-LIMIT' = '`NO-TEST:` is used only when no unit test can observe the requirement'
+        'GOVERNS'       = 'The inventory governs where task text is shorter: the named task adds the test'
+        'G14-LIMIT'     = 'Rule G14 checks the rows; it cannot detect an omitted requirement'
+        'OLD-PLANS'     = 'A plan without the section stays valid'
+    }
+    $inventorySection = @(
+        @{ Heading = 'Single-Pass Preflight'; Level = 3; Checks = $inventoryPreflight }
+        @{ Heading = 'Validator Gate (Mandatory)'; Level = 2; Checks = $inventoryGate }
+        @{ Heading = 'Design-Level Plan Contract (Mandatory)'; Level = 2; Checks = $inventoryDesign }
+    )
+    $script:InventoryContractRow = @(foreach ($section in $inventorySection) {
+            foreach ($check in $section.Checks.GetEnumerator()) {
+                foreach ($copy in $script:ContractCopy) {
+                    @{ Check = $check.Key; Required = @($check.Value); Heading = $section.Heading; Level = $section.Level; Copy = $copy.Copy; Path = $copy.Path }
+                }
+            }
+        })
+
+    # The execution duties on the eight executor surfaces, and on the Codex executor skill and its bundle.
+    $completionDuty = 'Before completion, confirm that the test of every `TEST:` row in `## Requirement Test Inventory` exists and passes'
+    $addMissingDuty = "add a missing one under the row's task."
+    $executorCheck = [ordered]@{
+        'LIST'        = @("list every spec requirement before reading the plan's inventory", 'a gap with no task to own it is a substantive defect, and any other missing test is fixed in place as an inventory row')
+        'FIX-SCOPE'   = @('in task text and the test inventory only')
+        'COMPLETION'  = @($completionDuty)
+        'ADD-MISSING' = @($addMissingDuty)
+    }
+    $script:InventoryExecutorRow = @(foreach ($check in $executorCheck.GetEnumerator()) {
+            foreach ($row in $script:DesignExecutorRow) {
+                @{ Check = $check.Key; Required = $check.Value; Id = $row.Id; Path = $row.Path }
+            }
+        })
+    $executorSkill = '.agents/skills/atomic-executor/SKILL.md'
+    $script:InventorySkillRow = @(foreach ($copy in @(@{ Id = 'CODEX'; Path = $executorSkill }, @{ Id = 'CODEX-BUNDLE'; Path = "$resources/codex-and-agents-customizations/$executorSkill" })) {
+            @{ Check = 'FIX-SCOPE'; Required = @('in task text and the test inventory only'); Id = $copy.Id; Path = $copy.Path }
+            @{ Check = 'COMPLETION'; Required = @($completionDuty, $addMissingDuty); Id = $copy.Id; Path = $copy.Path }
+        })
+    $script:InventoryReviewRow = @(foreach ($review in @(
+                @{ Id = 'CLAUDE'; Path = '.claude/agents/feature-review.md'; Bundle = 'claude-customizations' }
+                @{ Id = 'CODEX'; Path = '.codex/agents/feature-review.toml'; Bundle = 'codex-and-agents-customizations' }
+                @{ Id = 'CODEX-REVIEWER'; Path = '.codex/agents/feature-reviewer.toml'; Bundle = 'codex-and-agents-customizations' }
+                @{ Id = 'COPILOT'; Path = '.github/agents/feature-review.agent.md'; Bundle = 'customizations' }
+            )) {
+            @{ Id = $review.Id; Path = $review.Path }
+            @{ Id = "$($review.Id)-BUNDLE"; Path = "$resources/$($review.Bundle)/$($review.Path)" }
+        })
 }
 
 Describe 'Planning contract wording' {
@@ -320,5 +405,80 @@ Describe 'Planning contract wording' {
         # Assert
         $entries | Should -Not -BeNullOrEmpty -Because "$Path must declare a tools list before skills"
         $delegating | Should -BeNullOrEmpty -Because "$Path must not gain a delegation tool"
+    }
+
+    It 'PCW-INV-<Check>-<Copy> states the inventory sentence in its contract section' -ForEach $script:InventoryContractRow {
+        # Arrange / Act
+        $sectionText = Get-PcwSectionText -RelativePath $Path -Heading $Heading -Level $Level
+        $missing = @($Required | Where-Object { -not $sectionText.Contains($_) })
+
+        # Assert
+        $sectionText | Should -Not -BeNullOrEmpty -Because "$Path must keep the section '$Heading'"
+        $missing | Should -BeNullOrEmpty -Because "$Path must state the sentence in '$Heading'"
+    }
+
+    It 'PCW-INV-PHASE0-ONCE-<Copy> states the short-path Phase 0 paragraphs once, in Phase 0 Requirements' -ForEach $script:ContractCopy {
+        # Arrange
+        $paragraphs = @(
+            'For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:',
+            '`Output Summary:` is mandatory for each command-step artifact'
+        )
+
+        # Act
+        $text = Get-PcwSurfaceText -RelativePath $Path
+        $sectionText = Get-PcwSectionText -RelativePath $Path -Heading 'Phase 0 Requirements'
+
+        # Assert
+        foreach ($paragraph in $paragraphs) {
+            [regex]::Matches($text, [regex]::Escape($paragraph)).Count | Should -Be 1 -Because "$Path must state '$paragraph' once"
+            $sectionText.Contains($paragraph) | Should -BeTrue -Because "$Path must keep '$paragraph' in Phase 0 Requirements"
+        }
+    }
+
+    It 'PCW-INV-EXEC-<Check>-<Id> states the inventory duty on the executor surface' -ForEach $script:InventoryExecutorRow {
+        # Arrange / Act
+        $text = Get-PcwSurfaceText -RelativePath $Path
+        $missing = @($Required | Where-Object { -not $text.Contains($_) })
+
+        # Assert
+        $missing | Should -BeNullOrEmpty -Because "$Path must state the inventory duty"
+    }
+
+    It 'PCW-INV-SKILL-<Check>-<Id> states the inventory duty in the Codex executor skill' -ForEach $script:InventorySkillRow {
+        # Arrange / Act
+        $text = Get-PcwSurfaceText -RelativePath $Path
+        $missing = @($Required | Where-Object { -not $text.Contains($_) })
+
+        # Assert
+        $missing | Should -BeNullOrEmpty -Because "$Path must state the inventory duty"
+    }
+
+    It 'PCW-INV-REVIEW-<Id> states the row check, the reason check, and the Blocking severity' -ForEach $script:InventoryReviewRow {
+        # Arrange
+        $required = @(
+            'verify each row: the named test exists and asserts the requirement',
+            'or the `NO-TEST:` reason holds.',
+            'A failing row is a Blocking finding.'
+        )
+
+        # Act
+        $text = Get-PcwSurfaceText -RelativePath $Path
+        $missing = @($required | Where-Object { -not $text.Contains($_) })
+
+        # Assert
+        $missing | Should -BeNullOrEmpty -Because "$Path must state the review duty"
+    }
+
+    It 'PCW-INV-REVIEW-PARITY-COPILOT keeps the Copilot feature-review agent byte-identical to its bundle' {
+        # Arrange
+        $agent = '.github/agents/feature-review.agent.md'
+        $source = [System.IO.File]::ReadAllBytes((Join-Path -Path $script:RepoRoot -ChildPath $agent))
+        $bundle = [System.IO.File]::ReadAllBytes((Join-Path -Path $script:RepoRoot -ChildPath "extensions/drm-harness/resources/customizations/$agent"))
+
+        # Act
+        $identical = [System.Linq.Enumerable]::SequenceEqual($source, $bundle)
+
+        # Assert
+        $identical | Should -BeTrue -Because "the bundle copy of $agent must match its source"
     }
 }

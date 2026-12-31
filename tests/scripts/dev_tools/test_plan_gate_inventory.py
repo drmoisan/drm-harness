@@ -7,12 +7,20 @@ plan-gate-inventory.test.ts` holds the same case names and input texts.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts.dev_tools.plan_gate_discrimination import PlanGateReport
+import scripts.dev_tools.validate_orchestration_artifacts as validator
+from scripts.dev_tools.plan_gate_discrimination import (
+    PlanGateReport,
+    evaluate_plan_gates,
+)
 from scripts.dev_tools.plan_gate_inventory import evaluate_inventory_gates
+from tests.scripts.dev_tools.validate_orchestration_artifacts_test_support import (
+    build_read_text_stub,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -520,3 +528,55 @@ def test_g14_adds_no_warning() -> None:
 
     assert report.blocking == [_malformed(8), _duplicate(10)]
     assert report.warnings == []
+
+
+def test_evaluate_plan_gates_reports_g14_without_context() -> None:
+    """The plan evaluation reports G14 when no repository context is given."""
+
+    assert evaluate_plan_gates(_plan(_BAD_ROW)).blocking == [_malformed(8)]
+
+
+def test_evaluate_plan_gates_reports_g14_with_context() -> None:
+    """The plan evaluation reports G14 when a repository context is given."""
+
+    # The plan states no command, so no rule queries the repository.
+    context = validator.build_plan_gate_context(Path("/workspace"))
+
+    report = evaluate_plan_gates(_plan(_BAD_ROW), context=context)
+
+    assert report.blocking == [_malformed(8)]
+
+
+def test_g14_findings_follow_document_gates() -> None:
+    """G14 findings follow those of G11, G12, and G13."""
+
+    filler = "\n" * 250
+    text = _plan(_BAD_ROW) + f"## Notes\nSee line 26 and a1b2c3d4.\n{filler}"
+
+    blocking = evaluate_plan_gates(text).blocking
+
+    assert [finding.split("`")[0] for finding in blocking[:3]] == [
+        "Line 10: line-number citation ",
+        "Line 10: commit-SHA citation ",
+        "Line 1: plan size ",
+    ]
+    assert blocking[3:] == [_malformed(8)]
+
+
+def test_cli_rejects_plan_with_g14_finding(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The CLI exits 1 and prints a G14 finding on standard error."""
+
+    monkeypatch.setattr(validator, "_read_text", build_read_text_stub(_plan(_BAD_ROW)))
+
+    assert validator.main(["plan", "ignored.md"]) == 1
+    assert capsys.readouterr().err == f"{_malformed(8)}\n"
+
+
+def test_cli_accepts_plan_without_inventory(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The CLI accepts a plan that carries no inventory section."""
+
+    monkeypatch.setattr(validator, "_read_text", build_read_text_stub(_PREFIX))
+
+    assert validator.main(["plan", "ignored.md"]) == 0

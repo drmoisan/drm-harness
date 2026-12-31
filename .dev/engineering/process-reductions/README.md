@@ -23,6 +23,7 @@ This ledger records every reduction of evidence, plan tasks, gates, or review pr
 | [0015](0015-epic-child-ci-opt-out.md) | Epic child CI opt-out | 2026-11-24 | #1233 | Active |
 | [0016](0016-runtime-tiered-test-cadence.md) | Runtime-tiered test cadence | 2026-11-28 | #1244 | Active |
 | [0017](0017-epic-fast-mode.md) | Epic fast mode | 2026-11-28 | #1246 | Active |
+| [0018](0018-preflight-test-inventory.md) | Preflight test inventory | 2026-12-31 | #1332 | Active |
 
 A data row's ID cell is a link such as `[0001](0001-short-name.md)`, and its label equals the number of the linked file. Every entry file has one row, and every row has one entry file.
 

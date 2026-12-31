@@ -82,6 +82,7 @@ Read the work mode marker from `issue.md`:
 
 - Do not modify policy documents or source code.
 - Prefer check-only, no-mutation commands for review.
+- When the plan carries `## Requirement Test Inventory`, verify each row: the named test exists and asserts the requirement, or the `NO-TEST:` reason holds. A failing row is a Blocking finding.
 - Do not ask user questions. Proceed with best-effort assumptions and document them.
 - Continue until all required review artifacts exist, marking sections UNVERIFIED with a concrete reason when evidence is unavailable.
 

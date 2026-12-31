@@ -77,8 +77,8 @@ A run is a preflight run when its delegation prompt carries the directive `DIREC
 
 - **Review the entire plan in one pass.** Check every phase, task, and prose region; do not stop at the first defect.
 - **Classify every defect.** Trivial defects (stale or misspelled anchors, citation corrections including G11 and G12 findings, typos, literal formatting that does not change what is asserted, evidence filename spelling) are fixed in place. Substantive defects (missing or extra tasks, wrong file set or design, an acceptance criterion without a task, an assertion change, ordering, scope) are returned.
-- Run the design check: within this same pass, with no new delegation and no new artifact, name for each spec rule, parameter, and boundary the task that implements it and the test that would fail if the rule were broken; a gap is a substantive defect.
-- **Fix in task text only.** Edit task text and plan preamble in the same plan file. Never add, remove, or reorder tasks. Record every fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`.
+- Run the design check: within this same pass, with no new delegation and no new artifact, list every spec requirement before reading the plan's inventory, then name for each the task that implements it and the test that would fail if the rule were broken; a gap with no task to own it is a substantive defect, and any other missing test is fixed in place as an inventory row.
+- **Fix in task text and the test inventory only.** Edit task text, plan preamble, and test-inventory rows in the same plan file. Never add, remove, or reorder tasks. Record every fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`.
 - **Return exactly one signal**, `PREFLIGHT: ALL CLEAR` or `PREFLIGHT: REVISIONS REQUIRED`, followed by one `CONVERGENCE:` line and then one line per defect:
   - `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>`
   - `PREFLIGHT-DEFECT: <task id or heading> | <defect class> | <required change>`
@@ -126,6 +126,7 @@ On `resume`, `continue`, or `try again`:
 - Complete all tasks in order without stopping mid-plan.
 - Report toolchain status explicitly for each language touched.
 - Track and check off acceptance criteria in AC source files per the `acceptance-criteria-tracking` skill.
+- Before completion, confirm that the test of every `TEST:` row in `## Requirement Test Inventory` exists and passes; add a missing one under the row's task.
 - Include AC Status Summary at plan completion.
 - End every response with the updated plan checklist, or at minimum the current phase and the next five upcoming tasks.
 - Show the commands run and summarize results (pass/fail, key errors). Do not paste large code blocks unless asked.
@@ -200,8 +201,8 @@ When the delegation prompt carries the directive `DIRECTIVE: PREFLIGHT VALIDATIO
 - `PREFLIGHT: ALL CLEAR`
 - `PREFLIGHT: REVISIONS REQUIRED`
 - Review the entire plan in one pass and classify every defect as trivial or substantive, per `### Single-Pass Preflight` in `atomic-plan-contract`.
-- Run the design check: within this same pass, with no new delegation and no new artifact, name for each spec rule, parameter, and boundary the task that implements it and the test that would fail if the rule were broken; a gap is a substantive defect.
-- Fix trivial defects in place, in task text only; never add, remove, or reorder tasks. Report each fix as `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>` and name the fix record as `preflight-fix-record: <path>`.
+- Run the design check: within this same pass, with no new delegation and no new artifact, list every spec requirement before reading the plan's inventory, then name for each the task that implements it and the test that would fail if the rule were broken; a gap with no task to own it is a substantive defect, and any other missing test is fixed in place as an inventory row.
+- Fix trivial defects in place, in task text and the test inventory only; never add, remove, or reorder tasks. Report each fix as `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>` and name the fix record as `preflight-fix-record: <path>`.
 - If revisions are required, include a precise plan delta that can be applied to the same plan file, with one `PREFLIGHT-DEFECT: <task id or heading> | <defect class> | <required change>` line per substantive defect.
 - Return the result to the caller. A plan returns to the planner at most once; the orchestrator routes the defect list for one revision and runs one confirming preflight.
 - If the required validator is unavailable, stop and report blocked state.

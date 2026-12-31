@@ -1,7 +1,15 @@
+import { readFileSync } from "node:fs";
+import * as path from "node:path";
 import { describe, expect, it } from "@jest/globals";
 
+import type { FileSystem } from "../../../src/lib/file-system";
+import { validateArtifact } from "../../../src/lib/validate/orchestration-artifacts";
+import { evaluatePlanGates } from "../../../src/lib/validate/plan-gate-discrimination";
 import { evaluateInventoryGates } from "../../../src/lib/validate/plan-gate-inventory";
-import { emptyPlanGateReport } from "../../../src/lib/validate/plan-gate-rules";
+import {
+  emptyPlanGateReport,
+  type PlanGateContext,
+} from "../../../src/lib/validate/plan-gate-rules";
 
 /**
  * Unit tests for the G14 requirement-test-inventory rule (issue #1332).
@@ -406,5 +414,68 @@ describe("plan-gate-inventory findings", () => {
 
     expect(report.blocking).toEqual([malformed(8), duplicate(10)]);
     expect(report.warnings).toEqual([]);
+  });
+});
+
+describe("plan-gate-inventory wiring", () => {
+  // Every repository query answers negatively, and no file is read.
+  const context: PlanGateContext = {
+    workspaceRoot: "/workspace",
+    fileSystem: {} as FileSystem,
+    git: {
+      filesContaining: () => [],
+      isTrackedFile: () => false,
+      isTrackedDirectory: () => false,
+      readTrackedText: () => "",
+    },
+  };
+
+  it.each<[string, PlanGateContext | undefined]>([
+    ["without", undefined],
+    ["with", context],
+  ])(
+    "test_evaluate_plan_gates_reports_g14_%s_context",
+    (_name, planContext) => {
+      const report = evaluatePlanGates(plan(BAD_ROW), planContext);
+
+      expect(report.blocking).toEqual([malformed(8)]);
+    },
+  );
+
+  it("test_g14_findings_follow_document_gates", () => {
+    const filler = "\n".repeat(250);
+    const text = `${plan(BAD_ROW)}## Notes\nSee line 26 and a1b2c3d4.\n${filler}`;
+
+    const { blocking } = evaluatePlanGates(text);
+
+    expect(blocking.slice(0, 3).map((item) => item.split("`")[0])).toEqual([
+      "Line 10: line-number citation ",
+      "Line 10: commit-SHA citation ",
+      "Line 1: plan size ",
+    ]);
+    expect(blocking.slice(3)).toEqual([malformed(8)]);
+  });
+
+  it("test_validate_artifact_rejects_plan_with_g14_finding", () => {
+    const errors = validateArtifact({
+      artifactType: "plan",
+      text: plan(BAD_ROW),
+    });
+
+    expect(errors).toEqual([malformed(8)]);
+  });
+
+  it("test_validate_artifact_accepts_plan_without_inventory", () => {
+    expect(validateArtifact({ artifactType: "plan", text: PREFIX })).toEqual(
+      [],
+    );
+  });
+
+  it("declares the jest coverage threshold for plan-gate-inventory.ts", () => {
+    const config = path.resolve(__dirname, "../../../jest.config.cjs");
+
+    expect(readFileSync(config, "utf8")).toMatch(
+      /"\.\/src\/lib\/validate\/plan-gate-inventory\.ts":\s*\{\s*lines:\s*85,\s*branches:\s*75,?\s*\}/,
+    );
   });
 });
