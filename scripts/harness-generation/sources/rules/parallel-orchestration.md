@@ -608,7 +608,12 @@ pairs run in the same or adjacent cohorts without a barrier. The later-merging i
 pair merges `origin/main` under the existing per-item merge-conflict handling and re-passes CI before
 it merges. An item may carry two optional access lists beside its `blast_radius` block (issue
 #1164): `read_paths`, derived by the helper's `access-paths` subcommand from the approved plan, and
-`separable_paths`, declared by the planner with a one-line rationale per path. Each entry must be a
+`separable_paths`, declared by the planner with a one-line rationale per path. When the plan carries
+exactly one well-formed `## Write Set` section (issue #1288, defined in `## Canonical Plan Format` of
+the `atomic-plan-contract` skill), `read_paths` holds every radius path that no write-set entry
+equals or overlaps, except the item's feature-folder glob, so a path cited only in a write-task body
+or in prose is read-only. When the section is absent or malformed, the title heuristic applies: a
+path is read-only when every task naming it is a read task. Each entry must be a
 member of the item's `blast_radius.paths`, and declaring a path in either list never removes it from `blast_radius.paths`: the lists lower a pair's merge time and never narrow a radius. Drift
 detection reports an observed write to a read-declared path as an escape and prices each peer with
 its declared lists.
