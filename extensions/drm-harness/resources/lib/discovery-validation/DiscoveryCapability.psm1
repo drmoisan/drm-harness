@@ -177,8 +177,12 @@ function Get-DiscoveryObservationEvidence {
         rewritten as `consumed`, a missing latch or a latch naming another observation
         is reported as not consumed, because the record is never rewritten and only
         the latch beside it proves consumption. forbidden_tools_denied holds only for
-        a SHELL deny observation from the same agent_id. Every rejected or missing
-        observation yields one deficiency message.
+        a SHELL deny observation from the same agent_id that carries the hash of the
+        registered tool handler and an observed_at within TtlSeconds of Now; the first
+        such record is selected, so a rejected record never masks a valid one. Every
+        rejected sentinel-tool observation and every missing observation yields one
+        deficiency message. Rejected SHELL denies yield one message each, and only when
+        no SHELL deny of the agent is valid.
     .OUTPUTS
         [pscustomobject] TrustedAttribution, ForbiddenDenied, Deficiencies, SentinelRef, ShellRef.
     #>
@@ -211,10 +215,22 @@ function Get-DiscoveryObservationEvidence {
         else { $deficiencies.Add([pscustomobject]@{ Control = 'trusted_attribution'; Message = "sentinel observation $reference $problem" }) }
     }
     $shell = $null
+    $denials = @()
     if ($null -ne $accepted) {
-        $shell = @($Observations | Where-Object { [string]$_['code'] -ceq 'SHELL' -and [string]$_['decision'] -ceq 'deny' -and [string]$_['agent_id'] -ceq [string]$accepted['agent_id'] }) | Select-Object -First 1
+        $denials = @($Observations | Where-Object { [string]$_['code'] -ceq 'SHELL' -and [string]$_['decision'] -ceq 'deny' -and [string]$_['agent_id'] -ceq [string]$accepted['agent_id'] })
     }
-    if ($null -eq $shell) { $deficiencies.Add([pscustomobject]@{ Control = 'forbidden_tools_denied'; Message = 'no SHELL deny observation from the attributed sentinel agent was recorded' }) }
+    $rejected = [System.Collections.Generic.List[object]]::new()
+    # Validity is evaluated before selection: the first SHELL deny that passes every check is the evidence.
+    foreach ($denial in $denials) {
+        $observedAt = ConvertTo-DiscoveryObservationInstant -Value $denial['observed_at']
+        $problem = $null
+        if ([string]::IsNullOrEmpty($ToolHandlerSha256) -or [string]$denial['handler_sha256'] -cne $ToolHandlerSha256) { $problem = 'was recorded by a tool handler whose hash differs from the registered handler' }
+        elseif ($null -eq $observedAt -or ($Now.ToUniversalTime() - $observedAt).TotalSeconds -gt $TtlSeconds -or $observedAt -gt $Now.ToUniversalTime()) { $problem = 'is stale' }
+        if ($null -eq $problem) { $shell = $denial; break }
+        $rejected.Add([pscustomobject]@{ Control = 'forbidden_tools_denied'; Message = "SHELL deny observation $([string]$denial['observation_ref']) $problem" })
+    }
+    if ($null -eq $shell) { $deficiencies.AddRange($rejected) }
+    if ($denials.Count -eq 0) { $deficiencies.Add([pscustomobject]@{ Control = 'forbidden_tools_denied'; Message = 'no SHELL deny observation from the attributed sentinel agent was recorded' }) }
     return [pscustomobject]@{
         TrustedAttribution = ($null -ne $accepted)
         ForbiddenDenied    = ($null -ne $shell)

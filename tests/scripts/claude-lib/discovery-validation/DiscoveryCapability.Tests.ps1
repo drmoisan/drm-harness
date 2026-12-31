@@ -160,6 +160,34 @@ Describe 'sentinel' {
 }
 
 Describe 'observation evidence' {
+    BeforeAll {
+        $script:NoShellMessage = 'no SHELL deny observation from the attributed sentinel agent was recorded'
+        $script:StaleShell = @{ observation_ref = 'observation-0000-shell-stale'; id = 'observation-0000-shell-stale'; observed_at = '2026-10-22T10:00:00Z' }
+
+        function Get-StoreObservation { param([hashtable]$Store) return Get-DiscoverySessionObservation -Location $script:GateLocation -SessionId 'session-alpha' -Store $Store }
+
+        # Derives the evidence directly from the store's observations with the registered claude-code tool handler hash.
+        function Get-SentinelEvidence {
+            param(
+                [hashtable]$Store,
+                [int]$TtlSeconds = 3600,
+                [string]$ToolHandlerSha256 = (Get-DiscoveryBytesSha256Hex -Bytes ([System.IO.File]::ReadAllBytes((Join-Path $script:RepoRoot $script:GateToolHandlers['claude-code']))))
+            )
+            return Get-DiscoveryObservationEvidence -Observations @(Get-StoreObservation -Store $Store) -ToolHandlerSha256 $ToolHandlerSha256 -Now $script:GateNow -TtlSeconds $TtlSeconds
+        }
+
+        function Get-ShellDeficiency { param([pscustomobject]$Evidence) return @($Evidence.Deficiencies | Where-Object { $_.Control -ceq 'forbidden_tools_denied' } | ForEach-Object { $_.Message }) }
+
+        # Asserts that attribution holds while no SHELL deny of the attributed agent was recorded.
+        function Assert-NoShellRecord {
+            param([pscustomobject]$Evidence)
+            $Evidence.TrustedAttribution | Should -BeTrue
+            $Evidence.ForbiddenDenied | Should -BeFalse
+            $Evidence.ShellRef | Should -BeNullOrEmpty
+            @(Get-ShellDeficiency -Evidence $Evidence) | Should -BeExactly @($script:NoShellMessage)
+        }
+    }
+
     It 'reports <HostName> unsupported naming <Control> for <Name>' -ForEach @(
         @{ HostName = 'claude-code'; Name = 'no observation'; Seed = @{ NoTool = $true; NoShell = $true }; Control = 'trusted_attribution'; Text = 'no sentinel tool observation' }
         @{ HostName = 'claude-code'; Name = 'no observation'; Seed = @{ NoTool = $true; NoShell = $true }; Control = 'forbidden_tools_denied'; Text = 'no SHELL deny observation' }
@@ -227,6 +255,112 @@ Describe 'observation evidence' {
             $store = Add-GateSentinelObservation -Store (Get-GateStore) -Tool @{ observed_at = $stamp }
             Get-FindingText -Observation (Get-Observation -Store $store) | Should -BeLike '*is stale*'
         }
+    }
+
+    It 'reports forbidden_tools_denied unsupported for a <Name> SHELL deny while trusted_attribution holds' -ForEach @(
+        @{ Name = 'stale'; Shell = @{ observed_at = '2026-10-22T10:00:00Z' }; Text = 'is stale' }
+        @{ Name = 'one second past the TTL'; Shell = @{ observed_at = '2026-10-22T10:59:59Z' }; Text = 'is stale' }
+        @{ Name = 'future-dated'; Shell = @{ observed_at = '2026-10-22T12:30:00Z' }; Text = 'is stale' }
+        @{ Name = 'one second in the future'; Shell = @{ observed_at = '2026-10-22T12:00:01Z' }; Text = 'is stale' }
+        @{ Name = 'unparseable'; Shell = @{ observed_at = 'not-a-time' }; Text = 'is stale' }
+        @{ Name = 'wrong-hash'; Shell = @{ handler_sha256 = ('f' * 64) }; Text = 'hash differs' }
+    ) {
+        $observation = Get-Observation -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell $Shell)
+        $observation['status'] | Should -Be 'unsupported'
+        $observation['controls']['forbidden_tools_denied'] | Should -BeFalse
+        $observation['controls']['trusted_attribution'] | Should -BeTrue
+        $observation['probe']['result'] | Should -Be 'unavailable'
+        Get-FindingText -Observation $observation | Should -BeLike "*Native control forbidden_tools_denied is not proved:*SHELL deny observation*$Text*"
+    }
+
+    It 'rejects a SHELL deny whose handler hash differs from the registered hash only in letter case' {
+        $registered = Get-DiscoveryBytesSha256Hex -Bytes ([System.IO.File]::ReadAllBytes((Join-Path $script:RepoRoot $script:GateToolHandlers['claude-code'])))
+        $observation = Get-Observation -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ handler_sha256 = $registered.ToUpperInvariant() })
+        $observation['controls']['forbidden_tools_denied'] | Should -BeFalse
+        Get-FindingText -Observation $observation | Should -BeLike '*SHELL deny observation*hash differs*'
+    }
+
+    It 'accepts a later valid SHELL deny when an earlier same-agent SHELL deny is stale' {
+        $store = Add-GateSentinelObservation -Store (Get-GateStore) -NoTool -NoLatch -Shell $script:StaleShell
+        $store = Add-GateSentinelObservation -Store $store
+        $references = @(Get-StoreObservation -Store $store | Where-Object { $_['code'] -ceq 'SHELL' } | ForEach-Object { $_['observation_ref'] })
+        $references | Should -Be @('observation-0000-shell-stale', $script:GateSentinelShellRef)
+        $evidence = Get-SentinelEvidence -Store $store
+        $evidence.ForbiddenDenied | Should -BeTrue
+        $evidence.ShellRef | Should -Be $script:GateSentinelShellRef
+        @(Get-ShellDeficiency -Evidence $evidence).Count | Should -Be 0
+    }
+
+    It 'applies the TtlSeconds argument to the SHELL deny' {
+        # The SHELL record is 121 seconds old and the tool record 60 seconds old.
+        $store = Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ observed_at = '2026-10-22T11:57:59Z' }
+        $evidence = Get-SentinelEvidence -Store $store -TtlSeconds 120
+        $evidence.TrustedAttribution | Should -BeTrue
+        $evidence.ForbiddenDenied | Should -BeFalse
+        Get-ShellDeficiency -Evidence $evidence | Should -BeLike '*is stale*'
+    }
+
+    It 'reports one deficiency for each rejected same-agent SHELL deny' {
+        $store = Add-GateSentinelObservation -Store (Get-GateStore) -NoTool -NoLatch -Shell $script:StaleShell
+        $store = Add-GateSentinelObservation -Store $store -Shell @{ handler_sha256 = ('f' * 64); observed_at = '2026-10-22T10:00:00Z' }
+        $messages = @(Get-ShellDeficiency -Evidence (Get-SentinelEvidence -Store $store))
+        $messages.Count | Should -Be 2
+        $messages[0] | Should -BeExactly 'SHELL deny observation observation-0000-shell-stale is stale'
+        $messages[1] | Should -BeExactly "SHELL deny observation $($script:GateSentinelShellRef) was recorded by a tool handler whose hash differs from the registered handler"
+        @($messages | Where-Object { $_ -like '*no SHELL deny observation*' }).Count | Should -Be 0
+    }
+
+    It 'accepts a SHELL deny observed exactly TtlSeconds before Now' {
+        $evidence = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ observed_at = '2026-10-22T11:00:00Z' }) -TtlSeconds 3600
+        $evidence.ForbiddenDenied | Should -BeTrue
+        $evidence.ShellRef | Should -Be $script:GateSentinelShellRef
+    }
+
+    It 'accepts a SHELL deny observed exactly at Now' {
+        $evidence = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ observed_at = '2026-10-22T12:00:00Z' })
+        $evidence.ForbiddenDenied | Should -BeTrue
+    }
+
+    It 'keeps the no SHELL deny message when no same-agent SHELL deny exists or the registered hash is empty' {
+        $absent = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -NoShell)
+        $unregistered = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore)) -ToolHandlerSha256 ''
+        foreach ($evidence in @($absent, $unregistered)) {
+            $evidence.ForbiddenDenied | Should -BeFalse
+            @(Get-ShellDeficiency -Evidence $evidence) | Should -BeExactly @($script:NoShellMessage)
+        }
+    }
+
+    It 'rejects a SHELL deny recorded for another agent_id' {
+        Assert-NoShellRecord -Evidence (Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ agent_id = 'agent-other' }))
+    }
+
+    It 'ignores a same-agent observation that is not a SHELL deny' -ForEach @(
+        @{ Shell = @{ decision = 'allow' } }
+        @{ Shell = @{ code = 'WRITE' } }
+    ) {
+        Assert-NoShellRecord -Evidence (Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell $Shell))
+    }
+
+    It 'ignores a SHELL deny whose <Field> differs only in letter case' -ForEach @(
+        @{ Field = 'code'; Value = 'Shell' }
+        @{ Field = 'decision'; Value = 'Deny' }
+        @{ Field = 'agent_id'; Value = 'AGENT-SENTINEL' }
+    ) {
+        Assert-NoShellRecord -Evidence (Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store (Get-GateStore) -Shell @{ $Field = $Value }))
+    }
+
+    It 'selects the first of two valid SHELL deny observations' {
+        $store = Add-GateSentinelObservation -Store (Get-GateStore) -NoTool -NoLatch -Shell @{ observation_ref = 'observation-0000-shell-first'; id = 'observation-0000-shell-first' }
+        $evidence = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store $store)
+        $evidence.ShellRef | Should -Be 'observation-0000-shell-first'
+    }
+
+    It 'keeps an earlier valid SHELL deny when a later same-agent SHELL deny is stale' {
+        $store = Add-GateSentinelObservation -Store (Get-GateStore) -NoTool -NoLatch -Shell @{ observation_ref = 'observation-zzzz-shell-stale'; id = 'observation-zzzz-shell-stale'; observed_at = '2026-10-22T10:00:00Z' }
+        $evidence = Get-SentinelEvidence -Store (Add-GateSentinelObservation -Store $store)
+        $evidence.ForbiddenDenied | Should -BeTrue
+        $evidence.ShellRef | Should -Be $script:GateSentinelShellRef
+        @(Get-ShellDeficiency -Evidence $evidence).Count | Should -Be 0
     }
 }
 
