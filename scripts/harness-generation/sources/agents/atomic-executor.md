@@ -52,7 +52,7 @@ Use the scoped tool patterns for quality gates:
 
 Run toolchain in order: format, lint, type-check, test. Restart from step 1 if any step fails or changes files. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
 
-The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
 
 The format, lint, and type-check results of each language go into one final-QC static artifact per language, with each step's command, exit code, and finding count; each test gate keeps its own artifact.
 

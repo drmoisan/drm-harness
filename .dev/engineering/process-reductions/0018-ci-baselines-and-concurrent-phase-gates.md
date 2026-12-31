@@ -24,27 +24,181 @@ In the #1294 run on 2026-12-31, the Phase 0 baseline and the first phase gate us
 
 Every path the item changes outside its feature folder. Each path carries one kind marker: `source`, `generated`, or `bundle copy`; a path this item creates is also marked `created`.
 
+- `.agents/skills/atomic-plan-contract/SKILL.md`, source
+- `.agents/skills/evidence-and-timestamp-conventions/SKILL.md`, source
+- `.agents/skills/execution-environment/SKILL.md`, source
+- `.agents/skills/feature-review-workflow/SKILL.md`, source
 - `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, source (created)
 - `.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, source
+- `.claude/agents/atomic-executor.md`, generated
+- `.claude/skills/atomic-plan-contract/SKILL.md`, source
+- `.claude/skills/evidence-and-timestamp-conventions/SKILL.md`, generated
+- `.claude/skills/execution-environment/SKILL.md`, generated
+- `.claude/skills/feature-review-workflow/SKILL.md`, source
+- `.claude/skills/orchestrate/SKILL.md`, source
 - `.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, generated (created)
 - `.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, generated
+- `.codex/agents/atomic-executor-c1.toml`, generated
+- `.codex/agents/atomic-executor-c2.toml`, generated
+- `.codex/agents/atomic-executor-c3-elevated.toml`, generated
+- `.codex/agents/atomic-executor-c3.toml`, generated
+- `.codex/agents/atomic-executor-c4.toml`, generated
+- `.codex/agents/atomic-executor.toml`, generated
 - `.dev/engineering/process-reductions/0018-ci-baselines-and-concurrent-phase-gates.md`, source (created)
 - `.dev/engineering/process-reductions/README.md`, source
 - `.dev/potential/promoted/2026-12-31-ci-baselines-and-concurrent-phase-gates.md`, source (created)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/atomic-executor.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/evidence-and-timestamp-conventions/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/feature-review-workflow/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/orchestrate/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json`, source
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/evidence-and-timestamp-conventions/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/feature-review-workflow/SKILL.md`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c1.toml`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c2.toml`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c3-elevated.toml`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c3.toml`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor-c4.toml`, bundle copy
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/agents/atomic-executor.toml`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json`, source
 - `extensions/drm-harness/src/lib/push-down/push-down-shared-layer.ts`, source
 - `extensions/drm-harness/test/lib/push-down/push-down-shared-layer.test.ts`, source
+- `scripts/harness-generation/sources/agents/atomic-executor.md`, source
+- `tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`, source (created)
 - `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, source
 - `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`, source (created)
 - `tests/scripts/claude-skills/test-execution-policy/Invoke-TestCadence.Tests.ps1`, source
 - `tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1`, source
 
 ## Prior Text
+
+### Revert Block: .claude/skills/atomic-plan-contract/SKILL.md
+
+````Current
+Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` of its test gate. For each suite mapped in `config/test-cadence.json`, `Invoke-TestCadence.ps1 baseline` reports it: `ci-merge-base` evidence is the baseline, and `local-fallback` requires one local run with the reason code recorded. `jest`, `jest-extension`, and `bats` keep the local run, and so, at CURRENT, does every suite of an orchestration without the S9 comparison (a Codex run, a `child_ci: integration_only` child, or a fast-mode child). A local run is one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, or one Jest coverage run. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, the coverage of each in-scope file, and the elapsed seconds. Every comparison with the `Phase 0 baseline` allows no new failing test and no per-file or repo-wide coverage drop, and uses figures from one platform: at CURRENT, S9 compares CI with CI for a CI baseline, and the final gate judges a drop only against a local baseline. The final gate always requires zero failing tests, the thresholds, and tests for new behavior. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
+````
+
+````Prior
+Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` run of its test gate: one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, and one Jest coverage run where TypeScript is in scope. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, and the coverage of each in-scope file. The final gate's run of the same gate is compared with it: no new failing test, no per-file or repo-wide coverage drop, the thresholds still apply, and new behavior is tested. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
+````
+
+### Revert Block: .agents/skills/atomic-plan-contract/SKILL.md
+
+````Current
+Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` of its test gate. For each suite mapped in `config/test-cadence.json`, `Invoke-TestCadence.ps1 baseline` reports it: `ci-merge-base` evidence is the baseline, and `local-fallback` requires one local run with the reason code recorded. `jest`, `jest-extension`, and `bats` keep the local run, and so, at CURRENT, does every suite of an orchestration without the S9 comparison (a Codex run, a `child_ci: integration_only` child, or a fast-mode child). A local run is one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, or one Jest coverage run. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, the coverage of each in-scope file, and the elapsed seconds. Every comparison with the `Phase 0 baseline` allows no new failing test and no per-file or repo-wide coverage drop, and uses figures from one platform: at CURRENT, S9 compares CI with CI for a CI baseline, and the final gate judges a drop only against a local baseline. The final gate always requires zero failing tests, the thresholds, and tests for new behavior. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
+````
+
+````Prior
+Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` run of its test gate: one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, and one Jest coverage run where TypeScript is in scope. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, and the coverage of each in-scope file. The final gate's run of the same gate is compared with it: no new failing test, no per-file or repo-wide coverage drop, the thresholds still apply, and new behavior is tested. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
+````
+
+### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
+
+````Current
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
+````
+
+````Prior
+The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+````
+
+### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
+````
+
+````Prior
+The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+````
+
+### Revert Block: .codex/agents/atomic-executor.toml
+
+````Current
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
+````
+
+````Prior
+The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+````
+
+### Revert Block: .claude/skills/orchestrate/SKILL.md
+
+````Current
+Runtime-tier coverage gate (issue #1244): when the tier evidence of the item records T6 for a suite, or records CURRENT for a suite whose `evidence/baseline/` record has the source `ci-merge-base` (issue #1334), after step 5 records `ci_gate.conclusion == "success"`, S9 runs Invoke-TestCadence.ps1 compare -HeadRunId with the PR-head CI run id recorded in `ci_gate` over that run's coverage artifacts and the CI baseline evidence of the suite, writes the comparison evidence to the feature folder's `evidence/qa-gates/` file whose name starts with ci-coverage-gate. and the clock-read timestamp, and records step9_status as passed only when the compare command exits 0. When compare exits 1 and `origin/main` is ahead of the recorded merge base, first sync main, read the baseline for the new merge base, and compare the new PR run: the drop is a finding if it remains, and when the new merge base has no usable CI baseline, the original result stands. When the head run has no artifacts because the head is docs-only, compare the newest run with a successful `CI full run` job at an ancestor whose diff to the head lists only feature-folder paths. A compare exit 1 is a synthetic Blocking finding handled by ## Remediation Loop — CI-Failure Handling. A compare exit 3 on a completed run (COMPARE_ARTIFACT_MISSING) is also a synthetic Blocking finding, and its remediation runs the local full run with coverage for that suite as the coverage gate. No checkpoint key is added.
+````
+
+````Prior
+Runtime-tier coverage gate (issue #1244): when the tier evidence of the item records T6 for a suite, after step 5 records `ci_gate.conclusion == "success"`, S9 runs Invoke-TestCadence.ps1 compare -HeadRunId with the PR-head CI run id over that run's coverage artifacts and the CI baseline evidence of the suite, writes the comparison evidence to the feature folder's `evidence/qa-gates/` file whose name starts with ci-coverage-gate. and the clock-read timestamp, and records step9_status as passed only when the compare command exits 0. A compare exit 1 is a synthetic Blocking finding handled by ## Remediation Loop — CI-Failure Handling. A compare exit 3 on a completed run (COMPARE_ARTIFACT_MISSING) is also a synthetic Blocking finding, and its remediation runs the local full run with coverage for that suite as the coverage gate. No checkpoint key is added.
+````
+
+### Revert Block: .claude/skills/feature-review-workflow/SKILL.md
+
+````Current
+- Baseline fields are read from the plan's `Phase 0 baseline` artifact. When its source is `ci-merge-base`, S9 judges a drop by comparing CI with CI, so a local figure below the CI figure is not a finding; the thresholds still apply. A baseline field is recorded as `N/A - no pre-change run` only for a language or file with no pre-change run (a new file, or an item whose plan predates the `Phase 0 baseline` rule and captured static baselines only), and the comparison line then reads `Baseline: N/A - no pre-change run -> Post-change: <percent>. Change: N/A.`
+````
+
+````Prior
+- Baseline fields are read from the plan's `Phase 0 baseline` artifact. A baseline field is recorded as `N/A - no pre-change run` only for a language or file with no pre-change run (a new file, or an item whose plan predates the `Phase 0 baseline` rule and captured static baselines only), and the comparison line then reads `Baseline: N/A - no pre-change run -> Post-change: <percent>. Change: N/A.`
+````
+
+### Revert Block: .agents/skills/feature-review-workflow/SKILL.md
+
+````Current
+- Baseline fields are read from the plan's `Phase 0 baseline` artifact. When its source is `ci-merge-base`, S9 judges a drop by comparing CI with CI, so a local figure below the CI figure is not a finding; the thresholds still apply. A baseline field is recorded as `N/A - no pre-change run` only for a language or file with no pre-change run (a new file, or an item whose plan predates the `Phase 0 baseline` rule and captured static baselines only), and the comparison line then reads `Baseline: N/A - no pre-change run -> Post-change: <percent>. Change: N/A.`
+````
+
+````Prior
+- Baseline fields are read from the plan's `Phase 0 baseline` artifact. A baseline field is recorded as `N/A - no pre-change run` only for a language or file with no pre-change run (a new file, or an item whose plan predates the `Phase 0 baseline` rule and captured static baselines only), and the comparison line then reads `Baseline: N/A - no pre-change run -> Post-change: <percent>. Change: N/A.`
+````
+
+### Revert Block: .agents/skills/evidence-and-timestamp-conventions/SKILL.md
+
+````Current
+For a suite whose baseline is read from CI (`## Phase 0 Requirements` and `### Runtime Tiers` of the `atomic-plan-contract` skill), the baseline artifact is the CI baseline evidence of that suite, the `evidence/baseline/` file whose name starts with ci-baseline. and the suite name, or the local `Phase 0 baseline` run artifact when the CI baseline falls back. Either artifact records `Duration seconds:`, the elapsed whole seconds from the clock.
+````
+
+````Prior
+For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of the `atomic-plan-contract` skill), the baseline artifact is the CI baseline evidence of that suite, the `evidence/baseline/` file whose name starts with ci-baseline. and the suite name, or the local `Phase 0 baseline` run artifact when the CI baseline falls back.
+````
+
+### Revert Block: .claude/skills/evidence-and-timestamp-conventions/SKILL.md
+
+````Current
+For a suite whose baseline is read from CI (`## Phase 0 Requirements` and `### Runtime Tiers` of the `atomic-plan-contract` skill), the baseline artifact is the CI baseline evidence of that suite, the `evidence/baseline/` file whose name starts with ci-baseline. and the suite name, or the local `Phase 0 baseline` run artifact when the CI baseline falls back. Either artifact records `Duration seconds:`, the elapsed whole seconds from the clock.
+````
+
+````Prior
+For a suite at the T4 or T6 runtime tier (issue #1244, `### Runtime Tiers` of the `atomic-plan-contract` skill), the baseline artifact is the CI baseline evidence of that suite, the `evidence/baseline/` file whose name starts with ci-baseline. and the suite name, or the local `Phase 0 baseline` run artifact when the CI baseline falls back.
+````
+
+### Revert Block: .agents/skills/execution-environment/SKILL.md
+
+````Current
+- At CURRENT the `Phase 0 baseline` of `pester` and `pytest` is the CI merge-base evidence when it is usable, and S9 compares CI with CI (issue #1334); `## Phase 0 Requirements` of the `atomic-plan-contract` skill lists the runs that keep the local baseline. At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
+````
+
+````Prior
+- At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
+````
+
+### Revert Block: .claude/skills/execution-environment/SKILL.md
+
+````Current
+- At CURRENT the `Phase 0 baseline` of `pester` and `pytest` is the CI merge-base evidence when it is usable, and S9 compares CI with CI (issue #1334); `## Phase 0 Requirements` of the `atomic-plan-contract` skill lists the runs that keep the local baseline. At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
+````
+
+````Prior
+- At T4 the green CI run on the merge base replaces the local `Phase 0 baseline` run, and a final-QA restart is a scoped pass followed by one full confirmation pass. At T6 there is also no local full run: the local step runs the selection of changed code in coverage mode, and S9 compares the PR-head CI coverage with the baseline in the feature folder's `ci-coverage-gate.` evidence. A Codex run, a `child_ci: integration_only` child, a fast-mode child, and a suite whose CI run publishes no per-file coverage are capped at T4.
+````
 
 ### Revert Block: .agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1
 
