@@ -142,7 +142,7 @@ Task checks in this phase may still report PH rows that a later task of this pha
   - Acceptance: PH-15 passes.
 - [x] [P2-T4] Implement the halt flow, the `human_interaction` completion-claim rule, and the `ORCHESTRATOR_STOP_HALTED:` note in `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy.
   - Acceptance: PH-6 to PH-14 pass, and every existing `validate-orchestrator-output*` suite passes with no edit to its file.
-- [ ] [P2-T5] Update the comment header of `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy to describe the pause and its evidence, the valid halt, the two tokens, and which conditions block once or on every stop. Update the function help of the two changed functions to match.
+- [x] [P2-T5] Update the comment header of `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy to describe the pause and its evidence, the valid halt, the two tokens, and which conditions block once or on every stop. Update the function help of the two changed functions to match.
   - Acceptance: PH-17 passes.
 - [ ] [P2-T6] Add one bullet to `## Hook Execution Context` of `.agents/skills/execution-environment/SKILL.md`, between the bullets `Agent memory Codex gap (#1273)` and `Records-only legs (#1296)`, then run `Invoke-HarnessGeneration.ps1` and copy the source to `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md`. The generator writes the `.claude` copy and its bundle copy.
   - The bullet states facts only: the pause rule and its evidence, the valid-halt rule, both tokens, that a paused parent is not resumed in `claude -p` and Agent SDK sessions, and that `OWNER_DIRECTIVE_RELAY_MISSING` is not evaluated during a pause.

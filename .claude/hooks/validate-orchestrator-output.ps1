@@ -34,12 +34,30 @@
     (validate-orchestrator-output-owner-pass-down.ps1, issue #1157) follows it and is active only
     when the checkpoint, its ledger, or a linked parent holds a directive source.
 
+    Pause (issue #1333), for every artifact type: a stop while a running child agent of the
+    stopping agent exists is allowed on every stop, before any checkpoint is resolved or read, with
+    the note ORCHESTRATOR_STOP_PAUSED:. Completion is not evaluated. The evidence is a
+    background_tasks entry of the payload with type subagent and status running whose
+    agent-<id>.meta.json, beside the parent transcript, has a parentAgentId equal to agent_id
+    (subagentstop-running-child.ps1). A checkpoint field is never evidence, and missing, malformed,
+    or unreadable evidence gives the full check.
+
+    Valid halt (issue #1333), for orchestrator-state: a checkpoint with a string blocked_reason
+    other than none, no structural error, and no completion claim
+    (Test-OrchestratorOutputRecordedHalt). Its routing failure blocks once; the re-entered stop is
+    allowed with the note ORCHESTRATOR_STOP_HALTED:, which states that the run is halted, not
+    complete. An owner-directive error on a valid halt still blocks on every stop. A
+    human_interaction halt without a completion claim follows the same block-once rule and note.
+    A routing failure that is not a valid halt blocks on every stop, and so does a
+    human_interaction halt with a completion claim.
+
 .NOTES
     Reads the SubagentStop envelope from stdin through Read-SubagentStopEnvelope
     (subagentstop-envelope.ps1); the assistant text comes from the helper's
     AssistantText. A non-repairable condition blocks once: when StopHookActive is
-    set, the re-entered stop is allowed. Exits 0 to allow termination; a block is
-    written to stderr with exit 2 through Exit-SubagentStopBlock. Filesystem reads
+    set, the re-entered stop is allowed. A repairable condition blocks on every stop. Exits 0 to allow termination; a block is
+    written to stderr with exit 2 through Exit-SubagentStopBlock. The hook writes no
+    file and never changes the checkpoint. Filesystem reads
     go through Get-CheckpointFileContent so tests can mock the boundary without
     writing temporary files. The routing sibling, the resolution sibling, the E1
     helper, and the modules are guarded loads: a failure is recorded and blocks
@@ -227,6 +245,12 @@ function Invoke-OrchestratorOutputValidation {
         Returns a hashtable with keys:
           - Ok:      $true to allow termination, $false to block.
           - Message: error message when blocking; $null on success.
+          - Note:    optional stderr text of an allowed stop: the paused note, the halted
+                     note, or the session-worktree fallback note.
+        After the envelope check, an attributed running child agent allows the stop as a pause on
+        every stop, before the target worktree is resolved. A decision with Repairable $false
+        blocks once and is released when StopHookActive is set; when it also carries Halted
+        $true, the release has the halted note.
         SessionRoot is the calling process's path, used only to find the repository
         when the run checkpoint is resolved.
     #>
@@ -293,6 +317,11 @@ function Get-OrchestratorOutputBlockDecision {
         the condition (message content, its checkpoint, or its runbook) and $false when it cannot
         (a registration argument, an internal evaluation failure, or a state it may not clear).
         The caller applies the re-entry policy to that flag.
+        For orchestrator-state, a routing failure on a valid recorded halt, and a human_interaction
+        halt without a completion claim, are returned with Repairable $false and Halted $true. The
+        routing decision of a halt is returned after the owner-directive and relay checks, which
+        take precedence, and before the feature-folder probe. A human_interaction halt with a
+        completion claim is Repairable $true.
         An unresolved parallel-orchestrator-state checkpoint (status NoTarget) is allowed when the
         output ends with a valid PARALLEL_MUTATION_REJECTED: <code> line and no live worktree holds
         contradicting parallel checkpoint text (Get-OrchestratorOutputRejectionDecision, issue #1012);
