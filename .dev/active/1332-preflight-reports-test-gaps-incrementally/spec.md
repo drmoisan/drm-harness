@@ -161,9 +161,9 @@ The recommended design in the research is adopted, including its corrections, fi
 - [x] AC-10: Ledger entry 0018, its stored patch, and its index row exist, the reduction commit's subject carries the entry's `reduction:` token, and `ProcessReductionChain.Ledger.Tests.ps1` passes on the final tree.
 - [x] AC-11: Fail-before evidence for the new G14 and wording tests is recorded under `evidence/regression-testing/`.
 - [x] AC-12: The new modules meet the repository coverage thresholds, and `jest.config.cjs` carries a threshold entry for the TypeScript module.
-- [ ] AC-13: The replay comparison described in `## Test Strategy` is recorded under `evidence/other/`. This criterion is met by the complete record, whatever the comparison shows. If the replay cannot run, the record states the reason.
+- [x] AC-13: The replay comparison described in `## Test Strategy` is recorded under `evidence/other/`. This criterion is met by the complete record, whatever the comparison shows. If the replay cannot run, the record states the reason.
 - [x] AC-14: The formatting, linting, type-checking, and test stages for Python, TypeScript, and PowerShell pass in one clean pass.
-- [ ] AC-15 (CI-dependent): All required CI checks pass at the pull request head.
+- [x] AC-15 (CI-dependent): All required CI checks pass at the pull request head.
 
 ## Risks
 
