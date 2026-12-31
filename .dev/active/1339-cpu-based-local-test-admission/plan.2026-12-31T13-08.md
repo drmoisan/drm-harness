@@ -137,7 +137,7 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
   - Budget: 100 minus the mean non-suite load, rounded to the nearest multiple of 5 (step 7). The built-in default of 80 is for repositories without a measurement and does not cap this value.
   - Missing data: no full suite is run for this task. If a `selection` has no eligible value, confirm the sampler as in P0-T2 and run it once more: SEL-PY, SEL-JEST, or, for pester, only `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1`. A value that is still missing is not declared.
   - Acceptance: for each suite and scope the artifact shows the selected run, its 5-second CPU samples, highest PSS, count of skipped windows, both percents, and the derived value or `not declared`; it also shows logical CPUs, physical memory, mean non-suite load, and the derived budget. It states whether a one-file pester selection fits beside a full pester run within that budget; "does not fit" is recorded and reported, and is not a failure. It contains no absolute path.
-- [ ] [P2-T4] Add the derived budget and costs to `config/test-execution-policy.json`
+- [x] [P2-T4] Add the derived budget and costs to `config/test-execution-policy.json`
   - Behavior: exactly the values of the newest `cost-measurements.*.md`; a suite or scope marked `not declared` has no key. Commands, runners, and lanes do not change.
   - Tests: extend `tests/scripts/claude-hooks/test-execution-policy.RepoConfig.Tests.ps1` with the REPO cases. Its existing cases and the launcher cases that load the repository configuration are unchanged.
   - Acceptance: every named case passes; task check over SEL-PS. The task-check file lists each configured value beside its evidence value.
