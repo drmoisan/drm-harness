@@ -196,7 +196,7 @@ All tasks of this phase form the reduction commit described in `## Commit Groupi
   - Acceptance: no test fails that passed in the `Phase 0 baseline`, and every `TEST:` row's test exists and passes. A failure is fixed and Phase 3 restarts from P3-T1.
 - [x] [P3-T3] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
   - Acceptance: `plan_gate_inventory.py`, `plan-gate-inventory.ts`, and both discrimination modules each have at least 85% line and 75% branch coverage; the two discrimination modules and the repository-wide figures show no drop; and the artifact records baseline, final, and changed-code figures.
-- [ ] [P3-T4] Check the scope of the change and check off the acceptance criteria in `<FEATURE>/spec.md`, with the result in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P3-T4] Check the scope of the change and check off the acceptance criteria in `<FEATURE>/spec.md`, with the result in `<FEATURE>/evidence/qa-gates/`.
   - Compare the changed-file list since the merge base, together with the working-tree status, with the files this plan names and their generated or bundled outputs.
   - Record the subject and file list of the reduction commit, which is the commit since the merge base that adds the entry 0018 file.
   - Record every added or removed line outside `<FEATURE>/` that holds one of the preflight literals `PREFLIGHT: ALL CLEAR`, `PREFLIGHT: REVISIONS REQUIRED`, `CONVERGENCE:`, `PREFLIGHT-FIX:`, `PREFLIGHT-DEFECT:`, or `preflight-fix-record:`.

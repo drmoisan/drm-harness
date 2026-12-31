@@ -149,20 +149,20 @@ The recommended design in the research is adopted, including its corrections, fi
 
 ## Acceptance Criteria
 
-- [ ] AC-1: Python and TypeScript unit tests cover every requirement under `### G14 predicate` and pass.
-- [ ] AC-2: Parity tests pass and show identical G14 finding strings in both runtimes for the same inputs.
-- [ ] AC-3: A plan with no inventory section produces no G14 finding, and the existing G1 to G13 tests pass with no change to their expected findings, including those for G13.
-- [ ] AC-4: The Python CLI and the TypeScript validator both reject a plan that has a G14 finding.
-- [ ] AC-5: Both contracts state the requirements under `### Preflight`, including the definition of "can own", and wording tests assert this.
-- [ ] AC-6: The contract states requirements 28 and 29, the executor agents state requirement 30, and the feature-review agents state requirement 31 with the Blocking severity; wording tests assert each.
-- [ ] AC-7: The plan-acceptance-gates rule and both contracts document G14 and state the shipped set as G1 through G14, and the documentation tests pass.
-- [ ] AC-8: The harness generation check, the Codex variant check, and the push-down resource contract tests pass, showing that generated files and bundle copies match their sources.
-- [ ] AC-9: The branch diff against `main` changes no file under `.claude/hooks/` or `.codex/hooks/`, no preflight signal, and no MCP tool schema.
-- [ ] AC-10: Ledger entry 0018, its stored patch, and its index row exist, the reduction commit's subject carries the entry's `reduction:` token, and `ProcessReductionChain.Ledger.Tests.ps1` passes on the final tree.
-- [ ] AC-11: Fail-before evidence for the new G14 and wording tests is recorded under `evidence/regression-testing/`.
-- [ ] AC-12: The new modules meet the repository coverage thresholds, and `jest.config.cjs` carries a threshold entry for the TypeScript module.
+- [x] AC-1: Python and TypeScript unit tests cover every requirement under `### G14 predicate` and pass.
+- [x] AC-2: Parity tests pass and show identical G14 finding strings in both runtimes for the same inputs.
+- [x] AC-3: A plan with no inventory section produces no G14 finding, and the existing G1 to G13 tests pass with no change to their expected findings, including those for G13.
+- [x] AC-4: The Python CLI and the TypeScript validator both reject a plan that has a G14 finding.
+- [x] AC-5: Both contracts state the requirements under `### Preflight`, including the definition of "can own", and wording tests assert this.
+- [x] AC-6: The contract states requirements 28 and 29, the executor agents state requirement 30, and the feature-review agents state requirement 31 with the Blocking severity; wording tests assert each.
+- [x] AC-7: The plan-acceptance-gates rule and both contracts document G14 and state the shipped set as G1 through G14, and the documentation tests pass.
+- [x] AC-8: The harness generation check, the Codex variant check, and the push-down resource contract tests pass, showing that generated files and bundle copies match their sources.
+- [x] AC-9: The branch diff against `main` changes no file under `.claude/hooks/` or `.codex/hooks/`, no preflight signal, and no MCP tool schema.
+- [x] AC-10: Ledger entry 0018, its stored patch, and its index row exist, the reduction commit's subject carries the entry's `reduction:` token, and `ProcessReductionChain.Ledger.Tests.ps1` passes on the final tree.
+- [x] AC-11: Fail-before evidence for the new G14 and wording tests is recorded under `evidence/regression-testing/`.
+- [x] AC-12: The new modules meet the repository coverage thresholds, and `jest.config.cjs` carries a threshold entry for the TypeScript module.
 - [ ] AC-13: The replay comparison described in `## Test Strategy` is recorded under `evidence/other/`. This criterion is met by the complete record, whatever the comparison shows. If the replay cannot run, the record states the reason.
-- [ ] AC-14: The formatting, linting, type-checking, and test stages for Python, TypeScript, and PowerShell pass in one clean pass.
+- [x] AC-14: The formatting, linting, type-checking, and test stages for Python, TypeScript, and PowerShell pass in one clean pass.
 - [ ] AC-15 (CI-dependent): All required CI checks pass at the pull request head.
 
 ## Risks
