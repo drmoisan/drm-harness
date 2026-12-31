@@ -135,10 +135,10 @@ The plan has 20 tasks. It exceeds 250 physical lines because it carries one `## 
 - [x] [P1-T2] Create `scripts/dev_tools/plan_gate_inventory.py` with `G14_SEVERITY: str = BLOCKING_CHANNEL` and `evaluate_inventory_gates(report, text)`, implementing requirements 5 to 16.
   - Reuse `unfenced_lines`, `G13_TASK_PATTERN`, and `BLOCKING_CHANNEL` from `plan_gate_document.py`, and `normalize_plan_whitespace` from `plan_gate_commands.py`. Do not edit those modules. Do not call the new function from another module in this phase.
   - Acceptance: every test of P1-T1 passes, and format, lint, and type check report no finding for both files.
-- [ ] [P1-T3] [expect-fail] Create `<ext>/test/lib/validate/plan-gate-inventory.test.ts` with every `TS` predicate case that the inventory assigns to this task, with the same case names and input texts as P1-T1.
+- [x] [P1-T3] [expect-fail] Create `<ext>/test/lib/validate/plan-gate-inventory.test.ts` with every `TS` predicate case that the inventory assigns to this task, with the same case names and input texts as P1-T1.
   - Evidence: `<FEATURE>/evidence/regression-testing/g14-typescript-fail-before.<timestamp>.md`.
   - Acceptance: the run fails because the module `plan-gate-inventory` does not exist, and the artifact records this. The task check accepts only the matching unresolved-module finding, which P1-T4 removes.
-- [ ] [P1-T4] Create `<ext>/src/lib/validate/plan-gate-inventory.ts` with `export const G14_SEVERITY: string = "blocking";` and `evaluateInventoryGates(report, text)`, the twin of P1-T2.
+- [x] [P1-T4] Create `<ext>/src/lib/validate/plan-gate-inventory.ts` with `export const G14_SEVERITY: string = "blocking";` and `evaluateInventoryGates(report, text)`, the twin of P1-T2.
   - Reuse `unfencedLines` and `G13_TASK_PATTERN` from `plan-gate-document.ts` and `normalizePlanWhitespace` from `plan-gate-commands.ts`. Use no lookbehind and no `pythonRepr`.
   - Acceptance: every test of P1-T3 passes, and format, lint, and type check report no finding for both files.
 - [ ] [P1-T5] Create `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py` and `<ext>/test/lib/validate/plan-gate-inventory-parity.test.ts`, following the G11 to G13 parity pair.
