@@ -99,7 +99,7 @@ valid_body() {
     pm_validate_text "$(document "parallel: x\ncreated_at: \"t\"\nitems: []")"
     [ "$(pc_errors_count)" -eq 0 ]
     [ "$(pm_manifest_mode)" = "closed" ]
-    [ "$(pm_manifest_max_concurrency)" = "4" ]
+    [ "$(pm_manifest_max_concurrency)" = "32" ]
 }
 
 @test "an invalid non-string mode falls back to the default while still erroring" {
@@ -114,16 +114,16 @@ valid_body() {
     [ "$(pm_manifest_mode)" = "paused" ]
 }
 
-@test "a boolean max_concurrency is rejected and falls back to 4" {
+@test "a boolean max_concurrency is rejected and falls back to 32" {
     pm_validate_text "$(document "parallel: x\nmax_concurrency: true\ncreated_at: \"t\"\nitems: []")"
     [ "$(pc_errors_print)" = "Parallel manifest max_concurrency must be an integer from 1 through 32; found: True." ]
-    [ "$(pm_manifest_max_concurrency)" = "4" ]
+    [ "$(pm_manifest_max_concurrency)" = "32" ]
 }
 
-@test "a non-integer max_concurrency is rejected and falls back to 4" {
+@test "a non-integer max_concurrency is rejected and falls back to 32" {
     pm_validate_text "$(document "parallel: x\nmax_concurrency: \"four\"\ncreated_at: \"t\"\nitems: []")"
     [ "$(pc_errors_print)" = "Parallel manifest max_concurrency must be an integer from 1 through 32; found: 'four'." ]
-    [ "$(pm_manifest_max_concurrency)" = "4" ]
+    [ "$(pm_manifest_max_concurrency)" = "32" ]
 }
 
 @test "an out-of-range max_concurrency is reported but still returned" {
@@ -145,6 +145,16 @@ valid_body() {
     run bash "$ENTRY" --print-max-concurrency "$FIXTURE_MANIFEST"
     [ "$status" -eq 0 ]
     [ "$output" = "4" ]
+}
+
+@test "the CLI resolves the default cap of 32 for a manifest without max_concurrency" {
+    local manifest="${REPO_ROOT}/tests/fixtures/parallel_manifest_payload/parallel-default-concurrency.md"
+    run bash "$ENTRY" "$manifest"
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
+    run bash "$ENTRY" --print-max-concurrency "$manifest"
+    [ "$status" -eq 0 ]
+    [ "$output" = "32" ]
 }
 
 @test "the CLI exits 2 for a missing manifest and for a usage error" {

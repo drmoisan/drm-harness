@@ -46,7 +46,7 @@ PM_CONTEXT="Parallel manifest"
 PM_DEFAULT_MODE="closed"
 
 # Documented default fan-out when the manifest omits `max_concurrency` (M4).
-PM_DEFAULT_MAX_CONCURRENCY=4
+PM_DEFAULT_MAX_CONCURRENCY=32
 
 # The scheduling modes of invariant M10 (issue #1294); absent reads safety_first.
 PM_VALID_SCHEDULING_MODES="safety_first, speed_first"

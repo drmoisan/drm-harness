@@ -250,7 +250,7 @@ Replay
 
 Concurrency cap
 
-- [ ] AC-21: For a manifest with `max_concurrency` absent, boolean, or non-integer, `manifest_max_concurrency`, `pm_manifest_max_concurrency`, and `parallel-manifest-validate.sh --print-max-concurrency` return 32; explicit values 1 through 32 are returned unchanged; and values outside 1 through 32 are still rejected (pytest, bats, shared corpus).
+- [x] AC-21: For a manifest with `max_concurrency` absent, boolean, or non-integer, `manifest_max_concurrency`, `pm_manifest_max_concurrency`, and `parallel-manifest-validate.sh --print-max-concurrency` return 32; explicit values 1 through 32 are returned unchanged; and values outside 1 through 32 are still rejected (pytest, bats, shared corpus).
 
 Documentation and mirrors
 

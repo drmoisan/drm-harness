@@ -20,7 +20,7 @@ Invariants and constraints:
     3.2-A), so this module registers no CLI subcommand. ``mode`` and
     ``max_concurrency`` are optional in the manifest: their absence is the
     documented authoring shape and contributes zero errors, while the accessors
-    supply ``closed`` and ``4``. No JSON Schema file is authored or imported;
+    supply ``closed`` and ``32``. No JSON Schema file is authored or imported;
     enforcement is this module's logic plus the prose rules. Every error string
     begins with the literal prefix ``Parallel manifest`` and ends with a period,
     so the TypeScript parity port has one shape to mirror.
@@ -70,7 +70,7 @@ DEFAULT_MODE = "closed"
 
 # Documented default fan-out when the manifest omits ``max_concurrency``
 # (invariant M4, design sections 11 and 13.4).
-DEFAULT_MAX_CONCURRENCY = 4
+DEFAULT_MAX_CONCURRENCY = 32
 
 # Inclusive bounds on a present ``max_concurrency`` (invariant M4, A7).
 MIN_CONCURRENCY = 1
@@ -223,7 +223,7 @@ def manifest_max_concurrency(mapping: dict[str, object]) -> int:
 
     Returns:
         int: The declared ``max_concurrency`` when the key carries a
-        non-boolean integer, otherwise ``4``. A present but non-integer value
+        non-boolean integer, otherwise ``32``. A present but non-integer value
         also resolves to the default so this accessor always satisfies its
         return type; the malformed value is reported separately by
         ``validate_parallel_manifest_text``.
