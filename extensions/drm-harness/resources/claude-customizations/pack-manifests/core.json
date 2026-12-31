@@ -285,6 +285,7 @@
     ".claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1",
     ".claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1",
     ".claude/skills/test-execution-policy/scripts/run-test-suite.sh",
+    ".claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
     ".claude/skills/translate-copilot-to-claude/SKILL.md",
     ".claude/skills/update-status/SKILL.md",
     ".claude/lib/hook-payload/HookPayload.psm1",
