@@ -81,7 +81,7 @@ Function and seam names below are binding, because tests cite them.
 - [x] [P0-T2] Record one full launcher `pester` run in `<FEATURE>/evidence/baseline/pester.<timestamp>.md`
   - Before the run: confirm in the process list that exactly one `SCRATCH/issue-1339-sampler.py` runs. If none runs, start it in the background, appending to `SCRATCH/samples.jsonl`, with a duration that covers P2-T3 (at least 86400 seconds).
   - Acceptance: the sampler state; pass and fail counts; repo-wide line coverage; and the line coverage of the three helpers and the hook under `.claude/hooks/` and `.codex/hooks/` and of `.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1`. The artifact states whether the sample file has rows of this run.
-- [ ] [P0-T3] Record one full launcher `pytest` run in coverage mode in `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
+- [x] [P0-T3] Record one full launcher `pytest` run in coverage mode in `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
   - Acceptance: pass and fail counts, and repo-wide line and branch coverage read from the terminal and JSON reports. The sampler was confirmed running as in P0-T2, and the artifact states whether the sample file has rows of this run.
 - [ ] [P0-T4] Record one full launcher `jest-extension` run in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
   - Acceptance: pass and fail counts, and overall line and branch coverage. The sampler was confirmed running as in P0-T2, and the artifact states whether the sample file has rows of this run.
@@ -144,6 +144,8 @@ Function and seam names below are binding, because tests cite them.
   - Acceptance: one clean pass.
 
 ### Phase 3 — Final QA
+
+Before P3-T1 starts (added by the orchestrator on 2026-12-31, because #1340 merged to main as `85444dfe4`): with no suite of this worktree running and every earlier task committed, fetch and merge `origin/main` into the branch without rebasing, then run `npm ci` in the root and in `extensions/drm-harness`, because the lockfiles changed. The P3-T1 artifact records the merge commit and both exit codes. A conflict is resolved only when both sides can be kept; otherwise it is reported.
 
 A failure or rewrite in any task of this phase restarts it from P3-T1. Each test artifact records the evidence fields of `### Runtime Tiers`.
 
