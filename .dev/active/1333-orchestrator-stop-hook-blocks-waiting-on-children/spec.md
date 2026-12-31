@@ -82,7 +82,7 @@ All must hold; an exception means "not a halt":
 | `human_interaction` halt, no completion claim | Blocked (as today) | Allowed (as today), halted note |
 | `human_interaction` halt with a completion claim | Blocked | Blocked (changed) |
 
-The last two rows describe `orchestrator-state`. On a valid halt, the owner-directive and relay checks run before the halt decision is returned, and the feature-folder probe is skipped because it verifies a completion requirement. Other non-repairable conditions keep their current behavior.
+The last two rows describe `orchestrator-state`. They are evaluated before the owner-directive row, in the current code order, so a checkpoint that carries both a `human_interaction` halt and an owner-directive error follows the `human_interaction` row. On a valid halt, the owner-directive and relay checks run before the halt decision is returned, and the feature-folder probe is skipped because it verifies a completion requirement. Other non-repairable conditions keep their current behavior.
 
 ### Files to change
 Bundle root for Claude files: `extensions/drm-harness/resources/claude-customizations/`.
