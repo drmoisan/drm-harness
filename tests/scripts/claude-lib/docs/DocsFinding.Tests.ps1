@@ -216,6 +216,18 @@ Describe 'Get-DocsOrderedFinding' {
         Test-DocsFindingHasError -Finding $ordered | Should -Be $expected -Because "bounding must neither create nor remove an error for the case '$Case'"
     }
 
+    It 'yields no error finding when an already bounded warning-only set is bounded again' {
+        # Arrange: the 101-item shape that an inner bound at the default limit produces.
+        $items = @(1..100 | ForEach-Object { New-TestFinding -Code ('DOCS_N{0:d3}' -f $_) -Severity 'warning' })
+        $items += New-DocsFinding -Code 'FINDINGS_LIMIT' -Severity 'warning' -Message 'Findings were truncated to 100 of 150.' -NextAction 'Resolve the reported findings and run the command again.'
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items
+
+        # Assert
+        @($ordered | Where-Object { $_.severity -ceq 'error' }).Count | Should -Be 0
+    }
+
     It 'returns an empty array for no findings' {
         # Act
         $ordered = Get-DocsOrderedFinding -Finding @()
