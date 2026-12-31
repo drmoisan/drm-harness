@@ -117,10 +117,10 @@ The plan has 20 tasks. It exceeds 250 physical lines because it carries one `## 
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture static baselines under `<FEATURE>/evidence/baseline/`: format, lint, and type check for Python and for TypeScript (`<ext>`), format and analyzer for PowerShell, `scripts/harness-generation/Invoke-HarnessGeneration.ps1` with `-Check`, and `scripts/dev_tools/generate_codex_agent_variants.py` with `--check`.
+- [x] [P0-T1] Capture static baselines under `<FEATURE>/evidence/baseline/`: format, lint, and type check for Python and for TypeScript (`<ext>`), format and analyzer for PowerShell, `scripts/harness-generation/Invoke-HarnessGeneration.ps1` with `-Check`, and `scripts/dev_tools/generate_codex_agent_variants.py` with `--check`.
   - Evidence: `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`, `static-typescript.<timestamp>.md`, and `static-powershell.<timestamp>.md`; the PowerShell artifact also holds the two generator checks.
   - Acceptance: the three artifacts exist, and each records every command, its exit code, and its finding count.
-- [ ] [P0-T2] Run the `Phase 0 baseline` of each test gate once in coverage mode (pytest, Jest `jest-extension`, and Pester) and record the results under `<FEATURE>/evidence/baseline/`.
+- [x] [P0-T2] Run the `Phase 0 baseline` of each test gate once in coverage mode (pytest, Jest `jest-extension`, and Pester) and record the results under `<FEATURE>/evidence/baseline/`.
   - Evidence: `<FEATURE>/evidence/baseline/tests-pytest.<timestamp>.md`, `tests-jest.<timestamp>.md`, and `tests-pester.<timestamp>.md`.
   - Acceptance: each artifact records pass and fail counts, repository-wide coverage, and the coverage of the in-scope existing files `scripts/dev_tools/plan_gate_discrimination.py` (pytest) and `<ext>/src/lib/validate/plan-gate-discrimination.ts` (Jest). No existing PowerShell production file is in scope, and the Pester artifact says so.
 
