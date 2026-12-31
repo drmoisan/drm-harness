@@ -90,7 +90,7 @@ Function and seam names below are binding, because tests cite them.
 
 After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as described at the start of Phase 3 (added by the orchestrator on 2026-12-31; main then holds #1338, #1341, and #1342). The P2-T1 task-check file records the merge commit and the exit codes of `npm ci`.
 
-- [ ] [P1-T1] Add the cost, output-key, and ticket-hash functions to `.claude/hooks/test-execution-lock-decision.ps1` and its three helper copies
+- [x] [P1-T1] Add the cost, output-key, and ticket-hash functions to `.claude/hooks/test-execution-lock-decision.ps1` and its three helper copies
   - Behavior: spec `### Output key`, `### Cost of a run`, and the identity rule of `### Ordering`. The hash input keeps argument boundaries, so `a b` and `a`, `b` differ, and uses the normalized root.
   - Tests: new `tests/scripts/claude-hooks/test-execution-admission-cost.Tests.ps1`, run against both helper copies; inventory groups COST, KEY, and HASH.
   - Existing tests: `test-execution-lock-decision.Tests.ps1` is unchanged, because no existing function changes.

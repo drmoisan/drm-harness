@@ -167,3 +167,142 @@ function Invoke-TestExecutionLockWait {
         & $Sleep $PollMilliseconds
     }
 }
+
+function Get-TestExecutionOutputKey {
+    <#
+    .SYNOPSIS
+        Return the output key of a run: its runner and its normalized worktree root (issue #1339).
+    .DESCRIPTION
+        Two runs with the same key write the same report files and must not overlap. The root becomes a full
+        path with no trailing separator, in lower case on Windows only.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][string] $WorktreeRoot,
+        [Parameter(Mandatory)][AllowEmptyString()][string] $Runner,
+        [Parameter(Mandatory)][bool] $IsWindowsPlatform
+    )
+
+    $root = [System.IO.Path]::TrimEndingDirectorySeparator([System.IO.Path]::GetFullPath($WorktreeRoot))
+    if ($IsWindowsPlatform) { $root = $root.ToLowerInvariant() }
+    return "$Runner|$root"
+}
+
+function Get-TestExecutionTicketHash {
+    <#
+    .SYNOPSIS
+        Return the lowercase SHA-256 identity of a waiting command (issue #1339).
+    .DESCRIPTION
+        The input is a JSON array of the normalized root, the suite, and each argument word, so argument
+        boundaries are part of the identity. A retry of the same command has the same hash.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][string] $WorktreeRoot,
+        [Parameter(Mandatory)][string] $Suite,
+        [AllowEmptyCollection()][AllowEmptyString()][string[]] $ArgumentList = @(),
+        [Parameter(Mandatory)][bool] $IsWindowsPlatform
+    )
+
+    $root = Get-TestExecutionOutputKey -WorktreeRoot $WorktreeRoot -Runner '' -IsWindowsPlatform $IsWindowsPlatform
+    $text = ConvertTo-Json -InputObject ([string[]] (@($root, $Suite) + @($ArgumentList))) -Compress
+    $digest = [System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($text))
+    return [System.Convert]::ToHexString($digest).ToLowerInvariant()
+}
+
+function Get-TestExecutionPesterFileCount {
+    <#
+    .SYNOPSIS
+        Return the number of distinct -TestPath test files in a pester run's words, or 0 for a full run.
+    .DESCRIPTION
+        Follows the argument reading of Invoke-PesterSuite.ps1: a parameter word starts a key, and the words
+        after it are its values. The result is 0 when -TestPath is absent or empty, or when one of its values
+        is a folder or holds a wildcard character.
+    #>
+    [CmdletBinding()]
+    [OutputType([int])]
+    param([AllowEmptyCollection()][AllowEmptyString()][string[]] $ArgumentList = @())
+
+    $files = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $inTestPath = $false
+    foreach ($word in @($ArgumentList)) {
+        if ($word -match '^-[A-Za-z]\w*$') { $inTestPath = $word -ieq '-TestPath'; continue }
+        if (-not $inTestPath) { continue }
+        if ($word -notmatch '\.Tests\.ps1$' -or $word -match '[*?\[]') { return 0 }
+        [void] $files.Add($word.Replace('\', '/'))
+    }
+    return $files.Count
+}
+
+function Test-TestExecutionSmallSelection {
+    <#
+    .SYNOPSIS
+        Return true when a pytest or jest run names at most four distinct test files and nothing wider.
+    .DESCRIPTION
+        An operand is a word that does not start with '-', so an option value written as a separate word
+        counts as an operand and can only make the run count as a full run. A jest operand that holds a
+        pattern character can match many files and is not a file operand.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory)][string] $Runner,
+        [AllowEmptyCollection()][AllowEmptyString()][string[]] $ArgumentList = @()
+    )
+
+    $wideOption = '^(-t|-o|--onlyChanged|--changedSince|--findRelatedTests|--testPathPattern\w*|--testNamePattern\w*)(=|$)'
+    $fileOperand = '^[^*?\[\](){}|+^$]*\.(test|spec)\.[cm]?[jt]sx?$'
+    if ($Runner -ceq 'pytest') {
+        $wideOption = '^(--deselect|--ignore|--ignore-glob)(=|$)'
+        $fileOperand = '\.py$|::'
+    }
+    $files = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    foreach ($word in @($ArgumentList)) {
+        if ($word.StartsWith('-', [System.StringComparison]::Ordinal)) {
+            if ($word -cmatch $wideOption) { return $false }
+            continue
+        }
+        if ($word -cnotmatch $fileOperand) { return $false }
+        [void] $files.Add(($word -split '::', 2)[0].Replace('\', '/'))
+    }
+    return ($files.Count -ge 1 -and $files.Count -le 4)
+}
+
+function Get-TestExecutionCpuPercent {
+    <#
+    .SYNOPSIS
+        Return the declared cost of one run as an integer percent of the machine's logical CPUs (issue #1339).
+    .DESCRIPTION
+        A suite without cpuPercent.full costs 100, and a missing cpuPercent.selection takes the value of
+        full. A pester selection of fewer files than workers costs selection per file, at most full, because
+        a scoped run starts one shard per file. A pytest or jest selection of at most four files costs
+        selection. Every other run costs full.
+    .PARAMETER ArgumentList
+        The caller's extra words, without the lane-exclusion words.
+    .PARAMETER CpuPercent
+        The suite's cpuPercent table, or $null when the suite declares no cost.
+    #>
+    [CmdletBinding()]
+    [OutputType([int])]
+    param(
+        [Parameter(Mandatory)][string] $Runner,
+        [AllowEmptyCollection()][AllowEmptyString()][string[]] $ArgumentList = @(),
+        [AllowNull()][System.Collections.IDictionary] $CpuPercent,
+        [Parameter(Mandatory)][int] $LogicalProcessorCount
+    )
+
+    if ($null -eq $CpuPercent -or $null -eq $CpuPercent['full']) { return 100 }
+    $full = [int] $CpuPercent['full']
+    $selection = if ($null -eq $CpuPercent['selection']) { $full } else { [int] $CpuPercent['selection'] }
+    if ($Runner -ceq 'pester') {
+        # The worker count of Get-PoshQCParallelWorkerCount; a destination may not have the PoshQC module.
+        $workers = [math]::Max(1, [math]::Min(8, [math]::Floor($LogicalProcessorCount / 2)))
+        $fileCount = Get-TestExecutionPesterFileCount -ArgumentList $ArgumentList
+        if ($fileCount -ge 1 -and $fileCount -lt $workers) { return [int] [math]::Min($full, $selection * $fileCount) }
+        return $full
+    }
+    if (@('pytest', 'jest') -ccontains $Runner -and (Test-TestExecutionSmallSelection -Runner $Runner -ArgumentList $ArgumentList)) { return $selection }
+    return $full
+}
