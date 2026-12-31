@@ -273,7 +273,11 @@ function Invoke-OrchestratorOutputValidation {
     if ($decision.Ok) { return @{ Ok = $true; Message = $null; Note = $note } }
     if ($note) { $decision.Message = $decision.Message + "`n" + $note }
     if (-not $decision.Repairable) {
-        if ($envelope.StopHookActive) { return @{ Ok = $true; Message = $null } }
+        if ($envelope.StopHookActive) {
+            $released = @{ Ok = $true; Message = $null }
+            if ($decision.ContainsKey('Halted') -and $decision['Halted']) { $released['Note'] = 'ORCHESTRATOR_STOP_HALTED: the checkpoint records a halt that an earlier stop was blocked for; the run is halted, not complete.' }
+            return $released
+        }
         if (-not $decision.Message.Contains('to the operator and halt.')) { $decision.Message = $decision.Message + "`n" + $script:SubagentStopReportAndHaltLine }
     }
     return @{ Ok = $false; Message = $decision.Message }
@@ -374,7 +378,13 @@ function Get-OrchestratorOutputBlockDecision {
         param($Path) Test-OrchestratorOutputRunbookFile -Path (Resolve-OrchestratorOutputRunbookPath -WorktreeRoot $resolution.WorktreeRoot -RunbookPath $Path)
     }
     if (-not $hiResult.Ok) {
-        return @{ Ok = $false; Repairable = $hiResult.Repairable; Message = $hiResult.Message }
+        $hiDecision = @{ Ok = $false; Repairable = $hiResult.Repairable; Message = $hiResult.Message }
+        # Issue #1333: a halt response never releases a checkpoint that also claims completion.
+        if (-not $hiResult.Repairable -and $ArtifactType -ceq 'orchestrator-state') {
+            $hiDecision['Repairable'] = Test-OrchestratorOutputCompletionClaim -Checkpoint $checkpoint
+            $hiDecision['Halted'] = -not $hiDecision['Repairable']
+        }
+        return $hiDecision
     }
 
     # Delegate to the portable routing-contract validation, dispatched on
@@ -386,16 +396,21 @@ function Get-OrchestratorOutputBlockDecision {
         $routingArgs['Invoker'] = $RoutingInvoker
     }
     $routingResult = Invoke-RoutingContractValidation @routingArgs
+    $haltDecision = $null
     if ($routingResult.HasErrors) {
         # The in-process validation (issue #475) covers both the completion check
         # and the model-routing check in one call. Surface a model-routing gate
         # failure under its own block reason (its errors name model_routing_receipts
         # or complexity_assessments); otherwise fall back to the routing-contract
         # block reason for a generic completion/routing failure.
-        if ($routingResult.ErrorText -match 'model_routing_receipts|complexity_assessments') {
-            return @{ Ok = $false; Repairable = $true; Message = "MODEL_ROUTING_BLOCKED: $($routingResult.ErrorText)" }
-        }
-        return @{ Ok = $false; Repairable = $true; Message = "ROUTING_CONTRACT_BLOCKED: $($routingResult.ErrorText)" }
+        $routingToken = if ($routingResult.ErrorText -match 'model_routing_receipts|complexity_assessments') { 'MODEL_ROUTING_BLOCKED:' } else { 'ROUTING_CONTRACT_BLOCKED:' }
+        $routingDecision = @{ Ok = $false; Repairable = $true; Message = "$routingToken $($routingResult.ErrorText)" }
+        if (-not (Test-OrchestratorOutputRecordedHalt -Checkpoint $checkpoint -ArtifactType $ArtifactType)) { return $routingDecision }
+        # Issue #1333: a valid halt blocks once. The decision is held until the owner-directive checks
+        # below have run, because the orchestrator can repair those records.
+        $routingDecision['Repairable'] = $false
+        $routingDecision['Halted'] = $true
+        $haltDecision = $routingDecision
     }
 
     # Issue #1139: the owner-directive rules, for every type, only when the parsed checkpoint has a
@@ -411,6 +426,8 @@ function Get-OrchestratorOutputBlockDecision {
         $passDown = Get-OrchestratorOutputOwnerPassDownDecision -ArtifactType $ArtifactType -CheckpointText $file.Content -WorktreeRoot ([string]$resolution.WorktreeRoot) -SessionRoot $SessionRoot
         if ($null -ne $passDown) { return $passDown }
     }
+    # The checks below verify completion requirements, which a halted run does not claim to meet.
+    if ($null -ne $haltDecision) { return $haltDecision }
 
     # Issue #992: a waived new_active_feature_folder must name a folder committed in HEAD of the run
     # worktree. The validators only see the declared record, so the hook probes git once.
