@@ -1,0 +1,159 @@
+{
+  "description": "A shared module whose paths on one side all match that side's read_paths is read_only (cost 0); when only some of them are read, the module is mergeable (15).",
+  "tags": [
+    "#1294",
+    "AC-4"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ],
+      "docs": [
+        "docs/**"
+      ],
+      "guides": [
+        "guides/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "docs/a.md",
+          "docs/b.md"
+        ],
+        "modules": [
+          "docs"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "read_paths": [
+        "docs/a.md",
+        "docs/b.md"
+      ]
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "docs/c.md"
+        ],
+        "modules": [
+          "docs"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "guides/a.md",
+          "guides/b.md"
+        ],
+        "modules": [
+          "guides"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "read_paths": [
+        "guides/a.md"
+      ]
+    },
+    {
+      "key": 4,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "guides/c.md"
+        ],
+        "modules": [
+          "guides"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "module_overlap"
+          ],
+          "cost": 0,
+          "benefit": 30,
+          "cost_class": "read_only"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reasons": [
+            "module_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        }
+      ]
+    }
+  ]
+}

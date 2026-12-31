@@ -44,6 +44,10 @@ from scripts.dev_tools._blast_radius_mergeable import (
     exclude_mergeable_paths,
     matches_mergeable_path,
 )
+from scripts.dev_tools._blast_radius_speed_first import (
+    SPEED_FIRST_MEMBER,
+    speed_first_config,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -281,7 +285,10 @@ def config_conflict_tolerance(config: Mapping[str, object]) -> ConflictTolerance
     # The optional member joins the exact name set only when it is present, so
     # every other unknown name is still rejected.
     optional = (_COMBINATION_THRESHOLD,) if _COMBINATION_THRESHOLD in raw else ()
-    member = _require_names(raw, _MEMBER_NAMES + optional, _LABEL)
+    speed = (SPEED_FIRST_MEMBER,) if SPEED_FIRST_MEMBER in raw else ()
+    member = _require_names(raw, _MEMBER_NAMES + optional + speed, _LABEL)
+    # The speed_first member (issue #1294) is validated by its own reader.
+    speed_first_config(config)
     default_band = member["default_band"]
     if default_band not in BAND_NAMES:
         raise ValueError(f'{_LABEL}["default_band"] must be one of {BAND_NAMES}.')
