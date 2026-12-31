@@ -128,7 +128,7 @@ No task in this phase runs the classifier on live finding files. Tests use inlin
   - Acceptance: every case the inventory assigns to P1-T4 exists in `tests/scripts/dev-tools/ReviewFinding.Tests.ps1` and passes; the reversed-order case also asserts on the report and sample text.
 - [x] [P1-T5] Create the entry script `scripts/dev-tools/Get-ReviewFindingReport.ps1` with the five parameters of `### Surface` in `spec.md`, following `scripts/dev-tools/Get-StageTimingReport.ps1` for the default root, and D2 and D3. Create `tests/scripts/dev-tools/Get-ReviewFindingReport.Tests.ps1`, mocking `Resolve-DevelopmentDocsRoot` and `Read-ReviewFindingSource`.
   - Acceptance: every `RE` case exists and passes, and each exit code is asserted through `$LASTEXITCODE`.
-- [ ] [P1-T6] [phase-gate] Run the phase gate over the union of the Phase 1 test selections, which includes both new test files under `tests/scripts/dev-tools/`.
+- [x] [P1-T6] [phase-gate] Run the phase gate over the union of the Phase 1 test selections, which includes both new test files under `tests/scripts/dev-tools/`.
   - Acceptance: one clean pass recorded in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. Both new production files are below the 700-line advisory tier.
 
 ### Phase 2 — Holdout, Report, and Preventions
