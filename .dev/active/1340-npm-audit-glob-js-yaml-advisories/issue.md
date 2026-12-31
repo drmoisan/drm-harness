@@ -69,7 +69,7 @@ Both manifests pin these packages through `overrides`: `glob` `^14.0.3`, `js-yam
 - [x] AC-3: `npm ci` succeeds from both lockfiles, and the gate script exits 0 for all three manifests (`.`, `extensions/drm-harness`, `packages/mcp-server`).
 - [x] AC-4: Both Jest suites pass with the same test and suite counts as the baseline, the same coverage file list, and no coverage drop.
 - [x] AC-5: `c8`, `mocha`, and `@vscode/test-cli` each complete a file-discovery operation on the installed `glob` 15.x. No package script or CI job runs these tools, so this is a local check.
-- [ ] AC-6 (CI-dependent): The `npm audit` jobs, both TypeScript test jobs, and `CI Required Gate` pass on the pull request head.
+- [x] AC-6 (CI-dependent): The `npm audit` jobs, both TypeScript test jobs, and `CI Required Gate` pass on the pull request head.
 
 ## Next Step
 
