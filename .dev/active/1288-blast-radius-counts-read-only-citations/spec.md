@@ -200,19 +200,19 @@ Seeded from issue (dispositions):
 
 Behavior:
 
-- [ ] A Pester case in a new write-set `Describe` of `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.Tests.ps1` passes, asserting that a radius path cited only in the body of an `Update` task and absent from a well-formed `## Write Set` is returned by `Get-BlastRadiusReadOnlyPath` as read-only.
-- [ ] A Pester case passes asserting that a radius path cited only in plan prose outside every task window, and absent from a well-formed `## Write Set`, is returned as read-only.
-- [ ] A Pester case passes asserting that a radius path equal to a `## Write Set` entry is not returned as read-only.
-- [ ] A Pester case passes asserting that a glob radius entry overlapping a literal `## Write Set` entry, and a literal radius path covered by a glob `## Write Set` entry, are not returned as read-only.
-- [ ] A Pester case passes asserting that the item's feature-folder glob is never returned as read-only, even when it is absent from the `## Write Set`.
-- [ ] Pester cases pass asserting that an absent section, an empty section, a duplicated `## Write Set` heading, and an entry token containing whitespace each produce the same result as the title heuristic for the same plan text.
-- [ ] A Pester case passes asserting that a trailing parenthetical (`create`, `modify`, `delete`) on an entry does not change the decision, and that plan text with CRLF line endings is parsed the same as LF text.
-- [ ] A Pester case passes asserting that write-set output follows `RadiusPath` order without repeats.
-- [ ] Every existing case of `Describe 'Read-only path derivation'`, including `rejects a path named by an Update task`, passes without modification.
-- [ ] A new case in `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.PrecedenceGate.Tests.ps1` passes, asserting that `access-paths` returns write-set-derived `read_paths` for an item whose mocked plan text carries a `## Write Set`; the existing case `access-paths returns derived read paths per item` passes unchanged.
-- [ ] A reproduction test passes in which the issue's items each cite `config/poshqc-coverage.json`, `config/ci-docs-only-paths.json`, and `.claude/lib/docs/Invoke-DocsCommand.ps1` only in write-task bodies or prose and declare their own writes in a `## Write Set`: the cited files are derived read-only for every item, `Get-BlastRadiusConflictEdge` under the committed weights of `config/blast-radius.json` returns no edge among the items, and every item falls into the same cohort.
-- [ ] A test asserts that `blast_radius.paths` for a plan carrying a `## Write Set` is identical to the radius derived for the same plan without the section (the write set never narrows the radius).
-- [ ] The unreadable-plan-path case of `access-paths` still exits 1 with the `parallel admission failed: ` prefix, and no new rejection code is introduced.
+- [x] A Pester case in a new write-set `Describe` of `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.Tests.ps1` passes, asserting that a radius path cited only in the body of an `Update` task and absent from a well-formed `## Write Set` is returned by `Get-BlastRadiusReadOnlyPath` as read-only.
+- [x] A Pester case passes asserting that a radius path cited only in plan prose outside every task window, and absent from a well-formed `## Write Set`, is returned as read-only.
+- [x] A Pester case passes asserting that a radius path equal to a `## Write Set` entry is not returned as read-only.
+- [x] A Pester case passes asserting that a glob radius entry overlapping a literal `## Write Set` entry, and a literal radius path covered by a glob `## Write Set` entry, are not returned as read-only.
+- [x] A Pester case passes asserting that the item's feature-folder glob is never returned as read-only, even when it is absent from the `## Write Set`.
+- [x] Pester cases pass asserting that an absent section, an empty section, a duplicated `## Write Set` heading, and an entry token containing whitespace each produce the same result as the title heuristic for the same plan text.
+- [x] A Pester case passes asserting that a trailing parenthetical (`create`, `modify`, `delete`) on an entry does not change the decision, and that plan text with CRLF line endings is parsed the same as LF text.
+- [x] A Pester case passes asserting that write-set output follows `RadiusPath` order without repeats.
+- [x] Every existing case of `Describe 'Read-only path derivation'`, including `rejects a path named by an Update task`, passes without modification.
+- [x] A new case in `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.PrecedenceGate.Tests.ps1` passes, asserting that `access-paths` returns write-set-derived `read_paths` for an item whose mocked plan text carries a `## Write Set`; the existing case `access-paths returns derived read paths per item` passes unchanged.
+- [x] A reproduction test passes in which the issue's items each cite `config/poshqc-coverage.json`, `config/ci-docs-only-paths.json`, and `.claude/lib/docs/Invoke-DocsCommand.ps1` only in write-task bodies or prose and declare their own writes in a `## Write Set`: the cited files are derived read-only for every item, `Get-BlastRadiusConflictEdge` under the committed weights of `config/blast-radius.json` returns no edge among the items, and every item falls into the same cohort.
+- [x] A test asserts that `blast_radius.paths` for a plan carrying a `## Write Set` is identical to the radius derived for the same plan without the section (the write set never narrows the radius).
+- [x] The unreadable-plan-path case of `access-paths` still exits 1 with the `parallel admission failed: ` prefix, and no new rejection code is introduced.
 
 Documentation surfaces:
 

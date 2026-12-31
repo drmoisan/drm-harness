@@ -88,7 +88,7 @@
 
 ### Phase 2 — Fix
 
-- [ ] [P2-T1] Implement the write-set branch in `.claude/lib/blast-radius/BlastRadiusAccess.psm1` and copy the file byte-identical to `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusAccess.psm1`. Design:
+- [x] [P2-T1] Implement the write-set branch in `.claude/lib/blast-radius/BlastRadiusAccess.psm1` and copy the file byte-identical to `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusAccess.psm1`. Design:
   - Import `../development-docs/DevelopmentDocsRoot.psm1` (already listed in `pack-manifests/core.json`) with `-ErrorAction Stop`.
   - Private `Get-PlanWriteSet -PlanText` splits on `\r?\n`, finds lines whose text is exactly the level-2 heading `## Write Set` (trailing whitespace allowed), ends a section at the next level-1 or level-2 ATX heading or end of text, and returns a hashtable with `well_formed` and `entries`. An entry line is a bullet (`-` or `*`) holding one backticked token with an optional trailing parenthetical; blank lines and single-line HTML comments are ignored. It is well formed only when the heading occurs once, at least one entry exists, every other line in the section is an entry, and every token is non-empty without whitespace. It never throws on content.
   - Private `Test-WriteSetFeatureFolderGlob` applies the predicate of `Test-FeatureFolderGlob` in `BlastRadiusWriteIntent.psm1` over `Get-DevelopmentDocsKnownRoot`.
