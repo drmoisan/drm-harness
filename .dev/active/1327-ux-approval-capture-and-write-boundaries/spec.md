@@ -6,7 +6,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2026-12-30T20-18
 - **Status:** Draft
-- **Version:** 0.3
+- **Version:** 0.5
 - **Work Mode:** full-feature
 - **Research:** `research/2026-12-30-ux-approval-capture-and-write-boundaries-research.md` (cited below as "research") and `research/2026-12-30-claude-user-prompt-submit-origin-research.md` (cited below as "origin research"; it supersedes OQ-2, OQ-3, and OQ-11 of the first)
 
@@ -340,7 +340,7 @@ Changes and additions relative to the Planned Contract Names table and the intak
 
 Owner decision D3 (2026-12-31): the owner accepted deviations 1 and 2 (owner text "D3 yes", relayed by the coordinator). Claude approval capture uses a `UserPromptExpansion` hook matched on the `ux-approve` skill, Codex stays on `UserPromptSubmit`, and hook registrations are hand-written.
 
-Plan adjustments after the D3 documentation check (2026-12-31). None is pending: each of the three adjustments is now design in this spec and is carried by plan Version 0.5.
+Plan adjustments after the D3 documentation check (2026-12-31). None is pending: each of the three adjustments is now design in this spec and is carried by plan Version 0.5 and later.
 
 - Model invocation denial: DD-13, DD-3 (registration), DD-11, `## Behavior`, `## Enforcement Limits`, `## Proposed File Inventory`, and AC-63 to AC-65.
 - Handler-side check of `command_name` and `expansion_type`: DD-2, DD-4, and AC-66.
@@ -402,7 +402,7 @@ Production (source tree):
 | `.claude/hooks/enforce-ux-write-boundary.ps1` | 220 | G | Claude PreToolUse entry. |
 | `.codex/hooks/enforce-ux-write-boundary.ps1` | 240 | G | Codex PreToolUse entry. |
 | `.claude/hooks/enforce-ux-approve-typed-invocation.ps1` | 110 | G | Claude PreToolUse entry for the `Skill` tool (DD-13). No Codex twin. |
-| `ux-approve` skill source and its rendered copies | 60 | Markdown, exempt | Authored at the harness skill source; rendered to `.claude/skills/ux-approve/SKILL.md` and the Codex skill location by the generator. |
+| `ux-approve` skill source and its rendered copies | 60 | Markdown, exempt | Authored at the harness skill source `.agents/skills/ux-approve/SKILL.md`, which is also the Codex skill location, with its contract reference `.agents/skills/ux-approve/references/standard.md`; rendered to `.claude/skills/ux-approve/SKILL.md` by the generator. |
 
 Registration and distribution edits:
 
@@ -410,13 +410,19 @@ Registration and distribution edits:
 - `.claude/hooks/pretooluse-dispatch.json`: a new last group with matcher `Skill` that holds `enforce-ux-approve-typed-invocation.ps1`.
 - `.codex/config.toml`: a second `UserPromptSubmit` hook, and the dispatcher timeout raised to the sum of the registry hook timeouts (research Finding C: 720 today, 750 with one added hook of timeout 30).
 - `.claude/hooks/pretooluse-dispatch.json` and `.codex/hooks/pretooluse-dispatch.json`: `enforce-ux-write-boundary.ps1` appended as the last hook of the group that admits the file tools and Bash.
-- The bundle copy of each file above, and bundle copies of every new hook file and of the rendered skill.
-- `extensions/drm-harness/resources/lib/ux-approval/UxApprovalReceipt.psm1`, and the `ux-approval` entry in `VIRTUAL_RESOURCE_DIRECTORIES` of `extensions/drm-harness/src/lib/push-down/codex-agents-customizations.ts` and its Python mirror.
-- Both `core.json` manifests.
+- The bundle copy of each file above, and bundle copies of every new hook file and of the rendered skill: the new hook files under `extensions/drm-harness/resources/claude-customizations/.claude/hooks/` and `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/`; the library module files under `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-approval/`; the rendered skill at `extensions/drm-harness/resources/claude-customizations/.claude/skills/ux-approve/SKILL.md`; and the skill source folder (`SKILL.md` and `references/standard.md`) under `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/ux-approve/`.
+- `extensions/drm-harness/resources/lib/ux-approval/UxApprovalReceipt.psm1` (and `UxApprovalReceiptLookup.psm1` beside it when the split point is taken), and the `ux-approval` entry in `VIRTUAL_RESOURCE_DIRECTORIES` of `extensions/drm-harness/src/lib/push-down/codex-agents-customizations.ts` and its Python mirror `scripts/dev_tools/push_down_codex_and_agents_customizations.py`.
+- Both `core.json` manifests: `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json` and `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json`.
+- `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/shared.json`: the `SKILL.md` and `references/standard.md` paths of the `ux-approve` skill, listed where the `owner-directives` skill is listed the same way.
 - `config/harness-parity-matrix.json`: entries for the capture registrations sharing one parity group, entries for the boundary registry hooks, the skill entry, a Claude-only entry for the DD-13 hook with the gap class `GAP:NOT-APPLICABLE:`, and the dispatcher registration entry renamed for its new matcher.
-- `PreToolUseDispatch.ParityCorpus.Claude.ps1` and `PreToolUseDispatch.ParityCorpus.Codex.ps1`: an allow envelope and a deny envelope for the boundary hook; in the Claude corpus also an allow envelope and a deny envelope for the DD-13 hook.
+- `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Claude.ps1` and `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Codex.ps1`: an allow envelope and a deny envelope for the boundary hook; in the Claude corpus also an allow envelope and a deny envelope for the DD-13 hook.
+- `quality-tiers.yml`: one entry with path `.claude/lib/ux-approval`, tier `T3`, and a rationale in the form of the neighbouring `.claude/lib` entries. The file exists at the repository root, and discovery rule R4 of `scripts/dev_tools/quality_tiers_contract.py` reports QT008 for a `.claude/lib/<name>` folder that holds a tracked file and has no entry. The module-form check `scripts.dev_tools.check_quality_tiers` exits 0 with the entry and the tracked library file present.
 - The live-session verification record under `evidence/other/` (DD-13).
-- The execution-environment brief, in each of its byte-identical copies: new items under `## Hook Execution Context` for the capture hooks and the boundary hook, and one line per new parity suite under `## Contract Tests That Pin Mirrored Files` (research Finding I).
+- The execution-environment brief, in each of its byte-identical copies (`.agents/skills/execution-environment/SKILL.md`, `.claude/skills/execution-environment/SKILL.md`, and the copy of each under `extensions/drm-harness/resources/codex-and-agents-customizations/` and `extensions/drm-harness/resources/claude-customizations/`): new items under `## Hook Execution Context` for the capture hooks and the boundary hook, and one line per new parity suite under `## Contract Tests That Pin Mirrored Files` (research Finding I).
+
+Records committed by the promotion step (edited by no task):
+
+- `.dev/potential/promoted/2026-12-30-ux-approval-capture-and-write-boundaries.md`: the promotion record of this feature. The promotion step committed it on this branch before planning. It is outside the feature folder, it is part of the branch diff against the integration branch, and no plan task creates, edits, or removes it.
 
 Batch budget: the PowerShell production files exceed the direct-mode cap (`## Batch Budget` of the brief), so the item checkpoint selects the `large` route before the first production edit.
 
@@ -436,6 +442,18 @@ Tests (mirrored under `tests/`):
 | `tests/scripts/claude-hooks/enforce-ux-approve-typed-invocation.Tests.ps1` | DD-13: deny for each normalized form of the name; no output for another skill, another tool, an absent or malformed `skill` field, and a run-time error; deny shape; no state and no environment read. |
 | `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | Registration of the capture, boundary, and model-invocation hooks in settings, config, registries, and bundle copies; the dispatcher matcher; no Codex twin of the DD-13 hook; Codex timeout sum; parity-matrix entries. |
 | `tests/scripts/claude-runtime/ux-approve-skill-contract.Tests.ps1` | `ux-approve` skill frontmatter and text (limit statement, uncovered-path section, coordinator-only recording) in every copy; limit statement in the hook help blocks. |
+
+Existing test files edited (each is in this inventory; the edit is the one its plan task states):
+
+| Test file | Edit |
+| --- | --- |
+| `tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1` | Two `$script:ReasonPrefix` rows, one for the boundary entry and one for the DD-13 hook. |
+| `tests/scripts/codex-hooks/hook-dependency-failure.Codex.Tests.ps1` | One `$script:ReasonPrefix` row for the Codex boundary entry. |
+| `tests/scripts/claude-hooks/cleanup-merged-worktrees-workflow.EndToEnd.Tests.ps1` | One `$script:ExemptHook` row for `enforce-ux-write-boundary.ps1`; no row for the DD-13 hook. |
+| `tests/scripts/codex-hooks/cross-tree-helper-identity.Tests.ps1` | The two twin file names added to `$script:IdenticalHelpers`. |
+| `tests/scripts/claude-runtime/docs-authoring-roles.Registration.Tests.ps1` | The PreToolUse write-scope test no longer requires `enforce-docs-role-write-scope.ps1` to be the only hook of its group, because the boundary hook joins that group. |
+| `extensions/drm-harness/test/lib/push-down/codex-agents-customizations.test.ts` | One test that the published paths contain the `ux-approval` library module. |
+| `tests/scripts/dev_tools/test_push_down_codex_and_agents_virtual_paths.py` | Two tests of the `ux-approval` virtual resource directory. |
 
 Existing suites updated or re-run: the two parity corpus files, `HarnessHookParity.RepoGate.Tests.ps1`, `HarnessParityMatrix.RepoGate.Tests.ps1`, `HarnessGeneration.RepoGate.Tests.ps1`, `codex-epic-runtime-contracts.Tests.ps1`, `authorize-root-epic-invocation.Tests.ps1` (unchanged, must still pass), `ClaudeLibModuleConvention.Tests.ps1`, `hook-dependency-guard-completeness.Tests.ps1`, `hook-dependency-failure.Claude.Tests.ps1` (a reason-prefix row for each new Claude registry hook), `claude-settings.Tests.ps1` (unchanged; its dispatcher-matcher test requires the `Skill` addition), the push-down contract tests named in `## Contract Tests That Pin Mirrored Files` of the brief, the TypeScript and Python tests of `VIRTUAL_RESOURCE_DIRECTORIES`, and the Codex generator check.
 
