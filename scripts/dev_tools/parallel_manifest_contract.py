@@ -53,6 +53,12 @@ from scripts.dev_tools._parallel_state_common import (
 # checkpoints, an explicit field in the manifest.
 VALID_PAIR_VERDICTS: tuple[str, ...] = ("edge", "tolerated")
 
+# The optional cost class of a priced pair decision (M9, issue #1294).
+VALID_COST_CLASSES: tuple[str, ...] = ("read_only", "mergeable", "remediation")
+
+# The scheduling modes of invariant M10 (issue #1294); absent reads safety_first.
+VALID_SCHEDULING_MODES: tuple[str, ...] = ("safety_first", "speed_first")
+
 # Literal context prefix for every error this module and its helpers emit.
 CONTEXT = "Parallel manifest"
 
@@ -496,7 +502,39 @@ def _pair_field_errors(entry: dict[str, object], position: str) -> list[str]:
     elif hard is True and verdict != "edge":
         # A hard class is an edge at every tolerance (issue #722).
         errors.append(f"{position} verdict must be edge when hard is true.")
+    # The speed-first cost class is optional and checked only when present.
+    cost_class = entry.get("cost_class")
+    if "cost_class" in entry and cost_class not in VALID_COST_CLASSES:
+        errors.append(
+            enum_error(position, "cost_class", VALID_COST_CLASSES, cost_class)
+        )
     return errors
+
+
+def _validate_scheduling_mode(mapping: dict[str, object]) -> list[str]:
+    """Validate the optional ``scheduling_mode`` key (invariant M10, issue #1294).
+
+    Args:
+        mapping (dict[str, object]): A parsed manifest frontmatter mapping.
+
+    Returns:
+        list[str]: One enum error for a present value outside
+        ``VALID_SCHEDULING_MODES``; an EMPTY list when the key is absent, which
+        reads as ``safety_first``.
+
+    Raises:
+        None.
+
+    Side Effects:
+        None.
+    """
+
+    if "scheduling_mode" not in mapping:
+        return []
+    mode = mapping["scheduling_mode"]
+    if mode in VALID_SCHEDULING_MODES:
+        return []
+    return [enum_error(CONTEXT, "scheduling_mode", VALID_SCHEDULING_MODES, mode)]
 
 
 def _validate_pair_decisions(mapping: dict[str, object]) -> list[str]:
@@ -552,7 +590,7 @@ def _validate_pair_decisions(mapping: dict[str, object]) -> list[str]:
 
 
 def validate_parallel_manifest_text(text: str) -> list[str]:
-    """Validate a parallel-run manifest document against invariants M1 to M9.
+    """Validate a parallel-run manifest document against invariants M1 to M10.
 
     Args:
         text (str): Raw manifest document text, authored with LF, CRLF, or CR
@@ -562,10 +600,11 @@ def validate_parallel_manifest_text(text: str) -> list[str]:
         list[str]: Validation errors for a malformed manifest; an empty list
         when the manifest is valid. A frontmatter failure returns a
         single-element list. An empty ``items`` list is valid: a manifest may
-        be authored before any item is admitted (schema S1). Invariants M8
-        and M9 are key-gated, so a manifest without
-        ``expected_conflict_components`` or ``pair_decisions`` produces exactly
-        the list it produced before those invariants existed.
+        be authored before any item is admitted (schema S1). Invariants M8,
+        M9, and M10 are key-gated, so a manifest without
+        ``expected_conflict_components``, ``pair_decisions``, or
+        ``scheduling_mode`` produces exactly the list it produced before those
+        invariants existed.
 
     Raises:
         None.
@@ -597,4 +636,6 @@ def validate_parallel_manifest_text(text: str) -> list[str]:
     errors.extend(_validate_expected_conflict_components(mapping))
     # M9 runs after M8 and resolves its endpoints against the same items.
     errors.extend(_validate_pair_decisions(mapping))
+    # M10 runs last; it reads one top-level key (issue #1294).
+    errors.extend(_validate_scheduling_mode(mapping))
     return errors

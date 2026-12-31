@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # parallel-manifest-validate.sh: sourceable bash port of
 # scripts/dev_tools/parallel_manifest_contract.py. Validates a parallel-run
-# manifest document against invariants M1 through M9 and exposes the two
+# manifest document against invariants M1 through M10 and exposes the two
 # default-resolving accessors that every consumer uses instead of reading
 # `mode` and `max_concurrency` directly.
 #
@@ -10,8 +10,9 @@
 # (M2 parallel, M3 mode, M4 max_concurrency, M5 created_at) in schema field
 # order; then the M7 prohibited-key scan, deep results in document order
 # followed by the top-level results; then the M6 items collection; then the
-# key-gated M8 expected_conflict_components assertion and the key-gated M9
-# pair_decisions record (parallel-manifest-pairs.sh).
+# key-gated M8 expected_conflict_components assertion, the key-gated M9
+# pair_decisions record (parallel-manifest-pairs.sh), and the key-gated M10
+# scheduling_mode enum.
 #
 # Every error string begins with the literal prefix `Parallel manifest` and
 # ends with a period. The Python module remains the repository authority.
@@ -46,6 +47,9 @@ PM_DEFAULT_MODE="closed"
 
 # Documented default fan-out when the manifest omits `max_concurrency` (M4).
 PM_DEFAULT_MAX_CONCURRENCY=4
+
+# The scheduling modes of invariant M10 (issue #1294); absent reads safety_first.
+PM_VALID_SCHEDULING_MODES="safety_first, speed_first"
 
 # Inclusive bounds on a present `max_concurrency` (invariant M4, A7).
 PM_MIN_CONCURRENCY=1
@@ -241,6 +245,19 @@ pm_validate_expected_components() {
 	done
 }
 
+pm_validate_scheduling_mode() {
+	# Validate the optional scheduling_mode key (invariant M10, issue #1294).
+	#
+	# Key gated: an absent key reads safety_first and contributes no error.
+	yp_has "scheduling_mode" || return 0
+	local mode_type mode_value
+	mode_type=$(yp_type_of "scheduling_mode")
+	mode_value=$(yp_value_of "scheduling_mode")
+	if [[ $mode_type != str ]] || ! pc_enum_members_contains "$PM_VALID_SCHEDULING_MODES" "$mode_value"; then
+		pc_error_add "$(pc_enum_error "$PM_CONTEXT" "scheduling_mode" "$PM_VALID_SCHEDULING_MODES" "$(pi_repr_at "scheduling_mode")")"
+	fi
+}
+
 pm_validate_text() {
 	# Validate a manifest document against invariants M1 to M7.
 	#
@@ -275,6 +292,8 @@ pm_validate_text() {
 	pm_validate_expected_components
 	# M9 runs after M8 and resolves its endpoints against the same items.
 	pm_validate_pair_decisions
+	# M10 runs last; it reads one top-level key (issue #1294).
+	pm_validate_scheduling_mode
 	return 0
 }
 

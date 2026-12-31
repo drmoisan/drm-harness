@@ -16,6 +16,9 @@ PM_VALID_EDGE_REASONS="path_overlap, module_overlap, shared_surface_overlap, con
 # The two pair verdicts of invariant M9.
 PM_VALID_PAIR_VERDICTS="edge, tolerated"
 
+# The optional cost class of a priced pair decision (M9, issue #1294).
+PM_VALID_COST_CLASSES="read_only, mergeable, remediation"
+
 # The canonical "a b" key of the entry most recently resolved by
 # pm_pair_endpoints, or empty when its endpoints are unusable.
 PM_PAIR_KEY=""
@@ -98,6 +101,14 @@ pm_pair_fields() {
 	elif [[ $hard_type == bool && $hard_value == true && $value != edge ]]; then
 		# A hard class is an edge at every tolerance (issue #722).
 		pc_error_add "$ctx verdict must be edge when hard is true."
+	fi
+	# The speed-first cost class is optional and checked only when present.
+	if yp_has "${path}.cost_class"; then
+		type=$(yp_type_of "${path}.cost_class")
+		value=$(yp_value_of "${path}.cost_class")
+		if [[ $type != str ]] || ! pc_enum_members_contains "$PM_VALID_COST_CLASSES" "$value"; then
+			pc_error_add "$(pc_enum_error "$ctx" "cost_class" "$PM_VALID_COST_CLASSES" "$(pi_repr_at "${path}.cost_class")")"
+		fi
 	fi
 }
 
