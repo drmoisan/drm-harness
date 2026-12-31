@@ -1,460 +1,67 @@
 {
-  "edges": [
-    {
-      "a": 1007,
-      "b": 1008,
-      "benefit": 90,
-      "cost": 280,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1230,
-      "benefit": 90,
-      "cost": 370,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1287,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1288,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1291,
-      "benefit": 90,
-      "cost": 280,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1007,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1230,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1287,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1288,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1291,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1008,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1287,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1288,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1291,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1230,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1288,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1291,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 480,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1287,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1288,
-      "b": 1291,
-      "benefit": 90,
-      "cost": 280,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1288,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1288,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 560,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1288,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 200,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1288,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 200,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1291,
-      "b": 1292,
-      "benefit": 90,
-      "cost": 480,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1291,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 370,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1291,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1291,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 480,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1292,
-      "b": 1293,
-      "benefit": 90,
-      "cost": 280,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1292,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1292,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 390,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1293,
-      "b": 1301,
-      "benefit": 45,
-      "cost": 100,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1293,
-      "b": 1307,
-      "benefit": 90,
-      "cost": 190,
-      "hard": false,
-      "reason": "path_overlap"
-    },
-    {
-      "a": 1301,
-      "b": 1307,
-      "benefit": 45,
-      "cost": 110,
-      "hard": false,
-      "reason": "path_overlap"
-    }
-  ],
+  "edges": [],
   "items": [
     {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/discovery-malformed-root-grant-refuses-all-root-calls-1007",
-      "complexity_band": "C3",
-      "issue_num": 1007,
-      "plan_hash": "e826fce8332e69c8b65346ed7b4caeac87892e8b",
-      "plan_path": ".dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/plan.2026-12-30T18-59.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
       "branch_name": "bug/discovery-shell-deny-observation-lacks-hash-ttl-checks-1008",
       "complexity_band": "C3",
       "issue_num": 1008,
-      "plan_hash": "bd2d7a6dddc03e56bc1170320c11db98fdb1fdde",
+      "plan_hash": "f00c42c335bc643f99404265c28e34e9677e66d3",
       "plan_path": ".dev/active/1008-discovery-shell-deny-observation-lacks-hash-ttl-checks/plan.2026-12-30T18-59.md",
       "preparation_status": "cleared"
     },
     {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
       "branch_name": "bug/docs-findings-limit-envelope-schema-1230",
       "complexity_band": "C3",
       "issue_num": 1230,
-      "plan_hash": "590754f0fec152badc825a166890b6ac48b2cc13",
+      "plan_hash": "8b22abcf81950bfb7ef2b8b7f56292f51c855ee0",
       "plan_path": ".dev/active/1230-docs-findings-limit-envelope-schema/plan.2026-12-30T18-59.md",
       "preparation_status": "cleared"
     },
     {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/parallel-coordinator-blocks-on-one-child-1287",
-      "complexity_band": "C3",
-      "issue_num": 1287,
-      "plan_hash": "0dd8abb011542b8edebd3078c235f7c7db1e577c",
-      "plan_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/plan.2026-12-30T19-33.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/blast-radius-counts-read-only-citations-1288",
-      "complexity_band": "C3",
-      "issue_num": 1288,
-      "plan_hash": "068744981b40897941e764876c1383f1dcb4d7e4",
-      "plan_path": ".dev/active/1288-blast-radius-counts-read-only-citations/plan.2026-12-30T19-33.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/owner-directive-ledger-no-recovery-for-malformed-line-1291",
-      "complexity_band": "C3",
-      "issue_num": 1291,
-      "plan_hash": "85bd914e51565d91d90b91382ef209606d22b68b",
-      "plan_path": ".dev/active/1291-owner-directive-ledger-no-recovery-for-malformed-line/plan.2026-12-30T19-34.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/preimplementation-gate-fires-on-other-repositories-1292",
-      "complexity_band": "C3",
-      "issue_num": 1292,
-      "plan_hash": "2c633b1e6a976c3c594f24964c25dac7bc721865",
-      "plan_path": ".dev/active/1292-preimplementation-gate-fires-on-other-repositories/plan.2026-12-30T19-34.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/coordinator-cannot-adopt-external-child-1293",
-      "complexity_band": "C3",
-      "issue_num": 1293,
-      "plan_hash": "2e700d42def9ec16ae0343b283d921dd227cd66b",
-      "plan_path": ".dev/active/1293-coordinator-cannot-adopt-external-child/plan.2026-12-30T20-22.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
       "branch_name": "bug/records-leg-zero-byte-checkpoint-read-as-absent-1301",
       "complexity_band": "C2",
       "issue_num": 1301,
-      "plan_hash": "bea2cf2f9dd2d21202d61f878cd51a4a001f6a4f",
+      "plan_hash": "f11b9100cb3594b02c2a4feafe55d4d23515fa8f",
       "plan_path": ".dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/plan.2026-12-30T20-23.md",
-      "preparation_status": "cleared"
-    },
-    {
-      "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
-      "branch_name": "bug/pester-slow-files-and-lane-tags-1307",
-      "complexity_band": "C3",
-      "issue_num": 1307,
-      "plan_hash": "a042735d7ae145055bd93a2d5768c8bc93aed6a7",
-      "plan_path": ".dev/active/1307-pester-slow-files-and-lane-tags/plan.2026-12-30T20-23.md",
       "preparation_status": "cleared"
     }
   ],
   "parallel_slug": "open-bugs-20261230",
   "precedence": [],
   "schema_version": 1,
-  "tolerated_overlaps": []
+  "tolerated_overlaps": [
+    {
+      "a": 1008,
+      "b": 1230,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1008,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1230,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    }
+  ]
 }
