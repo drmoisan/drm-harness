@@ -73,7 +73,7 @@
   - T14 `skill copies are byte-identical and agent copies are byte-identical`: SHA-256 equality within each pair.
 
   The suite reads committed files only, creates no file, and starts no process. Run it through the launcher `pester` suite with `-TestPath` and `SUITE`; acceptance: `SUITE` has fewer than 500 lines, Invoke-Formatter and PSScriptAnalyzer report zero findings on it, and `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` records a non-zero `EXIT_CODE`, T1 to T13 failing by name, and T14 passing, with counts read from the shard JUnit files
-- [ ] [P1-T2] [phase-gate] Run the phase gate (stages 1 to 6; unit stage over the union of the phase's task test selections, which is `SUITE` for Pester and no selected tests for pytest or Jest) per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill; acceptance: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` records the union, the rule, one clean static pass, and the expected failures T1 to T13 of [P1-T1] by name with every other test passing
+- [x] [P1-T2] [phase-gate] Run the phase gate (stages 1 to 6; unit stage over the union of the phase's task test selections, which is `SUITE` for Pester and no selected tests for pytest or Jest) per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill; acceptance: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` records the union, the rule, one clean static pass, and the expected failures T1 to T13 of [P1-T1] by name with every other test passing
 
 ### Phase 2 — Skill Event Loop (both `SKILL` copies)
 
