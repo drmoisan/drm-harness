@@ -163,7 +163,7 @@ P2-T1 to P2-T3 run in order. Until P2-T2 is complete, no command prints a classi
 
 If any step fails or rewrites a file, fix it and restart at P3-T1. A change to `ReviewFinding.psm1` also applies the redraw rule in P2-T3 before the restart.
 
-- [ ] [P3-T1] Run the final static checks: PowerShell format and analyzer, and Python Black, Ruff, and Pyright, into `<FEATURE>/evidence/qa-gates/`.
+- [x] [P3-T1] Run the final static checks: PowerShell format and analyzer, and Python Black, Ruff, and Pyright, into `<FEATURE>/evidence/qa-gates/`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-static-powershell.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/final-static-python.<timestamp>.md` record each command, exit code 0, zero files rewritten, and no finding that is absent from the baseline.
 - [ ] [P3-T2] Run the full Pester suite once with coverage and compare it with the P0-T2 artifact in `<FEATURE>/evidence/baseline/`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/final-pester.<timestamp>.md` records baseline and post-change figures, no new failing test, no repo-wide drop, and line coverage of at least 85 percent for each of the two new PowerShell files.
