@@ -20,6 +20,13 @@ Use this skill when:
 - Tasks must start with: `- [ ] [P#-T#]` (or `[x]` for completed)
 - Task IDs must match their phase and be sequential per phase.
 - Plans must pass the `mcp__drm-harness__validate_orchestration_artifacts` MCP tool with `artifact_type: "plan"` and `artifact_path: <plan-path>` before they can be reported as approved.
+- A plan may carry one optional `## Write Set` section that lists every path the item creates, modifies, or deletes, including generated outputs and mirror or bundle copies. The `access-paths` subcommand of the parallel-admission helper reads it to derive an item's `read_paths` (issue #1288).
+  - **Placement.** The heading is exactly the level-2 heading `## Write Set`, placed directly before another level-2 heading such as `## Test Plan` or as the last section of the file, because the section ends at the next level-1 or level-2 heading or at the end of the file.
+  - **Entry format.** Each entry is one bullet (`-` or `*`) holding one backticked repository-relative path or glob without whitespace, with an optional trailing `(create)`, `(modify)`, or `(delete)`. Blank lines and single-line HTML comments are allowed; no other line is.
+  - **Well-formedness.** The section is well formed only when the heading occurs once, the section holds at least one entry, every other line is an entry, and every token is non-empty and free of whitespace.
+  - **Read-only rule.** With a well-formed section, every path of the item's blast radius that no entry equals or overlaps is read-only, except the item's feature-folder glob, so a path cited only in a task body or in prose is not priced as a write.
+  - **Fallback.** When the section is absent or malformed, `read_paths` comes from the task-title heuristic, as for a plan without the section; no error is raised.
+  - **Radius unchanged.** The section never narrows the blast radius. A written path omitted from it is treated as read-only, and drift detection reports the write as an escape.
 
 ## Design-Level Plan Contract (Mandatory)
 

@@ -217,7 +217,11 @@ relation to every unordered pair and then the integration-cost edge rule of
 returns `edges` and `tolerated_overlaps`. Before the call, derive read_paths with access-paths
 (`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 access-paths -Entry <json>`)
 and declare each item's `separable_paths` with a one-line rationale per path, recorded in the item's
-`separable_rationale` map; neither list removes a path from `blast_radius.paths`. Record every
+`separable_rationale` map. When the plan carries exactly one well-formed `## Write Set` section,
+`access-paths` returns every radius path that no write-set entry equals or overlaps, except the
+item's feature-folder glob; otherwise it applies the title heuristic. Declaring an item's writes in
+that section is the sanctioned way to keep its read citations from being priced as writes, and it
+does not narrow the radius: neither list removes a path from `blast_radius.paths`. Record every
 ordering you propose yourself as a `precedence[]` entry with `source: "planner"` and `kind` set as
 for an operator flag. Run test-precedence after the scheduling entry point returns
 (`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 test-precedence -Entry <json>`);
