@@ -25,20 +25,36 @@ In the #1294 run on 2026-12-31, the Phase 0 baseline and the first phase gate us
 Every path the item changes outside its feature folder. Each path carries one kind marker: `source`, `generated`, or `bundle copy`; a path this item creates is also marked `created`.
 
 - `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, source (created)
+- `.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, source
 - `.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, generated (created)
+- `.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, generated
 - `.dev/engineering/process-reductions/0018-ci-baselines-and-concurrent-phase-gates.md`, source (created)
 - `.dev/engineering/process-reductions/README.md`, source
 - `.dev/potential/promoted/2026-12-31-ci-baselines-and-concurrent-phase-gates.md`, source (created)
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
 - `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json`, source
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`, bundle copy (created)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1`, bundle copy
 - `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json`, source
 - `extensions/drm-harness/src/lib/push-down/push-down-shared-layer.ts`, source
 - `extensions/drm-harness/test/lib/push-down/push-down-shared-layer.test.ts`, source
 - `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, source
 - `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`, source (created)
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-TestCadence.Tests.ps1`, source
+- `tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1`, source
 
 ## Prior Text
+
+### Revert Block: .agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1
+
+````Current
+        'CURRENT' = @('ci-merge-base', 'local-full')
+````
+
+````Prior
+        'CURRENT' = @('local-full', 'local-full')
+````
 
 ### Revert Block: extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json
 
@@ -80,6 +96,16 @@ Every path the item changes outside its feature folder. Each path carries one ki
 
 ````Prior
     expect(SHARED_LAYER_ECOSYSTEM_EXCEPTIONS).toHaveLength(7);
+````
+
+### Revert Block: tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1
+
+````Current
+    $script:CadenceRow = @{ CURRENT = @('ci-merge-base', 'local-full'); T4 = @('ci-merge-base', 'local-full-scoped-restart'); T6 = @('ci-merge-base', 'local-selection-ci-gate') }
+````
+
+````Prior
+    $script:CadenceRow = @{ CURRENT = @('local-full', 'local-full'); T4 = @('ci-merge-base', 'local-full-scoped-restart'); T6 = @('ci-merge-base', 'local-selection-ci-gate') }
 ````
 
 ## Revert Steps

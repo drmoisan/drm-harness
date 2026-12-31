@@ -71,7 +71,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
 
 ### Phase 2 — CI Baseline Rule
 
-- [ ] [P2-T1] Change the CURRENT baseline cadence in `.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1` and prove the CI comparison (AC-1, AC-2, AC-3).
+- [x] [P2-T1] Change the CURRENT baseline cadence in `.agents/skills/test-execution-policy/scripts/TestCadenceTier.psm1` and prove the CI comparison (AC-1, AC-2, AC-3).
   - `TestCadenceTier.psm1`, `Get-TestCadenceCadence`: the CURRENT row becomes `'ci-merge-base','local-full'` in place, with copies and a ledger block. Do not change `Invoke-TestCadence.ps1` or `config/test-cadence.json`.
   - `TestCadenceTier.Tests.ps1`: the CURRENT row of `$script:CadenceRow` changes to match; `TCT-TRS-CASE` asserts it.
   - `Invoke-TestCadence.Tests.ps1`: add `ITC-COMPARE-CURRENT-CI-BASELINE` with two cases that compare a baseline from one CI run with a different head run: equal coverage exits 0, and a lower figure exits 1 with `COMPARE_FILE_COVERAGE_DROP`.
