@@ -141,7 +141,7 @@ The plan has 20 tasks. It exceeds 250 physical lines because it carries one `## 
 - [x] [P1-T4] Create `<ext>/src/lib/validate/plan-gate-inventory.ts` with `export const G14_SEVERITY: string = "blocking";` and `evaluateInventoryGates(report, text)`, the twin of P1-T2.
   - Reuse `unfencedLines` and `G13_TASK_PATTERN` from `plan-gate-document.ts` and `normalizePlanWhitespace` from `plan-gate-commands.ts`. Use no lookbehind and no `pythonRepr`.
   - Acceptance: every test of P1-T3 passes, and format, lint, and type check report no finding for both files.
-- [ ] [P1-T5] Create `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py` and `<ext>/test/lib/validate/plan-gate-inventory-parity.test.ts`, following the G11 to G13 parity pair.
+- [x] [P1-T5] Create `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py` and `<ext>/test/lib/validate/plan-gate-inventory-parity.test.ts`, following the G11 to G13 parity pair.
   - Both files hold the same rows of name, input text, and expected findings. The rows cover each of the five messages, both coverage prefixes, a row whose requirement text holds an apostrophe (parity row `apostrophe`), and the order of findings. The Python test reads the TypeScript file and checks that each input text and each expected string appears in it.
   - Acceptance: both suites pass, and the parity cases named in the inventory exist.
 - [ ] [P1-T6] [phase-gate] Run the phase gate for Phase 1 and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
