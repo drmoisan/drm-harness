@@ -96,8 +96,9 @@ manifest, and `parallel-scheduling.json`. An owner directive of class `schedulin
 `/parallel-plan` flag `--scheduling safety-first` selects `safety_first`, and `safety_first` applies
 the pre-#1294 rule unchanged (hard classes, per-path weights, band-duration gain, and the aggregate
 cap). This skill never re-resolves the mode for a running run: it copies the recorded
-`scheduling_mode` into the orchestrator checkpoint, and `/parallel-add` admission,
-`test-precedence -Mode`, drift detection, and `reuse-edges -Mode` use that recorded value. A
+`scheduling_mode` into the orchestrator checkpoint, and `/parallel-add` admission, the `-Mode`
+argument of the helper's `test-precedence` and `reuse-edges` subcommands, and drift detection use
+that recorded value. A
 checkpoint, manifest, or durable record without `scheduling_mode` is read as `safety_first`, so a
 run planned before issue #1294 keeps its behavior.
 
