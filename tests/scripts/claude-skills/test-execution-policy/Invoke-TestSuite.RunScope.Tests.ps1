@@ -15,6 +15,7 @@
 BeforeAll {
     $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
     . (Join-Path $script:RepoRoot '.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1')
+    . (Join-Path $script:RepoRoot 'tests/scripts/claude-hooks/TestExecutionLockTable.Helpers.ps1')
     $script:RecordPath = '/repo/artifacts/test-execution/run-scope.{0}.json'
 
     function Get-RunScopeCase {
@@ -24,11 +25,10 @@ BeforeAll {
             Now = [datetime]::new(2026, 11, 24, 12, 0, 0, [System.DateTimeKind]::Utc); StartedAt = $null; Repo = $script:RepoRoot
             Errors = [System.Collections.Generic.List[string]]::new(); RunScopes = [System.Collections.Generic.List[object]]::new()
         }
-        $stream = [pscustomobject]@{ State = $state }
-        $stream | Add-Member -MemberType ScriptMethod -Name Dispose -Value { }
+        $table = Get-TestExecutionLockTable
+        if ($Busy) { $null = & $table.Open $table 'old' '/locks/test-suite.lock' 'OpenOrCreate' 'None' }
         $exitValue = $ExitCode
         $throwValue = [bool]$Throw
-        $busyValue = [bool]$Busy
         $failValue = [bool]$WriteFails
         $advanceValue = [bool]$Advance
         $arguments = @{
@@ -42,10 +42,8 @@ BeforeAll {
             }
             ReadConfigText     = { param([string] $Path) [void] $Path; $null }
             GetLockDirectory   = { '/locks' }
-            OpenLockStream     = { param([string] $Path) [void] $Path; if ($busyValue) { throw [System.IO.IOException]::new('busy') }; $stream }.GetNewClosure()
+            StateFileSeam      = Get-TestExecutionLockTableSeam -Table $table
             ReadHolderText     = { param([string] $Path) [void] $Path; $null }
-            WriteHolderText    = { param([string] $Path, [string] $Content) [void] $Path; [void] $Content }
-            RemoveHolderFile   = { param([string] $Path) [void] $Path }
             GetProcessStartUtc = { param([int] $Id) [void] $Id; [datetime]::new(2026, 11, 24, 11, 0, 0, [System.DateTimeKind]::Utc) }
             Clock              = { $value = $state.Now; if ($advanceValue) { $state.Now = $state.Now.AddSeconds(1) }; $value }.GetNewClosure()
             Sleep              = { param([int] $Milliseconds) $state.Now = $state.Now.AddMilliseconds($Milliseconds) }.GetNewClosure()

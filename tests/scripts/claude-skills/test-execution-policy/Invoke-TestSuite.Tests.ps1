@@ -12,7 +12,8 @@
     configuration, clock, and classifier-input seams; under the injected root they find no file and only
     read the time. The ImportHelper seam
     dot-sources the committed helper files of this repository and records each requested path in the
-    variable $caseState of the running It block (set through Set-Variable).
+    variable $caseState of the running It block (set through Set-Variable). The lock directory is the
+    in-memory table of TestExecutionLockTable.Helpers.ps1 (issue #1339).
 #>
 
 BeforeAll {
@@ -31,6 +32,9 @@ BeforeAll {
     # Dot-source after the forced import: a PoshQC-hosted shard runs this file in the PoshQC session
     # state, and the forced re-import would discard functions defined there before it.
     . $script:LauncherPath
+    . (Join-Path $script:RepoRoot 'tests/scripts/claude-hooks/TestExecutionLockTable.Helpers.ps1')
+    $script:AdmitEvents = 'open admission.lock,open test-suite.lock,list run,list wait,open run,flush run,close admission.lock'
+    $script:ReleaseEvents = 'close run,delete run,close test-suite.lock'
     $script:ParallelParameterName = @((Get-Command -Name Invoke-PoshQCParallelTest).Parameters.Keys)
 
     $script:ForeignHolder = '{"pid":4242,"processStartUtc":"2026-01-01T00:00:00.0000000Z","suite":"pester","commandLine":[],"worktreeRoot":"/other","acquiredAtUtc":"2026-01-01T00:00:00.0000000Z","policyVersion":1}'
@@ -54,11 +58,18 @@ BeforeAll {
             Classified = $null; ProbeCount = 0; HelperFolder = $HelperFolder; Repo = $script:RepoRoot
             Now = [datetime]::new(2026, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc)
         }
-        $stream = [pscustomobject]@{ State = $state }
-        $stream | Add-Member -MemberType ScriptMethod -Name Dispose -Value { $this.State.Events.Add('dispose') }
+        $table = Get-TestExecutionLockTable
+        if ($Busy) { $null = & $table.Open $table 'old' '/locks/test-suite.lock' 'OpenOrCreate' 'None' }
+        $table.Event = $state.Events
+        $table.Event.Clear()
+        # The run record is deleted at release, so its text is captured when it is written.
+        $table.After['flush run'] = { $state.Written.Add([string]@($table.File.Keys | Where-Object { $_ -like '*/run.*.json' } | ForEach-Object { $table.File[$_] })[-1]) }.GetNewClosure()
+        $state.Table = $table
+        $stateFileSeam = Get-TestExecutionLockTableSeam -Table $table
+        $openTable = $stateFileSeam.OpenStream
+        $stateFileSeam.OpenStream = { param([string] $Path, [string] $Mode, [string] $Share) $state.ProbeCount++; & $openTable $Path $Mode $Share }.GetNewClosure()
         $configValue = $ConfigText
         $presentValue = $Present
-        $busyValue = [bool]$Busy
         $holderValue = $HolderText
         $exitValue = $ExitCode
         $throwValue = [bool]$Throw
@@ -74,23 +85,15 @@ BeforeAll {
             }
             ReadConfigText        = { param([string] $Path) [void] $Path; $configValue }.GetNewClosure()
             GetLockDirectory      = { '/locks' }
-            OpenLockStream        = {
-                param([string] $Path)
-                [void] $Path
-                $state.ProbeCount++
-                if ($busyValue) { throw [System.IO.IOException]::new('busy') }
-                $state.Events.Add('open')
-                $stream
-            }.GetNewClosure()
+            StateFileSeam         = $stateFileSeam
             ReadHolderText        = { param([string] $Path) [void] $Path; $holderValue }.GetNewClosure()
-            WriteHolderText       = { param([string] $Path, [string] $Content) [void] $Path; $state.Events.Add('write'); $state.Written.Add($Content) }.GetNewClosure()
-            RemoveHolderFile      = { param([string] $Path) [void] $Path; $state.Events.Add('remove') }.GetNewClosure()
             GetProcessStartUtc    = { param([int] $Id) [void] $Id; [datetime]::new(2026, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc) }
+            GetProcessorCount     = { 8 }
             Clock                 = { $state.Now }.GetNewClosure()
             Sleep                 = { param([int] $Milliseconds) $state.Sleeps.Add($Milliseconds); $state.Now = $state.Now.AddMilliseconds($Milliseconds) }.GetNewClosure()
             WriteStandardError    = { param([string] $Line) $state.Errors.Add($Line) }.GetNewClosure()
             RecordClassifierInput = { param([string[]] $ExtraArgument) $state.Classified = @($ExtraArgument) }.GetNewClosure()
-            WriteRunScope         = { param([string] $Path, [string] $Text) $state.RunScopes.Add("$Path|$Text") }.GetNewClosure()
+            WriteRunScope         = { param([string] $Path, [string] $Text) $state.Events.Add('scope'); $state.RunScopes.Add("$Path|$Text") }.GetNewClosure()
             StartSuiteProcess     = {
                 param([string] $FilePath, [string[]] $ArgumentList, [string] $WorkingDirectory)
                 $state.Events.Add('start')
@@ -127,7 +130,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
         $case.State.Errors[0] | Should -BeLike '*waited 90000 ms*retry later*'
     }
 
-    It 'writes the holder record with seven fields before the start and propagates a non-zero exit' {
+    It 'writes the run record before the start, releases it after the run scope, and propagates a non-zero exit' {
         # Arrange
         $case = Get-LauncherCase -ExitCode 3
 
@@ -136,30 +139,33 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
 
         # Assert
         $code | Should -Be 3
-        ($case.State.Events -join ',') | Should -BeExactly 'open,write,start,remove,dispose'
+        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,scope,$script:ReleaseEvents"
         $record = $case.State.Written[0] | ConvertFrom-Json -AsHashtable
-        @($record.Keys | Sort-Object) -join ',' | Should -BeExactly 'acquiredAtUtc,commandLine,pid,policyVersion,processStartUtc,suite,worktreeRoot'
+        @($record.Keys | Sort-Object) -join ',' | Should -BeExactly 'acquiredAtUtc,budgetPercent,commandLine,cpuPercent,firstSeenUtc,outputKey,pid,policyVersion,processStartUtc,suite,worktreeRoot'
         $record['suite'] | Should -BeExactly 'pytest'
     }
 
-    It 'disposes the stream and deletes the record when the suite throws' {
+    It 'releases the lock and deletes the record when the suite throws' {
         # Arrange
         $case = Get-LauncherCase -Throw
 
         # Act / Assert
         { Invoke-LauncherCase -Case $case -Word @('pytest') } | Should -Throw '*suite crashed*'
-        ($case.State.Events -join ',') | Should -BeExactly 'open,write,start,remove,dispose'
+        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,$script:ReleaseEvents"
     }
 
-    It 'overwrites a stale record with the current process id' {
+    It 'deletes a stale run record and a stale holder file and records the current process id' {
         # Arrange
         $case = Get-LauncherCase -HolderText $script:ForeignHolder
+        $case.State.Table.File['/locks/run.stale.json'] = $script:ForeignHolder
+        $case.State.Table.File['/locks/test-suite.holder.json'] = $script:ForeignHolder
 
         # Act
         $null = Invoke-LauncherCase -Case $case -Word @('pytest')
 
         # Assert
         ($case.State.Written[0] | ConvertFrom-Json -AsHashtable)['pid'] | Should -Be $PID
+        (@($case.State.Table.File.Keys) -join ',') | Should -BeExactly '/locks/admission.lock,/locks/test-suite.lock'
     }
 
     It 'never probes the lock when machineLock.enabled is false and still starts the suite' {
@@ -173,6 +179,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
         $code | Should -Be 0
         $case.State.ProbeCount | Should -Be 0
         $case.State.Starts.Count | Should -Be 1
+        ($case.State.Events -join ',') | Should -BeExactly 'start,scope'
     }
 
     It 'honors waitMilliseconds 4000 and pollMilliseconds 1000 on a busy lock' {
@@ -188,7 +195,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
         $case.State.Errors[0] | Should -BeLike '*waited 4000 ms*'
     }
 
-    It 'records the config version as the holder policyVersion' {
+    It 'records the config version as the policyVersion of the run record' {
         # Arrange
         $case = Get-LauncherCase -ConfigText $script:RepoConfigText
 
@@ -224,12 +231,13 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
         $case.State.Errors.Count | Should -Be 0
     }
 
-    It 'runs a free-lock suite with the default configuration, clock, and classifier-input seams' {
+    It 'runs a free-lock suite with the default configuration, clock, processor-count, and classifier-input seams' {
         # Arrange: the default configuration seam tests a path under the injected root '/repo', which holds no
         # file, so the built-in defaults apply; the default clock only reads the time.
         $case = Get-LauncherCase
         $case.Arguments.Remove('ReadConfigText')
         $case.Arguments.Remove('Clock')
+        $case.Arguments.Remove('GetProcessorCount')
         $case.Arguments.Remove('RecordClassifierInput')
 
         # Act
@@ -237,7 +245,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
 
         # Assert
         $code | Should -Be 0
-        ($case.State.Events -join ',') | Should -BeExactly 'open,write,start,remove,dispose'
+        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,scope,$script:ReleaseEvents"
         $record = $case.State.Written[0] | ConvertFrom-Json -AsHashtable
         $record['suite'] | Should -BeExactly 'pytest'
         $case.State.Starts[0].ArgumentList | Should -Contain '-q'
@@ -475,7 +483,7 @@ Describe 'Invoke-TestSuite.ps1 script-file entry (issue #1158, D18)' {
             TestPath              = { param([string] $Path) $Path.Replace('\', '/').EndsWith('/.claude/hooks/test-execution-policy.ps1') }
             ImportHelper          = { param([string] $Path) . (Join-Path $repoRoot ".claude/hooks/$(Split-Path -Leaf $Path)") }
             ReadConfigText        = { param([string] $Path) [void] $Path; $null }
-            OpenLockStream        = { param([string] $Path) [void] $Path; [pscustomobject]@{} }
+            StateFileSeam         = Get-TestExecutionLockTableSeam -Table (Get-TestExecutionLockTable)
             StartSuiteProcess     = { param([string] $FilePath, [string[]] $ArgumentList, [string] $WorkingDirectory) [void] $FilePath; [void] $ArgumentList; [void] $WorkingDirectory; $captured.Started = $true; 0 }.GetNewClosure()
             RecordClassifierInput = { param([string[]] $ExtraArgument) $captured.Extras = @($ExtraArgument) }.GetNewClosure()
             WriteStandardError    = { param([string] $Line) $captured.Errors.Add($Line) }.GetNewClosure()

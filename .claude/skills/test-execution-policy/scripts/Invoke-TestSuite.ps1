@@ -2,6 +2,7 @@
 .SYNOPSIS
     The test-execution launcher (issue #1158, spec ### Launcher, D18, D26, D27, D32): runs one configured
     test suite under the machine test-suite lock with the local integration and golden lanes excluded.
+    The lock admits runs by their declared CPU cost (issue #1339).
 
 .DESCRIPTION
     Usage: pwsh -NoProfile -File .claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 <suite> [extra arguments]
@@ -11,10 +12,10 @@
     the remaining elements reach the classifier and the suite unchanged. Exit codes: the suite's own code;
     2 with a first stderr line starting TEST_EXECUTION_POLICY_BLOCKED: for invalid configuration, a missing
     or unknown suite, a lane selection, or a worker-reduction token; 75 with TEST_EXECUTION_QUEUE_TIMEOUT:
-    when the lock stays busy; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
+    when the lock has no room for the run in time; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
 
     Run-scope record (issue #1228, spec D11): after a suite returns, whatever its exit code, the launcher
-    writes artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
+    writes, before it releases the lock, artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
     schema_version, suite, runner, scope, started_utc, and completed_utc; scope is 'selection' when the
     caller's words select part of the suite (Get-TestSuiteRunScope) and 'full' otherwise, and the two
     instants are clock readings taken immediately before and after the suite runs. A refusal, a queue
@@ -186,7 +187,7 @@ function Write-TestSuiteRunScopeRecord {
 function Invoke-TestSuiteLauncher {
     <#
     .SYNOPSIS
-        Run launcher steps 1 through 7 and return the exit code.
+        Run the launcher steps and return the exit code.
     .PARAMETER ArgumentList
         The suite name followed by the extra arguments.
     .PARAMETER RepositoryRoot
@@ -204,16 +205,14 @@ function Invoke-TestSuiteLauncher {
         Seam, dot-invoked, that loads one helper file.
     .PARAMETER GetLockDirectory
         Seam that returns the machine lock directory.
-    .PARAMETER OpenLockStream
-        Optional lock adapter seam (Open-TestExecutionLock).
+    .PARAMETER StateFileSeam
+        Optional table of the lock directory's file operations; the default is Get-TestExecutionStateFileSeam.
     .PARAMETER ReadHolderText
-        Optional lock adapter seam (Read-TestExecutionHolderText).
-    .PARAMETER WriteHolderText
-        Optional lock adapter seam (Write-TestExecutionHolderRecord).
-    .PARAMETER RemoveHolderFile
-        Optional lock adapter seam (Remove-TestExecutionHolderRecord).
+        Optional lock adapter seam (Read-TestExecutionHolderText); the default is the ReadText entry of the table.
     .PARAMETER GetProcessStartUtc
         Optional lock adapter seam (Get-TestExecutionProcessStartTime).
+    .PARAMETER GetProcessorCount
+        Seam that returns the number of logical CPUs of the machine.
     .PARAMETER Clock
         Seam that returns the current UTC time.
     .PARAMETER Sleep
@@ -240,11 +239,10 @@ function Invoke-TestSuiteLauncher {
         [scriptblock] $TestPath = { param([string] $Path) Test-Path -LiteralPath $Path -PathType Leaf },
         [scriptblock] $ImportHelper = { param([string] $Path) . $Path },
         [scriptblock] $GetLockDirectory = { Get-TestExecutionCurrentLockDirectory },
-        [scriptblock] $OpenLockStream,
+        [hashtable] $StateFileSeam,
         [scriptblock] $ReadHolderText,
-        [scriptblock] $WriteHolderText,
-        [scriptblock] $RemoveHolderFile,
         [scriptblock] $GetProcessStartUtc,
+        [scriptblock] $GetProcessorCount = { [Environment]::ProcessorCount },
         [scriptblock] $Clock = { [datetime]::UtcNow },
         [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
         [scriptblock] $WriteStandardError = { param([string] $Line) [Console]::Error.WriteLine($Line) },
@@ -307,61 +305,63 @@ function Invoke-TestSuiteLauncher {
     $words = [string[]]@(New-TestExecutionSuiteCommand -Policy $policy -SuiteName $suiteName -ExtraArgument $extras)
     $workingDirectory = if ($suite.Contains('workingDirectory') -and $suite['workingDirectory']) { Join-Path $RepositoryRoot ([string]$suite['workingDirectory']) } else { $RepositoryRoot }
 
-    # Step 5: acquire the machine lock.
-    $adapterSeams = @{ OpenLockStream = $OpenLockStream; ReadHolderText = $ReadHolderText; WriteHolderText = $WriteHolderText; RemoveHolderFile = $RemoveHolderFile; GetProcessStartUtc = $GetProcessStartUtc }
-    $seamOf = { param([string] $Name) $splat = @{}; if ($null -ne $adapterSeams[$Name]) { $splat[$Name] = $adapterSeams[$Name] }; $splat }
+    # Steps 5 and 6: wait to be admitted, run the suite, write its run-scope record, then release the lease.
     $machineLock = $policy['machineLock']
-    $lockState = @{ Stream = $null; Directory = $null }
-    if ([bool]$machineLock['enabled']) {
-        $lockState.Directory = & $GetLockDirectory
-        $decision = Invoke-TestExecutionLockWait -Enabled $true -WaitMilliseconds ([int]$machineLock['waitMilliseconds']) -PollMilliseconds ([int]$machineLock['pollMilliseconds']) -CurrentProcessId $PID -Clock $Clock -Sleep $Sleep -Probe {
-            $openSeam = & $seamOf 'OpenLockStream'
-            $opened = Open-TestExecutionLock -Directory $lockState.Directory @openSeam
-            if ($opened.Result -eq 'Free') { $lockState.Stream = $opened.Stream }
-            $opened.Result
-        } -ReadHolder {
-            $readSeam = & $seamOf 'ReadHolderText'
-            Read-TestExecutionHolderText -Directory $lockState.Directory @readSeam
-        } -GetProcessStartUtc {
-            param([int] $Id)
-            $startSeam = & $seamOf 'GetProcessStartUtc'
-            Get-TestExecutionProcessStartTime -ProcessId $Id @startSeam
-        }
-        if ($decision.Decision -eq 'Timeout') {
-            & $WriteStandardError (Get-TestExecutionQueueTimeoutMessage -HolderDescription $decision.HolderDescription -WaitedMilliseconds ([int]$machineLock['waitMilliseconds']))
-            return 75
-        }
-    }
-
-    # Step 6: run the suite, then release the lock.
+    $admission = @{ Lease = $null; Reason = '' }
     try {
-        if ($null -ne $lockState.Stream) {
-            $startSeam = & $seamOf 'GetProcessStartUtc'
+        if ([bool]$machineLock['enabled']) {
+            if ($null -eq $StateFileSeam) { $StateFileSeam = Get-TestExecutionStateFileSeam }
+            $lockDirectory = & $GetLockDirectory
+            $startSeam = @{}
+            if ($null -ne $GetProcessStartUtc) { $startSeam['GetProcessStartUtc'] = $GetProcessStartUtc }
+            if ($null -eq $ReadHolderText) { $ReadHolderText = $StateFileSeam['ReadText'] }
+            $firstAttemptUtc = [datetime](& $Clock)
             $processStart = Get-TestExecutionProcessStartTime -ProcessId $PID @startSeam
-            if ($null -eq $processStart) { $processStart = [datetime](& $Clock) }
-            $holderText = New-TestExecutionHolderRecord -ProcessId $PID -ProcessStartUtc $processStart -Suite $suiteName -CommandLine $words -WorktreeRoot $RepositoryRoot -AcquiredAtUtc ([datetime](& $Clock)) -PolicyVersion ([int]$policy['version'])
-            $writeSeam = & $seamOf 'WriteHolderText'
-            Write-TestExecutionHolderRecord -Directory $lockState.Directory -Text $holderText @writeSeam
+            if ($null -eq $processStart) { $processStart = $firstAttemptUtc }
+            $admissionRun = @{
+                ProcessId       = $PID
+                ProcessStartUtc = $processStart
+                Suite           = $suiteName
+                CommandLine     = $words
+                WorktreeRoot    = $RepositoryRoot
+                PolicyVersion   = [int]$policy['version']
+                OutputKey       = Get-TestExecutionOutputKey -WorktreeRoot $RepositoryRoot -Runner $runner -IsWindowsPlatform $IsWindows
+                Hash            = Get-TestExecutionTicketHash -WorktreeRoot $RepositoryRoot -Suite $suiteName -ArgumentList $extras -IsWindowsPlatform $IsWindows
+                CpuPercent      = Get-TestExecutionCpuPercent -Runner $runner -ArgumentList $extras -CpuPercent $suite['cpuPercent'] -LogicalProcessorCount ([int](& $GetProcessorCount))
+                BudgetPercent   = [int]$machineLock['cpuBudgetPercent']
+                FirstAttemptUtc = $firstAttemptUtc
+            }
+            $decision = Invoke-TestExecutionLockWait -Enabled $true -WaitMilliseconds ([int]$machineLock['waitMilliseconds']) -PollMilliseconds ([int]$machineLock['pollMilliseconds']) -CurrentProcessId $PID -Clock $Clock -Sleep $Sleep -Probe {
+                $attempt = Invoke-TestExecutionAdmissionAttempt -Directory $lockDirectory -Run $admissionRun -Clock $Clock -StateFileSeam $StateFileSeam
+                $admission.Lease = $attempt.Lease
+                $admission.Reason = $attempt.Reason
+                $attempt.Result
+            } -ReadHolder {
+                # An admitted run needs no holder, and a run that waits only for an earlier ticket has none to name.
+                if ($null -ne $admission.Lease -or $admission.Reason -ceq 'Reservation') { return $null }
+                Read-TestExecutionHolderText -Directory $lockDirectory -ReadHolderText $ReadHolderText -ListRunRecord { param([string] $LockDirectory) & $StateFileSeam['ListFile'] $LockDirectory 'run.*.json' }
+            } -GetProcessStartUtc { param([int] $Id) Get-TestExecutionProcessStartTime -ProcessId $Id @startSeam }
+            if ($decision.Decision -eq 'Timeout') {
+                & $WriteStandardError (Get-TestExecutionQueueTimeoutMessage -HolderDescription $decision.HolderDescription -WaitedMilliseconds ([int]$machineLock['waitMilliseconds']))
+                return 75
+            }
         }
+
         $startedUtc = [datetime](& $Clock)
         $exitCode = [int](& $StartSuiteProcess $words[0] ([string[]]@($words | Select-Object -Skip 1)) $workingDirectory)
         $completedUtc = [datetime](& $Clock)
-    } finally {
-        if ($null -ne $lockState.Stream) {
-            # Remove the record before releasing the lock, so a waiter that acquires next never loses its own record.
-            $removeSeam = & $seamOf 'RemoveHolderFile'
-            Remove-TestExecutionHolderRecord -Directory $lockState.Directory @removeSeam
-            $lockState.Stream.Dispose()
-        }
-    }
 
-    # Step 7 (issue #1228): record whether this run covered the whole suite or a selection of it.
-    $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
-    $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
-    try {
-        & $WriteRunScope $runScopePath $runScopeText
-    } catch {
-        & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
+        # Issue #1228: record whether this run covered the whole suite or a selection of it. The output key
+        # covers this file, so it is written before the release.
+        $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
+        $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
+        try {
+            & $WriteRunScope $runScopePath $runScopeText
+        } catch {
+            & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
+        }
+    } finally {
+        if ($null -ne $admission.Lease) { Complete-TestExecutionAdmission -Lease $admission.Lease -StateFileSeam $StateFileSeam }
     }
     if ($exitCode -eq 75) {
         & $WriteStandardError "TEST_EXECUTION_SUITE_EXIT: suite '$suiteName' exited with code 75, reported as 1 because 75 is reserved for the queue timeout (test-execution policy)."
