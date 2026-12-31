@@ -5,7 +5,7 @@
 reduction: 0018
 Date: 2026-12-31
 Issue: #1334
-Merge commit: pending (PR #1334)
+Merge commit: pending (PR #1349)
 
 Records two reductions of local waiting time in an orchestrated item:
 
