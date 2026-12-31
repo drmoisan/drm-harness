@@ -178,7 +178,9 @@ run and one stuck item stalling one lane.
 items independently of cohort size: a cohort of twelve items executes at most `max_concurrency`
 items at a time. Fill slots in ascending item-key order, keyed on `issue_num`, and refill each
 freed slot with the next unstarted item of the current cohort in that same ascending item-key
-order. A cohort larger than `max_concurrency` therefore launches in several batches, each from the
+order. The trigger that refills a freed slot is the per-event sweep of
+`### Coordinator Event Loop (issue #1287)`, which runs on every event whichever item produced it.
+A cohort larger than `max_concurrency` therefore launches in several batches, each from the
 `main` tip recorded for that batch. The batching is a pure function, reached on the
 destination-runtime path as
 `bash .claude/lib/bash/compute-concurrency-batches.sh --keys "<k1> <k2> ..." --max-concurrency <n>`.
@@ -651,6 +653,9 @@ parent first; the numbered steps below are the escalation path.
   `## Per-Item Merge to Main (Merge-on-Green)` at the durable `gh pr checks` confirmation step.
 
 After the issue #643 resolver escalates, the child applies the regenerate path of `## Merge-Conflict Remediation` in the orchestrate skill first, and only a fallback writes the synthetic Blocking finding and consumes an attempt.
+
+Every re-delegation of an item's child in this section uses the spawn parameters of
+`## Parallel-Mode Kickoff Parameter`, including `run_in_background: true`.
 
 1. On a conflicted `gh pr merge --merge`, or a `not_queued` merge confirmation whose `mergeable`
    value is `CONFLICTING`, the parent detects the failure and re-delegates that item's
