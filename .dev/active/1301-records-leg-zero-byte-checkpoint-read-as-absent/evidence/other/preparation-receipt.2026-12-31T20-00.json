@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "research_path": ".dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/research/research.2026-12-31T01-24.md",
+  "spec_path": ".dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/spec.md",
+  "plan_path": ".dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/plan.2026-12-30T20-23.md",
+  "plan_hash": "f11b9100cb3594b02c2a4feafe55d4d23515fa8f",
+  "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2026-12-31T20:00:52Z"
+}
