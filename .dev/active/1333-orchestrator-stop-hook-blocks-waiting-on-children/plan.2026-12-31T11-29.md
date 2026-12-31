@@ -138,7 +138,7 @@ Task checks in this phase may still report PH rows that a later task of this pha
   - Acceptance: RC-1 to RC-13 pass, and `test_push_down_claude_resource_contracts.py`, `test_push_down_claude_pack_manifest_completeness.py`, and the four bundle-reading files of the Jest contract selection pass.
 - [x] [P2-T2] Add the guarded load and the pause check to `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy. The note is `ORCHESTRATOR_STOP_PAUSED:` followed by the number of attributed running child agents and the statement that completion was not evaluated.
   - Acceptance: PH-1 to PH-5 and PH-16 pass; the B1 row of `hook-dependency-failure.Claude.Tests.ps1` for this hook and `subagentstop-running-child.ps1` passes; `hook-dependency-guard-completeness.Tests.ps1` passes.
-- [ ] [P2-T3] Add `Test-OrchestratorOutputCompletionClaim` and `Test-OrchestratorOutputRecordedHalt` to `.claude/hooks/validate-orchestrator-output-routing.ps1` and its bundle copy, and extend that file's description to name them.
+- [x] [P2-T3] Add `Test-OrchestratorOutputCompletionClaim` and `Test-OrchestratorOutputRecordedHalt` to `.claude/hooks/validate-orchestrator-output-routing.ps1` and its bundle copy, and extend that file's description to name them.
   - Acceptance: PH-15 passes.
 - [ ] [P2-T4] Implement the halt flow, the `human_interaction` completion-claim rule, and the `ORCHESTRATOR_STOP_HALTED:` note in `.claude/hooks/validate-orchestrator-output.ps1` and its bundle copy.
   - Acceptance: PH-6 to PH-14 pass, and every existing `validate-orchestrator-output*` suite passes with no edit to its file.
