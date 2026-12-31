@@ -155,7 +155,7 @@ A failure or rewrite in any task of this phase restarts it from P3-T1. Each test
 
 - [x] [P3-T1] Record the final PowerShell static checks in `<FEATURE>/evidence/qa-gates/static-powershell.<timestamp>.md`
   - Acceptance: format changes no file, zero analyzer findings, a passing leak scan, and no drift from `Invoke-HarnessGeneration.ps1 -Check`. The artifact also lists the hashes of the helper, hook, launcher, and skill copies, which match within each group.
-- [ ] [P3-T2] Run the full launcher `pester` suite and record results and coverage comparison in `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`
+- [x] [P3-T2] Run the full launcher `pester` suite and record results and coverage comparison in `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`
   - Acceptance: no failing test. For each changed PowerShell file measured by `config/poshqc-coverage.json`, the artifact shows baseline, post-change, and changed-line coverage: at least 85 percent, no drop against P0-T2, and no uncovered line that was covered before. Repo-wide coverage does not drop.
 - [ ] [P3-T3] Run the full launcher `pytest` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`
   - Acceptance: no failing test, and line and branch coverage not below P0-T3. New-code coverage is not applicable, because no Python file changed.
