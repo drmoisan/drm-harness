@@ -118,26 +118,26 @@ Test names are the identifiers the implementation must use. `IPG` tests are in `
 
 **Baseline**
 
-- [ ] AC-1: A CURRENT suite reports `ci-merge-base` as its Phase 0 baseline cadence and `local-full` as its final-gate cadence. Proof: the CURRENT row in `TestCadenceTier.Tests.ps1`.
-- [ ] AC-2: A usable CI run gives `ci-merge-base`; a missing, failed, or coverage-lacking run gives `local-fallback` with its reason. Proof: the `ci-merge-base` case and the `TCC-BASELINE-DETAIL` cases pass, extended where one of these conditions is not covered.
-- [ ] AC-3: `compare -HeadRunId` with a CURRENT suite's CI baseline exits 0 without a drop and 1 with a drop. Proof: `ITC-COMPARE-CURRENT-CI-BASELINE`.
-- [ ] AC-4: The contract, executor, and orchestrate text state behaviors A1 to A7, including the local-baseline runs, the advanced-main rule, and the docs-only-head rule. Proof: `CBG-WORDING-BASELINE` in a contract test.
-- [ ] AC-5: This item's Phase 0 evidence records the source and elapsed seconds of each suite in scope, and the reason for any local run. Proof: observation of `evidence/baseline/`.
+- [x] AC-1: A CURRENT suite reports `ci-merge-base` as its Phase 0 baseline cadence and `local-full` as its final-gate cadence. Proof: the CURRENT row in `TestCadenceTier.Tests.ps1`.
+- [x] AC-2: A usable CI run gives `ci-merge-base`; a missing, failed, or coverage-lacking run gives `local-fallback` with its reason. Proof: the `ci-merge-base` case and the `TCC-BASELINE-DETAIL` cases pass, extended where one of these conditions is not covered.
+- [x] AC-3: `compare -HeadRunId` with a CURRENT suite's CI baseline exits 0 without a drop and 1 with a drop. Proof: `ITC-COMPARE-CURRENT-CI-BASELINE`.
+- [x] AC-4: The contract, executor, and orchestrate text state behaviors A1 to A7, including the local-baseline runs, the advanced-main rule, and the docs-only-head rule. Proof: `CBG-WORDING-BASELINE` in a contract test.
+- [x] AC-5: This item's Phase 0 evidence records the source and elapsed seconds of each suite in scope, and the reason for any local run. Proof: observation of `evidence/baseline/`.
 - [ ] AC-6 (CI-dependent): S9 of this item runs `compare` on the `ci_gate` run, or on the run the docs-only-head rule selects, for each suite whose source is `ci-merge-base`, and it exits 0. Proof: the `ci-coverage-gate` evidence.
 
 **Concurrent gate**
 
-- [ ] AC-7: `run` refuses an invalid phase, an abbreviated SHA, a SHA outside HEAD's history, and an unknown suite, and starts nothing. Proof: `IPG-RUN-REFUSES`.
-- [ ] AC-8: `run` starts only the processes the spec permits and passes suite words to the launcher unchanged. Proof: `IPG-RUN-PROCESS-ALLOWLIST`, which asserts every recorded start, and `IPG-RUN-ARGUMENTS`.
-- [ ] AC-9: The launcher runs from the gate checkout at the requested commit, so its outputs are outside the item worktree. Proof: `IPG-RUN-CHECKOUT-ISOLATION`.
-- [ ] AC-10: The checkout is reused, is under the state directory, reinstalls dependencies only for a changed lockfile or incomplete installation, and sets `PATH` and `VIRTUAL_ENV` as specified. Proof: `IPG-CHECKOUT-REUSE`, `IPG-CHECKOUT-LOCATION`, `IPG-CHECKOUT-DEPENDENCIES`, `IPG-CHECKOUT-ENVIRONMENT`.
-- [ ] AC-11: A second gate on the same checkout does not start a suite while the first holds the lock. Proof: `IPG-CHECKOUT-LOCK`.
-- [ ] AC-12: Launcher exit 75 is retried, and reaching the overall limit gives `timeout`, never `passed`, including for a suite still running. Proof: `IPG-RUN-RETRY`, `IPG-RUN-TIMEOUT`.
-- [ ] AC-13: The result is `running` before any checkout work, ends in the correct state with every specified field, and stays `running` when the run is interrupted. Proof: `IPG-RESULT-STATES`, `IPG-RESULT-FIELDS`, `IPG-RESULT-INTERRUPTED`.
-- [ ] AC-14: A checkout that cannot be prepared gives exit 3 and leaves earlier results unchanged. Proof: `IPG-RUN-CHECKOUT-UNAVAILABLE`.
-- [ ] AC-15: `check` fails for a newest result that is failed, timed out, running, unreadable, or for a commit outside HEAD's history, and passes when a later clean result replaces a failed one. Proof: `IPG-CHECK`.
-- [ ] AC-16: The contract and executor text state the eligibility, commit, closing, failure, and inline rules, and the orchestrate text runs `check` before the pre-review commit, so a failed gate blocks later gates, that commit, and the pull request. Proof: `CBG-WORDING-GATE`.
-- [ ] AC-17: This item's own run uses the concurrent gate at least once and records the measured gate seconds, the queue seconds, and the overlap with the next phase, whatever the values. Proof: observation of `evidence/other/concurrent-gate-measurement.<timestamp>.md`. If it was unsafe or slower, the evidence goes to the owner.
+- [x] AC-7: `run` refuses an invalid phase, an abbreviated SHA, a SHA outside HEAD's history, and an unknown suite, and starts nothing. Proof: `IPG-RUN-REFUSES`.
+- [x] AC-8: `run` starts only the processes the spec permits and passes suite words to the launcher unchanged. Proof: `IPG-RUN-PROCESS-ALLOWLIST`, which asserts every recorded start, and `IPG-RUN-ARGUMENTS`.
+- [x] AC-9: The launcher runs from the gate checkout at the requested commit, so its outputs are outside the item worktree. Proof: `IPG-RUN-CHECKOUT-ISOLATION`.
+- [x] AC-10: The checkout is reused, is under the state directory, reinstalls dependencies only for a changed lockfile or incomplete installation, and sets `PATH` and `VIRTUAL_ENV` as specified. Proof: `IPG-CHECKOUT-REUSE`, `IPG-CHECKOUT-LOCATION`, `IPG-CHECKOUT-DEPENDENCIES`, `IPG-CHECKOUT-ENVIRONMENT`.
+- [x] AC-11: A second gate on the same checkout does not start a suite while the first holds the lock. Proof: `IPG-CHECKOUT-LOCK`.
+- [x] AC-12: Launcher exit 75 is retried, and reaching the overall limit gives `timeout`, never `passed`, including for a suite still running. Proof: `IPG-RUN-RETRY`, `IPG-RUN-TIMEOUT`.
+- [x] AC-13: The result is `running` before any checkout work, ends in the correct state with every specified field, and stays `running` when the run is interrupted. Proof: `IPG-RESULT-STATES`, `IPG-RESULT-FIELDS`, `IPG-RESULT-INTERRUPTED`.
+- [x] AC-14: A checkout that cannot be prepared gives exit 3 and leaves earlier results unchanged. Proof: `IPG-RUN-CHECKOUT-UNAVAILABLE`.
+- [x] AC-15: `check` fails for a newest result that is failed, timed out, running, unreadable, or for a commit outside HEAD's history, and passes when a later clean result replaces a failed one. Proof: `IPG-CHECK`.
+- [x] AC-16: The contract and executor text state the eligibility, commit, closing, failure, and inline rules, and the orchestrate text runs `check` before the pre-review commit, so a failed gate blocks later gates, that commit, and the pull request. Proof: `CBG-WORDING-GATE`.
+- [x] AC-17: This item's own run uses the concurrent gate at least once and records the measured gate seconds, the queue seconds, and the overlap with the next phase, whatever the values. Proof: observation of `evidence/other/concurrent-gate-measurement.<timestamp>.md`. If it was unsafe or slower, the evidence goes to the owner.
 
 **Preservation and distribution**
 
