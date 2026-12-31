@@ -141,11 +141,13 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
   - Behavior: exactly the values of the newest `cost-measurements.*.md`; a suite or scope marked `not declared` has no key. Commands, runners, and lanes do not change.
   - Tests: extend `tests/scripts/claude-hooks/test-execution-policy.RepoConfig.Tests.ps1` with the REPO cases. Its existing cases and the launcher cases that load the repository configuration are unchanged.
   - Acceptance: every named case passes; task check over SEL-PS. The task-check file lists each configured value beside its evidence value.
-- [ ] [P2-T5] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
+- [x] [P2-T5] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
   - Stages as in P1-T6. Unit stage: SEL-PS, SEL-WORDING, SEL-PY, SEL-PY-BRIEF, SEL-JEST, and SEL-JEST-BRIEF.
   - Acceptance: one clean pass.
 
 ### Phase 3 — Final QA
+
+Cost correction before P3-T1 (added by the orchestrator on 2026-12-31 after reading the P2-T3 artifact): step 2 of the spec's Cost Measurement Method was wrong to discard a contended window that is higher than the uncontended ones, and it is corrected in `spec.md`. Recompute every value from the same `SCRATCH/samples-p2t3.jsonl` with the corrected step, write a new `cost-measurements.<timestamp>.md` that names the artifact it replaces and the changed values (`pytest` full is expected to change from 55 to 75), update `config/test-execution-policy.json` and the REPO cases to match, and run the P2-T4 task check again over the changed files. The budget and the budget rule do not change.
 
 Before P3-T1 starts (added by the orchestrator on 2026-12-31, because #1340 merged to main as `85444dfe4`): with no suite of this worktree running and every earlier task committed, fetch and merge `origin/main` into the branch without rebasing, then run `npm ci` in the root and in `extensions/drm-harness`, because the lockfiles changed. The P3-T1 artifact records the merge commit and both exit codes. A conflict is resolved only when both sides can be kept; otherwise it is reported.
 
