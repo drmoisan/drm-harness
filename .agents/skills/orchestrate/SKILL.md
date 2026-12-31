@@ -475,7 +475,15 @@ The orchestrator must not report completion until:
 
 Before delegating to the `feature-reviewer` agent, the orchestrator must:
 
-1. Stage all modified and new files: `git add -A`.
+1. Stage all modified and new files: `git add -A`. Directly after it, run the repository-local Python CLI `scripts.dev_tools.check_quality_tiers` with `--repo-root <worktree>`, through Poetry in module form; the check reads only tracked and staged files. When the worktree environment lacks `yaml`, run it from the main checkout with an absolute `--repo-root`.
+
+   | Condition | Action |
+   |---|---|
+   | `quality-tiers.yml` or the script is absent | Skip |
+   | Exit 0 | Continue to the commit |
+   | Exit 1 with any of QT002 to QT008 | Correct the manifest, stage it, and run the check again before the commit |
+   | Any other failure, including QT009 or an import failure | State it in the run's final report and continue; CI still runs the check |
+
 2. Run MCP tool `collect_commit_context` and capture the returned on-disk artifact path.
 3. Delegate to `commit_steward` using that commit-context artifact as the authoritative staged-change input.
 4. Commit using the generated message: `git commit -m "<generated message>"`.

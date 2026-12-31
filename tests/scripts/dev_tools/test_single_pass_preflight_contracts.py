@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _GB = "extensions/drm-harness/resources/customizations"
 _FT = "extensions/drm-harness/resources/feature-templates"
@@ -419,3 +421,107 @@ def test_contract_premortem_mirror_parity_requires_brief_update_task() -> None:
 
     # Assert
     assert lacking == {}, f"Mirror parity brief obligation missing: {lacking}"
+
+
+# Issue #1335: the tier check inside the existing staging step.
+_BUNDLES = {
+    ".claude": f"{_RESOURCES}/claude-customizations/.claude",
+    ".agents": f"{_RESOURCES}/codex-and-agents-customizations/.agents",
+}
+_STAGING_STEPS = tuple(
+    (f"{prefix}/skills/orchestrate/SKILL.md", heading, number, following)
+    for root, heading, number, following in (
+        (".claude", "## Pre-Feature-Review Commit", 2, "`Agent(commit-message)`"),
+        (".agents", "## Pre-Review Commit", 1, "`collect_commit_context`"),
+    )
+    for prefix in (root, _BUNDLES[root])
+)
+# The CLI is not pushed down, so the skill names it without an invocation form;
+# test_skill_bundle_contract_repo.py rejects an invocation of an unbundled script.
+_TIER_COMMAND = (
+    "`scripts.dev_tools.check_quality_tiers` with `--repo-root <worktree>`, "
+    "through Poetry in module form"
+)
+
+
+def _section_lines(relative_path: str, heading: str) -> list[str]:
+    """Return the lines below a level 2 heading, up to the next one."""
+
+    lines = (_REPO_ROOT / relative_path).read_text(encoding="utf-8").splitlines()
+    assert lines.count(heading) == 1, f"{relative_path}: {heading}"
+    start = lines.index(heading) + 1
+    ends = (i for i in range(start, len(lines)) if lines[i].startswith("## "))
+    return lines[start : next(ends, len(lines))]
+
+
+def _steps(relative_path: str, heading: str) -> dict[int, str]:
+    """Return the numbered steps of a section with their continuation lines."""
+
+    steps: dict[int, list[str]] = {}
+    current = 0
+    for line in _section_lines(relative_path, heading):
+        match = re.match(r"(\d+)\. ", line)
+        if match:
+            current = int(match[1])
+            assert current not in steps, f"{relative_path}: duplicate step {current}"
+            steps[current] = []
+        elif line and not line.startswith(" "):
+            current = 0
+        if current:
+            steps[current].append(line)
+    return {number: "\n".join(text) for number, text in steps.items()}
+
+
+@pytest.mark.parametrize(
+    ("path", "heading", "number", "following"), _STAGING_STEPS, ids=str
+)
+def test_staging_step_runs_tier_check(
+    path: str, heading: str, number: int, following: str
+) -> None:
+    """The staging step alone stages and then runs the tier check."""
+
+    del following
+    steps = _steps(path, heading)
+    step = _WHITESPACE.sub(" ", steps[number])
+    assert 0 <= step.find("`git add -A`") < step.find(_TIER_COMMAND)
+    assert "lacks `yaml`" in step
+    assert "from the main checkout with an absolute `--repo-root`" in step
+    others = [text for key, text in steps.items() if key != number]
+    assert not [text for text in others if "check_quality_tiers" in text]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "| `quality-tiers.yml` or the script is absent | Skip |",
+        "| Exit 0 | Continue to the commit |",
+        "| Exit 1 with any of QT002 to QT008 | Correct the manifest, stage it, "
+        "and run the check again before the commit |",
+        "| Any other failure, including QT009 or an import failure | State it in the "
+        "run's final report and continue; CI still runs the check |",
+    ],
+)
+@pytest.mark.parametrize(
+    ("path", "heading", "number", "following"), _STAGING_STEPS, ids=str
+)
+def test_staging_step_states_tier_check_conditions(
+    path: str, heading: str, number: int, following: str, row: str
+) -> None:
+    """The staging step holds each row of the condition table."""
+
+    del following
+    step_lines = _steps(path, heading)[number].splitlines()
+    assert row in [line.strip() for line in step_lines]
+
+
+@pytest.mark.parametrize(
+    ("path", "heading", "number", "following"), _STAGING_STEPS, ids=str
+)
+def test_staging_step_numbering_unchanged(
+    path: str, heading: str, number: int, following: str
+) -> None:
+    """The section keeps five steps, and the next step is the commit-message step."""
+
+    steps = _steps(path, heading)
+    assert list(steps) == [1, 2, 3, 4, 5]
+    assert following in steps[number + 1]

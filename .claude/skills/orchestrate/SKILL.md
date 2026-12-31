@@ -296,7 +296,15 @@ The orchestrator must not report completion until:
 Before delegating to the `feature-review` subagent, the orchestrator must:
 
 1. Confirm the self-review: the lexicographically greatest `self-review.*.md` under `<FEATURE>/evidence/qa-gates/` exists and records no FAIL row. If it is missing or records a FAIL row, run a proportionate correction (one planner delegation and one combined preflight-and-execute executor delegation, as under `## Remediation Loop (R1–R5)`) that fixes the failing items and rewrites the self-review, then repeat this check before the commit.
-2. Stage all modified and new files: `git add -A`.
+2. Stage all modified and new files: `git add -A`. Directly after it, run the repository-local Python CLI `scripts.dev_tools.check_quality_tiers` with `--repo-root <worktree>`, through Poetry in module form; the check reads only tracked and staged files. When the worktree environment lacks `yaml`, run it from the main checkout with an absolute `--repo-root`.
+
+   | Condition | Action |
+   |---|---|
+   | `quality-tiers.yml` or the script is absent | Skip |
+   | Exit 0 | Continue to the commit |
+   | Exit 1 with any of QT002 to QT008 | Correct the manifest, stage it, and run the check again before the commit |
+   | Any other failure, including QT009 or an import failure | State it in the run's final report and continue; CI still runs the check |
+
 3. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
 4. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
 5. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
