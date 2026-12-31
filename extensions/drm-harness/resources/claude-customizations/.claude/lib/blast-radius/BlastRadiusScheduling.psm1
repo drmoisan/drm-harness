@@ -65,6 +65,12 @@ $script:CombinationThresholdDefault = 400
 # The optional speed_first member (issue #1294), validated by BlastRadiusSpeedFirst.psm1.
 $script:SpeedFirstMemberName = 'speed_first'
 
+# Scheduling modes (issue #1294): safety_first is the engine default and runs the
+# rule unchanged; speed_first dispatches to BlastRadiusSpeedFirst.psm1.
+$script:SafetyFirstMode = 'safety_first'
+$script:SpeedFirstMode = 'speed_first'
+$script:SchedulingMode = @($script:SafetyFirstMode, $script:SpeedFirstMode)
+
 # Reason kinds that make a conflict an edge at every tolerance: a shared surface
 # or a contract dependency cannot be reconciled by a merge step.
 $script:HardReasonKind = @('shared_surface_overlap', 'contract_dependency')
@@ -340,6 +346,37 @@ function Get-BlastRadiusPairBenefit {
     return [long]([System.Math]::Min($duration[0], $duration[1]))
 }
 
+# Require one of the two scheduling modes; the message matches the Python reference.
+function Assert-SchedulingMode {
+    [CmdletBinding()]
+    param(
+        [AllowNull()]
+        [AllowEmptyString()]
+        [string] $Mode
+    )
+
+    if ($script:SchedulingMode -cnotcontains $Mode) {
+        throw "scheduling mode must be one of $($script:SchedulingMode -join ', '), got '$Mode'."
+    }
+}
+
+# Report whether speed-first pricing applies: the mode and a non-null tolerance key.
+function Test-SpeedFirstPricing {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Mode,
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [object] $Config
+    )
+
+    if ($Mode -cne $script:SpeedFirstMode) { return $false }
+    $mapping = Get-RequiredMapping -Value $Config -FieldName 'config'
+    return $mapping.ContainsKey($script:ToleranceKey) -and $null -ne $mapping[$script:ToleranceKey]
+}
+
 function Get-BlastRadiusPairDecision {
     <#
     .SYNOPSIS
@@ -375,10 +412,26 @@ function Get-BlastRadiusPairDecision {
     .PARAMETER AccessB
         Optional access lists of the second item (read_paths, separable_paths).
 
+    .PARAMETER Mode
+        safety_first (default; the rule unchanged) or speed_first (issue #1294:
+        Get-BlastRadiusSpeedFirstPairDecision prices a detected conflict, unless
+        the config has no conflict_tolerance key).
+
+    .PARAMETER EstimatedA
+        First item's remaining minutes, or null; read only by speed_first.
+
+    .PARAMETER EstimatedB
+        Second item's remaining minutes, or null; read only by speed_first.
+
+    .PARAMETER RemediationMinutes
+        The run's remediation minutes for speed_first; null reads the config
+        member, else 60.
+
     .OUTPUTS
         System.Collections.Hashtable. Keys conflict, edge, hard, cost, benefit,
-        reason, and reasons. Without a conflict, edge and hard are false, cost
-        and benefit are 0, reason is null, and reasons is empty.
+        reason, and reasons, plus cost_class under speed_first pricing. Without
+        a conflict, edge and hard are false, cost and benefit are 0, reason is
+        null, and reasons is empty.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -400,10 +453,18 @@ function Get-BlastRadiusPairDecision {
         [AllowNull()]
         [System.Collections.IDictionary] $AccessA,
         [AllowNull()]
-        [System.Collections.IDictionary] $AccessB
+        [System.Collections.IDictionary] $AccessB,
+        [string] $Mode = $script:SafetyFirstMode,
+        [AllowNull()]
+        [object] $EstimatedA,
+        [AllowNull()]
+        [object] $EstimatedB,
+        [AllowNull()]
+        [object] $RemediationMinutes
     )
 
     if ($null -eq $Relation) { throw $script:RelationRequired }
+    Assert-SchedulingMode -Mode $Mode
     $tolerance = Get-ConfigConflictTolerance -Config $Config
     $result = & $Relation -RadiusA $RadiusA -RadiusB $RadiusB -Config $Config
     if (-not $result['conflict']) {
@@ -412,6 +473,11 @@ function Get-BlastRadiusPairDecision {
 
     # Project the reason records to their kinds, which keep canonical order.
     $reasons = [string[]]@($result['reasons'] | ForEach-Object { $_['kind'] })
+    if (Test-SpeedFirstPricing -Mode $Mode -Config $Config) {
+        $fast = Get-BlastRadiusSpeedFirstPairDecision -RadiusA $RadiusA -RadiusB $RadiusB -Config $Config -Tolerance $tolerance -Reason $reasons `
+            -BandA $BandA -BandB $BandB -EstimatedA $EstimatedA -EstimatedB $EstimatedB -AccessA $AccessA -AccessB $AccessB -RemediationMinutes $RemediationMinutes
+        return @{ conflict = $true; edge = $fast['edge']; hard = $fast['hard']; cost = $fast['cost']; benefit = $fast['benefit']; reason = $fast['reason']; reasons = $reasons; cost_class = $fast['cost_class'] }
+    }
     $hard = @($reasons | Where-Object { $script:HardReasonKind -ccontains $_ }).Count -gt 0
     $cost = Get-BlastRadiusPairCost -RadiusA $RadiusA -RadiusB $RadiusB -Config $Config -Tolerance $tolerance -AccessA $AccessA -AccessB $AccessB
     $benefit = Get-BlastRadiusPairBenefit -BandA $BandA -BandB $BandB -Tolerance $tolerance
@@ -451,7 +517,9 @@ function Get-OrderedSchedulingItem {
         foreach ($name in @('read_paths', 'separable_paths')) {
             if ($mapping.ContainsKey($name) -and $null -ne $mapping[$name]) { $access[$name] = [string[]]@($mapping[$name]) }
         }
-        @{ key = [long]$key; radius = $mapping['radius']; band = $band; access = $access }
+        # The optional remaining-minutes estimate (issue #1294), read only by speed_first.
+        $estimate = if ($mapping.ContainsKey('estimated_minutes')) { $mapping['estimated_minutes'] } else { $null }
+        @{ key = [long]$key; radius = $mapping['radius']; band = $band; access = $access; estimated_minutes = $estimate }
     }
     return @(@($record) | Where-Object { $null -ne $_ } | Sort-Object -Property { $_['key'] })
 }
@@ -482,10 +550,20 @@ function Get-BlastRadiusConflictEdge {
         The detection relation passed to every pair decision; pass
         ${function:Test-BlastRadiusConflict}.
 
+    .PARAMETER Mode
+        safety_first (default; output unchanged) or speed_first (issue #1294:
+        speed-first pricing, cost_class on every record, no aggregate cap; with
+        no conflict_tolerance key the strict output is returned).
+
+    .PARAMETER RemediationMinutes
+        The run's remediation minutes for speed_first; null reads the config
+        member, else 60.
+
     .OUTPUTS
         System.Collections.Hashtable. Keys edges (ordered records a, b, reason,
         hard, cost, benefit) and tolerated_overlaps (ordered records a, b,
-        reasons, cost, benefit), each sorted by (a, b) with a < b.
+        reasons, cost, benefit), each sorted by (a, b) with a < b; under
+        speed_first pricing every record also carries cost_class.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -496,10 +574,14 @@ function Get-BlastRadiusConflictEdge {
         [Parameter(Mandatory = $true)]
         [AllowNull()]
         [object] $Config,
-        [scriptblock] $Relation
+        [scriptblock] $Relation,
+        [string] $Mode = $script:SafetyFirstMode,
+        [AllowNull()]
+        [object] $RemediationMinutes
     )
 
     if ($null -eq $Relation) { throw $script:RelationRequired }
+    Assert-SchedulingMode -Mode $Mode
     $tolerance = Get-ConfigConflictTolerance -Config $Config
     $ordered = @(Get-OrderedSchedulingItem -Item $Item)
 
@@ -510,13 +592,23 @@ function Get-BlastRadiusConflictEdge {
             $a = $ordered[$first]
             $b = $ordered[$second]
             $decision = Get-BlastRadiusPairDecision -RadiusA $a['radius'] -RadiusB $b['radius'] -Config $Config -BandA $a['band'] -BandB $b['band'] -Relation $Relation `
-                -AccessA $a['access'] -AccessB $b['access']
+                -AccessA $a['access'] -AccessB $b['access'] -Mode $Mode -EstimatedA $a['estimated_minutes'] -EstimatedB $b['estimated_minutes'] -RemediationMinutes $RemediationMinutes
+            $record = $null
             if ($decision['edge']) {
-                $edge.Add([ordered]@{ a = $a['key']; b = $b['key']; reason = $decision['reason']; hard = $decision['hard']; cost = $decision['cost']; benefit = $decision['benefit'] })
+                $record = [ordered]@{ a = $a['key']; b = $b['key']; reason = $decision['reason']; hard = $decision['hard']; cost = $decision['cost']; benefit = $decision['benefit'] }
+                $edge.Add($record)
             } elseif ($decision['conflict']) {
-                $tolerated.Add([ordered]@{ a = $a['key']; b = $b['key']; reasons = $decision['reasons']; cost = $decision['cost']; benefit = $decision['benefit'] })
+                $record = [ordered]@{ a = $a['key']; b = $b['key']; reasons = $decision['reasons']; cost = $decision['cost']; benefit = $decision['benefit'] }
+                $tolerated.Add($record)
             }
+            # cost_class is recorded only when speed_first priced the pair.
+            if ($null -ne $record -and $decision.ContainsKey('cost_class')) { $record['cost_class'] = $decision['cost_class'] }
         }
+    }
+
+    # speed_first prices each pair on its own, so the aggregate cap is skipped.
+    if (Test-SpeedFirstPricing -Mode $Mode -Config $Config) {
+        return @{ edges = @($edge.ToArray()); tolerated_overlaps = @($tolerated.ToArray()) }
     }
 
     # Aggregate cap post-pass (issue #1013, D-2): promote each cap-selected
