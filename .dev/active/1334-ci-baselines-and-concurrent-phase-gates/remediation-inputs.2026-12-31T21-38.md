@@ -38,7 +38,7 @@ Required result:
 
 ## Light Fix Tasks
 
-- [ ] [P0-T1] Fix finding F1 in `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1` (default `ListResult`), regenerate the `.claude` copy, refresh both bundle copies, add the two tests to `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`, and run the task check with the generator check and the parity tests of the changed paths, recording the evidence.
+- [x] [P0-T1] Fix finding F1 in `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1` (default `ListResult`), regenerate the `.claude` copy, refresh both bundle copies, add the two tests to `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`, and run the task check with the generator check and the parity tests of the changed paths, recording the evidence.
 
 ## Do Not Do
 

@@ -660,6 +660,65 @@ Describe 'Invoke-PhaseGate default seams (issue #1334)' {
         $output.ToString().Trim() | Should -BeExactly 'phase-gate check: no results'
         $errorOutput.ToString() | Should -BeLike 'PHASE_GATE_INVALID_INPUT:*'
     }
+
+    Context 'the default listing over an existing result folder' {
+        BeforeEach {
+            # The file commands see the case's file table, so the folder exists even when it holds no file.
+            $script:ListingCase = Get-GateCase
+            Mock Test-Path { $true } -ParameterFilter { "$LiteralPath".Replace('\', '/') -ceq $script:Results -and "$PathType" -ceq 'Container' }
+            Mock Get-ChildItem {
+                foreach ($path in @($script:ListingCase.State.Files.Keys | Where-Object { $_.StartsWith("$script:Results/") })) { [pscustomobject]@{ Name = ($path -split '/')[-1] } }
+            } -ParameterFilter { "$LiteralPath".Replace('\', '/') -ceq $script:Results -and $Filter -ceq '*.json' }
+        }
+
+        It 'IPG-DEFAULT-LISTING gives check exit <Code> for <Name>, as the fake listing of the other cases does' -ForEach @(
+            @{ Name = 'an empty folder'; Code = 0; Leaves = @() }
+            @{ Name = 'two clean results'; Code = 0; Leaves = @('phase-gate.P1.2026-01-01T00-00-00-000.json', 'phase-gate.P1.2026-01-01T00-00-00-001.json') }
+            @{ Name = 'a name without a phase'; Code = 1; Leaves = @('phase-gate.2026-01-01T00-00-00-000.json') }
+        ) {
+            # Arrange
+            $state = $script:ListingCase.State
+            foreach ($leaf in $Leaves) { $state.Files["$script:Results/$leaf"] = Get-GateResultText }
+            $fake = $script:ListingCase.Arguments
+            $default = @{} + $fake
+            $default.Remove('ListResult')
+
+            # Act
+            $fakeCode = Invoke-PhaseGate @fake -ArgumentList 'check'
+            $fakeText = @($state.Lines) + @($state.Errors) -join '; '
+            $state.Lines.Clear(); $state.Errors.Clear()
+            $exitCode = Invoke-PhaseGate @default -ArgumentList 'check'
+
+            # Assert
+            $text = @($state.Lines) + @($state.Errors) -join '; '
+            $exitCode | Should -Be $Code -Because $text
+            $fakeCode | Should -Be $exitCode
+            $fakeText | Should -BeExactly $text
+            if ($Leaves.Count -eq 0) { $text | Should -BeExactly 'phase-gate check: no results' }
+            if ($Code -eq 1) { $text | Should -BeExactly "PHASE_GATE_NOT_CLEAN: $($Leaves[0]) names no phase" }
+            Should -Invoke Get-ChildItem -Times 1 -Exactly
+        }
+
+        It 'IPG-DEFAULT-LISTING leaves check clean after a run that exits 3 with no earlier result' {
+            # Arrange: the failed clone removes the only result, so the folder stays behind empty.
+            $state = $script:ListingCase.State
+            $state.Rules = @(@{ Match = '^git clone '; Exit = 128 })
+            $script:ListingCase.Arguments.Remove('ListResult')
+
+            # Act
+            $runCode = Get-GateRun -Case $script:ListingCase
+            $state.Errors.Clear()
+            $checkCode = Get-GateRun -Case $script:ListingCase -Word 'check'
+
+            # Assert
+            $runCode | Should -Be 3
+            $state.Events | Should -Contain 'result running'
+            $state.Files.Count | Should -Be 0
+            $checkCode | Should -Be 0 -Because ($state.Errors -join '; ')
+            $state.Lines[-1] | Should -BeExactly 'phase-gate check: no results'
+            Should -Invoke Get-ChildItem -Times 1 -Exactly
+        }
+    }
 }
 
 Describe 'Invoke-PhaseGate script text (issue #1334)' {

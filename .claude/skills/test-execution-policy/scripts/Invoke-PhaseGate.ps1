@@ -465,7 +465,7 @@ function Invoke-PhaseGate {
         [string] $ItemRoot = $script:PhaseGateItemRoot,
         [scriptblock] $StartProcess = ${function:Invoke-PhaseGateProcess},
         [scriptblock] $ReadText = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Leaf) { Get-Content -LiteralPath $Path -Raw -ErrorAction Stop } else { $null } },
-        [scriptblock] $ListResult = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Container) { (Get-ChildItem -LiteralPath $Path -Filter '*.json' -File -Force -ErrorAction Stop).Name } },
+        [scriptblock] $ListResult = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Container) { Get-ChildItem -LiteralPath $Path -Filter '*.json' -File -Force -ErrorAction Stop | ForEach-Object { $_.Name } } },
         [scriptblock] $WriteText = { param([string] $Path, [string] $Text) $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($Path)); [System.IO.File]::WriteAllText($Path, $Text) },
         [scriptblock] $RemovePath = { param([string] $Path) if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop } },
         [scriptblock] $GetLockDirectory = { Get-TestExecutionCurrentLockDirectory },
