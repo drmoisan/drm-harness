@@ -53,7 +53,7 @@
 
 ### Phase 2 — Self-Review
 
-- [ ] [P2-T1] Write the self-review in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P2-T1] Write the self-review in `<FEATURE>/evidence/qa-gates/`.
   - Resolve the `template`, `code-review-template`, and `feature-audit-template` selectors with `resolve_policy_audit_template_asset`, and walk each checklist against the branch diff from the merge base of `origin/main` and `HEAD`. Add one row for each of RR-1 to RR-6 and one for each Do Not Do item. List RR-7 as pending-CI.
   - Fix each FAIL row and run P1-T3 again before rewriting the file.
   - Acceptance: `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` holds PASS, FAIL, or N/A per row, with no FAIL row.
