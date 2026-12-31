@@ -67,7 +67,7 @@
 
 ### Phase 1 — Regression Tests (must fail first)
 
-- [ ] [P1-T1] [expect-fail] Add `Describe 'Write-set read-only derivation'` to `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.Tests.ps1`, leaving `Describe 'Read-only path derivation'` and every existing case unchanged (AC-B9). Plan text is built inline. Cases, each asserting the full output of `Get-BlastRadiusReadOnlyPath`; unless a case states otherwise, its plan text carries a well-formed `## Write Set` placed before a level-2 heading:
+- [x] [P1-T1] [expect-fail] Add `Describe 'Write-set read-only derivation'` to `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.Tests.ps1`, leaving `Describe 'Read-only path derivation'` and every existing case unchanged (AC-B9). Plan text is built inline. Cases, each asserting the full output of `Get-BlastRadiusReadOnlyPath`; unless a case states otherwise, its plan text carries a well-formed `## Write Set` placed before a level-2 heading:
   - `derives a path cited only in an Update task body` (AC-B1);
   - `derives a path cited only in plan prose`, whose `## Write Set` holds one `*` bullet entry, a blank line, and a single-line HTML comment line besides its `-` entries, so the case fails if any of those lines makes the section malformed (AC-B2);
   - `ends the section at a level-1 heading`: a well-formed `## Write Set` followed by a `# ` heading and then a prose line citing a radius path that no entry names; it asserts the write-set-derived list, which holds that path, so it fails if the parser ends the section only at level-2 headings and reads the prose line as a non-entry line (spec rule 1; AC-B2);
