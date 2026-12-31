@@ -72,6 +72,7 @@ In `## Design-Level Plan Contract (Mandatory)`, in one new bullet that starts wi
 
 - SECTION-PLACE: "A new plan carries `## Requirement Test Inventory` after its last phase"
 - ONE-ROW: "with one row per testable requirement of the spec"
+- ONE-LINE: "Each row is one physical line"
 - ROW-FORMS: the `R-001` row form of Change C and its `NO-TEST: <reason and evidence>` alternative
 - ID-PREFIX: "`R-` marks a planner row and `PF-` marks a preflight row"
 - EXISTING-TEST: "`TEST:` may name an existing test that the plan does not edit"
@@ -128,6 +129,7 @@ The plan has 20 tasks. It exceeds 250 physical lines because it carries one `## 
 - [ ] [P1-T1] [expect-fail] Create `tests/scripts/dev_tools/test_plan_gate_inventory.py` with every `PY` predicate case that the inventory assigns to this task.
   - The cases call `evaluate_inventory_gates(report, text)` on in-memory text and compare whole finding strings.
   - In `test_g14_section_continues`, the cases `fenced-level-one` and `fenced-level-two` place a fenced heading of that level in an open section, followed after the fence by a malformed bullet that must still be reported.
+  - In `test_g14_reports_malformed_row`, the case `wrapped-row` splits a row before its coverage field, with that field on an indented next line; the row is reported once as malformed at its first line. The next line starts with `TEST:` after its indent, so it is not a bullet and gives no finding of its own.
   - Evidence: `<FEATURE>/evidence/regression-testing/g14-python-fail-before.<timestamp>.md`.
   - Acceptance: the run fails because `scripts.dev_tools.plan_gate_inventory` does not exist, and the artifact records this. The task check accepts only type findings caused by the missing `plan_gate_inventory` module: the unresolved import and the unknown types of the names imported from it. P1-T2 removes all of them.
 - [ ] [P1-T2] Create `scripts/dev_tools/plan_gate_inventory.py` with `G14_SEVERITY: str = BLOCKING_CHANNEL` and `evaluate_inventory_gates(report, text)`, implementing requirements 5 to 16.
@@ -230,6 +232,7 @@ Short names used in the rows:
 - R-003 | Contract states that R- marks a planner row and PF- a preflight row | P2-T3 | TEST: PCW PCW-INV-ID-PREFIX-*
 - R-004 | Contract states that TEST: may name an existing unedited test | P2-T3 | TEST: PCW PCW-INV-EXISTING-TEST-*
 - R-005 | Contract limits NO-TEST: to requirements that no unit test can observe | P2-T3 | TEST: PCW PCW-INV-NO-TEST-LIMIT-*
+- R-140 | Contract states that each row is one physical line | P2-T3 | TEST: PCW PCW-INV-ONE-LINE-*
 
 ### G14 input lines and sections
 
@@ -273,6 +276,7 @@ Short names used in the rows:
 - R-037 | A task field that does not wholly match the task-list form is malformed | P1-T1, P1-T2, P1-T3, P1-T4 | TEST: PY+TS test_g14_reports_malformed_row, cases task-lower-case, task-text, task-trailing-comma, task-space-before-comma, task-non-ascii-digit
 - R-038 | A coverage field that does not start with TEST: or NO-TEST: is malformed | P1-T1, P1-T2, P1-T3, P1-T4 | TEST: PY+TS test_g14_reports_malformed_row, cases coverage-lower-case, coverage-no-colon, coverage-other
 - R-039 | A blank coverage value is not reported as malformed | P1-T1, P1-T2, P1-T3, P1-T4 | TEST: PY+TS test_g14_reports_placeholder_value, cases blank-test, blank-no-test
+- R-141 | A row split over two physical lines is not joined and is malformed | P1-T1, P1-T2, P1-T3, P1-T4 | TEST: PY+TS test_g14_reports_malformed_row, case wrapped-row
 
 ### G14 findings
 
