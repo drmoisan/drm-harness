@@ -109,7 +109,7 @@ Every case is required. A case name begins with its identifier, and a table-driv
 
 - [x] [P0-T1] Capture the static baselines: PowerShell format and analyzer results, and Python Black, Ruff, and Pyright results, across the repository, into `<FEATURE>/evidence/baseline/`.
   - Acceptance: `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md` and `<FEATURE>/evidence/baseline/static-python.<timestamp>.md` record each command, exit code, and finding count.
-- [ ] [P0-T2] Run the full Pester suite once with coverage as the `Phase 0 baseline`, reading `artifacts/pester/pester-junit.xml` and `artifacts/pester/powershell-coverage.xml`.
+- [x] [P0-T2] Run the full Pester suite once with coverage as the `Phase 0 baseline`, reading `artifacts/pester/pester-junit.xml` and `artifacts/pester/powershell-coverage.xml`.
   - Acceptance: `<FEATURE>/evidence/baseline/pester.<timestamp>.md` records pass and fail counts and repo-wide line coverage. The two new PowerShell files have no pre-change figure.
 - [ ] [P0-T3] Run the full pytest suite once with coverage and a terminal report as the `Phase 0 baseline`, into `<FEATURE>/evidence/baseline/`.
   - Acceptance: `<FEATURE>/evidence/baseline/pytest.<timestamp>.md` records pass and fail counts and repo-wide line and branch coverage. No Python production file is in scope.
