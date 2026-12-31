@@ -27,6 +27,14 @@
 - Production file set (2, within the direct-mode budget of 3): `.claude/lib/docs/DocsFinding.psm1` and its bundle mirror `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsFinding.psm1`. Test file set: `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1` and `tests/scripts/claude-lib/docs/DocsSchemaContract.Tests.ps1`.
 - All new tests build findings in memory through `New-DocsFinding` (or the existing `New-TestFinding` helper in `DocsFinding.Tests.ps1`); no test reads or writes a file other than the committed schemas and examples the suite already loads.
 
+## Write Set
+
+- `.claude/lib/docs/DocsFinding.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsFinding.psm1` (modify)
+- `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1` (modify)
+- `tests/scripts/claude-lib/docs/DocsSchemaContract.Tests.ps1` (modify)
+- `.dev/active/1230-docs-findings-limit-envelope-schema/**` (modify)
+
 ## Pre-Mortem
 
 - Review checklists: a reviewer could read the `surface-delta` exit 1 to exit 0 change and the `validate-profile` `Ok` change as unscoped. The spec lists them under intended behavior corrections; [P3-T6] walks the policy-audit, code-review, and feature-audit templates against the branch diff and records them, and the PR body restates them.
@@ -46,7 +54,7 @@
 
 ### Phase 1 — Regression Tests (fail first)
 
-- [ ] [P1-T1] [expect-fail] In `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`, `Describe 'Get-DocsOrderedFinding'`, add three tests using `New-TestFinding` and a small `-Limit`: `appends a warning FINDINGS_LIMIT marker when every dropped finding is warning or info` (kept and dropped findings are `warning` and `info`); `appends a warning FINDINGS_LIMIT marker when only a kept finding is error` (the `error` finding's code sorts first so it is kept, every dropped finding is `warning` or `info`); `appends an error FINDINGS_LIMIT marker when the only error is dropped` (the `error` finding's code sorts last so it is dropped). Each asserts the count `Limit + 1`, the last element's `code` `FINDINGS_LIMIT`, and its `severity`. Expected on the unfixed tree: the first two fail on severity (`error` instead of `warning`); the third passes. The existing test `bounds the findings at Limit and appends one FINDINGS_LIMIT error finding` is not edited.
+- [ ] [P1-T1] [expect-fail] In `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`, `Describe 'Get-DocsOrderedFinding'`, add five tests using `New-TestFinding`. Three marker tests each bound five distinct findings, whose codes `DOCS_N1` to `DOCS_N5` fix the ordered positions 1 to 5, with `-Limit 3`: `appends a warning FINDINGS_LIMIT marker when every dropped finding is warning or info` (kept findings are `warning` and `info`; one dropped finding is `warning` and the other `info`); `appends a warning FINDINGS_LIMIT marker when only a kept finding is error` (the only `error` finding is the last kept finding, ordered position `Limit`, here `DOCS_N3`; every dropped finding is `warning` or `info`); `appends an error FINDINGS_LIMIT marker when the only error is dropped` (the only `error` finding is the first dropped finding, ordered position `Limit + 1`, here `DOCS_N4`; the `warning` finding `DOCS_N5` follows it). Each marker test asserts, in this order, the count `Limit + 1`, the last element's `code` `FINDINGS_LIMIT`, its `severity`, its `message` `Findings were truncated to 3 of 5.`, and its `next_action` `Resolve the reported findings and run the command again.`; the third also asserts that `Test-DocsFindingHasError` over the output is true. The fourth test, `appends no FINDINGS_LIMIT marker for exactly Limit findings`, bounds three distinct findings with `-Limit 3` and asserts the count 3 and no `FINDINGS_LIMIT` code. The fifth, `rejects a Limit outside 1 to 10000: <Limit>`, has `-TestCases` 0 and 10001 and asserts that the call throws. Expected on the unfixed tree: the first two marker tests fail on severity (`error` instead of `warning`); the third marker test, the exact-`Limit` test, and both `rejects a Limit` cases pass. The existing test `bounds the findings at Limit and appends one FINDINGS_LIMIT error finding` is not edited.
 - [ ] [P1-T2] [expect-fail] In `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`, `Describe 'Get-DocsOrderedFinding'`, add `preserves Test-DocsFindingHasError across the bound: <Case>` with three `-TestCases` named `no error`, `errors only kept`, and `only error dropped`, each built from more than `Limit` distinct in-memory findings, asserting that `Test-DocsFindingHasError` over the `Get-DocsOrderedFinding` output equals `Test-DocsFindingHasError` over the input. Expected on the unfixed tree: the `no error` case fails; the other two pass.
 - [ ] [P1-T3] [expect-fail] In `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`, `Describe 'Get-DocsOrderedFinding'`, add `yields no error finding when an already bounded warning-only set is bounded again`: build 100 distinct `warning` findings plus one `warning` `FINDINGS_LIMIT` marker built with `New-DocsFinding` (the 101-item shape the fixed inner bound produces at the default limit), call `Get-DocsOrderedFinding` with the default limit, and assert that no output finding has severity `error`. Marker merging is not asserted and not redesigned. Expected on the unfixed tree: fails, because the outer marker is `error`.
 - [ ] [P1-T4] [expect-fail] In `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`, `Describe 'New-DocsCommandResult and ConvertTo-DocsEnvelopeText'`, add `bounds an exit-0 result of 101 warnings with a warning FINDINGS_LIMIT marker`: `New-DocsCommandResult -ExitCode 0` with 101 distinct `warning` findings; assert `Findings.Count` is 101, the last finding's `code` is `FINDINGS_LIMIT` and its `severity` is `warning`, and `ExitCode` is 0. Expected on the unfixed tree: fails on severity.
@@ -73,7 +81,7 @@
 
 | Spec AC | Implementing task | Proving test or evidence |
 |---|---|---|
-| Conditional marker severity | [P2-T1] | [P1-T1] tests |
+| Conditional marker severity | [P2-T1] | [P1-T1] marker tests, with the `error` finding at ordered positions `Limit` and `Limit + 1` |
 | `Test-DocsFindingHasError` invariant | [P2-T1] | [P1-T2] `preserves Test-DocsFindingHasError across the bound: <Case>` |
 | `New-DocsCommandResult -ExitCode 0` with 101 warnings | [P2-T1] | [P1-T4] test |
 | Schema-level envelope tests | [P2-T1] | [P1-T5] `Bounded command envelopes` |
