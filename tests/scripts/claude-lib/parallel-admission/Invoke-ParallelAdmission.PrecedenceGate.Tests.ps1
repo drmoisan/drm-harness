@@ -107,4 +107,40 @@ Describe 'Invoke-ParallelAdmission precedence gate subcommands' {
         @($readPaths['7']) | Should -Be @('docs/rule.md')
         @($readPaths['9']).Count | Should -Be 0
     }
+
+    It 'access-paths derives read paths from a plan write set' {
+        Mock Read-ParallelAdmissionJsonText {
+            param([string] $Path)
+            if (-not $Path.EndsWith('plan-7.md')) { throw "unexpected read of $Path" }
+            return (@(
+                    '## Write Set', '', '- `src/app.py` (modify)', '', '## Pre-Mortem', '',
+                    '- [ ] [P1-T1] Update `src/app.py`.', '  - Design: the parser reads `docs/rule.md`.'
+                ) -join "`n")
+        }
+        $entry = @{
+            items = @(@{ issue_num = 7; plan_path = '.dev/active/a/plan-7.md'; blast_radius = @{ paths = @('docs/rule.md', 'src/app.py') } })
+        } | ConvertTo-Json -Depth 6
+
+        $outcome = Invoke-ParallelAdmissionCli -Subcommand 'access-paths' -Entry $entry
+
+        $outcome.ExitCode | Should -Be 0
+        $readPaths = ($outcome.Stdout | ConvertFrom-Json -AsHashtable)['read_paths']
+        @($readPaths['7']) | Should -Be @('docs/rule.md')
+    }
+
+    It 'access-paths exits 1 with the failure prefix for an unreadable plan path' {
+        Mock Read-ParallelAdmissionJsonText {
+            param([string] $Path)
+            throw "cannot read $Path"
+        }
+        $entry = @{
+            items = @(@{ issue_num = 7; plan_path = '.dev/active/a/plan-7.md'; blast_radius = @{ paths = @('docs/rule.md') } })
+        } | ConvertTo-Json -Depth 6
+
+        $outcome = Invoke-ParallelAdmissionCli -Subcommand 'access-paths' -Entry $entry
+
+        $outcome.ExitCode | Should -Be 1
+        $outcome.Stderr | Should -BeLike 'parallel admission failed: *'
+        $outcome.Stderr | Should -Not -Match 'PARALLEL_ADMISSION_REJECTED'
+    }
 }
