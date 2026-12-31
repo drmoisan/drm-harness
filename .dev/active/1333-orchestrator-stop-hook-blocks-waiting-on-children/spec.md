@@ -130,27 +130,27 @@ The bullet states the pause and halt rules, both tokens, the headless limitation
 ## Acceptance Criteria
 "Both stops" means the first stop and a re-entered stop with `stop_hook_active` true. "Full check" means the result equals the result for the same input without `background_tasks`.
 
-- [ ] AC1: With several children of the stopping agent, of which one is an attributed running `subagent` entry, the stop is allowed on both stops with a note starting `ORCHESTRATOR_STOP_PAUSED:`, including when the assistant text is empty, and no checkpoint is read.
-- [ ] AC2: When the child has completed and is absent from `background_tasks`, the full check applies.
-- [ ] AC3: When the child entry has a failed status or any status other than `running`, the full check applies.
-- [ ] AC4: When the only running `subagent` entry is the stopping agent itself, the full check applies and no metadata is read.
-- [ ] AC5: When the only other running `subagent` entries have a `parentAgentId` different from the payload `agent_id`, the full check applies.
-- [ ] AC6: When the only running entries are shells or monitors, the full check applies and no metadata is read.
-- [ ] AC7: When `agent_id`, `background_tasks`, `agent_transcript_path`, or the child metadata is missing, malformed, mismatched, or unreadable, including when the reader throws, the full check applies.
-- [ ] AC8: A checkpoint field that states a child is running, without matching payload and metadata evidence, never causes a pause.
-- [ ] AC9: An `orchestrator-state` checkpoint that claims completion with unmet requirements and no running child is blocked on both stops, with `blocked_reason` equal to `none` and with another valid value.
-- [ ] AC10: A valid halt is blocked on the first stop and allowed on the re-entered stop with a note starting `ORCHESTRATOR_STOP_HALTED:`. The release states that the run is not complete, and the hook does not modify the checkpoint.
-- [ ] AC11: A malformed halt (a missing required key, an unknown `blocked_reason`, or a malformed optional record) is blocked on both stops.
-- [ ] AC12: A `human_interaction` halt combined with a completion claim is blocked on both stops for `orchestrator-state`. Without a completion claim it is blocked on the first stop and allowed on the re-entered stop.
-- [ ] AC13: A valid halt with an owner-directive error is blocked on both stops with the owner-directive reason.
-- [ ] AC14: The completion-claim helper and `Test-CompletionAsserted` return the same result for each completion term and for a checkpoint with no completion term.
-- [ ] AC15: `epic-orchestrator-state` and `parallel-orchestrator-state` stops are allowed as a pause under the AC1 evidence. Without that evidence their results are unchanged, including for a checkpoint with a `blocked_reason`.
-- [ ] AC16: A failed load of `subagentstop-running-child.ps1` blocks the stop and names the file.
-- [ ] AC17: Each changed or added hook is byte-identical to its bundle copy, the Claude bundle `core.json` lists the new sibling, and the push-down contract tests pass.
-- [ ] AC18: The execution-environment brief source contains the new bullet, its generated and bundle copies match, and `Invoke-HarnessGeneration.ps1 -Check` reports no drift.
-- [ ] AC19: The hook header describes the pause, the valid halt, and the re-entry behavior as implemented.
-- [ ] AC20: Line coverage is at least 85% for each changed or added PowerShell production file, with no regression on changed lines. No branch gate applies to PowerShell.
-- [ ] AC21: The full toolchain completes in one clean pass, and the existing `validate-orchestrator-output*` suites pass without changed assertions.
+- [x] AC1: With several children of the stopping agent, of which one is an attributed running `subagent` entry, the stop is allowed on both stops with a note starting `ORCHESTRATOR_STOP_PAUSED:`, including when the assistant text is empty, and no checkpoint is read.
+- [x] AC2: When the child has completed and is absent from `background_tasks`, the full check applies.
+- [x] AC3: When the child entry has a failed status or any status other than `running`, the full check applies.
+- [x] AC4: When the only running `subagent` entry is the stopping agent itself, the full check applies and no metadata is read.
+- [x] AC5: When the only other running `subagent` entries have a `parentAgentId` different from the payload `agent_id`, the full check applies.
+- [x] AC6: When the only running entries are shells or monitors, the full check applies and no metadata is read.
+- [x] AC7: When `agent_id`, `background_tasks`, `agent_transcript_path`, or the child metadata is missing, malformed, mismatched, or unreadable, including when the reader throws, the full check applies.
+- [x] AC8: A checkpoint field that states a child is running, without matching payload and metadata evidence, never causes a pause.
+- [x] AC9: An `orchestrator-state` checkpoint that claims completion with unmet requirements and no running child is blocked on both stops, with `blocked_reason` equal to `none` and with another valid value.
+- [x] AC10: A valid halt is blocked on the first stop and allowed on the re-entered stop with a note starting `ORCHESTRATOR_STOP_HALTED:`. The release states that the run is not complete, and the hook does not modify the checkpoint.
+- [x] AC11: A malformed halt (a missing required key, an unknown `blocked_reason`, or a malformed optional record) is blocked on both stops.
+- [x] AC12: A `human_interaction` halt combined with a completion claim is blocked on both stops for `orchestrator-state`. Without a completion claim it is blocked on the first stop and allowed on the re-entered stop.
+- [x] AC13: A valid halt with an owner-directive error is blocked on both stops with the owner-directive reason.
+- [x] AC14: The completion-claim helper and `Test-CompletionAsserted` return the same result for each completion term and for a checkpoint with no completion term.
+- [x] AC15: `epic-orchestrator-state` and `parallel-orchestrator-state` stops are allowed as a pause under the AC1 evidence. Without that evidence their results are unchanged, including for a checkpoint with a `blocked_reason`.
+- [x] AC16: A failed load of `subagentstop-running-child.ps1` blocks the stop and names the file.
+- [x] AC17: Each changed or added hook is byte-identical to its bundle copy, the Claude bundle `core.json` lists the new sibling, and the push-down contract tests pass.
+- [x] AC18: The execution-environment brief source contains the new bullet, its generated and bundle copies match, and `Invoke-HarnessGeneration.ps1 -Check` reports no drift.
+- [x] AC19: The hook header describes the pause, the valid halt, and the re-entry behavior as implemented.
+- [x] AC20: Line coverage is at least 85% for each changed or added PowerShell production file, with no regression on changed lines. No branch gate applies to PowerShell.
+- [x] AC21: The full toolchain completes in one clean pass, and the existing `validate-orchestrator-output*` suites pass without changed assertions.
 - [ ] AC22 (CI-dependent): CI is green on the pull request head commit.
 
 ## Risks & Mitigations
