@@ -154,9 +154,9 @@ Task checks in this phase may still report PH rows that a later task of this pha
 
 If any step of this phase fails or changes a file, fix the cause and restart from [P3-T1].
 
-- [ ] [P3-T1] Run the final static stages: format check, PSScriptAnalyzer, leak scan, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` across the repository.
+- [x] [P3-T1] Run the final static stages: format check, PSScriptAnalyzer, leak scan, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` across the repository.
   - Acceptance: `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md` records each command, exit code 0, zero findings, and no file rewritten by the formatter.
-- [ ] [P3-T2] Run the full Pester suite over the scan folders of `config/poshqc-scan.json` once, in parallel with coverage.
+- [x] [P3-T2] Run the full Pester suite over the scan folders of `config/poshqc-scan.json` once, in parallel with coverage.
   - Acceptance: `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md` records zero failures, repository line coverage, the line coverage of the three changed or added hook files, and the runtime-tier fields (`Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files:`, `Duration seconds:`).
 - [ ] [P3-T3] Run the pytest contract selection in `tests/scripts/dev_tools/` and the Jest contract selection in `extensions/drm-harness/test/` once each, in parallel mode.
   - Acceptance: `<FEATURE>/evidence/qa-gates/pytest-contracts.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/jest-contracts.<timestamp>.md` each record `Timestamp:`, `Command:`, `EXIT_CODE:` 0, `Output Summary:` with the pass count and zero failures, and the same runtime-tier fields with `Pass type: selection`; no test fails that passed in the matching [P0-T3] artifact.
