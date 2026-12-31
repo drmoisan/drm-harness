@@ -493,8 +493,206 @@ function Get-ReviewFindingSet {
     }
 }
 
+# Returns the path and whitespace-collapsed title that select a finding in a label file.
+function Get-ReviewFindingSelector {
+    param([string]$RelativePath, [string]$Title)
+    return "$RelativePath`t$(($Title -replace '\s+', ' ').Trim())"
+}
+
+# Returns a dictionary from selector to the list of findings that share it.
+function Get-ReviewFindingSelectorMap {
+    param([pscustomobject[]]$Finding)
+    $map = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+    foreach ($item in $Finding) {
+        $selector = Get-ReviewFindingSelector -RelativePath $item.RelativePath -Title $item.Title
+        if (-not $map.ContainsKey($selector)) { $map[$selector] = [System.Collections.Generic.List[object]]::new() }
+        $map[$selector].Add($item)
+    }
+    return $map
+}
+
+function Get-ReviewFindingSample {
+    <#
+    .SYNOPSIS
+        Draws a seeded sample of findings that a label file can select.
+
+    .PARAMETER ExcludeText
+        Source paths, one per line. A finding with any occurrence in one of them is not eligible.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory = $true)] [AllowEmptyCollection()] [pscustomobject[]]$Finding,
+        [Parameter(Mandatory = $true)] [int]$Seed,
+        [Parameter(Mandatory = $true)] [int]$Size,
+        [Parameter()] [AllowEmptyString()] [string]$ExcludeText = ''
+    )
+    if ($Size -lt 1) { throw "The sample size must be at least 1: $Size" }
+    $excluded = [System.Collections.Generic.HashSet[string]]::new([string[]]@($ExcludeText -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }), [System.StringComparer]::Ordinal)
+    $map = Get-ReviewFindingSelectorMap -Finding $Finding
+    $eligible = @($Finding | Where-Object {
+            $map[(Get-ReviewFindingSelector -RelativePath $_.RelativePath -Title $_.Title)].Count -eq 1 -and
+            -not $excluded.Overlaps([string[]]$_.Sources)
+        })
+    if ($Size -gt $eligible.Count) { throw "The sample size $Size is larger than the $($eligible.Count) eligible findings." }
+
+    $random = [System.Random]::new($Seed)
+    for ($index = 0; $index -lt $Size; $index++) {
+        $other = $random.Next($index, $eligible.Count)
+        $eligible[$index], $eligible[$other] = $eligible[$other], $eligible[$index]
+        $eligible[$index]
+    }
+}
+
+function Format-ReviewFindingSample {
+    <#
+    .SYNOPSIS
+        Renders a sample as Markdown with source path, title, and text, and no classifier output.
+    #>
+    [CmdletBinding()]
+    [OutputType([string], [array])]
+    param([Parameter(Mandatory = $true)] [pscustomobject[]]$Sample, [Parameter(Mandatory = $true)] [int]$Seed)
+    '# Blind sample of review findings'
+    ''
+    "- Seed: $Seed"
+    "- Size: $($Sample.Count)"
+    $number = 0
+    foreach ($item in $Sample) {
+        $number++
+        # The fence is longer than any run of tildes in the text, so the text cannot close it.
+        $longest = [regex]::Matches($item.Text, '~+') | ForEach-Object { $_.Length } | Measure-Object -Maximum
+        $fence = '~' * [Math]::Max(3, [int]$longest.Maximum + 1)
+        '', "## S$number", ''
+        "- Source: $($item.RelativePath)"
+        "- Title: $(($item.Title -replace '\s+', ' ').Trim())"
+        ''
+        $fence
+        $item.Text
+        $fence
+    }
+}
+
+function Get-ReviewFindingAgreement {
+    <#
+    .SYNOPSIS
+        Compares hand labels with the classifier and returns the counts per cause.
+
+    .PARAMETER LabelText
+        Tab-separated rows of source path, title, and label, without a header row.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory = $true)] [AllowEmptyCollection()] [pscustomobject[]]$Finding, [Parameter(Mandatory = $true)] [AllowEmptyString()] [string]$LabelText)
+    $causes = @($script:CausePattern.Keys) + 'unclassified'
+    $byCause = [ordered]@{}
+    foreach ($cause in $causes) { $byCause[$cause] = [pscustomobject]@{ Classifier = 0; Hand = 0; Agreed = 0 } }
+    $map = Get-ReviewFindingSelectorMap -Finding $Finding
+    $used = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $total = [pscustomobject]@{ Labelled = 0; Agreed = 0; NotAFinding = 0; ByCause = $byCause }
+    $row = 0
+    foreach ($line in ($LabelText -split '\r?\n')) {
+        $row++
+        if (-not $line.Trim()) { continue }
+        $columns = @($line -split "`t")
+        if ($columns.Count -ne 3) { throw "Label row $row does not have three columns." }
+        $label = $columns[2].Trim()
+        if ($label -cne 'not_a_finding' -and $causes -cnotcontains $label) { throw "Label row $row has an unknown label: $label" }
+        $selector = Get-ReviewFindingSelector -RelativePath $columns[0].Trim() -Title $columns[1]
+        if (-not $map.ContainsKey($selector) -or $map[$selector].Count -ne 1) { throw "Label row $row does not select a single finding: $($columns[0].Trim())" }
+        if (-not $used.Add($selector)) { throw "Label row $row repeats a labelled finding: $($columns[0].Trim())" }
+
+        $cause = $map[$selector][0].Cause
+        $total.Labelled++
+        $byCause[$cause].Classifier++
+        if ($label -ceq 'not_a_finding') { $total.NotAFinding++; continue }
+        $byCause[$label].Hand++
+        if ($label -ceq $cause) { $byCause[$cause].Agreed++; $total.Agreed++ }
+    }
+    return $total
+}
+
+# Returns the report period of a date.
+function Get-ReviewFindingPeriod {
+    param([string]$Date)
+    if ($Date -eq 'undated') { return $Date }
+    if ([string]::CompareOrdinal($Date, '2026-10-01') -lt 0) { return 'before 2026-10-01' }
+    if ([string]::CompareOrdinal($Date, '2026-11-20') -lt 0) { return '2026-10-01 to 2026-11-19' }
+    return 'from 2026-11-20'
+}
+
+# Returns the table cells of a group: features, findings, wait, rework, and not stated.
+function Format-ReviewFindingCount {
+    param([pscustomobject[]]$Finding)
+    $features = [System.Collections.Generic.HashSet[string]]::new([string[]]@($Finding | ForEach-Object { $_.Feature }), [System.StringComparer]::Ordinal)
+    $dispositions = foreach ($name in 'wait', 'rework', 'not stated') { @($Finding | Where-Object { $_.Disposition -eq $name }).Count }
+    return (@($features.Count, $Finding.Count) + $dispositions) -join ' | '
+}
+
+function Format-ReviewFindingReport {
+    <#
+    .SYNOPSIS
+        Renders a finding set, and the agreement when labels were given, as Markdown lines.
+    #>
+    [CmdletBinding()]
+    [OutputType([string], [array])]
+    param([Parameter(Mandatory = $true)] [pscustomobject]$FindingSet, [Parameter()] [AllowNull()] [pscustomobject]$Agreement)
+    $findings = @($FindingSet.Findings)
+    $causes = @($script:CausePattern.Keys) + 'unclassified'
+    $counts = 'Distinct features | Distinct findings | Wait | Rework | Not stated'
+
+    '# Review finding report'
+    ''
+    'Generated by `scripts/dev-tools/Get-ReviewFindingReport.ps1`. Do not edit by hand.'
+    '', '## Input', ''
+    "- Files read: $($FindingSet.FilesRead)"
+    "- Files with no parsed finding, including files with the verdict PASS: $($FindingSet.FilesWithoutFinding)"
+    "- Files with only non-blocking findings: $($FindingSet.FilesOnlyNonBlocking)"
+    "- Blocking finding occurrences before merging: $($FindingSet.Occurrences)"
+    "- Distinct blocking findings: $($findings.Count)"
+    "- Unclassified findings: $(@($findings | Where-Object { $_.Cause -eq 'unclassified' }).Count)"
+    '', '## Causes, all periods', ''
+    'The holdout column gives the sampled findings with that cause by classifier / by hand / by both.'
+    ''
+    "| Cause | $counts | Holdout agreement |"
+    '|---|---|---|---|---|---|---|'
+    foreach ($cause in $causes) {
+        $holdout = 'not sampled'
+        if ($Agreement) {
+            $row = $Agreement.ByCause[$cause]
+            if ($row.Classifier + $row.Hand -gt 0) { $holdout = "$($row.Classifier) / $($row.Hand) / $($row.Agreed)" }
+        }
+        "| ``$cause`` | $(Format-ReviewFindingCount -Finding @($findings | Where-Object { $_.Cause -eq $cause })) | $holdout |"
+    }
+    ''
+    if ($Agreement) {
+        "Classifier and hand label agree on $($Agreement.Agreed) of $($Agreement.Labelled) labelled findings. $($Agreement.NotAFinding) were labelled ``not_a_finding``, which counts as a disagreement."
+    } else {
+        'No hand labels were supplied.'
+    }
+    foreach ($period in 'before 2026-10-01', '2026-10-01 to 2026-11-19', 'from 2026-11-20', 'undated') {
+        $inPeriod = @($findings | Where-Object { (Get-ReviewFindingPeriod -Date $_.Date) -eq $period })
+        '', "## Period: $period", ''
+        "| Cause | $counts |"
+        '|---|---|---|---|---|---|'
+        foreach ($cause in $causes) { "| ``$cause`` | $(Format-ReviewFindingCount -Finding @($inPeriod | Where-Object { $_.Cause -eq $cause })) |" }
+    }
+    '', '## Coverage sub-types, all periods', ''
+    "| Sub-type | $counts |"
+    '|---|---|---|---|---|---|'
+    foreach ($type in 'evidence', 'threshold') { "| ``$type`` | $(Format-ReviewFindingCount -Finding @($findings | Where-Object { $_.SubType -eq $type })) |" }
+    '', '## Method and limits', ''
+    '- Only blocking findings are counted. Causes are tested in the order of the tables against the title and then the description, and the first match applies.'
+    '- A finding carried between cycles is counted once, with the date, cause, and disposition of its earliest occurrence. A carried finding whose title was reworded is counted again.'
+    '- A feature is counted once for each cause and period, so the feature column does not add up to a total.'
+    '- Wait means that the finding states `awaiting_ci`. Rework means any other stated value.'
+    '- Remediation files that are added later change a regenerated report.'
+    '- Holdout agreement is reported as measured. There is no pass threshold. A low figure means that the count of that cause is not reliable.'
+    '- The hand-grouped frequencies in `spec.md` come from reading findings and are separate from these totals.'
+}
+
 Export-ModuleMember -Function @(
     'Read-ReviewFindingSource', 'Get-ReviewFindingDate', 'Get-ReviewFindingFeature'
     'ConvertFrom-ReviewFindingText', 'Get-ReviewFindingCause', 'Merge-ReviewFinding'
-    'Get-ReviewFindingSet'
+    'Get-ReviewFindingSet', 'Get-ReviewFindingSample', 'Format-ReviewFindingSample'
+    'Get-ReviewFindingAgreement', 'Format-ReviewFindingReport'
 )

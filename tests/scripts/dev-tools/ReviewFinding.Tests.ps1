@@ -521,5 +521,8 @@ Describe 'Carried findings and ordering' {
         # Ordinal order puts upper case before lower case, and findings keep their file position.
         $forward.Findings.Identifier | Should -Be @('F5', 'F3', 'F4', 'F2', 'F1')
         ($reversed | ConvertTo-Json -Depth 5) | Should -BeExactly ($forward | ConvertTo-Json -Depth 5)
+        Format-ReviewFindingReport -FindingSet $reversed | Should -Be (Format-ReviewFindingReport -FindingSet $forward)
+        $samples = foreach ($set in $forward, $reversed) { (Format-ReviewFindingSample -Seed 7 -Sample @(Get-ReviewFindingSample -Finding $set.Findings -Seed 7 -Size 5)) -join "`n" }
+        $samples[1] | Should -BeExactly $samples[0]
     }
 }
