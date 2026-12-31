@@ -259,13 +259,13 @@ Documentation and mirrors
 
 ## Definition of Done
 
-- [ ] Acceptance criteria documented and mapped to tests
-- [ ] Behavior matches acceptance criteria in all documented environments
-- [ ] Tests updated/added (unit/integration as applicable)
-- [ ] Edge cases and error handling covered by tests
-- [ ] Docs updated (rule source and generated rule, skills, agents, bundle mirrors)
+- [x] Acceptance criteria documented and mapped to tests
+- [x] Behavior matches acceptance criteria in all documented environments
+- [x] Tests updated/added (unit/integration as applicable)
+- [x] Edge cases and error handling covered by tests
+- [x] Docs updated (rule source and generated rule, skills, agents, bundle mirrors)
 - [x] Evidence of the replay and of `estimate-durations` output recorded under `<FEATURE>/evidence/other/`
-- [ ] Toolchain pass completed (format, lint, type-check, test)
+- [x] Toolchain pass completed (format, lint, type-check, test)
 
 ## Seeded Test Conditions (from potential)
 
