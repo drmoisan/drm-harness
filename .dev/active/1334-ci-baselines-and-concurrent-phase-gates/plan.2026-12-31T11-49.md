@@ -48,7 +48,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
 
 ### Phase 1 — Gate Script
 
-- [ ] [P1-T1] Make `RTL-BLOCK-ORDER` in `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1` read its text from the revert chain (AC-20).
+- [x] [P1-T1] Make `RTL-BLOCK-ORDER` in `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1` read its text from the revert chain (AC-20).
   - Obtain the text of each 0016 block's path from `FinalText` of `Invoke-ProcessReductionChain` with `-StopBefore '0016-runtime-tiered-test-cadence.md'` over `Read-ProcessReductionChainInput`. The order, overlap, and once-only assertions stay.
   - Add `RTL-BLOCK-ORDER-UNRECORDED-CHANGE`: an in-memory edit of one 0016 `Current` region that no later entry records makes the same check fail.
   - Acceptance: both tests pass, and every other test in the file is unchanged and passes.
