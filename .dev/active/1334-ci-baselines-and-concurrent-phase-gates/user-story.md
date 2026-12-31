@@ -3,44 +3,36 @@
 - Issue: #1334
 - Owner: drmoisan
 - Status: Draft
-- Last Updated: 2026-12-31T11-49
+- Last Updated: 2026-12-31
 
 ## Story Statement
 
-- As a ..., I want ..., so that ...
-- As a ..., I want ..., so that ...
+- As the repository owner, I want orchestrated features to reuse test results CI has already produced, so that Phase 0 does not repeat them.
+- As the repository owner, I want the next phase to proceed while the previous phase's tests run on a fixed commit, so that waiting time is used without weakening any gate.
 
 ## Problem / Why
 
-Orchestrated features spend substantial time on test runs that repeat work already done. In the #1294 run on 2026-12-31, the full-suite Phase 0 baseline took about 20 minutes although CI had already run the suites on the same base commit, and the first phase gate took about 19 minutes while mostly repeating tests that had passed in the task checks. Together they used about 40 of 75 working minutes. These figures come from one feature.
-
+In the #1294 run on 2026-12-31, the Phase 0 baseline and the first phase gate used about 40 of 75 working minutes, mostly repeating test runs already done. These figures come from one feature. `spec.md` states the design and its limits.
 
 ## Personas & Scenarios
 
-- Persona: ...
-  - who the user is
-  - what they care about
-  - their constraints
-  - their goals and frustrations
-  - their context and motivations
-- Scenario: ...
-  - A concrete, step-by-step narrative that describes how a user accomplishes a goal in a real-world context using the system.
-  - who is acting?
-  - what triggered the action?
-  - what steps do they take?
-  - what obstacles or decisions occur?
-  - what outcome do they expect?
-
+- **Persona: repository owner.** Runs several orchestrated features on one machine. Wants shorter runs, and accepts no reduction in tests, thresholds, reviews, or CI checks.
+- **Scenario: normal run.** The owner starts a feature. Phase 0 reads the pester and pytest baselines from the CI run on the merge base. After phase 1, the executor passes the static checks, commits, starts the gate's tests in the background, and begins phase 2. The gate passes and phase 1 closes. After the pull request opens, S9 compares CI with CI and finds no drop.
+- **Scenario: failed gate.** The phase 1 tests fail while phase 2 is in progress. The executor fixes the cause at the current HEAD and runs the gate again. No later gate, pre-review commit, or pull request happens until it passes.
+- **Scenario: no usable CI baseline.** The merge-base run is missing coverage. Phase 0 runs the suite once locally and records the reason.
 
 ## Acceptance Criteria
 
-- [ ] A suite at the CURRENT cadence takes its baseline from the CI run on the merge base when that run and its artifacts are usable.
-- [ ] A missing, failed, or incomplete CI baseline falls back to one local run and records the reason.
-- [ ] A phase gate can run while the next phase proceeds, against an identified commit.
-- [ ] A failed gate blocks closing any later gate, the pre-review commit, and the pull request.
-- [ ] No test, coverage threshold, or CI check is removed.
+These are outcomes for the owner. `spec.md` holds the detailed criteria and their proofs.
 
+- [ ] US-1: From this feature's evidence alone, the owner can tell where each suite's baseline came from, why any local run was needed, and how long each baseline and gate took.
+- [ ] US-2: The owner can compare the recorded gate time and overlap with an inline gate and decide whether to keep the concurrent gate.
+- [ ] US-3: The owner can revert both changes by following ledger entry 0018, which states the reason, the evidence, and the signals that would justify a revert.
 
 ## Non-Goals
 
-Call out what is explicitly excluded from this feature.
+- Publishing Jest or bats baselines from CI.
+- Changing the T4 or T6 cadences, any CI workflow, or any threshold.
+- Running more than one suite at a time on a machine, or more than one gate at a time per repository.
+- Concurrent gates for Codex runs, for the last phase before final QA, or for phases with expected failures.
+- Changing the preflight process (#1332).
