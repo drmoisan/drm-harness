@@ -42,7 +42,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
   - Run `Invoke-TestCadence.ps1 baseline` with `-Format evidence` once per suite. Write each body to `<FEATURE>/evidence/baseline/ci-baseline.<suite>.<timestamp>.md` with its single `Result JSON:` record unchanged, and add `Duration seconds:` read from the clock, because the command does not print it.
   - Fallback: on source `local-fallback`, run that suite once locally with coverage, and record its reason, detail, and duration.
   - Acceptance: each file names its source, counts, repo-wide coverage, and duration, and a local run also names its reason.
-- [ ] [P0-T3] Capture the jest-extension `Phase 0 baseline` with one local coverage run in `<FEATURE>/evidence/baseline/` (AC-5, US-1).
+- [x] [P0-T3] Capture the jest-extension `Phase 0 baseline` with one local coverage run in `<FEATURE>/evidence/baseline/` (AC-5, US-1).
   - Use the launcher `jest-extension` suite with coverage, a text-summary reporter, and a json-summary reporter.
   - Acceptance: `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md` records the reason for the local run (CI publishes no Jest coverage), pass and fail counts, repo-wide coverage, coverage of `extensions/drm-harness/src/lib/push-down/push-down-shared-layer.ts`, and `Duration seconds:`.
 
