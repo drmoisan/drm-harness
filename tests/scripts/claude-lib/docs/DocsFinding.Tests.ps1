@@ -297,6 +297,20 @@ Describe 'New-DocsCommandResult and ConvertTo-DocsEnvelopeText' {
         [System.Text.Encoding]::UTF8.GetBytes($first) | Should -Be ([System.Text.Encoding]::UTF8.GetBytes($second))
     }
 
+    It 'bounds an exit-0 result of 101 warnings with a warning FINDINGS_LIMIT marker' {
+        # Arrange
+        $findings = @(1..101 | ForEach-Object { New-TestFinding -Code ('DOCS_N{0:d3}' -f $_) -Severity 'warning' })
+
+        # Act
+        $result = New-DocsCommandResult -Command 'validate' -ExitCode 0 -Finding $findings
+
+        # Assert
+        $result.Findings.Count | Should -Be 101
+        $result.Findings[-1].code | Should -BeExactly 'FINDINGS_LIMIT'
+        $result.Findings[-1].severity | Should -BeExactly 'warning'
+        $result.ExitCode | Should -Be 0
+    }
+
     It 'rejects a command that is not a string' {
         # Act / Assert
         { New-DocsCommandResult -Command 5 -ExitCode 0 -Finding @() } | Should -Throw -ExpectedMessage 'DOCS_FINDING_INVALID*'
