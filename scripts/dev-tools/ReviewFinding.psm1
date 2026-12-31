@@ -292,7 +292,88 @@ function Get-ReviewFindingOwnLine {
     }
 }
 
+# Text up to the end of a sentence. A period inside a number or a file name does not end it.
+$script:Gap = '(?:[^.\n]|\.(?=[\w/]))'
+$script:Copy = '\b(?:mirror(?:s|ed)?|bundled?\s+cop(?:y|ies)|copies|twins?|parity|runtimes?|byte-?identical|(?:Codex|Claude|Copilot)\s+(?:copy|hook|skill|agent)|Python|TypeScript|PowerShell)\b'
+$script:Divergence = '\b(?:differ(?:s|ed|ing)?|diverg\w+|disagree\w*|drift(?:s|ed)?|out\s+of\s+sync|not\s+in\s+sync|mismatch\w*|inconsistent\w*|not\s+(?:byte-?)?identical|no\s+longer\s+match\w*|do(?:es)?\s+not\s+match)\b'
+# The word "coverage" counts only when it is not part of a file, test, or symbol name.
+$script:CoverageWord = '(?<![\w./:-])(?:(?:line|branch|code|command|per-file|repo-wide)-)?coverage(?![\w/:-]*[\w/]|\.\w)'
+$script:CoverageFile = '(?:[\w-]*coverage[\w-]*\.(?:xml|json)|\blcov(?:\.info)?\b)'
+$script:Absent = '\b(?:absent|missing|stale|older|outdated|predates?|do(?:es)?\s+not\s+exist|not\s+(?:present|found|generated|committed|current|established|evidenced|measured|recorded|verified|determinable)|unverified|unmeasured)\b'
+$script:CoverageRecord = '\b(?:artifacts?|reports?|figures?|evidence|files?|data|results?|outputs?)\b'
+$script:Floor = '(?:\d|\b(?:floor|threshold|baseline|minimum|gate|requirement)\b)'
+
+$script:CoverageEvidencePattern = @(
+    "$script:CoverageWord$script:Gap{0,100}$script:Absent"
+    "\b(?:absent|missing|stale|outdated|no|regenerate)\b$script:Gap{0,40}$script:CoverageWord\s+$script:CoverageRecord"
+    "$script:CoverageFile$script:Gap{0,100}(?:$script:Absent|\bscoped\b)"
+    "\b(?:absent|missing|stale|outdated|no|regenerate)\b$script:Gap{0,40}$script:CoverageFile"
+    "(?:$script:CoverageWord|$script:CoverageFile)$script:Gap{0,120}\b(?:selection|scoped|partial)\s+runs?\b"
+    "\b(?:selection|scoped|partial)\s+runs?\b$script:Gap{0,120}(?:$script:CoverageWord|$script:CoverageFile)"
+) -join '|'
+
+$script:CoverageThresholdPattern = @(
+    "$script:CoverageWord$script:Gap{0,120}(?:\b(?:below|under|less\s+than|short\s+of)\b|<)$script:Gap{0,40}$script:Floor"
+    "\b(?:below|under)\b$script:Gap{0,40}$script:CoverageWord"
+    "$script:CoverageWord$script:Gap{0,80}\b(?:regress\w*|drop(?:s|ped)?|fell|falls|decreas\w+)\b"
+    "\b(?:regression|drop|decrease)\s+(?:in|of)\b$script:Gap{0,30}$script:CoverageWord"
+    "$script:CoverageWord$script:Gap{0,80}\d\s?%$script:Gap{0,60}\b(?:floor|threshold|minimum|required)\b"
+) -join '|'
+
+# The order is the test order. Coverage is tested by its two sub-type patterns above.
+$script:CausePattern = [ordered]@{
+    ci_pending          = '\b(?:awaiting|pending)[ -](?:the\s+)?CI\b|\bCI[- ]dependent\b|\bCI\s+(?:\w+\s+){0,3}(?:is\s+|are\s+)?pending\b|\bnot\s+yet\s+run\s+in\s+CI\b|\bno\s+green\s+(?:CI\s+)?run\b'
+    merge_conflict      = '\b(?:merge|content|modify/delete)\s+conflicts?\b|\bconflicts?\s+with\s+(?:the\s+)?`?(?:origin/)?(?:main|base)\b|\bbehind\s+(?:the\s+)?`?(?:origin/)?(?:main|base)\b'
+    dependency_advisory = '\bnpm\s+audit\b|(?<!line[ -])\badvisor(?:y|ies)\b(?!\s+(?:tier|limit|threshold))|\bGHSA\b|\bCVE-\d'
+    coverage            = ''
+    registry_manifest   = "\bquality-tiers\b|\bQT00\d\b|\bhas\s+no\s+entry\b|\bpack[- ]manifests?\b|\btier\s+entry\b|\bnot\s+(?:registered|classified|listed)\s+in\b|\bPINNED_FROZEN|(?:\b(?:manifest|registry|ledger)\b|\bcore\.json\b)$script:Gap{0,60}\b(?:omits?|lacks?|does\s+not\s+list|no\s+entry|missing)\b|\b(?:missing|absent|omitted)\s+(?:from|in)\b$script:Gap{0,40}(?:\b(?:manifest|registry|ledger)\b|\bcore\.json\b)"
+    mirror_parity       = "$script:Copy$script:Gap{0,120}$script:Divergence|$script:Divergence$script:Gap{0,120}$script:Copy"
+    file_size           = "\bfile[- ]size\b|\b(?:500|700|800)[- ]?lines?\b|\bline\s+(?:limit|cap)\b|\bexceeds?\b$script:Gap{0,40}\blines\b"
+    static_analysis     = '\bpyright\b|\bruff\b|\beslint\b|\bpsscriptanalyzer\b|\banaly[sz]er\b|\bprettier\b|\bcsharpier\b|(?-i:\bBlack\b)|\bblack\s+--check\b|\btsc\b|\btype[- ](?:errors?|check\w*)\b|\blint(?:er|ing)?\b|\bformatter\b|\bformat(?:ting)?\s+check\b|\bnoqa\b|\btype:\s*ignore\b|\bSuppressMessage\w*'
+    test_strength       = "\bcannot\s+fail\b|\bvacuous\w*|\buntested\b|\bmissing\s+(?:\w+\s+){0,2}tests?\b|\bno\s+(?:\w+\s+){0,2}tests?\s+(?:covers?|asserts?|pins?|exists?|for|fails?|exercises?|would|verif\w+|proves?)\b|\bnot\s+(?:tested|covered\s+by|exercised|pinned)\b|\blacks?\b$script:Gap{0,30}\btests?\b|\btests?\b$script:Gap{0,40}\b(?:cannot|do(?:es)?\s+not|never)\s+(?:assert|fail|exercise|detect|cover|verify|check|prove|pin)\w*|\btemp(?:orary)?\s+files?\b|\bflaky\b|\border-dependent\b|\b(?:not|non)[- ]isolated\b|\bweak\s+(?:test|assertion)s?\b|\bwithout\s+(?:a\s+)?(?:\w+\s+)?tests?\b"
+    document_text       = '\bcontradict\w*|\b(?:stale|incorrect|wrong|false|inaccurate|outdated|misleading|obsolete)\s+(?:\w+\s+)?(?:text|statements?|sentences?|wording|comments?|claims?|descriptions?|prose|documentation|docstrings?|references?|counts?|headers?)\b|\bstill\s+(?:says?|states?|describes?|names?|refers?|claims?|lists?)\b|\bmisstates?\b|\bno\s+longer\s+(?:true|accurate|correct)\b'
+    ac_evidence_record  = "(?:\bcriteri(?:on|a)\b|\bAC-?\d+\b)$script:Gap{0,80}\b(?:unchecked|not\s+checked|unmet|not\s+met|unverified|partial)\b|\b(?:unchecked|unmet)\b$script:Gap{0,40}\bcriteri(?:on|a)\b|\b(?:missing|absent|no)\s+(?:\w+\s+){0,2}evidence\b|\bevidence\b$script:Gap{0,60}\b(?:absent|missing|lacks?|not\s+recorded|incomplete|does\s+not\s+exist)\b|\bplan\s+task\b$script:Gap{0,40}\b(?:unchecked|unmet)\b|\babsolute\s+(?:host\s+)?paths?\b"
+}
+
+# Returns the first cause whose pattern matches one text, with the coverage sub-type, or nothing when no cause
+# matches.
+function Get-ReviewFindingTextCause {
+    param([string]$Text)
+    # Wrapped lines are joined so that a phrase can span them; a list item or a blank line ends a phrase.
+    $joined = $Text -replace '\r?\n(?!\s*(?:[-*+|]\s|[0-9]+[.)]\s|\r?\n))\s*', ' '
+    foreach ($cause in $script:CausePattern.Keys) {
+        if ($cause -ne 'coverage') {
+            if ($joined -match "(?i)$($script:CausePattern[$cause])") { return [pscustomobject]@{ Cause = $cause; SubType = '' } }
+            continue
+        }
+        # A quoted name such as `reports coverage below the floor` is a test name unless it names a report file.
+        $prose = [regex]::Replace($joined, '`[^`\n]*`', { param($span) if ($span.Value -match $script:CoverageFile) { $span.Value } else { '`' } })
+        if ($prose -match "(?i)$script:CoverageEvidencePattern") { return [pscustomobject]@{ Cause = $cause; SubType = 'evidence' } }
+        if ($prose -match "(?i)$script:CoverageThresholdPattern") { return [pscustomobject]@{ Cause = $cause; SubType = 'threshold' } }
+    }
+}
+
+function Get-ReviewFindingCause {
+    <#
+    .SYNOPSIS
+        Classifies one finding: cause, coverage sub-type, and disposition.
+    .DESCRIPTION
+        The causes are tested in a fixed order against the title and then the description. The remediability value
+        awaiting_ci gives the disposition wait and the cause ci_pending whatever the title says; any other value gives
+        rework, and a missing or empty value 'not stated'.
+    #>
+    param([string]$Title, [string]$Description, [string]$Remediability)
+    $value = ([string]$Remediability).Trim(' ', "`t", '*', '`')
+    if ($value -match '^awaiting_ci\b') { return [pscustomobject]@{ Cause = 'ci_pending'; SubType = ''; Disposition = 'wait' } }
+    $disposition = if ($value) { 'rework' } else { 'not stated' }
+    foreach ($text in $Title, $Description) {
+        $match = Get-ReviewFindingTextCause -Text $text
+        if ($match) { return [pscustomobject]@{ Cause = $match.Cause; SubType = $match.SubType; Disposition = $disposition } }
+    }
+    return [pscustomobject]@{ Cause = 'unclassified'; SubType = ''; Disposition = $disposition }
+}
+
 Export-ModuleMember -Function @(
     'Read-ReviewFindingSource', 'Get-ReviewFindingDate', 'Get-ReviewFindingFeature'
-    'ConvertFrom-ReviewFindingText'
+    'ConvertFrom-ReviewFindingText', 'Get-ReviewFindingCause'
 )

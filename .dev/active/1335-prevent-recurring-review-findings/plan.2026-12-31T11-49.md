@@ -120,7 +120,7 @@ No task in this phase runs the classifier on live finding files. Tests use inlin
 
 - [x] [P1-T1] Create `scripts/dev-tools/ReviewFinding.psm1` with `Read-ReviewFindingSource` and the parsing functions (date, feature, block splitting, finding test, blocking test, PASS files) per `### Parsing` of `spec.md` and D1, D4 to D7, and D10. Create `tests/scripts/dev-tools/ReviewFinding.Tests.ps1`.
   - Acceptance: every case the inventory assigns to P1-T1 exists and passes. The read cases mock the disk commands inside the module.
-- [ ] [P1-T2] Add classification and disposition to `scripts/dev-tools/ReviewFinding.psm1`: the ordered cause table under `### Causes`, the title and then the description, coverage sub-types, and corrections R1 to R5.
+- [x] [P1-T2] Add classification and disposition to `scripts/dev-tools/ReviewFinding.psm1`: the ordered cause table under `### Causes`, the title and then the description, coverage sub-types, and corrections R1 to R5.
   - Acceptance: every case the inventory assigns to P1-T2 exists in `tests/scripts/dev-tools/ReviewFinding.Tests.ps1` and passes.
 - [ ] [P1-T3] Add carried-finding merging (R7) and ordering to `scripts/dev-tools/ReviewFinding.psm1` per **Carried findings** and **Ordering** in `spec.md` and D8.
   - Acceptance: every case the inventory assigns to P1-T3 exists in `tests/scripts/dev-tools/ReviewFinding.Tests.ps1` and passes; the reversed-order case asserts on the merged findings here.

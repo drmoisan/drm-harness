@@ -310,3 +310,111 @@ Describe 'PASS and malformed files' {
         @(Get-ParsedFinding $Line).Count | Should -Be $Expected
     }
 }
+
+Describe 'Get-ReviewFindingCause' {
+    It 'RF-R1 "<Value>" gives <Disposition>' -TestCases @(
+        @{ Value = 'awaiting_ci'; Disposition = 'wait'; Cause = 'ci_pending' }
+        @{ Value = '`awaiting_ci`'; Disposition = 'wait'; Cause = 'ci_pending' }
+        @{ Value = 'autonomous'; Disposition = 'rework'; Cause = 'static_analysis' }
+        @{ Value = 'external_dependency'; Disposition = 'rework'; Cause = 'static_analysis' }
+        @{ Value = 'policy_hold'; Disposition = 'rework'; Cause = 'static_analysis' }
+        @{ Value = 'human_decision_required'; Disposition = 'rework'; Cause = 'static_analysis' }
+        @{ Value = $null; Disposition = 'not stated'; Cause = 'static_analysis' }
+        @{ Value = ''; Disposition = 'not stated'; Cause = 'static_analysis' }
+    ) {
+        param($Value, $Disposition, $Cause)
+        $result = Get-ReviewFindingCause -Title 'Pyright error' -Description '' -Remediability $Value
+
+        $result.Disposition | Should -BeExactly $Disposition
+        $result.Cause | Should -BeExactly $Cause
+    }
+
+    It 'RF-R1 reads the field of a parsed finding and not its prose' {
+        $findings = @(Get-ParsedFinding '## F1 (Blocking)', 'Remediability: awaiting_ci', '## F2 (Blocking)', 'The value awaiting_ci was considered.', '## F3 (Blocking)', '- **Remediability:**')
+
+        $findings.Remediability | Should -Be @('awaiting_ci', $null, '')
+        (Get-ReviewFindingCause -Title 'F2' -Description $findings[1].Description).Disposition | Should -BeExactly 'not stated'
+        (Get-ReviewFindingCause -Title 'F2' -Description $findings[1].Description).Cause | Should -BeExactly 'unclassified'
+    }
+
+    It 'RF-R2 requires a divergence word for mirror_parity' {
+        (Get-ReviewFindingCause -Title 'The bundle copies were edited' -Description '').Cause | Should -BeExactly 'unclassified'
+        (Get-ReviewFindingCause -Title 'The bundle copies differ' -Description '').Cause | Should -BeExactly 'mirror_parity'
+    }
+
+    It 'RF-R2 ignores "<Phrase>" in a location line' -TestCases @(
+        foreach ($phrase in 'pending CI', 'merge conflict', 'npm audit', 'coverage report is absent', 'quality-tiers', 'bundle copies differ', '800-line limit', 'Pyright', 'untested', 'stale wording', 'missing evidence') { @{ Phrase = $phrase } }
+    ) {
+        param($Phrase)
+        $findings = @(Get-ParsedFinding '## F1 (Blocking)', "File: $Phrase", "- **Files:** $Phrase", "Location: $Phrase")
+
+        (Get-ReviewFindingCause -Title $findings[0].Title -Description $findings[0].Description).Cause | Should -BeExactly 'unclassified'
+    }
+
+    It 'RF-R3 gives "<Expected>" for "<Text>"' -TestCases @(
+        @{ Text = 'The coverage report is absent'; Expected = 'coverage/evidence' }
+        @{ Text = 'The coverage report is absent; line coverage was 62% and below the floor'; Expected = 'coverage/evidence' }
+        @{ Text = '`powershell-coverage.xml` was written by a selection run and shows 52.00%'; Expected = 'coverage/evidence' }
+        @{ Text = 'Line coverage of 62.5% is below the 85% floor'; Expected = 'coverage/threshold' }
+        @{ Text = 'Coverage regressed on changed lines'; Expected = 'coverage/threshold' }
+        @{ Text = 'test_coverage_report_missing is below the 85 floor'; Expected = 'unclassified/' }
+        @{ Text = '`reports coverage below the floor` has the wrong name'; Expected = 'unclassified/' }
+        @{ Text = 'Coverage.Tests.ps1 is missing a comment'; Expected = 'unclassified/' }
+    ) {
+        param($Text, $Expected)
+        $result = Get-ReviewFindingCause -Title $Text -Description ''
+
+        "$($result.Cause)/$($result.SubType)" | Should -BeExactly $Expected
+    }
+
+    It 'RF-R4 gives registry_manifest for "<Text>"' -TestCases @(@{ Text = 'QT008 for a folder' }, @{ Text = 'The folder has no entry' }) {
+        param($Text)
+        (Get-ReviewFindingCause -Title $Text -Description '').Cause | Should -BeExactly 'registry_manifest'
+    }
+
+    It 'RF-R5 does not give document_text for the location <Path>' -TestCases @(@{ Path = '.claude/skills/a/SKILL.md' }, @{ Path = 'spec.md' }) {
+        param($Path)
+        $finding = @(Get-ParsedFinding '## F1 (Blocking)', "File: $Path", 'The value is not set.')[0]
+
+        (Get-ReviewFindingCause -Title $finding.Title -Description $finding.Description).Cause | Should -BeExactly 'unclassified'
+    }
+
+    It 'RF-CAUSE gives <Cause> for "<Text>"' -TestCases @(
+        @{ Text = 'The result is pending CI'; Cause = 'ci_pending' }
+        @{ Text = 'The branch is behind main'; Cause = 'merge_conflict' }
+        @{ Text = 'npm audit reports GHSA-1234'; Cause = 'dependency_advisory' }
+        @{ Text = 'Branch coverage is below the threshold'; Cause = 'coverage' }
+        @{ Text = 'The pack manifest was not updated'; Cause = 'registry_manifest' }
+        @{ Text = 'The runtimes are out of sync'; Cause = 'mirror_parity' }
+        @{ Text = 'The file size is above the 800-line limit'; Cause = 'file_size' }
+        @{ Text = 'PSScriptAnalyzer reports a warning'; Cause = 'static_analysis' }
+        @{ Text = 'The assertion cannot fail'; Cause = 'test_strength' }
+        @{ Text = 'The section contradicts the rule'; Cause = 'document_text' }
+        @{ Text = 'The criterion is unchecked'; Cause = 'ac_evidence_record' }
+        @{ Text = 'The loop returns too early'; Cause = 'unclassified' }
+    ) {
+        param($Text, $Cause)
+        (Get-ReviewFindingCause -Title $Text -Description '').Cause | Should -BeExactly $Cause
+    }
+
+    It 'RF-ORDER gives <First> before <Second>' -TestCases @(
+        $phrases = [ordered]@{
+            ci_pending = 'pending CI'; merge_conflict = 'merge conflict'; dependency_advisory = 'npm audit'; coverage = 'coverage report is absent'
+            registry_manifest = 'quality-tiers'; mirror_parity = 'copies differ'; file_size = '800-line limit'; static_analysis = 'Pyright'
+            test_strength = 'untested'; document_text = 'stale wording'; ac_evidence_record = 'missing evidence'
+        }
+        $names = @($phrases.Keys)
+        for ($index = 0; $index -lt $names.Count - 1; $index++) {
+            @{ First = $names[$index]; Second = $names[$index + 1]; Text = "$($phrases[$index + 1]). $($phrases[$index])." }
+        }
+    ) {
+        param($First, $Text)
+        (Get-ReviewFindingCause -Title $Text -Description '').Cause | Should -BeExactly $First
+        (Get-ReviewFindingCause -Title 'F1' -Description $Text).Cause | Should -BeExactly $First
+    }
+
+    It 'RF-ORDER prefers the title to the description' {
+        (Get-ReviewFindingCause -Title 'Missing evidence' -Description 'pending CI').Cause | Should -BeExactly 'ac_evidence_record'
+        (Get-ReviewFindingCause -Title 'F1' -Description "The value is`npending CI").Cause | Should -BeExactly 'ci_pending'
+    }
+}
