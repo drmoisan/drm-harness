@@ -264,7 +264,7 @@ Documentation and mirrors
 - [ ] Tests updated/added (unit/integration as applicable)
 - [ ] Edge cases and error handling covered by tests
 - [ ] Docs updated (rule source and generated rule, skills, agents, bundle mirrors)
-- [ ] Evidence of the replay and of `estimate-durations` output recorded under `<FEATURE>/evidence/other/`
+- [x] Evidence of the replay and of `estimate-durations` output recorded under `<FEATURE>/evidence/other/`
 - [ ] Toolchain pass completed (format, lint, type-check, test)
 
 ## Seeded Test Conditions (from potential)
