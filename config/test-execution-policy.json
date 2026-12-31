@@ -20,7 +20,7 @@
       "cpuPercent": { "full": 65, "selection": 15 }
     },
     "pytest": {
-      "cpuPercent": { "full": 55 }
+      "cpuPercent": { "full": 75 }
     },
     "jest": {
       "cpuPercent": { "full": 80 }

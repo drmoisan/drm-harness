@@ -105,7 +105,7 @@ Describe 'committed test-execution policy configuration (issue #1158)' {
 
         It 'REPO-COSTS: <Suite> declares full <Full>' -ForEach @(
             @{ Suite = 'pester'; Full = 65 }
-            @{ Suite = 'pytest'; Full = 55 }
+            @{ Suite = 'pytest'; Full = 75 }
             @{ Suite = 'jest'; Full = 80 }
             @{ Suite = 'jest-extension'; Full = 90 }
             @{ Suite = 'bats'; Full = 10 }

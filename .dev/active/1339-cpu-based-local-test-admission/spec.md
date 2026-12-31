@@ -151,7 +151,7 @@ The launcher command line does not change.
 The configured values are data derived by this rule and recorded, with the raw samples or a reference to them, in `evidence/other/cost-measurements.<timestamp>.md` of this feature folder.
 
 1. Sample `/proc` every 5 seconds during a real launcher run and sum CPU use over its process tree.
-2. CPU percent is the highest one-minute mean, as a percent of logical CPUs. For a run shorter than one minute, use the mean of the whole run. Sustained load is used because peaks of separate runs rarely coincide. A run that competed for CPU understates its cost, so a window counts only when the whole machine was less than 95 percent busy or no other launcher suite was running. With several eligible runs of one suite and scope, the highest value is used.
+2. CPU percent is the highest one-minute mean, as a percent of logical CPUs. For a run shorter than one minute, use the mean of the whole run. Sustained load is used because peaks of separate runs rarely coincide. A run that competed for CPU can only understate its cost, so every window is a lower bound, and the highest value over all windows and runs of one suite and scope is used. A suite or scope whose every window was contended (the whole machine at least 95 percent busy while another launcher suite ran) declares no value.
 3. Memory percent is the highest summed PSS of the process tree, as a percent of physical memory.
 4. The declared cost is the larger of the two, rounded up to a multiple of 5. This is how memory is limited; there is no separate memory budget.
 5. A pytest or jest `selection` value comes from a run of four files, the largest selection it applies to. A pester `selection` value comes from one-file runs.
