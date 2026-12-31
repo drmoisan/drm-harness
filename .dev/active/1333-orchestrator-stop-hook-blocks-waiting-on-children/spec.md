@@ -151,7 +151,7 @@ The bullet states the pause and halt rules, both tokens, the headless limitation
 - [x] AC19: The hook header describes the pause, the valid halt, and the re-entry behavior as implemented.
 - [x] AC20: Line coverage is at least 85% for each changed or added PowerShell production file, with no regression on changed lines. No branch gate applies to PowerShell.
 - [x] AC21: The full toolchain completes in one clean pass, and the existing `validate-orchestrator-output*` suites pass without changed assertions.
-- [ ] AC22 (CI-dependent): CI is green on the pull request head commit.
+- [x] AC22 (CI-dependent): CI is green on the pull request head commit.
 
 ## Risks & Mitigations
 - **Headless sessions.** A paused parent is not resumed there, and no verified payload field identifies such a session. The brief documents the limitation.
