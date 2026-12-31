@@ -35,10 +35,10 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture static baselines for PowerShell, TypeScript, and Python in `<FEATURE>/evidence/baseline/`.
+- [x] [P0-T1] Capture static baselines for PowerShell, TypeScript, and Python in `<FEATURE>/evidence/baseline/`.
   - Format check, lint, and (TypeScript, Python) type check on the unchanged tree.
   - Acceptance: `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`, `static-typescript.<timestamp>.md`, and `static-python.<timestamp>.md` each hold every command, exit code, and finding count.
-- [ ] [P0-T2] Capture the pester and pytest `Phase 0 baseline` from the merge-base CI run in `<FEATURE>/evidence/baseline/` (AC-5, US-1).
+- [x] [P0-T2] Capture the pester and pytest `Phase 0 baseline` from the merge-base CI run in `<FEATURE>/evidence/baseline/` (AC-5, US-1).
   - Run `Invoke-TestCadence.ps1 baseline` with `-Format evidence` once per suite. Write each body to `<FEATURE>/evidence/baseline/ci-baseline.<suite>.<timestamp>.md` with its single `Result JSON:` record unchanged, and add `Duration seconds:` read from the clock, because the command does not print it.
   - Fallback: on source `local-fallback`, run that suite once locally with coverage, and record its reason, detail, and duration.
   - Acceptance: each file names its source, counts, repo-wide coverage, and duration, and a local run also names its reason.
