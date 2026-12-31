@@ -83,7 +83,7 @@ Function and seam names below are binding, because tests cite them.
   - Acceptance: the sampler state; pass and fail counts; repo-wide line coverage; and the line coverage of the three helpers and the hook under `.claude/hooks/` and `.codex/hooks/` and of `.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1`. The artifact states whether the sample file has rows of this run.
 - [x] [P0-T3] Record one full launcher `pytest` run in coverage mode in `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
   - Acceptance: pass and fail counts, and repo-wide line and branch coverage read from the terminal and JSON reports. The sampler was confirmed running as in P0-T2, and the artifact states whether the sample file has rows of this run.
-- [ ] [P0-T4] Record one full launcher `jest-extension` run in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
+- [x] [P0-T4] Record one full launcher `jest-extension` run in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
   - Acceptance: pass and fail counts, and overall line and branch coverage. The sampler was confirmed running as in P0-T2, and the artifact states whether the sample file has rows of this run.
 
 ### Phase 1 — Admission Logic and Launcher
