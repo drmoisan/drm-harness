@@ -136,6 +136,9 @@ On every invocation:
    merge time, and merge commit. The checkpoint is a cache of durable state, not the source of
    truth; where it disagrees with those three commands, the commands win and the checkpoint is
    rewritten from them. Never resume from in-memory notifications.
+   When the recorded value is `next_step: event_loop`, or a value written before this change, use
+   the state re-derived from those three commands to re-arm one watcher per open pull request, and
+   then re-enter the loop of `### Event Loop`.
 5. If no checkpoint exists or the requested run is new, begin at manifest parsing from
    `.dev/parallel/<slug>/parallel.md`.
 
