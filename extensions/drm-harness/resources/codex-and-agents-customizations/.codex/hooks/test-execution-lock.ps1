@@ -3,9 +3,11 @@
     Thin I/O adapter for the machine test-suite lock and its admission state (issues #1158, #1339).
 
 .DESCRIPTION
-    Resolves the per-user lock directory, probes and holds the OS advisory lock on
-    test-suite.lock (FileStream, OpenOrCreate, ReadWrite, FileShare.None), and reads, writes,
-    and removes the holder record test-suite.holder.json. Every filesystem and process call
+    Resolves the per-user lock directory. Invoke-TestExecutionAdmissionAttempt holds
+    test-suite.lock shared and a run record for each admitted run, and writes a ticket for a
+    waiting one, all under the gate admission.lock. Open-TestExecutionLock keeps the exclusive
+    lock (FileShare.None) with the holder record test-suite.holder.json for the hook probe, the
+    MCP templates, and older launchers, which run alone. Every filesystem and process call
     goes through a scriptblock seam whose default performs the real operation. Starts no
     process. Nothing is written to any stream when the file is dot-sourced.
 

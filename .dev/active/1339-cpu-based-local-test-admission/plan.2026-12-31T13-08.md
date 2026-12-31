@@ -121,7 +121,7 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
 
 ### Phase 2 — Text, Lock Probe, and Measured Configuration
 
-- [ ] [P2-T1] Replace every superseded statement about the lock, starting from `.agents/skills/test-execution-policy/SKILL.md`, with the P2-T1 file list below
+- [x] [P2-T1] Replace every superseded statement about the lock, starting from `.agents/skills/test-execution-policy/SKILL.md`, with the P2-T1 file list below
   - Skill text, each with its skill copies: in `test-execution-policy/SKILL.md` the introduction, the configuration table, `Disable switches`, `## Machine Test-Suite Lock` with its `XDG_STATE_HOME` statement, and the `## Hook` sentence on the second launcher, which now says that a launcher command is allowed while the lock is busy and is admitted or waits by its cost; in `.agents/skills/execution-environment/SKILL.md` the gate bullet of `## Test Runtime`.
   - Script text: `Get-TestExecutionQueueTimeoutMessage` in the decision helper and the helpers' comment-based help, with helper copies. The worker-token message in the launcher, with its copies. The same message in `.claude/hooks/enforce-test-execution-policy.ps1` and, as a separate edit, `.codex/hooks/enforce-test-execution-policy.ps1`, each with its own bundle copy.
   - Behavior: the timeout line equals the text in spec `### Exit codes and messages`. Worker-token messages keep their prefix and token. The words `machine test-suite lock` and the meaning of exit 75 stay. `references/standard.md` is not edited.

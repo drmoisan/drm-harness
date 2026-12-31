@@ -1,14 +1,16 @@
 <#
 .SYNOPSIS
-    Pure machine test-suite lock decision and wait driver (issue #1158).
+    Pure machine test-suite lock decision, wait driver, and CPU-cost admission (issues #1158, #1339).
 
 .DESCRIPTION
     Get-TestExecutionLockDecision maps the lock-decision state model of the specification to
     Skip, Acquire, AcquireReplacingStaleRecord, Wait, or Timeout. The holder description
     names the holder only when the process seam confirms the recorded start time.
     Invoke-TestExecutionLockWait drives the decision through Clock, Sleep, Probe,
-    ReadHolder, and GetProcessStartUtc seams, so no test waits in real time. Nothing is
-    written to any stream when the file is dot-sourced.
+    ReadHolder, and GetProcessStartUtc seams, so no test waits in real time.
+    Get-TestExecutionCpuPercent gives the declared cost of a run, and
+    Get-TestExecutionAdmissionDecision admits it beside the running suites or lets it wait.
+    Nothing is written to any stream when the file is dot-sourced.
 
     Dot-sourced as: . (Join-Path $PSScriptRoot 'test-execution-lock-decision.ps1')
 #>
@@ -133,7 +135,7 @@ function Get-TestExecutionQueueTimeoutMessage {
     [OutputType([string])]
     param([string] $HolderDescription, [int] $WaitedMilliseconds)
 
-    return "TEST_EXECUTION_QUEUE_TIMEOUT: test-execution policy allows one suite per machine; lock held by $HolderDescription; waited $WaitedMilliseconds ms; retry later."
+    return "TEST_EXECUTION_QUEUE_TIMEOUT: the machine test-suite lock had no room for this run; held by $HolderDescription; waited $WaitedMilliseconds ms; retry later."
 }
 
 function Invoke-TestExecutionLockWait {

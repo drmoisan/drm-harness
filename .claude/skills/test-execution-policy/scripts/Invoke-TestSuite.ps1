@@ -297,7 +297,7 @@ function Invoke-TestSuiteLauncher {
     }
     $workerToken = Get-TestExecutionWorkerReductionToken -Runner $runner -ArgumentList $extras
     if ($workerToken) {
-        & $WriteStandardError "TEST_EXECUTION_POLICY_BLOCKED: worker-reduction token '$workerToken' is not allowed for the $runner runner; the machine test-suite lock serializes suites instead (test-execution policy)."
+        & $WriteStandardError "TEST_EXECUTION_POLICY_BLOCKED: worker-reduction token '$workerToken' is not allowed for the $runner runner; the machine test-suite lock admits suites by CPU cost instead (test-execution policy)."
         return 2
     }
 

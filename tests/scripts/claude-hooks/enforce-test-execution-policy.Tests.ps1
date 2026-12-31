@@ -27,6 +27,7 @@ BeforeAll {
             [string] $Tool = 'Bash',
             [AllowNull()][object] $Config = $null,
             [switch] $Busy,
+            [string] $HolderText = $script:Holder,
             [hashtable] $Script = @{},
             [hashtable] $Length = @{},
             [switch] $ThrowOnRead
@@ -38,7 +39,7 @@ BeforeAll {
         $scriptValue = $Script
         $lengthValue = $Length
         $throwValue = [bool]$ThrowOnRead
-        $holderValue = $script:Holder
+        $holderValue = $HolderText
         $payload = [ordered]@{ tool_name = $Tool; tool_input = [ordered]@{ command = $Command }; cwd = '/repo/wt' } | ConvertTo-Json -Compress
         $decision = Invoke-TestExecutionPolicyDecision -ToolInputRaw $payload `
             -ReadConfigText { $configValue }.GetNewClosure() `
@@ -308,6 +309,20 @@ Describe 'enforce-test-execution-policy MCP tools (issue #1158)' {
         $busy.Reason | Should -BeLike 'TEST_EXECUTION_POLICY_BLOCKED:*test-execution policy*held by suite pester (pid 4242*run-test-suite.sh pester*'
         $free.Reason | Should -BeNullOrEmpty
         $disabled.Reason | Should -BeNullOrEmpty
+    }
+
+    It 'HOOK-MCP-NAMES-RUN-RECORD: denies <Tool> and names the suite of a run record' -ForEach @(
+        @{ Tool = 'mcp__drm-harness__run_poshqc_test' }
+        @{ Tool = 'mcp__drm-harness__run_poshqc_suite' }
+    ) {
+        # Arrange: a run record has the holder fields and the admission fields (issue #1339).
+        $record = $script:Holder.TrimEnd('}').Replace('"pester"', '"jest-extension"') + ',"outputKey":"jest|/other","cpuPercent":55,"budgetPercent":80,"firstSeenUtc":"2026-01-01T00:00:00.0000000Z"}'
+
+        # Act
+        $result = Invoke-HookCase -Tool $Tool -Busy -HolderText $record
+
+        # Assert
+        $result.Reason | Should -BeLike 'TEST_EXECUTION_POLICY_BLOCKED:*held by suite jest-extension (pid 4242*'
     }
 
     It 'allows mcp__drm-harness__run_poshqc_analyze while the lock is busy' {

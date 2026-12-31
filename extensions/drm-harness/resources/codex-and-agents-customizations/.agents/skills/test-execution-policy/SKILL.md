@@ -5,7 +5,7 @@ description: 'Test-execution policy and launcher. Use before running any local t
 
 # Test-Execution Policy
 
-Local test suites run only through one launcher. The launcher excludes the integration and golden lanes, holds the machine test-suite lock so that at most one suite runs on a machine at a time, and leaves the suite's own parallel workers unchanged. A PreToolUse hook denies direct runner commands and scripts that hide one.
+Local test suites run only through one launcher. The launcher excludes the integration and golden lanes, takes a place under the machine test-suite lock, which admits suites while their declared CPU costs fit the budget of the machine, and leaves the suite's own parallel workers unchanged. A PreToolUse hook denies direct runner commands and scripts that hide one.
 
 CI integration and golden lanes are evidence: a plan step that would run an integration or golden lane locally records a non-blocking deviation under `evidence/other/` of the feature folder and cites the CI job that runs the lane instead.
 
@@ -52,7 +52,7 @@ A refusal, a queue timeout, and a suite that throws write no record. A write fai
 
 | Code | Meaning |
 |---|---|
-| 75 | Queue timeout: the machine test-suite lock stayed busy for `machineLock.waitMilliseconds`. The stderr line starts `TEST_EXECUTION_QUEUE_TIMEOUT:` and names the holder. |
+| 75 | Queue timeout: the machine test-suite lock had no room for the run for `machineLock.waitMilliseconds`. The stderr line starts `TEST_EXECUTION_QUEUE_TIMEOUT:` and names the holder. |
 | 2 | Policy refusal or invalid configuration, written as the first stderr line, starting `TEST_EXECUTION_POLICY_BLOCKED:`, before any suite starts. |
 | any other | The suite's own exit code. A suite's own exit 75 is reported as 1 with a stderr line starting `TEST_EXECUTION_SUITE_EXIT:`, so a launcher exit 75 always means a queue timeout. |
 
@@ -79,20 +79,25 @@ Re-run rule: a launcher exit 75 means the machine test-suite lock was busy; the 
 | `machineLock.enabled` | boolean | `true` | boolean |
 | `machineLock.waitMilliseconds` | integer | `90000` | 0 to 540000 inclusive |
 | `machineLock.pollMilliseconds` | integer | `2000` | 100 to 10000 inclusive |
+| `machineLock.cpuBudgetPercent` | integer | `80` | 0 to 100 inclusive; the summed cost allowed while more than one suite runs; 0 lets a suite run only alone |
 | `requireLauncher` | boolean | `true` | boolean |
 | `suites` | object of suite definitions | the built-in suites | each entry: `workingDirectory` repository-relative with no absolute path and no `..` segment; `command` a non-empty string array with no worker-reduction token; `runner` one of `pytest`, `pester`, `jest`, `mstest`, `bats` |
+| `suites.<name>.cpuPercent.full` | integer | `100` | 1 to 100 inclusive; the cost of a full run in percent of the logical CPUs |
+| `suites.<name>.cpuPercent.selection` | integer | the value of `full` | 1 to 100 inclusive; pytest and jest: the cost of a selection of at most four test files; pester: the cost of one selected test file, multiplied by the number of files, up to `full`, when there are fewer files than Pester workers |
 
 Lane exclusion arguments per runner: pytest receives `-m` with one `not integration and not golden` word and one `--ignore-glob=*<suffix>` word per suffix (the `integration` and `golden` markers are registered in `pyproject.toml`); the `pester` suite receives `-ExcludeTag` and `-ExcludeTestFileSuffix` with one word per value; Jest receives one `--testPathIgnorePatterns=<pattern>` word each for `/node_modules/`, `/out/`, and each suffix; MSTest receives one `--filter` word; bats receives none.
 
-Disable switches: `requireLauncher: false` turns off the direct-runner and hidden-wrapper denials; `localLanes.exclude: []` turns off the lane exclusions and lane denials; `machineLock.enabled: false` turns off the launcher queue and the hook's busy denial of the MCP Pester tools.
+Disable switches: `requireLauncher: false` turns off the direct-runner and hidden-wrapper denials; `localLanes.exclude: []` turns off the lane exclusions and lane denials; `machineLock.enabled: false` turns off the launcher queue and the hook's busy denial of the MCP Pester tools, and the run is not counted by other runs.
 
 ## Machine Test-Suite Lock
 
-- Lock directory: on Windows, `[Environment]::GetFolderPath('LocalApplicationData')` joined with `drm-copilot/test-execution`; elsewhere `$XDG_STATE_HOME`, or `$HOME/.local/state` when it is unset, joined with `drm-copilot/test-execution`. `XDG_RUNTIME_DIR` is not used.
-- Files: the lock file `test-suite.lock`, held with an OS file lock (`FileShare.None`) for the whole run, and the holder record `test-suite.holder.json`.
-- Holder record fields: `pid`, `processStartUtc`, `suite`, `commandLine`, `worktreeRoot`, `acquiredAtUtc`, and `policyVersion`. Evidence never copies `worktreeRoot` or another absolute path.
-- The OS releases the lock when the holder process exits for any reason; a stale holder record is overwritten by the next holder. A lock is per user and per machine, so a devcontainer and its host hold separate locks.
-- The lock serializes suites; it never reduces the parallel worker count of the running suite.
+- Lock directory: on Windows, `[Environment]::GetFolderPath('LocalApplicationData')` joined with `drm-copilot/test-execution`; elsewhere `$HOME/.local/state` joined with `drm-copilot/test-execution`. `XDG_STATE_HOME` and `XDG_RUNTIME_DIR` are not read, because the state describes the machine and an override would split the budget.
+- Files: `test-suite.lock`, which every run holds shared for its whole life (an older launcher or an MCP template holds it exclusively and runs alone); `admission.lock`, held during one admission attempt; `run.<guid>.json`, the record that a running suite holds open; and `wait.<hash>.json`, the ticket of a waiting command.
+- Admission: a run starts when nothing else runs, or when its cost plus the costs of the running suites is at most the smallest `machineLock.cpuBudgetPercent` among them. Two runs with the same output key, which is the worktree root plus the `runner`, never overlap, because they write the same output files. A suite without `cpuPercent.full` costs 100. Live CPU load is not read.
+- Waiting order: a command that has waited 5 minutes gets a reservation, and a later run then starts only when it leaves room for that command. The reservation ends 60 seconds after the last attempt, so re-run the same command within 60 seconds of an exit 75 to keep its place. The ticket is deleted 30 minutes after the last attempt.
+- Record fields: `pid`, `processStartUtc`, `suite`, `commandLine`, `worktreeRoot`, `acquiredAtUtc`, `policyVersion`, `outputKey`, `cpuPercent`, `budgetPercent`, and `firstSeenUtc`; a ticket also has `lastSeenUtc`. Evidence never copies `worktreeRoot` or another absolute path.
+- The OS releases the lock when the holder process exits for any reason; the next attempt deletes the record that it left. A lock is per user and per machine, so a devcontainer and its host hold separate locks.
+- The lock admits or delays whole suites; it never reduces the parallel worker count of a running suite.
 
 ## Hook
 
@@ -108,7 +113,7 @@ Prefixes do not hide a runner: `VAR=value`, `env` with its options (including `-
 
 Worker-reduction tokens per runner: pytest `-n` or `--numprocesses` with a number (space or `=` form) and `-p no:xdist` (`-n auto` is accepted); Jest `--maxWorkers`, `-w`, `--runInBand`, and `-i`; Pester `-WorkerCount`; MSTest and bats have none.
 
-The hook does not queue: a launcher command is allowed while the lock is busy, and the second launcher waits and exits 75. The hook is a policy-level control, not a security control.
+The hook does not queue: a launcher command is allowed while the lock is busy, and the launcher then admits the run or lets it wait according to its CPU cost. The hook is a policy-level control, not a security control.
 
 ## MCP Gap
 

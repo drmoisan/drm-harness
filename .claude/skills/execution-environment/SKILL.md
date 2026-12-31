@@ -236,7 +236,7 @@ These pass every validator rule and are found only by reading the plan against t
 
 - A unit test runs in milliseconds. A full suite above about 15 minutes, or a single unit test above about 10 seconds, indicates repeated work in the code under test or its fixtures, not missing parallelism.
 - Diagnose before proposing sharding or parallel workers. First aggregate per-test and per-module time from the JUnit report that the full run already writes (`--junitxml`); a small fraction of tests usually holds most of the time. Then run the slowest test under a profiler (`python -m cProfile -o <file> -m pytest <node id>`) and read the profile with `pstats`.
-- Gates run through the test-execution launcher (#1158): one suite at a time per machine under the machine test-suite lock, with the suite's own parallel workers unchanged.
+- Gates run through the test-execution launcher (#1158): the machine test-suite lock admits suites while their declared CPU costs fit the machine's budget, with each suite's own parallel workers unchanged.
 - Fix repeated production work first. An immutable structure, such as a schema registry that is rebuilt and re-verified on every call, is built once per owning instance. This speeds up the runtime as well as the tests.
 - Second, build an expensive immutable fixture once per session and hand each test its own copy wherever a test could mutate it, so test independence is unchanged.
 - Parallel workers reduce wall-clock time only: they are capped by the slowest test and leave the cost in the product.
