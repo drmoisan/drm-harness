@@ -27,11 +27,11 @@ Rework after feature review is the largest avoidable cost found so far. 41 of 72
 
 The detailed, testable form of each criterion is in `spec.md`.
 
-- [ ] A committed analysis reports finding counts by cause and period, with waits separated from rework and with method, limits, and measured holdout agreement stated.
-- [ ] Each selected cause names its frequency and the prevention added for it, and hand-grouped frequencies are identified as such and kept separate from classifier totals.
-- [ ] The tier check has a test that fails on the recorded example of the finding and a test that passes on the corrected form.
-- [ ] Independent feature review and its blocking criteria are unchanged.
-- [ ] Added instruction text is offset by the removed duplicate paragraph where possible, and the measured net change is reported.
+- [x] A committed analysis reports finding counts by cause and period, with waits separated from rework and with method, limits, and measured holdout agreement stated.
+- [x] Each selected cause names its frequency and the prevention added for it, and hand-grouped frequencies are identified as such and kept separate from classifier totals.
+- [x] The tier check has a test that fails on the recorded example of the finding and a test that passes on the corrected form.
+- [x] Independent feature review and its blocking criteria are unchanged.
+- [x] Added instruction text is offset by the removed duplicate paragraph where possible, and the measured net change is reported.
 
 ## Non-Goals
 

@@ -170,16 +170,16 @@ Bundle copies are under `extensions/drm-harness/resources/claude-customizations/
 
 ## Acceptance Criteria
 
-- [ ] AC-1: Classifier tests cover blocking, non-blocking, malformed, and older-format input, block splitting, PASS files, the date fallback, and each correction R1 to R7.
-- [ ] AC-2: Tests show that carried findings are merged as defined, that the same identifier with a different title stays separate, that two generic titles with different descriptions stay separate, and that output is identical for the same input supplied in a different file order.
-- [ ] AC-3: Entry-script tests cover the default root, report and sample output, and exit code 0 and each stated error condition.
-- [ ] AC-4: `review-finding-report.md` is committed, is the output of the committed classifier, and contains every item listed under Report.
-- [ ] AC-5: The holdout sample meets the size, seed, exclusion, and labelling-order rules under Sampling check, its evidence is committed, and the report shows the measured agreement beside each cause's count.
-- [ ] AC-6: Both `orchestrate` skills run the tier check inside the existing staging step, directly after `git add -A`, with the skip and failure table, and contract tests pin the command and the skip condition.
-- [ ] AC-7: The tier check tests fail the recorded `.claude/lib/agent-memory` example with QT008 and pass it when the entry is present.
-- [ ] AC-8: Both `atomic-plan-contract` skills contain rows P2 and P3 at the stated insertion points, contract tests pin both rows, the `Final-phase self-review` bullet is unedited, and the ledger chain suite passes.
-- [ ] AC-9: The duplicate `Output Summary:` paragraph is deleted from both `atomic-plan-contract` skills, and the measured byte change of each skill file is reported, with any net increase stated as an increase.
-- [ ] AC-10: Each edited skill file is byte-identical to its bundle copy.
-- [ ] AC-11: The branch diff from the merge base contains no change to the `feature-review` or `feature-reviewer` agents, `scripts/harness-generation/sources/agents/feature-review.json`, the `feature-review-workflow` skills, the templates under `extensions/drm-harness/resources/templates/policy_audit/`, or the `*feature-review-coverage*` hooks, in any runtime or bundle copy.
-- [ ] AC-12: The final local QA loop passes for PowerShell and Python, and the new PowerShell files meet the line coverage threshold.
+- [x] AC-1: Classifier tests cover blocking, non-blocking, malformed, and older-format input, block splitting, PASS files, the date fallback, and each correction R1 to R7.
+- [x] AC-2: Tests show that carried findings are merged as defined, that the same identifier with a different title stays separate, that two generic titles with different descriptions stay separate, and that output is identical for the same input supplied in a different file order.
+- [x] AC-3: Entry-script tests cover the default root, report and sample output, and exit code 0 and each stated error condition.
+- [x] AC-4: `review-finding-report.md` is committed, is the output of the committed classifier, and contains every item listed under Report.
+- [x] AC-5: The holdout sample meets the size, seed, exclusion, and labelling-order rules under Sampling check, its evidence is committed, and the report shows the measured agreement beside each cause's count.
+- [x] AC-6: Both `orchestrate` skills run the tier check inside the existing staging step, directly after `git add -A`, with the skip and failure table, and contract tests pin the command and the skip condition.
+- [x] AC-7: The tier check tests fail the recorded `.claude/lib/agent-memory` example with QT008 and pass it when the entry is present.
+- [x] AC-8: Both `atomic-plan-contract` skills contain rows P2 and P3 at the stated insertion points, contract tests pin both rows, the `Final-phase self-review` bullet is unedited, and the ledger chain suite passes.
+- [x] AC-9: The duplicate `Output Summary:` paragraph is deleted from both `atomic-plan-contract` skills, and the measured byte change of each skill file is reported, with any net increase stated as an increase.
+- [x] AC-10: Each edited skill file is byte-identical to its bundle copy.
+- [x] AC-11: The branch diff from the merge base contains no change to the `feature-review` or `feature-reviewer` agents, `scripts/harness-generation/sources/agents/feature-review.json`, the `feature-review-workflow` skills, the templates under `extensions/drm-harness/resources/templates/policy_audit/`, or the `*feature-review-coverage*` hooks, in any runtime or bundle copy.
+- [x] AC-12: The final local QA loop passes for PowerShell and Python, and the new PowerShell files meet the line coverage threshold.
 - [ ] AC-13 (CI-dependent): All required CI checks pass on the PR head.
