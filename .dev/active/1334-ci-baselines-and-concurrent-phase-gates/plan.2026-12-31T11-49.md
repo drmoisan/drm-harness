@@ -112,7 +112,7 @@ Source: `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1`. Tar
   - Entry 0018: complete `## Reason and Evidence` with the spec's figures and the P2 measurement when available, `## Files Changed` with every changed file, the six revert steps, and `## Revert Signals`: a coverage drop reaches main after a passing S9; S9 comparisons fail repeatedly because main advanced; most items fall back to a local baseline; and failed or timed-out gates cost more time than the overlap saves.
   - Test: `CBG-WORDING-GATE` cases for the two skills' text.
   - Acceptance: the new cases, `ProcessReductionChain.Ledger.Tests.ps1`, `ProcessReductionLedger.Index.Tests.ps1`, `runtime-tier-ledger.Tests.ps1`, and `test_execution_environment_brief_contracts.py` pass, and generator `-Check` reports no drift.
-- [ ] [P3-T3] [phase-gate] Run the Phase 3 gate inline and record it in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P3-T3] [phase-gate] Run the Phase 3 gate inline and record it in `<FEATURE>/evidence/qa-gates/`.
   - Precondition: P2-T4 is checked off and `check` exits 0. Stages 1 to 6, with the unit stage over the union of the P3 selections.
   - Acceptance: one clean pass, recorded in `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`, including the union, its rule, the `check` exit code, and the seconds of each suite.
 
