@@ -254,6 +254,62 @@ rather than an omission.
 
 **Checkpoint hygiene (issue #673).** The coordinating session never holds a per-feature checkpoint at its own root. Before the first item delegation of a run it moves any `artifacts/orchestration/orchestrator-state.json` at its root to `artifacts/orchestration/handoff/orchestrator-state.issue-<issue-num>.<yyyy-MM-ddTHH-mm>.json`, and writes none there for the rest of the run, because each item's checkpoint lives in that item's worktree. A gated call the coordinator issues on an item's behalf is resolved by the item's issue number and branch, never by the coordinator root.
 
+### Coordinator Event Loop (issue #1287)
+
+After the first launch batch the coordinator runs one event loop over every in-flight item. It
+never waits on one item while another item, or a queued message, needs action.
+
+- **Background launch only (R1).** Every `Agent(orchestrator)` call for an item, the first spawn and
+  every re-delegation (turn gap, merge conflict, and merge-group CI failure), uses the spawn
+  parameters of `## Parallel-Mode Kickoff Parameter`, including `run_in_background: true`. The
+  coordinator never issues a foreground Agent call for an item.
+- **Loop until terminal (R2).** The loop runs until every non-withdrawn item is terminal: its
+  `merge_status` is `merged`, `worktree_removed`, `blocked_ci_loop_limit`, or `blocked_drift`. An
+  item whose `state` is `withdrawn` has left the run. Each iteration handles one event and then
+  re-evaluates every in-flight item.
+- **Events (R3).** The loop reacts to four event sources:
+  1. a completion notification from an item's child;
+  2. the end of a background `gh pr checks <PR> --watch` armed for each open item pull request, or
+     of an equivalent bounded background wake source;
+  3. a due merge-confirmation re-read, woken by a bounded background wait (for example
+     `gh run watch` on the merge-group run) or by the next other event;
+  4. an incoming message from the launching agent or the owner.
+- **Per-event sweep (R4).** On every event, regardless of which item produced the event, the
+  coordinator re-reads the pull request and CI of every item whose `merge_status` is `pr_open` or
+  `ci_green` through the step 2 re-read of `## Per-Item Merge to Main (Merge-on-Green)`, and merges
+  each item that satisfies the `ci_green` conditions of that section. An item whose `gh pr merge`
+  was already issued is read through the step 3 confirmation instead, and the merge is not issued
+  again. The coordinator then refills freed slots under the per-edge barrier and `max_concurrency`.
+  The existing gates are unchanged: the head SHA match, the concurrent review join, the
+  CI-dependent check-offs, and the merge gate.
+- **Messages between events (R5).** Every foreground command is kept short, so a queued message is
+  read at the next tool round. The coordinator acts on each message, whether a scheduling
+  instruction, a status request, or an owner directive handled per the `owner-directives` skill,
+  before arming the next wait.
+- **No foreground wait (R6).** No foreground command waits on a single item. The `--watch` form,
+  `gh run watch`, and merge-confirmation waits run only as bounded background Bash commands, at
+  most one per open pull request. The turn-gap check and the step 3 merge confirmation are per-event
+  re-reads, not inline loops.
+- **No early finish (R7).** The coordinator does not finish while any item is non-terminal. While it
+  waits, it keeps at least one wake source armed at all times: a running child or a background
+  watcher.
+- **Waiting state (R8).** While waiting, the coordinator records the one fixed value
+  `next_step: event_loop`. The in-flight set is derivable from `items[]`, so no value that names a
+  single item is ever recorded. Each handled event updates `last_updated` and appends a
+  `completed_steps` entry.
+- **Resume (R9).** On resume with `next_step: event_loop`, the coordinator re-derives state from
+  `git worktree list --porcelain`, `git branch`, and `gh pr view`, then proceeds to re-arm one
+  watcher per open pull request and re-enter the loop. A checkpoint whose `next_step` holds a value
+  written before this change resumes the same way. Notifications are wake signals only: no decision
+  is taken from notification content without the durable re-read.
+- **Merge-confirmation bound (R10).** The 90-minute bound of step 3 of
+  `## Per-Item Merge to Main (Merge-on-Green)` is measured from the enqueue time recorded in a
+  `completed_steps` entry when `gh pr merge` was issued. It is evaluated at each per-event re-read
+  and is not a blocking wait.
+
+**Item boundary.** The loop covers only items the coordinator launched and recorded in `items[]`.
+Adopting a child that the main session launched is issue #1293 and is outside this procedure.
+
 ### Resuming a Stopped Item (issue #1274)
 
 - **No gate step-aside is needed.** A parallel coordinator root on `parallel/<slug>-plan` is not epic scope, so the target-mixed denial of an epic child does not arise for a parallel item, and neither the bound-child step-aside nor the child recovery leg of the preimplementation gate applies. The resume prompt shape still applies: the resumed item orchestrator's prompt carries one `branch: <branch_name>` line and the canonical issue line `Canonical issue number for this feature is <N>.`, repeated in its worker delegations, and the item and its workers use the sibling-worktree command forms of `.claude/rules/bash-command-shape.md`.
