@@ -188,13 +188,13 @@ All tasks of this phase form the reduction commit described in `## Commit Groupi
 
 ### Phase 3 — Final QA
 
-- [ ] [P3-T1] Run format, lint, and type check for Python and TypeScript, format and analyzer for PowerShell, and both generator checks, and record the results under `<FEATURE>/evidence/qa-gates/`.
+- [x] [P3-T1] Run format, lint, and type check for Python and TypeScript, format and analyzer for PowerShell, and both generator checks, and record the results under `<FEATURE>/evidence/qa-gates/`.
   - Evidence: `<FEATURE>/evidence/qa-gates/final-static-python.<timestamp>.md`, `final-static-typescript.<timestamp>.md`, and `final-static-powershell.<timestamp>.md`.
   - Acceptance: every step exits 0 with no finding and no rewritten file. A failure or rewrite is fixed and Phase 3 restarts from this task.
-- [ ] [P3-T2] Run each full test gate once in coverage mode (pytest, Jest `jest-extension`, and Pester) and record the results under `<FEATURE>/evidence/qa-gates/`.
+- [x] [P3-T2] Run each full test gate once in coverage mode (pytest, Jest `jest-extension`, and Pester) and record the results under `<FEATURE>/evidence/qa-gates/`.
   - Evidence: `<FEATURE>/evidence/qa-gates/final-pytest.<timestamp>.md`, `final-jest.<timestamp>.md`, and `final-pester.<timestamp>.md`, with the evidence fields of `### Runtime Tiers`.
   - Acceptance: no test fails that passed in the `Phase 0 baseline`, and every `TEST:` row's test exists and passes. A failure is fixed and Phase 3 restarts from P3-T1.
-- [ ] [P3-T3] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
+- [x] [P3-T3] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
   - Acceptance: `plan_gate_inventory.py`, `plan-gate-inventory.ts`, and both discrimination modules each have at least 85% line and 75% branch coverage; the two discrimination modules and the repository-wide figures show no drop; and the artifact records baseline, final, and changed-code figures.
 - [ ] [P3-T4] Check the scope of the change and check off the acceptance criteria in `<FEATURE>/spec.md`, with the result in `<FEATURE>/evidence/qa-gates/`.
   - Compare the changed-file list since the merge base, together with the working-tree status, with the files this plan names and their generated or bundled outputs.
