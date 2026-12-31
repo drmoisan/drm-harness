@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "preparation",
+  "issue_num": 1288,
+  "parallel_slug": "open-bugs-20261230",
+  "research_path": ".dev/active/1288-blast-radius-counts-read-only-citations/research/research.2026-12-31T00-34.md",
+  "spec_path": ".dev/active/1288-blast-radius-counts-read-only-citations/spec.md",
+  "plan_path": ".dev/active/1288-blast-radius-counts-read-only-citations/plan.2026-12-30T19-33.md",
+  "plan_hash": "068744981b40897941e764876c1383f1dcb4d7e4",
+  "plan_hash_kind": "git blob hash (git hash-object) of the plan file at the preparation commit",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 2,
+  "recorded_at": "2026-12-31T01:08:00Z"
+}

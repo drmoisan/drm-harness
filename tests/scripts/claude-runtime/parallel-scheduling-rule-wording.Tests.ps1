@@ -25,23 +25,25 @@ BeforeDiscovery {
     $script:SurfaceToken = [ordered]@{
         '.claude/rules/parallel-orchestration.md'      = @(
             'are checked when present', 'after the extension release that carries the TypeScript port', 'until then installed MCP accepts the fields',
-            'never removes it from blast_radius.paths', 'the optional separable weight', 'pair_decisions', 'kind: "correctness"'
+            'never removes it from blast_radius.paths', 'the optional separable weight', 'pair_decisions', 'kind: "correctness"',
+            '## Write Set'
         )
         '.claude/skills/parallel-plan/SKILL.md'        = @(
             '[--reason', 'a --reason binds to the immediately preceding --after', 'without --reason the entry records kind: "cost"',
             'with --reason the entry records kind: "correctness"', 'source: "operator"', 'source: "planner"',
             'run test-precedence after the scheduling entry point returns', 'a rejected flag stops the scheduling step',
             'derive read_paths with access-paths', 'with a one-line rationale per path', 'pair_decisions',
-            '{a, b, reason, hard, cost, benefit}', '{a, b, reasons, cost, benefit}'
+            '{a, b, reason, hard, cost, benefit}', '{a, b, reasons, cost, benefit}', '## Write Set'
         )
         '.claude/skills/parallel-add/SKILL.md'         = @(
             '[--reason', 'a --reason binds to the immediately preceding --after', 'without --reason the entry records kind: "cost"',
             'with --reason the entry records kind: "correctness"', 'source: "operator"', 'run test-precedence after the scheduling entry point returns',
-            'a rejected flag stops the scheduling step', 'admissions after seeding are not written to pair_decisions', 'are checked when present'
+            'a rejected flag stops the scheduling step', 'admissions after seeding are not written to pair_decisions', 'are checked when present',
+            '## Write Set'
         )
         '.claude/agents/parallel-planner.md'           = @(
             'source: "planner"', 'run test-precedence after the scheduling entry point returns', 'derive read_paths with access-paths',
-            'with a one-line rationale per path', 'pair_decisions', 'are checked when present'
+            'with a one-line rationale per path', 'pair_decisions', 'are checked when present', '## Write Set'
         )
         '.claude/skills/parallel-orchestrate/SKILL.md' = @('precedence_not_justified', 'legacy entry without kind')
     }
