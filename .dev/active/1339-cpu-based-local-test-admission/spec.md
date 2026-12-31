@@ -222,19 +222,19 @@ Exit 75 still means "machine test-suite lock busy", so agents and other skills n
 
 ## Acceptance Criteria
 
-- [ ] AC-1: A small selection runs while a full Pester suite is running in another worktree, or with another runner, when the budget allows it.
-- [ ] AC-2: Two runs whose combined declared cost exceeds the effective budget never overlap, including when two launchers attempt admission at the same time; a combined cost equal to the budget is admitted.
-- [ ] AC-3: A run whose cost exceeds the whole budget is admitted when nothing else runs and no overdue earlier waiter holds a reservation.
-- [ ] AC-4: A run that has waited 5 minutes and is still polling, or returns within 60 seconds of an exit 75, is not delayed by any later run; a later run that leaves room for it may still start.
-- [ ] AC-5: Two runs with the same worktree root and runner never overlap, and the run-scope record is written before the run is released.
-- [ ] AC-6: The budget held by a launcher that crashed or was killed, while running or during admission, is released at the next admission attempt without manual cleanup.
-- [ ] AC-7: Worker counts, test selection, coverage arguments, lane exclusions, the meaning of exit codes 75 and 2, and the results of `Get-TestSuiteRunScope` are unchanged.
-- [ ] AC-8: Every CPU cost in `config/test-execution-policy.json` equals the value that the Cost Measurement Method gives for a measurement recorded in this feature's `evidence/other/`; a suite or scope without a recorded measurement declares no value and costs 100, or the value of `full` for a selection.
-- [ ] AC-9: The configured budget satisfies the non-suite load rule of the Cost Measurement Method, using the load recorded in the same evidence.
-- [ ] AC-10: The hook denies an MCP Pester run exactly when that run could not be admitted, which is whenever any suite is running, and names a running suite from its run record.
-- [ ] AC-11: An old launcher or MCP template that uses the default state directory and a new launcher run never overlap, whichever starts first; new launchers with different `XDG_STATE_HOME` values share one state directory; and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
-- [ ] AC-12: `machineLock.cpuBudgetPercent: 0` allows one suite at a time, and a run started with 0 stays alone even when a later launcher has a higher budget.
-- [ ] AC-13: An out-of-range or non-integer value of a new configuration key stops the launcher with exit 2 and a `TEST_EXECUTION_POLICY_BLOCKED:` line that names the field, before any lock file is touched.
+- [x] AC-1: A small selection runs while a full Pester suite is running in another worktree, or with another runner, when the budget allows it.
+- [x] AC-2: Two runs whose combined declared cost exceeds the effective budget never overlap, including when two launchers attempt admission at the same time; a combined cost equal to the budget is admitted.
+- [x] AC-3: A run whose cost exceeds the whole budget is admitted when nothing else runs and no overdue earlier waiter holds a reservation.
+- [x] AC-4: A run that has waited 5 minutes and is still polling, or returns within 60 seconds of an exit 75, is not delayed by any later run; a later run that leaves room for it may still start.
+- [x] AC-5: Two runs with the same worktree root and runner never overlap, and the run-scope record is written before the run is released.
+- [x] AC-6: The budget held by a launcher that crashed or was killed, while running or during admission, is released at the next admission attempt without manual cleanup.
+- [x] AC-7: Worker counts, test selection, coverage arguments, lane exclusions, the meaning of exit codes 75 and 2, and the results of `Get-TestSuiteRunScope` are unchanged.
+- [x] AC-8: Every CPU cost in `config/test-execution-policy.json` equals the value that the Cost Measurement Method gives for a measurement recorded in this feature's `evidence/other/`; a suite or scope without a recorded measurement declares no value and costs 100, or the value of `full` for a selection.
+- [x] AC-9: The configured budget satisfies the non-suite load rule of the Cost Measurement Method, using the load recorded in the same evidence.
+- [x] AC-10: The hook denies an MCP Pester run exactly when that run could not be admitted, which is whenever any suite is running, and names a running suite from its run record.
+- [x] AC-11: An old launcher or MCP template that uses the default state directory and a new launcher run never overlap, whichever starts first; new launchers with different `XDG_STATE_HOME` values share one state directory; and `PoshQC.McpTemplateLock.Tests.ps1` passes unchanged.
+- [x] AC-12: `machineLock.cpuBudgetPercent: 0` allows one suite at a time, and a run started with 0 stays alone even when a later launcher has a higher budget.
+- [x] AC-13: An out-of-range or non-integer value of a new configuration key stops the launcher with exit 2 and a `TEST_EXECUTION_POLICY_BLOCKED:` line that names the field, before any lock file is touched.
 - [x] AC-14: A recorded Linux probe with real files shows that shared opens coexist, that shared and exclusive opens exclude each other in both directions, and that a killed holder's lock is released.
-- [ ] AC-15: No instruction or message in the changed files states that only one suite can run per machine or that the lock serializes suites; `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the helper, hook, and skill bundle copies match their sources.
-- [ ] AC-16: Each changed PowerShell file has line coverage of at least 85 percent, with no regression on changed lines, and the full toolchain passes.
+- [x] AC-15: No instruction or message in the changed files states that only one suite can run per machine or that the lock serializes suites; `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the helper, hook, and skill bundle copies match their sources.
+- [x] AC-16: Each changed PowerShell file has line coverage of at least 85 percent, with no regression on changed lines, and the full toolchain passes.
