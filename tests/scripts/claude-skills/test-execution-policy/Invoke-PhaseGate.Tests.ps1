@@ -9,7 +9,7 @@
     in-memory state: a file table, a list of started processes, a clock that only the fake sleep and the
     fake processes advance, and a lock flag. A rule of the case gives a process its exit codes and its
     duration; the first rule whose pattern matches the command text applies, and a process without a rule
-    exits 0 at once. No case starts a process, touches a file, or waits.
+    exits 0 at once. No case starts a process, writes a file, or waits.
 #>
 
 BeforeAll {
@@ -617,6 +617,48 @@ Describe 'Invoke-PhaseGate suites (issue #1334)' {
         @(Get-GateRecord -Case $case)[0]['status'] | Should -BeExactly 'running'
         $case.State.Events[-1] | Should -BeExactly 'lock released'
         Invoke-PhaseGate @arguments -ArgumentList 'check' | Should -Be 1
+    }
+}
+
+Describe 'Invoke-PhaseGate default seams (issue #1334)' {
+    It 'IPG-DEFAULT-SEAMS reads the configured suites of the item with the default reader' {
+        # Arrange: jest-extension is known only through this repository's configuration file.
+        $case = Get-GateCase
+        $arguments = $case.Arguments
+        $arguments.Remove('ReadText')
+        $arguments['ItemRoot'] = $script:RepoRoot
+
+        # Act
+        $exitCode = Invoke-PhaseGate @arguments -ArgumentList @('run', '2', $script:HeadSha, '--suite', 'jest-extension')
+
+        # Assert
+        $exitCode | Should -Be 0 -Because ($case.State.Errors -join '; ')
+        (Get-GateStart -Case $case -Pattern '^pwsh .* jest-extension$').Count | Should -Be 1
+    }
+
+    It 'IPG-DEFAULT-SEAMS writes the outcome to standard output and a refusal to standard error' {
+        # Arrange: the tests folder holds no artifacts folder, so the default listing finds no result.
+        $case = Get-GateCase
+        $arguments = $case.Arguments
+        foreach ($name in 'ListResult', 'WriteLine', 'WriteStandardError') { $arguments.Remove($name) }
+        $arguments['ItemRoot'] = Join-Path $script:RepoRoot 'tests'
+        $output, $errorOutput = [System.IO.StringWriter]::new(), [System.IO.StringWriter]::new()
+        $previousOutput, $previousError = [Console]::Out, [Console]::Error
+
+        # Act
+        try {
+            [Console]::SetOut($output)
+            [Console]::SetError($errorOutput)
+            $exitCodes = @('check', 'start' | ForEach-Object { Invoke-PhaseGate @arguments -ArgumentList $_ })
+        } finally {
+            [Console]::SetOut($previousOutput)
+            [Console]::SetError($previousError)
+        }
+
+        # Assert
+        $exitCodes | Should -Be @(0, 2)
+        $output.ToString().Trim() | Should -BeExactly 'phase-gate check: no results'
+        $errorOutput.ToString() | Should -BeLike 'PHASE_GATE_INVALID_INPUT:*'
     }
 }
 
