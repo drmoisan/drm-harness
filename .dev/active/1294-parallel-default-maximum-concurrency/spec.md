@@ -209,7 +209,7 @@ Not affected: `PINNED_FROZEN_SURFACE_HASHES` surfaces (epic orchestrator, `epic-
 
 Mode selection
 
-- [ ] AC-1: `Invoke-ParallelAdmission.ps1 scheduling-mode` returns `speed_first` with source `default` when neither `-Flag` nor `-DirectiveMode` is given; returns `safety_first` with source `flag` for `-Flag safety-first`; returns the directive's mode with source `directive` when `-DirectiveMode` and a conflicting `-Flag` are both given; and exits non-zero with a message naming `safety-first` and `speed-first` for any other flag value (Pester).
+- [x] AC-1: `Invoke-ParallelAdmission.ps1 scheduling-mode` returns `speed_first` with source `default` when neither `-Flag` nor `-DirectiveMode` is given; returns `safety_first` with source `flag` for `-Flag safety-first`; returns the directive's mode with source `directive` when `-DirectiveMode` and a conflicting `-Flag` are both given; and exits non-zero with a message naming `safety-first` and `speed-first` for any other flag value (Pester).
 - [ ] AC-2: The `parallel-plan` skill and `parallel-planner` agent instruct the planner to resolve the mode with `scheduling-mode`, pass it to the scheduling entry point, and record it as `scheduling_mode` on the planner checkpoint, the manifest, and `parallel-scheduling.json`; and the `parallel-plan` `argument-hint` lists `--scheduling safety-first|speed-first` (wording contract test).
 
 Safety-first identity
@@ -228,15 +228,15 @@ Speed-first pricing
 
 Duration estimates
 
-- [ ] AC-11: `Get-ParallelDurationEstimate` returns, for an item whose plan has task IDs, `estimated_minutes = 5 x plan_task_count + review + pr + ci + 5`, using the median of `S7_feature_review`, `S8_create_pr`, and `S9_ci_green` samples when at least 5 distinct issues supply each and the defaults 14, 3, and 17 otherwise, with the per-stage source reported as `measured` or `default` (Pester, parsed records supplied in memory).
-- [ ] AC-12: `Get-ParallelDurationEstimate` returns `remediation_minutes` equal to the median of attempt-1 `remediation_cycle_1` durations with source `measured` when at least 5 distinct issues supply one, and null with source `default` otherwise; uses only the latest-stamped file per issue; skips entries with missing, unparseable, or reversed timestamps; and returns no `estimated_minutes` for an item without a plan or without task IDs (Pester).
-- [ ] AC-13: `Invoke-ParallelAdmission.ps1 estimate-durations` reads stage-timing files under `active/**/evidence/other/` and `completed/**/evidence/other/` of the development-docs root through the helper's read seam and prints the documented JSON shape (Pester with the read seam mocked).
+- [x] AC-11: `Get-ParallelDurationEstimate` returns, for an item whose plan has task IDs, `estimated_minutes = 5 x plan_task_count + review + pr + ci + 5`, using the median of `S7_feature_review`, `S8_create_pr`, and `S9_ci_green` samples when at least 5 distinct issues supply each and the defaults 14, 3, and 17 otherwise, with the per-stage source reported as `measured` or `default` (Pester, parsed records supplied in memory).
+- [x] AC-12: `Get-ParallelDurationEstimate` returns `remediation_minutes` equal to the median of attempt-1 `remediation_cycle_1` durations with source `measured` when at least 5 distinct issues supply one, and null with source `default` otherwise; uses only the latest-stamped file per issue; skips entries with missing, unparseable, or reversed timestamps; and returns no `estimated_minutes` for an item without a plan or without task IDs (Pester).
+- [x] AC-13: `Invoke-ParallelAdmission.ps1 estimate-durations` reads stage-timing files under `active/**/evidence/other/` and `completed/**/evidence/other/` of the development-docs root through the helper's read seam and prints the documented JSON shape (Pester with the read seam mocked).
 
 Running runs, admission, and drift
 
-- [ ] AC-14: A `/parallel-add` admission over a checkpoint recorded `speed_first` returns a tolerated overlap for a new item that shares a shared surface which the existing item only reads, and the same admission over a checkpoint with no `scheduling_mode` returns an edge for that pair; `test-precedence -Mode speed_first` rejects a `kind: "cost"` entry for that tolerated pair with `precedence_not_justified` and reports the speed-first gain (Pester).
+- [x] AC-14: A `/parallel-add` admission over a checkpoint recorded `speed_first` returns a tolerated overlap for a new item that shares a shared surface which the existing item only reads, and the same admission over a checkpoint with no `scheduling_mode` returns an edge for that pair; `test-precedence -Mode speed_first` rejects a `kind: "cost"` entry for that tolerated pair with `precedence_not_justified` and reports the speed-first gain (Pester).
 - [ ] AC-15: Drift detection in Python and PowerShell does not report a pair as newly conflicting when the checkpoint is `speed_first` and the observed overlap of a tolerated pair is a write-write shared surface whose remediation cost does not exceed the recorded estimates' benefit, and reports the same pair as newly conflicting when the checkpoint has no `scheduling_mode` (pytest and Pester parity).
-- [ ] AC-16: `reuse-edges -Mode speed_first` returns `recompute` with reason `scheduling_mode_changed` for a record whose `scheduling_mode` is `safety_first` or absent, and returns the recorded edges for a record whose `scheduling_mode` is `speed_first` and whose `plan_hash` matches (Pester).
+- [x] AC-16: `reuse-edges -Mode speed_first` returns `recompute` with reason `scheduling_mode_changed` for a record whose `scheduling_mode` is `safety_first` or absent, and returns the recorded edges for a record whose `scheduling_mode` is `speed_first` and whose `plan_hash` matches (Pester).
 
 Records and validators
 
