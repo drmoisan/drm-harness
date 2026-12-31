@@ -74,7 +74,7 @@ Function and seam names below are binding, because tests cite them.
 
 ### Phase 0 — Baselines
 
-- [ ] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`
+- [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`
   - Content: format, analyzer, and `Invoke-PoshQCLeakScan` results, and the result of `Invoke-HarnessGeneration.ps1 -Check`, each with its exit code and finding count.
   - Acceptance: the artifact holds the four results. The format step reports whether it changed any file, and any rewrite is reverted.
 - [ ] [P0-T2] Record one full launcher `pester` run in `<FEATURE>/evidence/baseline/pester.<timestamp>.md`
