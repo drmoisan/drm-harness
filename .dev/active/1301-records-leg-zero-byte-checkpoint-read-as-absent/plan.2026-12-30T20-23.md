@@ -24,6 +24,13 @@
 - Production files written (2, within the direct-mode batch budget of 3): `.claude/hooks/enforce-model-routing-receipt-records.ps1` and its bundle copy `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-model-routing-receipt-records.ps1`. Test file written (1): `tests/scripts/claude-hooks/enforce-model-routing-receipt.RecordsLeg.Tests.ps1`.
 - Out of scope and not edited: `hook-records-only-context.ps1`, `enforce-orchestration-preimplementation-gate-records.ps1` (all copies), `Get-ModelRoutingCheckpoint` in `.claude/hooks/enforce-model-routing-receipt.ps1`, `.dev/active/1296-records-only-changes-blocked-by-gates/spec.md`, and the CR-5 documentation surfaces (orchestrator-state rule source, execution-environment brief, pr-author skill, and their generated copies).
 
+## Write Set
+
+- `.claude/hooks/enforce-model-routing-receipt-records.ps1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-model-routing-receipt-records.ps1` (modify)
+- `tests/scripts/claude-hooks/enforce-model-routing-receipt.RecordsLeg.Tests.ps1` (modify)
+- `.dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/**`
+
 ## Existing Tests That Assert the Reader Behavior
 
 The reader result changes only for an existing zero-byte file (`$null` becomes an empty string). Search of `tests/` for `Get-ModelRoutingRecordsOnlyFileText`, `Get-ModelRoutingRecordsOnlyDecision`, `RECORDS_ONLY_DELEGATION`, and `enforce-model-routing-receipt-records` gives these tests and dispositions:
