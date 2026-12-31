@@ -363,10 +363,9 @@ function Get-TestExecutionAdmissionDecision {
         [Parameter(Mandatory)][datetime] $NowUtc
     )
 
-    $wait = { param([string] $Reason) [pscustomobject]@{ Decision = 'Wait'; Reason = $Reason } }
     $readable = @($RunningSuite | Where-Object { $_.Readable })
-    if (@($readable | Where-Object { $_.OutputKey -ceq $Run.OutputKey }).Count -gt 0) { return (& $wait 'OutputKey') }
-    if ($readable.Count -lt $RunningSuite.Count) { return (& $wait 'UnreadableRecord') }
+    if (@($readable | Where-Object { $_.OutputKey -ceq $Run.OutputKey }).Count -gt 0) { return [pscustomobject]@{ Decision = 'Wait'; Reason = 'OutputKey' } }
+    if ($readable.Count -lt $RunningSuite.Count) { return [pscustomobject]@{ Decision = 'Wait'; Reason = 'UnreadableRecord' } }
 
     $budget = [int] $Run.BudgetPercent
     $runningCost = 0
@@ -385,10 +384,10 @@ function Get-TestExecutionAdmissionDecision {
         $laterCost = 0
         foreach ($suite in $readable) { if ($suite.FirstSeenUtc -gt $waiter.FirstSeenUtc) { $laterCost += [int] $suite.CpuPercent } }
         $needed = [int] $waiter.CpuPercent + [int] $Run.CpuPercent + $laterCost
-        if ($waiter.OutputKey -ceq $Run.OutputKey -or $needed -gt [math]::Min($budget, [int] $waiter.BudgetPercent)) { return (& $wait 'Reservation') }
+        if ($waiter.OutputKey -ceq $Run.OutputKey -or $needed -gt [math]::Min($budget, [int] $waiter.BudgetPercent)) { return [pscustomobject]@{ Decision = 'Wait'; Reason = 'Reservation' } }
     }
     if ($readable.Count -eq 0 -or $runningCost + [int] $Run.CpuPercent -le $budget) { return [pscustomobject]@{ Decision = 'Admit'; Reason = '' } }
-    return (& $wait 'Budget')
+    return [pscustomobject]@{ Decision = 'Wait'; Reason = 'Budget' }
 }
 
 function ConvertFrom-TestExecutionStateText {

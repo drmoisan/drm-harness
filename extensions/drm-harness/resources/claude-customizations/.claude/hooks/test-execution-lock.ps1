@@ -99,6 +99,20 @@ function Get-TestExecutionStateFileSeam {
     }
 }
 
+function Invoke-TestExecutionStateOperation {
+    <#
+    .SYNOPSIS
+        Run one entry of the state-file table with its arguments, and return its output.
+    .DESCRIPTION
+        The entry is passed as a scriptblock parameter, so the scan of the enforcement hooks can verify
+        that it is not a program name.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][scriptblock] $Operation, [Parameter(Mandatory)][string[]] $ArgumentList)
+
+    & $Operation @ArgumentList
+}
+
 function Test-TestExecutionStateError {
     <#
     .SYNOPSIS
@@ -174,7 +188,7 @@ function Read-TestExecutionHolderText {
     param(
         [Parameter(Mandatory)][string] $Directory,
         [scriptblock] $ReadHolderText = (Get-TestExecutionStateFileSeam)['ReadText'],
-        [scriptblock] $ListRunRecord = { param([string] $LockDirectory) & (Get-TestExecutionStateFileSeam)['ListFile'] $LockDirectory 'run.*.json' }
+        [scriptblock] $ListRunRecord = { param([string] $LockDirectory) Invoke-TestExecutionStateOperation -Operation (Get-TestExecutionStateFileSeam)['ListFile'] -ArgumentList $LockDirectory, 'run.*.json' }
     )
 
     $path = Get-TestExecutionLockPath -Directory $Directory -Kind 'Holder'
@@ -295,10 +309,10 @@ function Get-TestExecutionLiveRun {
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)][string] $Directory, [Parameter(Mandatory)][hashtable] $StateFileSeam)
 
-    foreach ($path in @(& $StateFileSeam['ListFile'] $Directory 'run.*.json')) {
+    foreach ($path in @(Invoke-TestExecutionStateOperation -Operation $StateFileSeam['ListFile'] -ArgumentList $Directory, 'run.*.json')) {
         $abandoned = $null
         try {
-            $abandoned = & $StateFileSeam['OpenStream'] $path 'Open' 'None'
+            $abandoned = Invoke-TestExecutionStateOperation -Operation $StateFileSeam['OpenStream'] -ArgumentList $path, 'Open', 'None'
         } catch {
             if (-not (Test-TestExecutionStateError -ErrorRecord $_ -IncludeAccessDenied)) { throw }
         }
@@ -324,7 +338,7 @@ function Get-TestExecutionWaitingTicket {
         [Parameter(Mandatory)][datetime] $NowUtc
     )
 
-    foreach ($path in @(& $StateFileSeam['ListFile'] $Directory 'wait.*.json')) {
+    foreach ($path in @(Invoke-TestExecutionStateOperation -Operation $StateFileSeam['ListFile'] -ArgumentList $Directory, 'wait.*.json')) {
         $ticket = ConvertFrom-TestExecutionStateText -Text (Read-TestExecutionStateText -Path $path -ReadText $StateFileSeam['ReadText']) -Ticket
         if ($ticket.Readable -and -not (Get-TestExecutionTicketState -FirstSeenUtc $ticket.FirstSeenUtc -LastSeenUtc $ticket.LastSeenUtc -NowUtc $NowUtc).Expired) {
             $ticket.Hash = ([System.IO.Path]::GetFileName($path) -split '\.')[1]
@@ -382,7 +396,7 @@ function Invoke-TestExecutionAdmissionAttempt {
     $gate = $null; $shared = $null; $record = $null; $lease = $null
     try {
         try {
-            $gate = & $StateFileSeam['OpenStream'] ([System.IO.Path]::Join($Directory, 'admission.lock')) 'OpenOrCreate' 'None'
+            $gate = Invoke-TestExecutionStateOperation -Operation $StateFileSeam['OpenStream'] -ArgumentList ([System.IO.Path]::Join($Directory, 'admission.lock')), 'OpenOrCreate', 'None'
         } catch {
             if (Test-TestExecutionStateError -ErrorRecord $_) { return [pscustomobject]@{ Result = 'Busy'; Reason = 'Gate'; Lease = $null } }
             throw
@@ -390,7 +404,7 @@ function Invoke-TestExecutionAdmissionAttempt {
         $now = [datetime] (& $Clock)
         $decision = [pscustomobject]@{ Decision = 'Wait'; Reason = 'SharedLock' }
         try {
-            $shared = & $StateFileSeam['OpenStream'] (Get-TestExecutionLockPath -Directory $Directory) 'OpenOrCreate' 'ReadWrite'
+            $shared = Invoke-TestExecutionStateOperation -Operation $StateFileSeam['OpenStream'] -ArgumentList (Get-TestExecutionLockPath -Directory $Directory), 'OpenOrCreate', 'ReadWrite'
         } catch {
             if (-not (Test-TestExecutionStateError -ErrorRecord $_)) { throw }
         }
@@ -408,11 +422,11 @@ function Invoke-TestExecutionAdmissionAttempt {
         $ticketPath = [System.IO.Path]::Join($Directory, "wait.$($Run['Hash']).json")
         if ($decision.Decision -ne 'Admit') {
             $fields['lastSeenUtc'] = $now
-            & $StateFileSeam['WriteText'] $ticketPath (New-TestExecutionHolderRecord @holder -AdditionalField $fields)
+            Invoke-TestExecutionStateOperation -Operation $StateFileSeam['WriteText'] -ArgumentList $ticketPath, (New-TestExecutionHolderRecord @holder -AdditionalField $fields)
             return [pscustomobject]@{ Result = 'Busy'; Reason = $decision.Reason; Lease = $null }
         }
         $recordPath = [System.IO.Path]::Join($Directory, "run.$([guid]::NewGuid().ToString('N')).json")
-        $record = & $StateFileSeam['OpenStream'] $recordPath 'CreateNew' 'Read'
+        $record = Invoke-TestExecutionStateOperation -Operation $StateFileSeam['OpenStream'] -ArgumentList $recordPath, 'CreateNew', 'Read'
         $bytes = [System.Text.Encoding]::UTF8.GetBytes((New-TestExecutionHolderRecord @holder -AdditionalField $fields))
         $record.Write($bytes, 0, $bytes.Length)
         $record.Flush()
