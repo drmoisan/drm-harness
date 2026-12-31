@@ -21,6 +21,15 @@
     },
     {
       "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+      "branch_name": "bug/parallel-coordinator-blocks-on-one-child-1287",
+      "complexity_band": "C3",
+      "issue_num": 1287,
+      "plan_hash": "c8f3d3f5ff4f0615504699a4e644fea8fd761632",
+      "plan_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/plan.2026-12-30T19-33.md",
+      "preparation_status": "cleared"
+    },
+    {
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
       "branch_name": "bug/records-leg-zero-byte-checkpoint-read-as-absent-1301",
       "complexity_band": "C2",
       "issue_num": 1301,
@@ -45,6 +54,16 @@
     },
     {
       "a": 1008,
+      "b": 1287,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1008,
       "b": 1301,
       "benefit": 45,
       "cost": 10,
@@ -55,6 +74,26 @@
     },
     {
       "a": 1230,
+      "b": 1287,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1230,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1287,
       "b": 1301,
       "benefit": 45,
       "cost": 10,
