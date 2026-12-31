@@ -296,14 +296,15 @@ The orchestrator must not report completion until:
 Before delegating to the `feature-review` subagent, the orchestrator must:
 
 1. Confirm the self-review: the lexicographically greatest `self-review.*.md` under `<FEATURE>/evidence/qa-gates/` exists and records no FAIL row. If it is missing or records a FAIL row, run a proportionate correction (one planner delegation and one combined preflight-and-execute executor delegation, as under `## Remediation Loop (R1–R5)`) that fixes the failing items and rewrites the self-review, then repeat this check before the commit.
-2. Stage all modified and new files: `git add -A`.
-3. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
-4. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
-5. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
+2. Run `Invoke-PhaseGate.ps1 check` (`test-execution-policy` skill) in the item worktree. A nonzero exit blocks this commit, and so the review and the pull request: return the item to the executor, and never delete a result file to clear it.
+3. Stage all modified and new files: `git add -A`.
+4. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
+5. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
+6. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
 
 The review subagent compares against a base branch; uncommitted changes are invisible to the diff tool and cannot be audited.
 
-Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 2, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 3, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
 
 ## Post-Review Outcome Evaluation
 

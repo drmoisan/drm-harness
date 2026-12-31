@@ -90,6 +90,16 @@ Phase 0 must also capture static baselines (format, lint, type check, and analyz
 Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` run of its test gate: one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, and one Jest coverage run where TypeScript is in scope. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, and the coverage of each in-scope file. The final gate's run of the same gate is compared with it: no new failing test, no per-file or repo-wide coverage drop, the thresholds still apply, and new behavior is tested. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
 ````
 
+### Revert Block: .claude/skills/atomic-plan-contract/SKILL.md
+
+````Current
+- **Phase gate (after each phase).** The last task of every phase between Phase 0 and the final QA phase carries the `[phase-gate]` tag, placed after the task ID as `[expect-fail]` is. That task runs stages 1 to 6 of the toolchain loop: format, lint, type check, architecture-boundary tests, and contract checks across the repository, and a unit stage over the union of the test selections of the phase's tasks. The unit stage runs that union in parallel through the test-execution launcher: one `Invoke-PoshQCParallelTest` run through the `pester` suite with `-TestPath` and the union's Pester files, one `pytest -n auto` run of the union's pytest files, and Jest through its normal parallel workers over the union's Jest files. The phase gate measures no coverage. A language whose union is empty records "no selected tests" for its unit stage. On a failure or an auto-fix, fix the cause and restart from step 1; the phase closes only after one clean pass. Its evidence is `<FEATURE>/evidence/qa-gates/phase-gate.P<N>.<timestamp>.md`, which also records the union and the rule that produced it. Phase 0 needs no gate task, and the loop of the final QA phase is its own gate. On Claude Code, a gate with a following non-final phase and no expected failures runs its unit stage concurrently: after the static stages and stage 6 pass on the working tree, the executor commits the phase, starts `Invoke-PhaseGate.ps1 run` (`test-execution-policy` skill) in the background on that commit with the union, and begins the next phase. The gate closes only on its own run: that run exited 0, its result is `passed` for the commit it was started on, and `Invoke-PhaseGate.ps1 check` exits 0. Until then its task stays unchecked and no later gate starts or closes; `check` also exits 0 before the final QA loop. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again; a timeout or a killed run is not a pass and is run again. Every other gate, every Codex gate, and a gate whose checkout cannot be prepared (exit 3) runs inline.
+````
+
+````Prior
+- **Phase gate (after each phase).** The last task of every phase between Phase 0 and the final QA phase carries the `[phase-gate]` tag, placed after the task ID as `[expect-fail]` is. That task runs stages 1 to 6 of the toolchain loop: format, lint, type check, architecture-boundary tests, and contract checks across the repository, and a unit stage over the union of the test selections of the phase's tasks. The unit stage runs that union in parallel through the test-execution launcher: one `Invoke-PoshQCParallelTest` run through the `pester` suite with `-TestPath` and the union's Pester files, one `pytest -n auto` run of the union's pytest files, and Jest through its normal parallel workers over the union's Jest files. The phase gate measures no coverage. A language whose union is empty records "no selected tests" for its unit stage. On a failure or an auto-fix, fix the cause and restart from step 1; the phase closes only after one clean pass. Its evidence is `<FEATURE>/evidence/qa-gates/phase-gate.P<N>.<timestamp>.md`, which also records the union and the rule that produced it. Phase 0 needs no gate task, and the loop of the final QA phase is its own gate.
+````
+
 ### Revert Block: .agents/skills/atomic-plan-contract/SKILL.md
 
 ````Current
@@ -98,6 +108,46 @@ Phase 0 must also capture static baselines (format, lint, type check, and analyz
 
 ````Prior
 Phase 0 must also capture static baselines (format, lint, type check, and analyzer findings) for the languages touched and, for each language in scope with coverage policy, one `Phase 0 baseline` run of its test gate: one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, and one Jest coverage run where TypeScript is in scope. Each test-suite baseline artifact records the pass and fail counts, the repo-wide coverage, and the coverage of each in-scope file. The final gate's run of the same gate is compared with it: no new failing test, no per-file or repo-wide coverage drop, the thresholds still apply, and new behavior is tested. A new file has no pre-change run and is judged against the thresholds. Baseline artifact conventions (location + required fields) are defined in `evidence-and-timestamp-conventions`.
+````
+
+### Revert Block: .agents/skills/atomic-plan-contract/SKILL.md
+
+````Current
+- **Phase gate (after each phase).** The last task of every phase between Phase 0 and the final QA phase carries the `[phase-gate]` tag, placed after the task ID as `[expect-fail]` is. That task runs stages 1 to 6 of the toolchain loop: format, lint, type check, architecture-boundary tests, and contract checks across the repository, and a unit stage over the union of the test selections of the phase's tasks. The unit stage runs that union in parallel through the test-execution launcher: one `Invoke-PoshQCParallelTest` run through the `pester` suite with `-TestPath` and the union's Pester files, one `pytest -n auto` run of the union's pytest files, and Jest through its normal parallel workers over the union's Jest files. The phase gate measures no coverage. A language whose union is empty records "no selected tests" for its unit stage. On a failure or an auto-fix, fix the cause and restart from step 1; the phase closes only after one clean pass. Its evidence is `<FEATURE>/evidence/qa-gates/phase-gate.P<N>.<timestamp>.md`, which also records the union and the rule that produced it. Phase 0 needs no gate task, and the loop of the final QA phase is its own gate. On Claude Code, a gate with a following non-final phase and no expected failures runs its unit stage concurrently: after the static stages and stage 6 pass on the working tree, the executor commits the phase, starts `Invoke-PhaseGate.ps1 run` (`test-execution-policy` skill) in the background on that commit with the union, and begins the next phase. The gate closes only on its own run: that run exited 0, its result is `passed` for the commit it was started on, and `Invoke-PhaseGate.ps1 check` exits 0. Until then its task stays unchecked and no later gate starts or closes; `check` also exits 0 before the final QA loop. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again; a timeout or a killed run is not a pass and is run again. Every other gate, every Codex gate, and a gate whose checkout cannot be prepared (exit 3) runs inline.
+````
+
+````Prior
+- **Phase gate (after each phase).** The last task of every phase between Phase 0 and the final QA phase carries the `[phase-gate]` tag, placed after the task ID as `[expect-fail]` is. That task runs stages 1 to 6 of the toolchain loop: format, lint, type check, architecture-boundary tests, and contract checks across the repository, and a unit stage over the union of the test selections of the phase's tasks. The unit stage runs that union in parallel through the test-execution launcher: one `Invoke-PoshQCParallelTest` run through the `pester` suite with `-TestPath` and the union's Pester files, one `pytest -n auto` run of the union's pytest files, and Jest through its normal parallel workers over the union's Jest files. The phase gate measures no coverage. A language whose union is empty records "no selected tests" for its unit stage. On a failure or an auto-fix, fix the cause and restart from step 1; the phase closes only after one clean pass. Its evidence is `<FEATURE>/evidence/qa-gates/phase-gate.P<N>.<timestamp>.md`, which also records the union and the rule that produced it. Phase 0 needs no gate task, and the loop of the final QA phase is its own gate.
+````
+
+### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
+
+````Current
+- Execute tasks in the exact order written. A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering.
+````
+
+````Prior
+- Execute tasks in the exact order written.
+````
+
+### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
+
+````Current
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`, concurrently when that section makes it eligible and inline otherwise. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+````Prior
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
+
+````Current
+
+**Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
+````
+
+````Prior
 ````
 
 ### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
@@ -110,7 +160,97 @@ The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-T
 The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
 ````
 
+### Revert Block: scripts/harness-generation/sources/agents/atomic-executor.md
+
+````Current
+2. Identify the next unchecked task. Run an open concurrent gate again unless its own run is confirmed as `## Execution Protocol` states.
+````
+
+````Prior
+2. Identify the next unchecked task.
+````
+
 ### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+- Execute tasks in the exact order written. A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering.
+````
+
+````Prior
+- Execute tasks in the exact order written.
+````
+
+### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`, concurrently when that section makes it eligible and inline otherwise. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+````Prior
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+
+**Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
+````
+
+````Prior
+````
+
+### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
+````
+
+````Prior
+The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+````
+
+### Revert Block: .claude/agents/atomic-executor.md
+
+````Current
+2. Identify the next unchecked task. Run an open concurrent gate again unless its own run is confirmed as `## Execution Protocol` states.
+````
+
+````Prior
+2. Identify the next unchecked task.
+````
+
+### Revert Block: .codex/agents/atomic-executor.toml
+
+````Current
+- Execute tasks in the exact order written. A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering.
+````
+
+````Prior
+- Execute tasks in the exact order written.
+````
+
+### Revert Block: .codex/agents/atomic-executor.toml
+
+````Current
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`, concurrently when that section makes it eligible and inline otherwise. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+````Prior
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+````
+
+### Revert Block: .codex/agents/atomic-executor.toml
+
+````Current
+
+**Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
+````
+
+````Prior
+````
+
+### Revert Block: .codex/agents/atomic-executor.toml
 
 ````Current
 The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
@@ -123,11 +263,36 @@ The Phase 0 baseline and the final gate are each one run of these gates, and the
 ### Revert Block: .codex/agents/atomic-executor.toml
 
 ````Current
-The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
+2. Identify the next unchecked task. Run an open concurrent gate again unless its own run is confirmed as `## Execution Protocol` states.
 ````
 
 ````Prior
-The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+2. Identify the next unchecked task.
+````
+
+### Revert Block: .claude/skills/orchestrate/SKILL.md
+
+````Current
+2. Run `Invoke-PhaseGate.ps1 check` (`test-execution-policy` skill) in the item worktree. A nonzero exit blocks this commit, and so the review and the pull request: return the item to the executor, and never delete a result file to clear it.
+3. Stage all modified and new files: `git add -A`.
+4. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
+5. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
+6. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
+
+The review subagent compares against a base branch; uncommitted changes are invisible to the diff tool and cannot be audited.
+
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 3, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
+````
+
+````Prior
+2. Stage all modified and new files: `git add -A`.
+3. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
+4. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
+5. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
+
+The review subagent compares against a base branch; uncommitted changes are invisible to the diff tool and cannot be audited.
+
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 2, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
 ````
 
 ### Revert Block: .claude/skills/orchestrate/SKILL.md

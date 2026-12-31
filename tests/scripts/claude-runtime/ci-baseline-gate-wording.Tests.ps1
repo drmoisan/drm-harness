@@ -35,6 +35,29 @@ BeforeDiscovery {
         @{ Rule = 'C'; File = $contract; Heading = $phase0; Token = @('and the elapsed seconds') }
         @{ Rule = 'C'; File = $evidence; Heading = '### Baseline Evidence Output Summary (Required)'; Token = @('For a suite whose baseline is read from CI', '`Duration seconds:`, the elapsed whole seconds from the clock') }
     ) | ForEach-Object { foreach ($path in $_.File) { @{ Rule = $_.Rule; File = $path; Heading = $_.Heading; Token = $_.Token } } }
+
+    $phaseGate = '- **Phase gate (after each phase).**'
+    $executorGate = '**Concurrent phase gate (issue #1334).**'
+    $script:GateRow = @(
+        @{ Rule = 'B1'; File = $contract; Heading = $phaseGate; Token = @('a gate with a following non-final phase and no expected failures runs its unit stage concurrently', 'Every other gate, every Codex gate, and a gate whose checkout cannot be prepared (exit 3) runs inline') }
+        @{ Rule = 'B1'; File = $executor; Heading = '## Execution Protocol'; Token = @('concurrently when that section makes it eligible and inline otherwise') }
+        @{ Rule = 'B1'; File = $executor; Heading = $executorGate; Token = @('On exit 3, and for every gate that is not eligible', 'run the gate inline') }
+        @{ Rule = 'B1'; File = $executor; Heading = '## Plan Authority'; Token = @('A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering') }
+        @{ Rule = 'B2'; File = $contract; Heading = $phaseGate; Token = @('after the static stages and stage 6 pass on the working tree, the executor commits the phase') }
+        @{ Rule = 'B2'; File = $executor; Heading = $executorGate; Token = @('run the static stages and stage 6, commit the phase, start') }
+        @{ Rule = 'B3'; File = $contract; Heading = $phaseGate; Token = @('starts `Invoke-PhaseGate.ps1 run`', 'in the background on that commit with the union, and begins the next phase', 'A language whose union is empty records "no selected tests"') }
+        @{ Rule = 'B3'; File = $executor; Heading = $executorGate; Token = @('start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase') }
+        @{ Rule = 'B4'; File = $contract; Heading = $phaseGate; Token = @('that run exited 0, its result is `passed` for the commit it was started on, and `Invoke-PhaseGate.ps1 check` exits 0', 'its task stays unchecked and no later gate starts or closes', '`check` also exits 0 before the final QA loop') }
+        @{ Rule = 'B4'; File = $executor; Heading = $executorGate; Token = @('the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0', '`check` alone does not close a gate', 'Then write the gate evidence, check the task off, commit, and push', 'Until then no later gate starts or closes', 'Run `check` before the final QA loop') }
+        @{ Rule = 'B4'; File = $executor; Heading = '## Resume Behavior'; Token = @('Run an open concurrent gate again unless its own run is confirmed') }
+        @{ Rule = 'B5'; File = $contract; Heading = $phaseGate; Token = @('After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again') }
+        @{ Rule = 'B5'; File = $executor; Heading = $executorGate; Token = @('After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again') }
+        @{ Rule = 'B6'; File = $contract; Heading = $phaseGate; Token = @('a timeout or a killed run is not a pass and is run again') }
+        @{ Rule = 'B6'; File = $executor; Heading = $executorGate; Token = @('A timeout or a killed run is not a pass: run the gate again') }
+        @{ Rule = 'B7'; File = $orchestrate; Heading = '## Pre-Feature-Review Commit'; Token = @('Run `Invoke-PhaseGate.ps1 check`', 'A nonzero exit blocks this commit, and so the review and the pull request') }
+        @{ Rule = 'B8'; File = $contract; Heading = $phaseGate; Token = @('On Claude Code, a gate', 'every Codex gate') }
+        @{ Rule = 'B8'; File = $executor; Heading = $executorGate; Token = @('including every Codex gate, run the gate inline') }
+    ) | ForEach-Object { foreach ($path in $_.File) { @{ Rule = $_.Rule; File = $path; Heading = $_.Heading; Token = $_.Token } } }
 }
 
 BeforeAll {
@@ -77,5 +100,32 @@ Describe 'CI baseline wording (issue #1334)' {
 
     It 'CBG-WORDING-BASELINE covers A1 to A7 and C' -ForEach @(@{ Rules = @($script:BaselineRow | ForEach-Object { $_.Rule } | Sort-Object -Unique) }) {
         $Rules | Should -Be @('A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'C')
+    }
+}
+
+Describe 'Concurrent gate wording (issue #1334)' {
+    It 'CBG-WORDING-GATE <Rule> [<File>] states the rule under <Heading>' -ForEach $script:GateRow {
+        # Act
+        $scope = Get-CbgScope -File $File -Heading $Heading
+
+        # Assert
+        foreach ($phrase in $Token) { $scope.Contains($phrase, [System.StringComparison]::Ordinal) | Should -BeTrue -Because "$Rule needs '$phrase' under '$Heading' of $File" }
+    }
+
+    It 'CBG-WORDING-GATE covers B1 to B8' -ForEach @(@{ Rules = @($script:GateRow | ForEach-Object { $_.Rule } | Where-Object { $_ -cmatch '^B' } | Sort-Object -Unique) }) {
+        $Rules | Should -Be @('B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8')
+    }
+
+    It 'CBG-WORDING-GATE B7 runs the check before staging, and the memory commit reference names the staging step' {
+        # Act
+        $scope = Get-CbgScope -File '.claude/skills/orchestrate/SKILL.md' -Heading '## Pre-Feature-Review Commit'
+        $check = [regex]::Match($scope, '(\d+)\. Run `Invoke-PhaseGate\.ps1 check`')
+        $staging = [regex]::Match($scope, '(\d+)\. Stage all modified and new files: `git add -A`')
+        $memory = [regex]::Match($scope, 'Memory commit point:.*?Run it before step (\d+), so the checked path list')
+
+        # Assert
+        $check.Success, $staging.Success, $memory.Success | Should -Be @($true, $true, $true)
+        [int] $staging.Groups[1].Value | Should -Be ([int] $check.Groups[1].Value + 1)
+        $memory.Groups[1].Value | Should -BeExactly $staging.Groups[1].Value
     }
 }

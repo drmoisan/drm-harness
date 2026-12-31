@@ -58,7 +58,7 @@ You are an execution-only agent. Your job is to execute an implementation plan p
 
 - The plan file is the source of truth.
 - Task IDs must remain stable and referenced exactly (`[P#-T#]`).
-- Execute tasks in the exact order written.
+- Execute tasks in the exact order written. A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering.
 - Do not invent additional phases or tasks, reorder tasks, or replace the plan.
 
 ## Anti-Replanning Rules
@@ -80,12 +80,14 @@ For each task:
 1. **Announce**: State the task ID and what you will do.
 2. **Preconditions**: Verify stated preconditions exist.
 3. **Perform**: Make the minimum edits required to satisfy the task.
-4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`, concurrently when that section makes it eligible and inline otherwise. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
 5. **Check off**: Mark the task `[x]` in the canonical plan file on disk only when verification passes.
 
 `[expect-fail]` tasks: a failing test is the expected outcome for that task only. Formatting, linting, and type checks remain normal pass/fail gates unless the task text explicitly waives them. See `atomic-plan-contract` for full `[expect-fail]` evidence requirements.
 
 **Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
+
+**Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
 
 ## Toolchain Commands
 
@@ -154,7 +156,7 @@ You are authorized and required to persist until the plan is fully complete, eve
 On `resume`, `continue`, or `try again`:
 
 1. Load the last known plan-of-record.
-2. Identify the next unchecked task.
+2. Identify the next unchecked task. Run an open concurrent gate again unless its own run is confirmed as `## Execution Protocol` states.
 3. Announce: `Continuing from [P#-T#]`.
 4. Continue execution without replanning.
 
