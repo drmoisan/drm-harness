@@ -165,7 +165,7 @@ Seeded from issue:
 - [x] The existing test `bounds the findings at Limit and appends one FINDINGS_LIMIT error finding` in `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1` and the existing `Envelope schema mutations` case `exit_code 0 with an error finding` in `tests/scripts/claude-lib/docs/DocsSchemaContract.Tests.ps1` pass without modification.
 - [x] The `.DESCRIPTION` of `Get-DocsOrderedFinding` states the conditional marker severity (`error` when a dropped finding is `error`, otherwise `warning`) and no longer states that an error finding is always appended.
 - [x] `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsFinding.psm1` is byte-identical to `.claude/lib/docs/DocsFinding.psm1`, verified by `tests/scripts/dev_tools/test_push_down_claude_resource_contracts.py` passing.
-- [ ] `docs-command-envelope.schema.json` and its bundle copy are unchanged, and `New-DocsCommandResult` passes the caller-supplied `ExitCode` through unchanged, verified by the branch diff.
+- [x] `docs-command-envelope.schema.json` and its bundle copy are unchanged, and `New-DocsCommandResult` passes the caller-supplied `ExitCode` through unchanged, verified by the branch diff.
 - [x] Line coverage of `.claude/lib/docs/DocsFinding.psm1` is at or above 85% in `artifacts/pester/powershell-coverage.xml`, with both the `error` and the `warning` marker branches executed.
 - [x] The Pester gate completes with no new failures relative to the Phase 0 baseline, and formatting and PSScriptAnalyzer stages pass in the same clean toolchain pass.
 
