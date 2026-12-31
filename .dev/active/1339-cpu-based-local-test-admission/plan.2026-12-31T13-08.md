@@ -26,6 +26,7 @@
 - From P1-T4 on, the prefix no longer changes the lock directory of this worktree: its runs use the shared per-user directory. If OD-1 expires (2027-01-01T18:34:46Z) before P1-T4 is complete, later commands omit the prefix.
 - The prefix is the only permitted change to locking. `machineLock` settings are not changed to shorten a wait.
 - Exit 75 is a queue timeout: re-run the same command within 60 seconds and record it as such.
+- Memory check, added by the orchestrator on 2026-12-31 at the coordinator's direction, because this machine is close to running out of memory: immediately before every launcher suite, run `sh <session scratchpad>/watch/wait-for-memory.sh` (`<session scratchpad>` is the parent directory of `SCRATCH`). Exit 0: start the suite. Exit 75: memory is still low; run the check again. It is not a test failure, and no suite or check is dropped. A run already in progress is left to finish.
 - Other suites overlap with this run. A failure on timing or a timeout is re-run alone for that file before it is treated as a defect. A failure caused by the variable is re-run for that file without the prefix. Each such re-run is recorded in the artifact of its task, with the first result.
 
 ### File groups
@@ -77,7 +78,7 @@ Function and seam names below are binding, because tests cite them.
 - [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`
   - Content: format, analyzer, and `Invoke-PoshQCLeakScan` results, and the result of `Invoke-HarnessGeneration.ps1 -Check`, each with its exit code and finding count.
   - Acceptance: the artifact holds the four results. The format step reports whether it changed any file, and any rewrite is reverted.
-- [ ] [P0-T2] Record one full launcher `pester` run in `<FEATURE>/evidence/baseline/pester.<timestamp>.md`
+- [x] [P0-T2] Record one full launcher `pester` run in `<FEATURE>/evidence/baseline/pester.<timestamp>.md`
   - Before the run: confirm in the process list that exactly one `SCRATCH/issue-1339-sampler.py` runs. If none runs, start it in the background, appending to `SCRATCH/samples.jsonl`, with a duration that covers P2-T3 (at least 86400 seconds).
   - Acceptance: the sampler state; pass and fail counts; repo-wide line coverage; and the line coverage of the three helpers and the hook under `.claude/hooks/` and `.codex/hooks/` and of `.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1`. The artifact states whether the sample file has rows of this run.
 - [ ] [P0-T3] Record one full launcher `pytest` run in coverage mode in `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
