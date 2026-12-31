@@ -31,7 +31,7 @@
 
 ### Phase 0 — Static Baseline
 
-- [ ] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/remediation-baseline/`.
+- [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/remediation-baseline/`.
   - Run format check, analyzer, leak scan, `Invoke-HarnessGeneration.ps1 -Check`, and the Codex variants `--check` on the unchanged tree. No test suite runs.
   - Cite the existing `Phase 0 baseline`: the newest `<FEATURE>/evidence/baseline/ci-baseline.pester.*.md` and `ci-baseline.pytest.*.md`. Record whether the merge base each names is the current one; a difference is a note for S9, not a failure.
   - Cite `<FEATURE>/evidence/other/task-check.cycle1.P0-T1.2026-12-31T22-31.md` for the starting coverage of the script (173 of 190 lines).
@@ -39,15 +39,15 @@
 
 ### Phase 1 — Testable Process Start and Default Seams
 
-- [ ] [P1-T1] Add the `$StartFromInfo` seam and the two command-based defaults to `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1` (RR-1, RR-4, RR-6).
+- [x] [P1-T1] Add the `$StartFromInfo` seam and the two command-based defaults to `.agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1` (RR-1, RR-4, RR-6).
   - Make the changes of `## Design` and nothing else, and describe the new parameter in the function's help. Exit codes, started processes, and command words stay the same.
   - Produce the `.claude` copy with the generator and both bundle copies in this task.
   - Acceptance: every existing test in `Invoke-PhaseGate.Tests.ps1` passes with that file unchanged, the four copies have one SHA-256, and generator `-Check` reports no drift.
-- [ ] [P1-T2] Create `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.DefaultSeams.Tests.ps1` with the tests of `## Test Cases` (RR-1, RR-2, RR-3, RR-5).
+- [x] [P1-T2] Create `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.DefaultSeams.Tests.ps1` with the tests of `## Test Cases` (RR-1, RR-2, RR-3, RR-5).
   - Dot-source the `.claude` copy, so that coverage is attributed as in the existing file. Use a small in-memory fake process and a small set of fake `Invoke-PhaseGate` seams defined in this file. Each default-seam test leaves out only the seam it tests.
   - Add the new test file to `## Files Changed` of `.dev/engineering/process-reductions/0018-ci-baselines-and-concurrent-phase-gates.md` as `source (created)`, so that the revert steps also delete it. The commit subject carries `reduction: 0018`.
   - Acceptance: every `IPGD` test passes. No test starts a process, sleeps, or writes a file, and a console writer that a test replaces is restored.
-- [ ] [P1-T3] [phase-gate] Run the remediation gate inline in coverage mode and record it in `<FEATURE>/evidence/qa-gates/`.
+- [x] [P1-T3] [phase-gate] Run the remediation gate inline in coverage mode and record it in `<FEATURE>/evidence/qa-gates/`.
   - Stages 1 to 6 across the repository, then the unit stage over the selection in `## Gate Selection`, with coverage for PowerShell, the only changed language. The gate is inline because the final phase follows it. A failure or rewrite restarts it from formatting.
   - Acceptance: one clean pass, recorded in `<FEATURE>/evidence/qa-gates/remediation-gate.cycle2.<timestamp>.md` with the selection and its rule, the counts per suite, the covered and total lines of the script, and each uncovered line by its text and reason. At most 3 lines are uncovered, and the expected number is 1. The file also records the common SHA-256 of the four copies and that both generator checks report no drift.
 

@@ -79,6 +79,7 @@ Every path the item changes outside its feature folder. Each path carries one ki
 - `scripts/harness-generation/sources/agents/atomic-executor.md`, source
 - `tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`, source (created)
 - `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, source
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.DefaultSeams.Tests.ps1`, source (created)
 - `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`, source (created)
 - `tests/scripts/claude-skills/test-execution-policy/Invoke-TestCadence.Tests.ps1`, source
 - `tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1`, source

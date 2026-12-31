@@ -38,6 +38,8 @@ function Invoke-PhaseGateProcess {
         limit its process tree is stopped and TimedOut is true.
     .PARAMETER Environment
         Variables to set for the process; a $null value removes the variable.
+    .PARAMETER StartFromInfo
+        Seam that starts the process of a ProcessStartInfo and returns it.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -47,7 +49,11 @@ function Invoke-PhaseGateProcess {
         [Parameter(Mandatory)][string] $WorkingDirectory,
         [hashtable] $Environment = @{},
         [Parameter(Mandatory)][int] $TimeoutMilliseconds,
-        [switch] $Capture
+        [switch] $Capture,
+        [scriptblock] $StartFromInfo = {
+            param([System.Diagnostics.ProcessStartInfo] $StartInfo)
+            [System.Diagnostics.Process]::Start($StartInfo)
+        }
     )
 
     $info = New-TestSuiteProcessStartInfo -FilePath $FilePath -ArgumentList $ArgumentList -WorkingDirectory $WorkingDirectory
@@ -55,7 +61,7 @@ function Invoke-PhaseGateProcess {
     foreach ($name in $Environment.Keys) {
         if ($null -eq $Environment[$name]) { $null = $info.Environment.Remove($name) } else { $info.Environment[$name] = $Environment[$name] }
     }
-    $process = [System.Diagnostics.Process]::Start($info)
+    $process = & $StartFromInfo $info
     try {
         $reader = if ($Capture) { $process.StandardOutput.ReadToEndAsync() } else { $null }
         $finished = $process.WaitForExit($TimeoutMilliseconds)
@@ -466,11 +472,11 @@ function Invoke-PhaseGate {
         [scriptblock] $StartProcess = ${function:Invoke-PhaseGateProcess},
         [scriptblock] $ReadText = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Leaf) { Get-Content -LiteralPath $Path -Raw -ErrorAction Stop } else { $null } },
         [scriptblock] $ListResult = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Container) { Get-ChildItem -LiteralPath $Path -Filter '*.json' -File -Force -ErrorAction Stop | ForEach-Object { $_.Name } } },
-        [scriptblock] $WriteText = { param([string] $Path, [string] $Text) $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($Path)); [System.IO.File]::WriteAllText($Path, $Text) },
+        [scriptblock] $WriteText = { param([string] $Path, [string] $Text) $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($Path)) -Force -ErrorAction Stop; Set-Content -LiteralPath $Path -Value $Text -NoNewline -Encoding utf8NoBOM -ErrorAction Stop },
         [scriptblock] $RemovePath = { param([string] $Path) if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop } },
         [scriptblock] $GetLockDirectory = { Get-TestExecutionCurrentLockDirectory },
         [scriptblock] $OpenLockStream,
-        [scriptblock] $Clock = { [datetime]::UtcNow },
+        [scriptblock] $Clock = { Get-Date -AsUTC },
         [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
         [string] $SearchPath = $env:PATH,
         [bool] $IsWindowsPlatform = $IsWindows,
