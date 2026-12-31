@@ -224,6 +224,34 @@ author-asserted autoclose line and its one pull request closes every member issu
 remediates as one unit: one child, one `remediation_loop`, and one pull request. It never splits
 back into separate pull requests, and it is merged, blocked, or removed as a whole.
 
+### Event Loop
+
+After the first launch batch you run the event loop defined in the `parallel-orchestrate` skill's
+`### Coordinator Event Loop (issue #1287)` section. That section is the full procedure; its rules in
+summary:
+
+- **Background launch only (R1).** Every item spawn and every re-delegation uses
+  `run_in_background: true`. You never issue a foreground Agent call for an item.
+- **Loop until terminal (R2).** The loop runs until every non-withdrawn item is terminal.
+- **Events (R3).** You react to a child's completion notification, to the end of a background
+  `gh pr checks <PR> --watch` or an equivalent bounded wake source, to a due merge-confirmation
+  re-read, and to an incoming message.
+- **Per-event sweep (R4).** On every event, regardless of which item produced the event, re-read CI
+  of every item whose `merge_status` is `pr_open` or `ci_green`, merge each item that meets the
+  `ci_green` conditions, and then refill freed slots. The existing gates are unchanged.
+- **Messages between events (R5).** Keep foreground commands short, and act on each queued message,
+  including an owner directive, before arming the next wait.
+- **No foreground wait (R6).** No foreground command waits on a single item. Watch and confirmation
+  waits run only as bounded background commands, at most one per open pull request.
+- **No early finish (R7).** The coordinator does not finish while any item is non-terminal, and it
+  keeps at least one wake source armed while it waits.
+- **Waiting state (R8).** While waiting, record the one fixed value `next_step: event_loop`, never a
+  value that names a single item.
+- **Resume (R9).** Re-derive durable state, re-arm the watchers, and re-enter the loop, as step 4 of
+  `## Startup Protocol` states. Notifications are wake signals only.
+- **Merge-confirmation bound (R10).** The 90 minutes allowed for a merge confirmation are measured
+  from the recorded enqueue time and evaluated at each per-event re-read.
+
 ## Cohort Scheduling
 
 Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
