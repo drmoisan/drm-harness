@@ -210,7 +210,7 @@ Not affected: `PINNED_FROZEN_SURFACE_HASHES` surfaces (epic orchestrator, `epic-
 Mode selection
 
 - [x] AC-1: `Invoke-ParallelAdmission.ps1 scheduling-mode` returns `speed_first` with source `default` when neither `-Flag` nor `-DirectiveMode` is given; returns `safety_first` with source `flag` for `-Flag safety-first`; returns the directive's mode with source `directive` when `-DirectiveMode` and a conflicting `-Flag` are both given; and exits non-zero with a message naming `safety-first` and `speed-first` for any other flag value (Pester).
-- [ ] AC-2: The `parallel-plan` skill and `parallel-planner` agent instruct the planner to resolve the mode with `scheduling-mode`, pass it to the scheduling entry point, and record it as `scheduling_mode` on the planner checkpoint, the manifest, and `parallel-scheduling.json`; and the `parallel-plan` `argument-hint` lists `--scheduling safety-first|speed-first` (wording contract test).
+- [x] AC-2: The `parallel-plan` skill and `parallel-planner` agent instruct the planner to resolve the mode with `scheduling-mode`, pass it to the scheduling entry point, and record it as `scheduling_mode` on the planner checkpoint, the manifest, and `parallel-scheduling.json`; and the `parallel-plan` `argument-hint` lists `--scheduling safety-first|speed-first` (wording contract test).
 
 Safety-first identity
 
@@ -254,7 +254,7 @@ Concurrency cap
 
 Documentation and mirrors
 
-- [ ] AC-22: The `parallel-plan` and `parallel-orchestrate` skills and the `parallel-planner` and `parallel-orchestrator` agents state that `speed_first` is the default, that an owner directive of class `scheduling` or `--scheduling safety-first` selects `safety_first`, and that `safety_first` applies the pre-#1294 rule; the pinned files of `parallel-scheduling-rule-wording.Tests.ps1` (skills `parallel-plan`, `parallel-add`, `parallel-run`, both agents, the rule, and their bundle copies) state the two-mode rule in place of "Hard classes are always edges"; A7 and M4 state the default 32; and the wording test, `test_parallel_orchestrator_surface_contracts.py`, and `parallel-gate-wording.Tests.ps1` pass.
+- [x] AC-22: The `parallel-plan` and `parallel-orchestrate` skills and the `parallel-planner` and `parallel-orchestrator` agents state that `speed_first` is the default, that an owner directive of class `scheduling` or `--scheduling safety-first` selects `safety_first`, and that `safety_first` applies the pre-#1294 rule; the pinned files of `parallel-scheduling-rule-wording.Tests.ps1` (skills `parallel-plan`, `parallel-add`, `parallel-run`, both agents, the rule, and their bundle copies) state the two-mode rule in place of "Hard classes are always edges"; A7 and M4 state the default 32; and the wording test, `test_parallel_orchestrator_surface_contracts.py`, and `parallel-gate-wording.Tests.ps1` pass.
 - [ ] AC-23: `Invoke-HarnessGeneration.ps1 -Check` reports no drift for `.claude/rules/parallel-orchestration.md`; every changed `.claude/` file is byte-identical to its bundle copy; `core.json` lists both new `.psm1` files; and the resource-contract, pack-manifest completeness, and dependency-closure tests pass.
 
 ## Definition of Done
