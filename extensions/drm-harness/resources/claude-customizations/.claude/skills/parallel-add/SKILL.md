@@ -134,7 +134,9 @@ re-derivation is mandatory and is not an optimization to skip when the checkpoin
    Call it once, as `Get-BlastRadiusConflictEdge -Item <items> -Config <config> -Relation ${function:Test-BlastRadiusConflict}`, where each item
    record carries `key` (the `items[].issue_num` value), `radius` (the item's radius hashtable, not
    a string), the optional complexity `band`, and the item's optional `read_paths` and
-   `separable_paths` lists (issue #1164), and `-Config` is the required parsed
+   `separable_paths` lists (issue #1164; the helper's `access-paths` subcommand derives `read_paths`
+   from the plan's `## Write Set` when the plan carries exactly one well-formed section, and from the
+   title heuristic otherwise, and neither derivation narrows the radius), and `-Config` is the required parsed
    `config/blast-radius.json` mapping, which push-down publishes into the destination workspace.
    The -Relation argument is required and carries the facade's detection relation; an omitted
    relation fails fast. The entry point applies the contention relation `Test-BlastRadiusConflict` to every unordered
