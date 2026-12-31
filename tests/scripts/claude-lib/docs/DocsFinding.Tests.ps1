@@ -131,6 +131,75 @@ Describe 'Get-DocsOrderedFinding' {
         $ordered[3].severity | Should -BeExactly 'error'
     }
 
+    It 'appends a warning FINDINGS_LIMIT marker when every dropped finding is warning or info' {
+        # Arrange: DOCS_N4 and DOCS_N5 are dropped; no finding is an error.
+        $severities = @('warning', 'info', 'warning', 'warning', 'info')
+        $items = @(1..5 | ForEach-Object { New-TestFinding -Code ('DOCS_N' + $_) -Severity $severities[$_ - 1] })
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items -Limit 3
+
+        # Assert
+        $ordered.Count | Should -Be 4
+        $ordered[-1].code | Should -BeExactly 'FINDINGS_LIMIT'
+        $ordered[-1].severity | Should -BeExactly 'warning'
+        $ordered[-1].message | Should -BeExactly 'Findings were truncated to 3 of 5.'
+        $ordered[-1].next_action | Should -BeExactly 'Resolve the reported findings and run the command again.'
+    }
+
+    It 'appends a warning FINDINGS_LIMIT marker when only a kept finding is error' {
+        # Arrange: the only error is DOCS_N3, the last kept position (Limit).
+        $severities = @('warning', 'info', 'error', 'warning', 'info')
+        $items = @(1..5 | ForEach-Object { New-TestFinding -Code ('DOCS_N' + $_) -Severity $severities[$_ - 1] })
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items -Limit 3
+
+        # Assert
+        $ordered.Count | Should -Be 4
+        $ordered[-1].code | Should -BeExactly 'FINDINGS_LIMIT'
+        $ordered[-1].severity | Should -BeExactly 'warning'
+        $ordered[-1].message | Should -BeExactly 'Findings were truncated to 3 of 5.'
+        $ordered[-1].next_action | Should -BeExactly 'Resolve the reported findings and run the command again.'
+    }
+
+    It 'appends an error FINDINGS_LIMIT marker when the only error is dropped' {
+        # Arrange: the only error is DOCS_N4, the first dropped position (Limit + 1).
+        $severities = @('warning', 'info', 'warning', 'error', 'warning')
+        $items = @(1..5 | ForEach-Object { New-TestFinding -Code ('DOCS_N' + $_) -Severity $severities[$_ - 1] })
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items -Limit 3
+
+        # Assert
+        $ordered.Count | Should -Be 4
+        $ordered[-1].code | Should -BeExactly 'FINDINGS_LIMIT'
+        $ordered[-1].severity | Should -BeExactly 'error'
+        $ordered[-1].message | Should -BeExactly 'Findings were truncated to 3 of 5.'
+        $ordered[-1].next_action | Should -BeExactly 'Resolve the reported findings and run the command again.'
+        Test-DocsFindingHasError -Finding $ordered | Should -BeTrue
+    }
+
+    It 'appends no FINDINGS_LIMIT marker for exactly Limit findings' {
+        # Arrange
+        $items = @(1..3 | ForEach-Object { New-TestFinding -Code ('DOCS_N' + $_) })
+
+        # Act
+        $ordered = Get-DocsOrderedFinding -Finding $items -Limit 3
+
+        # Assert
+        $ordered.Count | Should -Be 3
+        @($ordered | ForEach-Object { $_.code }) | Should -Not -Contain 'FINDINGS_LIMIT'
+    }
+
+    It 'rejects a Limit outside 1 to 10000: <Limit>' -TestCases @(
+        @{ Limit = 0 }
+        @{ Limit = 10001 }
+    ) {
+        # Act / Assert: Pester supplies $Limit from the test case.
+        { Get-DocsOrderedFinding -Finding @() -Limit $Limit } | Should -Throw -ErrorId 'ParameterArgumentValidationError,Get-DocsOrderedFinding'
+    }
+
     It 'returns an empty array for no findings' {
         # Act
         $ordered = Get-DocsOrderedFinding -Finding @()
