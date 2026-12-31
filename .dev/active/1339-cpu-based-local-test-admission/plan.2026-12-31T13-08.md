@@ -159,7 +159,7 @@ A failure or rewrite in any task of this phase restarts it from P3-T1. Each test
   - Acceptance: no failing test. For each changed PowerShell file measured by `config/poshqc-coverage.json`, the artifact shows baseline, post-change, and changed-line coverage: at least 85 percent, no drop against P0-T2, and no uncovered line that was covered before. Repo-wide coverage does not drop.
 - [x] [P3-T3] Run the full launcher `pytest` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`
   - Acceptance: no failing test, and line and branch coverage not below P0-T3. New-code coverage is not applicable, because no Python file changed.
-- [ ] [P3-T4] Run the full launcher `jest-extension` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/jest-extension.<timestamp>.md`
+- [x] [P3-T4] Run the full launcher `jest-extension` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/jest-extension.<timestamp>.md`
   - Acceptance: no failing test, and line and branch coverage not below P0-T4. New-code coverage is not applicable, because no TypeScript file changed.
 - [ ] [P3-T5] Complete the self-review and record `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and check them against the branch diff from the merge base of `origin/main` and `HEAD`.
