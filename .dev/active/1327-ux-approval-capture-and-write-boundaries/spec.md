@@ -6,7 +6,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2026-12-30T20-18
 - **Status:** Draft
-- **Version:** 0.2
+- **Version:** 0.3
 - **Work Mode:** full-feature
 - **Research:** `research/2026-12-30-ux-approval-capture-and-write-boundaries-research.md` (cited below as "research") and `research/2026-12-30-claude-user-prompt-submit-origin-research.md` (cited below as "origin research"; it supersedes OQ-2, OQ-3, and OQ-11 of the first)
 
@@ -22,6 +22,7 @@ This feature adds:
 - a shared receipt library and one thin capture hook per runtime that mint an approval receipt outside the workspace when the owner types `/ux-approve <gate> <option>`;
 - a receipt lookup function that the `ux-orchestrate` coordinator (wave 2) calls before it records an approval;
 - a minimal `ux-approve` command skill, so that the typed command exists on Claude and on Codex;
+- one Claude PreToolUse hook that denies a model-initiated `Skill` call of `ux-approve`, so that the command is reachable only through the typed path (DD-13);
 - one write-boundary policy with one registered PreToolUse hook name per runtime, which denies preview and production writes before the gate that permits them and denies visible agent writes to the receipt store.
 
 Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-workflow/intake/drm-harness-ux-handoff.md`, and `.dev/epics/ux-gated-workflow/intake/aligned-design-decisions.md` (D1 to D16 take precedence over the handoff). Environment facts are in `.claude/skills/execution-environment/SKILL.md`; this spec cites that brief by heading and does not restate it.
@@ -48,16 +49,21 @@ This deviates from the literal event name in D11 ("a new Claude UserPromptSubmit
 
 The receipt records `capture_event`. The accepted capture event per runtime is one named constant in the library (Claude `UserPromptExpansion`; Codex `UserPromptSubmit`), so a fallback to another event is a registration change plus a constant change.
 
+Handler-side check (hooks documentation check of 2026-12-31). The `UserPromptExpansion` payload carries `expansion_type` (`slash_command` or `mcp_prompt`), `command_name`, `command_args`, `command_source`, and `prompt`. The registration matcher matches `command_name`, and the documentation does not state whether that match is exact or a regular expression. The Claude capture hook therefore does not rely on the matcher: the handler itself requires `expansion_type` equal to `slash_command` and `command_name` equal to `ux-approve`, both by ordinal, case-sensitive comparison of the whole value. An envelope with `expansion_type` `mcp_prompt`, with an absent `expansion_type` or `command_name`, or with a `command_name` that only contains `ux-approve` (for example a plugin-qualified name or a name with a prefix or suffix) writes no receipt and produces no output. The hook does not read `command_source`.
+
 Disclosed residuals:
 
 - Whether a scheduled task or a `/loop` iteration whose text is the command reaches `UserPromptExpansion` is not documented.
-- Availability of `UserPromptExpansion` at the pinned Claude Code version (`## Development Toolchain Baseline` of the brief) is unverified. It is confirmed only by the owner's live check in a non-isolated session after merge. That check is reported as unverified and is not a completion condition of this feature.
+- No `UserPromptExpansion` payload field proves that a human typed the command. The receipt rests on the documented statement that the event fires for a user-typed command, not on a field.
+- Availability of `UserPromptExpansion` at the pinned Claude Code version (`## Development Toolchain Baseline` of the brief) is unverified. It is confirmed only by the live-session verification of DD-13, which is recorded as unverified until it is run and is not a completion condition of this feature.
 
 ### DD-3 Sources, generation, and registration
 
 The `ux-approve` skill is authored at its harness source and rendered by `scripts/harness-generation/Invoke-HarnessGeneration.ps1`. No generated file is hand-edited.
 
 Hook registrations are native sources per `config/harness-parity-matrix.json` (research Finding B): `.claude/settings.json`, `.codex/config.toml`, `.claude/hooks/pretooluse-dispatch.json`, and `.codex/hooks/pretooluse-dispatch.json`. They are edited directly, with equal bundle copies and parity-matrix entries. `Invoke-HarnessGeneration.ps1 -Check` reports no drift after the change.
+
+Each runtime keeps one PreToolUse registration, the dispatcher. A new PreToolUse hook is registered in its runtime's registry file and never beside the dispatcher registration (`## Hook Execution Context` of the brief). The DD-13 hook is registered in `.claude/hooks/pretooluse-dispatch.json` in a new last group whose matcher is `Skill`. Because the dispatcher runs only for tool names its own matcher admits, the matcher of the dispatcher registration in `.claude/settings.json` gains `Skill`, and the parity-matrix entry of that registration, whose `id` and `name` carry the matcher, is updated with it.
 
 This replaces the draft criterion "the registration is generated from the harness sources" (research OQ-1). It is listed in `## Deviations Requiring Owner Confirmation`.
 
@@ -68,7 +74,7 @@ Rationale: the generator renders skills, rules, MCP configuration, agents, and i
 ### DD-4 Fixed form and prompt hash
 
 - Codex: after trailing whitespace is removed, the whole `prompt` must match `/ux-approve <gate> <option>` or `$ux-approve <gate> <option>`. The `$` prefix is accepted because Codex invokes skills with `$`.
-- Claude: `expansion_type` is `slash_command`, `command_name` equals `ux-approve` exactly, and the text `/` + `command_name` + one space + `command_args`, after trailing whitespace is removed, must match `/ux-approve <gate> <option>`.
+- Claude: `expansion_type` is `slash_command`, `command_name` equals `ux-approve` exactly, and the text `/` + `command_name` + one space + `command_args`, after trailing whitespace is removed, must match `/ux-approve <gate> <option>`. Both field checks are made by the handler (DD-2). The matched text is built from `command_name` and `command_args` only, so text that the `prompt` field carries before the command does not affect the match; an empty `command_args` and a `command_args` that starts with a space do not match.
 - `<gate>` is one of `G1`, `G2`, `G3`, `G4`. `<option>` matches `^[a-z0-9][a-z0-9-]{0,63}$`. The separators are single spaces.
 - The match is anchored to the whole text, single line, and case-sensitive. There is no natural-language variant, no leading whitespace, and no text before or after the form.
 - `prompt_sha256` is the lowercase hexadecimal SHA-256 of the UTF-8 bytes of the `prompt` string exactly as delivered, with no trimming.
@@ -179,7 +185,7 @@ Rationale: D14 requires uncovered paths to be documented in the skill and record
 
 ### DD-11 Distribution
 
-`core.json` of both bundles owns the hooks, the library, and the skill. The Codex library is published through the existing virtual resource directory mechanism (`VIRTUAL_RESOURCE_DIRECTORIES`) for `ux-approval`. The execution-environment brief is updated in each of its byte-identical copies named in `## Purpose and Maintenance` of the brief.
+`core.json` of both bundles owns the hooks, the library, and the skill; the DD-13 hook is a Claude file and is owned by the Claude `core.json` only. The Codex library is published through the existing virtual resource directory mechanism (`VIRTUAL_RESOURCE_DIRECTORIES`) for `ux-approval`. The execution-environment brief is updated in each of its byte-identical copies named in `## Purpose and Maintenance` of the brief.
 
 Rationale (research Finding E): no optional capability pack exists, the registration files are in `core`, and the dispatcher denies every tool call when a registry hook file is missing. The hooks are inert without `ux-state.json`, without a receipt-store target, and without the `ux-approve` command.
 
@@ -187,7 +193,37 @@ Rationale (research Finding E): no optional capability pack exists, the registra
 
 The hook help blocks, the `ux-approve` skill text, and the brief state all of the following: the receipt prevents fabrication by assertion; it is not cryptographic authentication; a process that writes the store directly is not prevented; the controls are policy-level.
 
+The help block of the DD-13 hook carries the same four statements.
+
 Rationale: D11 and section 7 of the handoff require the documentation to state the limit and forbid a claim of complete write prevention.
+
+### DD-13 Model invocation denial and live-session verification
+
+Facts recorded from the hooks documentation check of 2026-12-31: a typed `/skillname` bypasses PreToolUse and fires `UserPromptExpansion`; a PreToolUse hook matched on the `Skill` tool fires only when the model calls the tool.
+
+Hook: `.claude/hooks/enforce-ux-approve-typed-invocation.ps1`, a Claude PreToolUse hook registered in the registry group with matcher `Skill` (DD-3).
+
+Rules:
+
+- The skill name is read from `tool_input.skill`. It is normalized by removing surrounding whitespace, then one leading `/`, then every character up to and including the last `:` (a plugin qualifier). The call is denied when `tool_name` is `Skill` and the normalized name equals `ux-approve` by ordinal comparison that ignores case. The capture side is case-sensitive and this deny side ignores case, so each side errs toward no receipt.
+- The deny applies at all times: with or without `artifacts/orchestration/ux-state.json`, in the main session and in a subagent (with or without `agent_id`), and with or without `tool_input.args`.
+- Deny text starts with `UX_APPROVE_MODEL_INVOCATION_BLOCKED:` and states that only the owner can run the command by typing `/ux-approve <gate> <option>`. The deny is the Claude deny decision with exit 0.
+- No output and exit 0 in every other case: another skill name (including a name that only contains `ux-approve`), a `tool_name` other than `Skill`, an absent `tool_input`, and a `skill` field that is absent, empty, or not a string. A run-time error after a clean load also produces no output and does not surface as a terminating error.
+- A dependency that fails to load denies, with the same prefix, in the hook dependency guard shape that every registry hook follows.
+- The hook reads no file and no environment variable, and writes nothing.
+
+Reason for no output on an absent `skill` field: the field name is taken from the input shape of the `Skill` tool and is not among the facts recorded from the hooks documentation, so it is unverified at the pinned version. A deny on an absent field would deny every skill call in every destination if the name were different. The frontmatter key `disable-model-invocation: true` (DD-2) remains the first control, and this hook is the second.
+
+Codex twin: none. Reasons, read from this tree: on Codex the receipt is minted on `UserPromptSubmit` (DD-2), which a model-initiated skill use does not pass through; the matcher of the Codex PreToolUse dispatcher registration in `.codex/config.toml` and the groups of `.codex/hooks/pretooluse-dispatch.json` admit no skill tool name, so no Codex tool event exists for such a hook to match. The parity-matrix entry of the Claude hook records the gap class `GAP:NOT-APPLICABLE:` with this reason (rule H1 of `scripts/harness/HarnessHookParity.psm1`).
+
+Live-session verification. Two checks can only be made in a live, non-isolated Claude Code session, because isolated subagents run the default branch's hook copies:
+
+1. A typed `/ux-approve <gate> <option>` with a UX run active fires the `UserPromptExpansion` hook: the turn carries the hook context text and one receipt file exists in the store.
+2. A model `Skill` call of `ux-approve` is denied with `UX_APPROVE_MODEL_INVOCATION_BLOCKED:`.
+
+The plan writes a verification record under `evidence/other/` that states each check, its steps, and its expected observation, with the result `UNVERIFIED` for each. The record is unverified evidence until the owner runs the checks. It is not a halt, a phase-gate condition, a completion condition, or an acceptance criterion.
+
+Rationale: the receipt is meant to be reachable only through the typed path. `disable-model-invocation` is a runtime setting that this repository cannot test; a hook is testable in Pester and is distributed with the skill.
 
 ## Behavior
 
@@ -206,10 +242,17 @@ Write boundary:
 3. The policy file classifies each path and returns a decision (DD-8). The entry file emits one decision for the call.
 4. With no `ux-state.json` in the resolved worktree and no receipt-store target, the hook emits nothing.
 
+Model invocation denial (Claude):
+
+1. The model calls the `Skill` tool. The dispatcher runs `enforce-ux-approve-typed-invocation.ps1` for the `Skill` group.
+2. The hook normalizes `tool_input.skill` and denies the call when the name is `ux-approve` (DD-13). Every other call produces no output.
+3. No `UserPromptExpansion` event occurs for a model call, so no receipt is written on that path.
+
 ## Inputs / Outputs
 
 - Inputs:
-  - Claude `UserPromptExpansion` envelope: `hook_event_name`, `expansion_type`, `command_name`, `command_args`, `prompt`, `session_id`, `cwd`, and `prompt_id` when present.
+  - Claude `UserPromptExpansion` envelope: `hook_event_name`, `expansion_type`, `command_name`, `command_args`, `prompt`, `session_id`, `cwd`, and `prompt_id` when present. `command_source` is delivered and not read.
+  - Claude PreToolUse envelope of the `Skill` tool: `tool_name` and `tool_input.skill` (DD-13).
   - Codex `UserPromptSubmit` envelope: `prompt`, `session_id`, `turn_id`, and the working directory field of the Codex envelope.
   - PreToolUse envelopes of each runtime for the tools in DD-8.
   - `artifacts/orchestration/ux-state.json` and the application profile of the resolved worktree, read through the upstream library.
@@ -217,6 +260,7 @@ Write boundary:
   - One receipt file per captured approval, outside the workspace.
   - Context text from the capture hook (DD-6).
   - A deny decision, context text for an uncovered form, or no output from the boundary hook (DD-8, DD-10).
+  - A deny decision or no output from the model-invocation hook (DD-13).
 - Config keys and defaults: none. The receipt lifetime (60 minutes) and the accepted capture events are named constants in the library. There is no environment variable and no settings key.
 - Versioning: the receipt carries `schema_version` 1. The lookup rejects an unsupported version as `Malformed`.
 
@@ -237,11 +281,13 @@ Synthetic examples (fixtures, not real approvals):
 - Claude envelope fixture: `{"hook_event_name":"UserPromptExpansion","expansion_type":"slash_command","command_name":"ux-approve","command_args":"G2 fixture-option-b","prompt":"/ux-approve G2 fixture-option-b","session_id":"fixture-session-1","cwd":"<fixture worktree>"}`. Expected: one receipt with `gate` `G2`, `option` `fixture-option-b`, `runtime` `claude`, `capture_event` `UserPromptExpansion`; context text naming `G2`, `fixture-option-b`, and the hash.
 - Codex envelope fixture: `{"prompt":"$ux-approve G3 fixture-option-a","session_id":"fixture-session-2","turn_id":"fixture-turn-1"}`. Expected: one receipt with `runtime` `codex`, `capture_event` `UserPromptSubmit`, and `turn_id` `fixture-turn-1`.
 - Boundary fixture: a Claude `Edit` of a declared production path while the fixture state records G3 approved and G4 not approved. Expected: deny text starting `UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4`.
+- Model invocation fixture: `{"hook_event_name":"PreToolUse","tool_name":"Skill","tool_input":{"skill":"ux-approve","args":"G2 fixture-option-b"}}`. Expected: deny text starting `UX_APPROVE_MODEL_INVOCATION_BLOCKED:`, and no receipt.
+- Rejected Claude envelope fixture: the Claude envelope fixture above with `"expansion_type":"mcp_prompt"`. Expected: no receipt and no output.
 
 ## Data & State
 
 - The receipt store is the only state this feature writes. It is outside every repository, is never committed, and is append-only by construction (create-new files, no in-place update).
-- The boundary hook and the lookup write no state.
+- The boundary hook, the model-invocation hook, and the lookup write no state.
 - Invariants: `repository_sha256` equals the repository key in the path; the receipt id in the file name equals the SHA-256 of the file bytes; `expires_at` equals `created_at` plus the lifetime.
 - Migration: none. No existing artifact changes shape.
 
@@ -284,11 +330,21 @@ Changes and additions relative to the Planned Contract Names table and the intak
 | Receipt fields | gate, scope, option, text hash, session, time | Adds `schema_version`, `runtime`, `capture_event`, `repository_sha256`, `prompt_id` or `turn_id`, and `expires_at` (DD-5). |
 | Deny reason codes | Not stated | Prefix `UX_WRITE_BOUNDARY_BLOCKED:` and the reason codes of DD-8; context prefix `UX_WRITE_BOUNDARY_UNCOVERED:` (DD-10). |
 | Uncovered-path recording | "documented in the skill and recorded in each run" (D14) | Documented in the `ux-approve` skill and the hook help now; `ux-skills-and-agents` carries the text into `ux-orchestrate`, and the coordinator records per run (DD-10). |
+| Model invocation of `ux-approve` | Not stated | A Claude PreToolUse hook on the `Skill` tool denies it with the prefix `UX_APPROVE_MODEL_INVOCATION_BLOCKED:` (DD-13). A downstream skill or agent must not instruct the model to call the `ux-approve` skill. There is no Codex twin. |
+| Claude dispatcher matcher | `Bash`, the file tools, `Agent`, `Task`, `WebFetch`, `WebSearch`, and MCP tools | Also admits `Skill` (DD-3). A downstream child that reads the dispatcher parity-matrix entry by `id` uses the new matcher. |
 
 ## Deviations Requiring Owner Confirmation
 
 1. Claude capture event (DD-2). D11 names "a new Claude UserPromptSubmit hook". This spec uses `UserPromptExpansion` matched on `ux-approve` and ships the `ux-approve` command skill. The validity rule of D11 (the hook sees the owner's own typed message) is kept and is the reason for the change. The fallback to `UserPromptSubmit` is a registration change plus a constant change.
 2. Registration wording (DD-3). The intake criterion "the registration is generated from the harness sources" cannot be met, because hook registrations are native sources. Replacement: the skill is generated from its source; registrations are edited directly in the native files with equal bundle copies and parity-matrix entries; no generated file is hand-edited; `Invoke-HarnessGeneration.ps1 -Check` reports no drift.
+
+Owner decision D3 (2026-12-31): the owner accepted deviations 1 and 2 (owner text "D3 yes", relayed by the coordinator). Claude approval capture uses a `UserPromptExpansion` hook matched on the `ux-approve` skill, Codex stays on `UserPromptSubmit`, and hook registrations are hand-written.
+
+Plan adjustments after the D3 documentation check (2026-12-31). None is pending: each of the three adjustments is now design in this spec and is carried by plan Version 0.5.
+
+- Model invocation denial: DD-13, DD-3 (registration), DD-11, `## Behavior`, `## Enforcement Limits`, `## Proposed File Inventory`, and AC-63 to AC-65.
+- Handler-side check of `command_name` and `expansion_type`: DD-2, DD-4, and AC-66.
+- Live-session verification record: DD-13. It is unverified evidence and not a completion condition.
 
 ## Enforcement Limits
 
@@ -296,7 +352,8 @@ Per section 7 of the handoff and research Finding H.
 
 Mechanically enforced by hook:
 
-- A receipt is written only by a capture hook on its accepted capture event and only for the fixed form.
+- A receipt is written only by a capture hook on its accepted capture event and only for the fixed form. On Claude the handler itself requires `expansion_type` `slash_command` and `command_name` `ux-approve`.
+- On Claude, a model `Skill` call whose skill name normalizes to `ux-approve` is denied at all times (DD-13).
 - Claude `Write`, `Edit`, and `NotebookEdit`, and Codex `apply_patch`, `Edit`, and `Write`, to declared preview and production paths are denied before the gate that permits them.
 - Bash writes through the modelled commands with literal operands are denied on the same rules; an unresolvable operand on a modelled command is denied while a run is active.
 - Visible agent writes to the receipt store through the same tools and modelled commands are denied at all times.
@@ -309,6 +366,10 @@ Agent policy only (not enforced):
 - Bash targets not visible in command text: variables, substitutions, shell-expanded globs outside modelled commands, script files, interpreters with inline programs, `xargs`, `find -exec`, `git checkout` and `git apply`, package scripts, and formatters with a write option.
 - Tools outside the hook surface: MCP tools that write files (including a Penpot adapter and `mcp__drm-harness__*` tools), subprocesses of allowed commands, a human editing outside the agent, and Copilot, which has no PreToolUse twin in this design.
 - On Claude, a scheduled task or `/loop` iteration that contains the command (undocumented origin, DD-2).
+- Human origin of a `UserPromptExpansion` event: no payload field proves that a human typed the command (DD-2).
+- A model `Skill` call whose envelope does not carry the skill name in `tool_input.skill` is not denied by the DD-13 hook; `disable-model-invocation: true` is then the only control. The field name is unverified at the pinned version.
+- On Codex, a model-initiated use of the `ux-approve` skill is not denied by a hook; it reaches no capture event and writes no receipt (DD-13).
+- The live-session behavior of the capture hook and of the DD-13 hook is unverified until the owner runs the DD-13 verification record.
 - Isolated subagents run the default branch's hook copies (`## Hook Execution Context` of the brief), so branch behavior is proven by Pester suites and not by a live subagent run.
 
 The receipt prevents fabrication by assertion. It is not cryptographic authentication.
@@ -322,7 +383,8 @@ The receipt prevents fabrication by assertion. It is not cryptographic authentic
 - Research Option B, receipt-backed gate state in the boundary hook (follow-up).
 - Binding the pending approval-manifest hash into the receipt (research OQ-12, follow-up).
 - A Copilot twin of either hook.
-- A live end-to-end check of a typed `/ux-approve`; it is an owner check after merge and is reported as unverified.
+- Running the live-session verification of DD-13 (a typed `/ux-approve` and a model `Skill` call). This feature writes the verification record with the result `UNVERIFIED`; the owner runs the checks after merge.
+- A Codex twin of the DD-13 hook.
 
 ## Proposed File Inventory
 
@@ -339,18 +401,21 @@ Production (source tree):
 | `.claude/hooks/ux-write-boundary-command.ps1`, `.codex/hooks/ux-write-boundary-command.ps1` | 300 each | G | Byte-identical twins. |
 | `.claude/hooks/enforce-ux-write-boundary.ps1` | 220 | G | Claude PreToolUse entry. |
 | `.codex/hooks/enforce-ux-write-boundary.ps1` | 240 | G | Codex PreToolUse entry. |
+| `.claude/hooks/enforce-ux-approve-typed-invocation.ps1` | 110 | G | Claude PreToolUse entry for the `Skill` tool (DD-13). No Codex twin. |
 | `ux-approve` skill source and its rendered copies | 60 | Markdown, exempt | Authored at the harness skill source; rendered to `.claude/skills/ux-approve/SKILL.md` and the Codex skill location by the generator. |
 
 Registration and distribution edits:
 
-- `.claude/settings.json`: a `hooks.UserPromptExpansion` group with matcher `ux-approve`.
+- `.claude/settings.json`: a `hooks.UserPromptExpansion` group with matcher `ux-approve`, and `Skill` added to the matcher of the one PreToolUse dispatcher registration.
+- `.claude/hooks/pretooluse-dispatch.json`: a new last group with matcher `Skill` that holds `enforce-ux-approve-typed-invocation.ps1`.
 - `.codex/config.toml`: a second `UserPromptSubmit` hook, and the dispatcher timeout raised to the sum of the registry hook timeouts (research Finding C: 720 today, 750 with one added hook of timeout 30).
 - `.claude/hooks/pretooluse-dispatch.json` and `.codex/hooks/pretooluse-dispatch.json`: `enforce-ux-write-boundary.ps1` appended as the last hook of the group that admits the file tools and Bash.
 - The bundle copy of each file above, and bundle copies of every new hook file and of the rendered skill.
 - `extensions/drm-harness/resources/lib/ux-approval/UxApprovalReceipt.psm1`, and the `ux-approval` entry in `VIRTUAL_RESOURCE_DIRECTORIES` of `extensions/drm-harness/src/lib/push-down/codex-agents-customizations.ts` and its Python mirror.
 - Both `core.json` manifests.
-- `config/harness-parity-matrix.json`: entries for the capture registrations sharing one parity group, entries for the boundary registry hooks, and the skill entry.
-- `PreToolUseDispatch.ParityCorpus.Claude.ps1` and `PreToolUseDispatch.ParityCorpus.Codex.ps1`: an allow envelope and a deny envelope for the boundary hook.
+- `config/harness-parity-matrix.json`: entries for the capture registrations sharing one parity group, entries for the boundary registry hooks, the skill entry, a Claude-only entry for the DD-13 hook with the gap class `GAP:NOT-APPLICABLE:`, and the dispatcher registration entry renamed for its new matcher.
+- `PreToolUseDispatch.ParityCorpus.Claude.ps1` and `PreToolUseDispatch.ParityCorpus.Codex.ps1`: an allow envelope and a deny envelope for the boundary hook; in the Claude corpus also an allow envelope and a deny envelope for the DD-13 hook.
+- The live-session verification record under `evidence/other/` (DD-13).
 - The execution-environment brief, in each of its byte-identical copies: new items under `## Hook Execution Context` for the capture hooks and the boundary hook, and one line per new parity suite under `## Contract Tests That Pin Mirrored Files` (research Finding I).
 
 Batch budget: the PowerShell production files exceed the direct-mode cap (`## Batch Budget` of the brief), so the item checkpoint selects the `large` route before the first production edit.
@@ -368,10 +433,11 @@ Tests (mirrored under `tests/`):
 | `tests/scripts/claude-hooks/ux-write-boundary.Parity.Tests.ps1` | Byte identity of the twin files in every location, `core.json` listings, line bounds, brief wording in every copy. |
 | `tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1` | Claude `Write`, `Edit`, `NotebookEdit`, absent path field, Bash; no `ux-state.json`; invalid state; internal error; sibling worktree target; receipt-store leg; UX-05 and UX-06 against the synthetic `electron-react-sidecar` fixture. |
 | `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1` | Codex `apply_patch` add, update, delete, rename, multi-file; `Edit`; `Write`; Bash; exit conventions; UX-05 and UX-06. |
-| `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | Registration of the capture and boundary hooks in settings, config, registries, and bundle copies; Codex timeout sum; parity-matrix entries. |
+| `tests/scripts/claude-hooks/enforce-ux-approve-typed-invocation.Tests.ps1` | DD-13: deny for each normalized form of the name; no output for another skill, another tool, an absent or malformed `skill` field, and a run-time error; deny shape; no state and no environment read. |
+| `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | Registration of the capture, boundary, and model-invocation hooks in settings, config, registries, and bundle copies; the dispatcher matcher; no Codex twin of the DD-13 hook; Codex timeout sum; parity-matrix entries. |
 | `tests/scripts/claude-runtime/ux-approve-skill-contract.Tests.ps1` | `ux-approve` skill frontmatter and text (limit statement, uncovered-path section, coordinator-only recording) in every copy; limit statement in the hook help blocks. |
 
-Existing suites updated or re-run: the two parity corpus files, `HarnessHookParity.RepoGate.Tests.ps1`, `HarnessParityMatrix.RepoGate.Tests.ps1`, `HarnessGeneration.RepoGate.Tests.ps1`, `codex-epic-runtime-contracts.Tests.ps1`, `authorize-root-epic-invocation.Tests.ps1` (unchanged, must still pass), `ClaudeLibModuleConvention.Tests.ps1`, `hook-dependency-guard-completeness.Tests.ps1`, the push-down contract tests named in `## Contract Tests That Pin Mirrored Files` of the brief, the TypeScript and Python tests of `VIRTUAL_RESOURCE_DIRECTORIES`, and the Codex generator check.
+Existing suites updated or re-run: the two parity corpus files, `HarnessHookParity.RepoGate.Tests.ps1`, `HarnessParityMatrix.RepoGate.Tests.ps1`, `HarnessGeneration.RepoGate.Tests.ps1`, `codex-epic-runtime-contracts.Tests.ps1`, `authorize-root-epic-invocation.Tests.ps1` (unchanged, must still pass), `ClaudeLibModuleConvention.Tests.ps1`, `hook-dependency-guard-completeness.Tests.ps1`, `hook-dependency-failure.Claude.Tests.ps1` (a reason-prefix row for each new Claude registry hook), `claude-settings.Tests.ps1` (unchanged; its dispatcher-matcher test requires the `Skill` addition), the push-down contract tests named in `## Contract Tests That Pin Mirrored Files` of the brief, the TypeScript and Python tests of `VIRTUAL_RESOURCE_DIRECTORIES`, and the Codex generator check.
 
 ## Constraints & Risks
 
@@ -396,7 +462,7 @@ Open items for the planner to confirm by reading (none changes a design decision
 ## Implementation Strategy
 
 - Implementation scope: the library, the capture hooks, the boundary policy, command, and entry files, the `ux-approve` skill source, the registrations, the bundle and manifest entries, the parity matrix, the corpus files, and the brief. No change to the existing Codex epic hook or authority store.
-- New functions: those in `## API / CLI Surface`, `Get-UxWriteBoundaryPathClass` and `Get-UxWriteBoundaryDecision` in the policy file, a write-target function in the command file built on the shared command scanner, and one `Invoke-...Hook` function per entry file.
+- New functions: those in `## API / CLI Surface`, `Get-UxWriteBoundaryPathClass` and `Get-UxWriteBoundaryDecision` in the policy file, a write-target function in the command file built on the shared command scanner, and one `Invoke-...Hook` function per entry file, including the DD-13 hook.
 - Reused code (research Finding D): `HookPayload.psm1`, `ConvertTo-CodexFileEditInput`, the command scanner files, `Resolve-HookTargetWorktree`, and the seam style of `Write-RootEpicInvocationReceipt`.
 - Dependency changes: none. No package is added.
 - Logging: none beyond the hook context and deny text.
@@ -484,7 +550,14 @@ Upstream contracts, fixtures, and quality gates:
 - [ ] AC-61 The extension tests that cover `VIRTUAL_RESOURCE_DIRECTORIES` pass on `ubuntu-latest` and `windows-latest`, and the Python contract tests pass in the `quality-checks7` jobs (pending integration CI)
 - [ ] AC-62 `CI Required Gate` is green on the integration branch head that contains this feature (pending integration CI)
 
-Not a completion condition: the owner's live check that a typed `/ux-approve` writes a receipt on Claude at the pinned version (DD-2). It is reported as unverified until the owner runs it in a non-isolated session after merge.
+Model invocation denial and handler-side check:
+
+- [ ] AC-63 (DD-13) A fixture Claude PreToolUse envelope with `tool_name` `Skill` is denied, with deny text starting `UX_APPROVE_MODEL_INVOCATION_BLOCKED:` and the Claude deny decision at exit 0, when `tool_input.skill` is `ux-approve`, `/ux-approve`, a plugin-qualified `fixture-plugin:ux-approve`, `UX-APPROVE`, or `ux-approve` with surrounding whitespace; the deny holds with and without `tool_input.args`, with and without `agent_id`, and with and without a fixture `ux-state.json`.
+- [ ] AC-64 (DD-13) The same hook produces no output and exit 0 for another skill name, for a name that only contains `ux-approve` (`ux-approve-fixture`, `fixture-ux-approve`), for a `tool_name` other than `Skill`, for an absent `tool_input`, for a `skill` field that is absent, empty, or not a string, and for an injected run-time error, which does not surface as a terminating error; the hook reads no environment variable and writes nothing.
+- [ ] AC-65 (DD-3, DD-11, DD-13) `enforce-ux-approve-typed-invocation.ps1` is listed in `.claude/hooks/pretooluse-dispatch.json` in a group whose matcher is `Skill`; the dispatcher matcher in `.claude/settings.json` admits `Skill` and `.claude/settings.json` still holds one PreToolUse registration; each file equals its bundle copy; the Claude `core.json` lists the hook; no file of that name exists under `.codex/hooks`; the parity matrix holds a Claude-only entry for the hook with the gap class `GAP:NOT-APPLICABLE:` and the renamed dispatcher entry; `PreToolUseDispatch.Parity.Tests.ps1` passes with an allow envelope and a deny envelope for the hook in the Claude corpus; and `hook-dependency-failure.Claude.Tests.ps1` passes with a reason-prefix row for the hook.
+- [ ] AC-66 (DD-2, DD-4) The Claude capture hook itself rejects, with no receipt and no output, an envelope whose `expansion_type` is `mcp_prompt` or absent, and an envelope whose `command_name` is absent or is `fixture-plugin:ux-approve`, `ux-approve-fixture`, `fixture-ux-approve`, or `UX-APPROVE`, in each case with every other field of a matching envelope; the matched text is built from `command_name` and `command_args`, so a `prompt` that carries text before the command still matches, and an empty `command_args` does not.
+
+Not a completion condition and not an acceptance criterion: the live-session verification of DD-13 (a typed `/ux-approve` fires the capture hook on Claude at the pinned version, and a model `Skill` call is denied). The plan writes the verification record with the result `UNVERIFIED`; the owner runs the checks in a non-isolated session after merge.
 
 ## Definition of Done
 
