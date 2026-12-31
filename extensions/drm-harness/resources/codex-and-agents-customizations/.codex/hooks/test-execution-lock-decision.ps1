@@ -13,6 +13,11 @@
     Dot-sourced as: . (Join-Path $PSScriptRoot 'test-execution-lock-decision.ps1')
 #>
 
+# Queue timing of a waiting run (issue #1339). These are constants, not configuration.
+$script:TestExecutionOverdueAfter = [timespan]::FromMinutes(5)
+$script:TestExecutionReservationLifetime = [timespan]::FromSeconds(60)
+$script:TestExecutionTicketLifetime = [timespan]::FromMinutes(30)
+
 function ConvertTo-TestExecutionUtcTick {
     <#
     .SYNOPSIS
@@ -305,4 +310,81 @@ function Get-TestExecutionCpuPercent {
     }
     if (@('pytest', 'jest') -ccontains $Runner -and (Test-TestExecutionSmallSelection -Runner $Runner -ArgumentList $ArgumentList)) { return $selection }
     return $full
+}
+
+function Get-TestExecutionTicketState {
+    <#
+    .SYNOPSIS
+        Return the Expired, Overdue, and Reserved flags of a ticket at NowUtc (issue #1339).
+    .DESCRIPTION
+        A ticket is overdue from 5 minutes after its first attempt, reserves room until 60 seconds after its
+        last attempt, and expires 30 minutes after its last attempt. A time later than now means expired.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)][datetime] $FirstSeenUtc,
+        [Parameter(Mandatory)][datetime] $LastSeenUtc,
+        [Parameter(Mandatory)][datetime] $NowUtc
+    )
+
+    $sinceLast = $NowUtc - $LastSeenUtc
+    return [pscustomobject]@{
+        Expired  = $FirstSeenUtc -gt $NowUtc -or $LastSeenUtc -gt $NowUtc -or $sinceLast -ge $script:TestExecutionTicketLifetime
+        Overdue  = ($NowUtc - $FirstSeenUtc) -ge $script:TestExecutionOverdueAfter
+        Reserved = $sinceLast -le $script:TestExecutionReservationLifetime
+    }
+}
+
+function Get-TestExecutionAdmissionDecision {
+    <#
+    .SYNOPSIS
+        Decide whether one run may start now: Admit, or Wait with a reason (issue #1339).
+    .DESCRIPTION
+        Rules, in order: a running suite with the same output key (OutputKey) or an unreadable live record
+        (UnreadableRecord) waits; a run that would delay an overdue earlier ticket whose reservation is
+        active waits (Reservation); an empty machine admits; a summed cost within the budget admits;
+        anything else waits (Budget). The budget is the smallest one among the running suites and the run.
+    .PARAMETER Run
+        The run: OutputKey, CpuPercent, BudgetPercent, FirstSeenUtc, and Hash.
+    .PARAMETER RunningSuite
+        The live run records: Readable, and the same fields without Hash.
+    .PARAMETER Ticket
+        The waiting tickets: the fields of Run, and LastSeenUtc. The run's own ticket is ignored.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)][pscustomobject] $Run,
+        [AllowEmptyCollection()][object[]] $RunningSuite = @(),
+        [AllowEmptyCollection()][object[]] $Ticket = @(),
+        [Parameter(Mandatory)][datetime] $NowUtc
+    )
+
+    $wait = { param([string] $Reason) [pscustomobject]@{ Decision = 'Wait'; Reason = $Reason } }
+    $readable = @($RunningSuite | Where-Object { $_.Readable })
+    if (@($readable | Where-Object { $_.OutputKey -ceq $Run.OutputKey }).Count -gt 0) { return (& $wait 'OutputKey') }
+    if ($readable.Count -lt $RunningSuite.Count) { return (& $wait 'UnreadableRecord') }
+
+    $budget = [int] $Run.BudgetPercent
+    $runningCost = 0
+    foreach ($suite in $readable) {
+        $budget = [math]::Min($budget, [int] $suite.BudgetPercent)
+        $runningCost += [int] $suite.CpuPercent
+    }
+    foreach ($waiter in $Ticket) {
+        if ($waiter.Hash -ceq $Run.Hash) { continue }
+        $order = $waiter.FirstSeenUtc.CompareTo($Run.FirstSeenUtc)
+        if ($order -eq 0) { $order = [string]::CompareOrdinal($waiter.Hash, $Run.Hash) }
+        if ($order -gt 0) { continue }
+        $state = Get-TestExecutionTicketState -FirstSeenUtc $waiter.FirstSeenUtc -LastSeenUtc $waiter.LastSeenUtc -NowUtc $NowUtc
+        if ($state.Expired -or -not $state.Overdue -or -not $state.Reserved) { continue }
+        # Suites that started before the waiter end on their own; only later ones, and this run, can delay it.
+        $laterCost = 0
+        foreach ($suite in $readable) { if ($suite.FirstSeenUtc -gt $waiter.FirstSeenUtc) { $laterCost += [int] $suite.CpuPercent } }
+        $needed = [int] $waiter.CpuPercent + [int] $Run.CpuPercent + $laterCost
+        if ($waiter.OutputKey -ceq $Run.OutputKey -or $needed -gt [math]::Min($budget, [int] $waiter.BudgetPercent)) { return (& $wait 'Reservation') }
+    }
+    if ($readable.Count -eq 0 -or $runningCost + [int] $Run.CpuPercent -le $budget) { return [pscustomobject]@{ Decision = 'Admit'; Reason = '' } }
+    return (& $wait 'Budget')
 }

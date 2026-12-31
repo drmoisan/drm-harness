@@ -95,7 +95,7 @@ After P1-T6 is committed and pushed, and before P2-T1, merge `origin/main` as de
   - Tests: new `tests/scripts/claude-hooks/test-execution-admission-cost.Tests.ps1`, run against both helper copies; inventory groups COST, KEY, and HASH.
   - Existing tests: `test-execution-lock-decision.Tests.ps1` is unchanged, because no existing function changes.
   - Acceptance: every named case passes; task check over SEL-PS and SEL-PY.
-- [ ] [P1-T2] Add the timing constants, ticket-state function, and admission decision to `.claude/hooks/test-execution-lock-decision.ps1` and its three helper copies
+- [x] [P1-T2] Add the timing constants, ticket-state function, and admission decision to `.claude/hooks/test-execution-lock-decision.ps1` and its three helper copies
   - Behavior: spec `### Decision order` rules 2 to 6 and `### Ordering`, with the time boundaries above.
   - Tests: new `tests/scripts/claude-hooks/test-execution-admission-decision.Tests.ps1`, run against both helper copies; inventory groups DEC, TIME, and RSV.
   - Acceptance: every named case passes; the decision helper is below 500 lines; task check over SEL-PS and SEL-PY.
