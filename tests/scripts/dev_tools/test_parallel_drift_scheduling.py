@@ -19,9 +19,12 @@ from typing import TYPE_CHECKING, cast
 
 from scripts.dev_tools._blast_radius_conflicts import ConflictResult, conflicts
 from scripts.dev_tools._parallel_drift_scheduling import (
+    checkpoint_remediation_minutes,
+    checkpoint_scheduling_mode,
     existing_edge_pairs,
     item_access,
     item_band,
+    item_estimate,
     observed_pair_is_edge,
 )
 from scripts.dev_tools.compute_blast_radius import (
@@ -287,3 +290,173 @@ def test_item_access_returns_no_access_for_an_absent_item() -> None:
 
     assert access.read_paths == ()
     assert access.separable_paths == ()
+
+
+# Issue #1294: the checkpoint scheduling mode, item estimates, and remediation
+# minutes reach the pair decision.
+
+MINUTE_CONFIG: dict[str, object] = {
+    **CONFIG,
+    "conflict_tolerance": {
+        "tolerance_percent": 100,
+        "weights": {
+            "same_file": 90,
+            "possible_overlap": 20,
+            "append_only": 10,
+            "module": 10,
+            "contract": 90,
+        },
+        "band_durations": {"C1": 30, "C2": 45, "C3": 90, "C4": 180},
+        "default_band": "C1",
+        "append_only_paths": ["**/CHANGELOG.md"],
+    },
+}
+
+
+def shared_surface_items(
+    observed_estimate: int | None = 60, peer_estimate: int | None = 90
+) -> list[dict[str, object]]:
+    """Return a drifting item and a peer that writes the shared surface."""
+    drifter = banded(DRIFTING, ["src/a.py"], "C2")
+    peer = banded(445, [SHARED_SURFACE, "src/b.py"], "C3")
+    cast("dict[str, object]", peer["blast_radius"])["shared_surfaces"] = [
+        SHARED_SURFACE
+    ]
+    if observed_estimate is not None:
+        drifter["estimated_minutes"] = observed_estimate
+    if peer_estimate is not None:
+        peer["estimated_minutes"] = peer_estimate
+    return [drifter, peer]
+
+
+def recompute_mode(
+    items: Sequence[Mapping[str, object]],
+    *,
+    scheduling_mode: str,
+    remediation_minutes: int | None = 30,
+) -> tuple[tuple[int, int], ...]:
+    """Run drift recomputation for a shared-surface escape under a mode."""
+    return recompute_conflicts_with_observed(
+        items,
+        DRIFTING,
+        [SHARED_SURFACE],
+        [],
+        MINUTE_CONFIG,
+        computed_at=COMPUTED_AT,
+        scheduling_mode=scheduling_mode,
+        remediation_minutes=remediation_minutes,
+    )
+
+
+def test_speed_first_shared_surface_within_benefit_is_not_reported() -> None:
+    """AC-15: a write-write shared surface costing 30 against a benefit of 60 passes."""
+    items = shared_surface_items()
+
+    fast = recompute_mode(items, scheduling_mode="speed_first")
+    safe = recompute_mode(items, scheduling_mode="safety_first")
+    default = recompute_conflicts_with_observed(
+        items, DRIFTING, [SHARED_SURFACE], [], MINUTE_CONFIG, computed_at=COMPUTED_AT
+    )
+
+    assert fast == ()
+    assert safe == ((445, DRIFTING),)
+    assert default == safe, "an absent mode must keep the safety_first result"
+
+
+def test_speed_first_remediation_above_benefit_is_reported() -> None:
+    """A remediation cost above the shorter estimate keeps the pair an edge."""
+    items = shared_surface_items()
+
+    pairs = recompute_mode(items, scheduling_mode="speed_first", remediation_minutes=61)
+
+    assert pairs == ((445, DRIFTING),)
+
+
+def test_speed_first_reads_item_estimates_before_bands() -> None:
+    """A short drifting-item estimate lowers the benefit below the remediation cost."""
+    pairs = recompute_mode(
+        shared_surface_items(observed_estimate=20), scheduling_mode="speed_first"
+    )
+    banded_only = recompute_mode(
+        shared_surface_items(observed_estimate=None, peer_estimate=None),
+        scheduling_mode="speed_first",
+    )
+
+    # Estimate 20 < 30: an edge. Bands C2 (45) and C3 (90): benefit 45 >= 30, tolerated.
+    assert pairs == ((445, DRIFTING),)
+    assert banded_only == ()
+
+
+def test_observed_pair_default_mode_equals_safety_first() -> None:
+    """observed_pair_is_edge without a mode decides as safety_first."""
+    drifter, peer = shared_surface_items()
+    radius = observed([SHARED_SURFACE], MINUTE_CONFIG)
+
+    default = observed_pair_is_edge(radius, peer["blast_radius"], MINUTE_CONFIG)
+    safe = observed_pair_is_edge(
+        radius, peer["blast_radius"], MINUTE_CONFIG, mode="safety_first"
+    )
+    fast = observed_pair_is_edge(
+        radius,
+        peer["blast_radius"],
+        MINUTE_CONFIG,
+        mode="speed_first",
+        observed_estimate=cast("int", drifter["estimated_minutes"]),
+        peer_estimate=90,
+        remediation_minutes=30,
+    )
+
+    assert default is True
+    assert safe is True
+    assert fast is False
+
+
+def test_checkpoint_scheduling_mode_reads_only_speed_first() -> None:
+    """Only the value speed_first selects speed_first; any other reads safety_first."""
+    assert (
+        checkpoint_scheduling_mode({"scheduling_mode": "speed_first"}) == "speed_first"
+    )
+    assert (
+        checkpoint_scheduling_mode({"scheduling_mode": "safety_first"})
+        == "safety_first"
+    )
+    assert checkpoint_scheduling_mode({}) == "safety_first"
+    assert (
+        checkpoint_scheduling_mode({"scheduling_mode": "Speed_First"}) == "safety_first"
+    )
+    assert checkpoint_scheduling_mode({"scheduling_mode": 1}) == "safety_first"
+
+
+def test_checkpoint_remediation_minutes_reads_a_positive_integer() -> None:
+    """duration_estimates.remediation_minutes is read when it is an integer >= 1."""
+    assert (
+        checkpoint_remediation_minutes(
+            {"duration_estimates": {"remediation_minutes": 42}}
+        )
+        == 42
+    )
+    assert checkpoint_remediation_minutes({}) is None
+    assert checkpoint_remediation_minutes({"duration_estimates": [42]}) is None
+    for malformed in (True, 0, "42", 4.5, None):
+        state: dict[str, object] = {
+            "duration_estimates": {"remediation_minutes": malformed}
+        }
+        assert (
+            checkpoint_remediation_minutes(state) is None
+        ), f"{malformed!r} must read as absent"
+
+
+def test_item_estimate_reads_a_positive_integer() -> None:
+    """items[].estimated_minutes is read for the matching item when well formed."""
+    items: list[dict[str, object]] = [
+        {"issue_num": 1, "estimated_minutes": 25},
+        {"issue_num": 2, "estimated_minutes": True},
+        {"issue_num": 3, "estimated_minutes": 0},
+        {"issue_num": 4},
+    ]
+
+    assert item_estimate(items, 1) == 25
+    assert item_estimate(items, 2) is None
+    assert item_estimate(items, 3) is None
+    assert item_estimate(items, 4) is None
+    assert item_estimate(items, 9) is None

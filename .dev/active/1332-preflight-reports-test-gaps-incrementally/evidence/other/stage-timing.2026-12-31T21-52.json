@@ -1,0 +1,65 @@
+{
+  "issue": 1332,
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:27:37Z",
+      "ended_at": "2026-12-31T16:33:43Z"
+    },
+    {
+      "stage": "S2_spec",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:33:43Z",
+      "ended_at": "2026-12-31T16:36:45Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:36:45Z",
+      "ended_at": "2026-12-31T17:07:59Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 2,
+      "started_at": "2026-12-31T17:23:55Z",
+      "ended_at": "2026-12-31T17:29:30Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:29:30Z",
+      "ended_at": "2026-12-31T19:30:00Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 2,
+      "started_at": "2026-12-31T19:42:22Z",
+      "ended_at": "2026-12-31T20:58:40Z"
+    },
+    {
+      "stage": "S6_pre_review_commit",
+      "attempt": 1,
+      "started_at": "2026-12-31T20:58:40Z",
+      "ended_at": "2026-12-31T21:10:33Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:10:33Z",
+      "ended_at": "2026-12-31T21:13:35Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:13:35Z",
+      "ended_at": "2026-12-31T21:25:49Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:13:35Z",
+      "ended_at": "2026-12-31T21:52:19Z"
+    }
+  ]
+}

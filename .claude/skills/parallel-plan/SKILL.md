@@ -1,7 +1,7 @@
 ---
 name: parallel-plan
 description: Prepare a set of thematically unrelated items for concurrent execution before any execution begins - item intake over issue numbers and potential-entry paths, concurrent preparation-mode child orchestrator delegations, blast-radius computation and V1-V3 validation, cohort seeding with a recomputation-parity check, run-manifest and planner-checkpoint authoring, and the parallel-orchestrator kickoff artifact.
-argument-hint: "[items: issue numbers and/or potential-entry paths] [--after <later>:<earlier> [--reason <text>] ...]"
+argument-hint: "[items: issue numbers and/or potential-entry paths] [--after <later>:<earlier> [--reason <text>] ...] [--scheduling safety-first|speed-first]"
 context: fork
 agent: parallel-planner
 ---
@@ -352,9 +352,16 @@ concurrently.
 2. Validate the radius and record the findings under the item's `radius_validation` entry. Then
    derive read_paths with access-paths:
    `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 access-paths -Entry <json carrying items with issue_num, plan_path, and blast_radius>`
-   prints one `read_paths` list per `issue_num`: the radius paths that every naming task reads
+   prints one `read_paths` list per `issue_num`. When the plan carries exactly one well-formed
+   `## Write Set` section (defined in `## Canonical Plan Format` of the `atomic-plan-contract`
+   skill), the list holds every radius path that no write-set entry equals or overlaps, except the
+   item's feature-folder glob, so a path cited only in a write-task body or in prose is read-only.
+   When the section is absent or malformed, the title heuristic applies: the list holds the radius
+   paths that every naming task reads
    (first title word Read, Verify, Confirm, Inspect, Review, Baseline, Run, or Execute, no write
-   verb in the title, and no Create task naming the path). Record the list on the item as
+   verb in the title, and no Create task naming the path). Declaring an item's writes in the plan's
+   `## Write Set` is the sanctioned way to keep its read citations from being priced as writes; the
+   section lowers a pair's merge time and never narrows `blast_radius.paths`. Record the list on the item as
    `read_paths`. Declare `separable_paths` for radius paths whose edits sit in separable sections
    of a shared file, with a one-line rationale per path recorded in the planner checkpoint item's
    `separable_rationale` map. Both lists stay members of `blast_radius.paths`: a declaration never
@@ -450,7 +457,13 @@ reported, the same residual as risk 2 in `## Artifact Home`.
 
 Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
 
-Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Hard classes are always edges. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Under `safety_first`, hard classes are always edges. Under `speed_first`, no class is hard: merge time is instead one reconciliation pass per class present (`read_only` 0, `mergeable` one merge pass, `remediation` one remediation cycle), and gain is the shorter of the two items' estimated remaining minutes. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+
+**Scheduling mode (issue #1294).** `speed_first` is the default for a new run. An owner directive of class `scheduling` (relayed in the `Owner directives:` block, honored through `-DirectiveMode`) or the flag `--scheduling safety-first` selects `safety_first`, and `safety_first` applies the pre-#1294 rule unchanged: hard classes, per-path weights, band-duration gain, and the aggregate cap. The flag takes `--scheduling safety-first|speed-first`; recorded values use underscores. Before seeding, resolve the mode with the helper's `scheduling-mode` subcommand
+(`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 scheduling-mode [-Flag <safety-first|speed-first>] [-DirectiveMode <safety_first|speed_first>]`),
+which prints `{scheduling_mode, source}` with source `directive`, `flag`, or `default`; any other value exits 1 with a message naming `safety-first` and `speed-first`, and the run stops. Then run `estimate-durations`
+(`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 estimate-durations -PlanPath <issue_num>=<plan path> ...`),
+which reads the committed stage-timing evidence and prints `remediation_minutes`, `remediation_source`, the stage medians and their sources, and per item `estimated_minutes` and `plan_task_count`. Pass scheduling_mode to the scheduling entry point as -Mode, with each item's `estimated_minutes` and the printed `remediation_minutes` (step 1 of `### Seeding procedure`), and record scheduling_mode on the planner checkpoint, the manifest, and parallel-scheduling.json, together with `duration_estimates` `{remediation_minutes, remediation_source}` and `items[].estimated_minutes` on the planner checkpoint. When `remediation_source` is `default`, record the config value `conflict_tolerance.speed_first.remediation_minutes` (60 when absent).
 
 Reach cohort computation through the **destination-runtime bash entry point** under
 `.claude/lib/bash/`, which is published by push-down and needs no Python interpreter:
@@ -488,12 +501,15 @@ The library returns the partition; the planner supplies the record fields.
 1. Invoke `compute-cohorts.sh` exactly once per plan run, over the full conflict graph, after every
    item is `prepared` and radius-validated. Derive the conflict edge set with one call to the
    scheduling entry point over every item's `declared` radius and complexity band: Get-BlastRadiusConflictEdge
-   (`Get-BlastRadiusConflictEdge -Item <records carrying key, radius, band, read_paths, separable_paths> -Config <parsed truth table> -Relation ${function:Test-BlastRadiusConflict}`)
-   in PowerShell, or `schedule_conflict_edges(items, config)` (re-exported from
-   `compute_blast_radius.py`, taking `SchedulingItem` records) in Python. Do not apply the
+   (`Get-BlastRadiusConflictEdge -Item <records carrying key, radius, band, read_paths, separable_paths, estimated_minutes> -Config <parsed truth table> -Relation ${function:Test-BlastRadiusConflict} -Mode <scheduling_mode> -RemediationMinutes <remediation_minutes>`)
+   in PowerShell, or `schedule_conflict_edges(items, config, mode=<scheduling_mode>, remediation_minutes=<remediation_minutes>)` (re-exported from
+   `compute_blast_radius.py`, taking `SchedulingItem` records with `estimated_minutes`) in Python. Pass the resolved
+   `scheduling_mode` explicitly: the entry point's own default is `safety_first`. Do not apply the
    detection relation to each pair by hand: the entry point applies it to every unordered pair and
-   then applies the integration-cost edge rule of `.claude/rules/parallel-orchestration.md`
-   (hard classes, integer cost, pairwise benefit, and the configured `conflict_tolerance`). It
+   then applies the integration-cost edge rule of `.claude/rules/parallel-orchestration.md` for the
+   mode (under `safety_first`: hard classes, integer cost, pairwise benefit, the aggregate cap, and
+   the configured `conflict_tolerance`; under `speed_first`: class-once cost, remaining-minutes
+   benefit, `cost_class`, and `hard` false). It
    returns `edges` and `tolerated_overlaps`. The -Relation argument is required; pass the facade's
    Test-BlastRadiusConflict function object as shown. Run test-precedence after the scheduling
    entry point returns, over the recorded `precedence[]`, the returned `edges` and
@@ -542,7 +558,9 @@ The library returns the partition; the planner supplies the record fields.
    (`cost`) and gain (`benefit`) estimates in integer minutes as the entry point returns them,
    hard edges included. Record the returned tolerated overlaps in a `tolerated_overlaps` list on
    the planner checkpoint, one `{a, b, reasons, cost, benefit}` entry per detected, non-hard pair
-   within tolerance. No reason member is added. The validators of
+   within tolerance. Under `speed_first` every entry also carries the returned `cost_class`, every
+   edge records `hard` false, and a tolerated overlap may carry a shared-surface or contract
+   reason. No reason member is added. The validators of
    `.claude/rules/parallel-orchestration.md` check these fields when present; the verdict is list
    membership. Write the same decisions to the manifest's `pair_decisions` (invariant M9, see
    `## Manifest Authoring`).
@@ -552,7 +570,7 @@ The library returns the partition; the planner supplies the record fields.
    merges. This is the operator-directed configured policy of issue #722; it never licenses
    hand-narrowing a radius.
 5. Record `recolor_generation: 0` and `current_cohort: 0`.
-6. Record `max_concurrency` — default 4, bounded 1 through 32 by the F3 schema — without enforcing
+6. Record `max_concurrency` — default 32 (the schema maximum, issue #1294), bounded 1 through 32 by the F3 schema — without enforcing
    it. Enforcement is F5's, through
    `bash .claude/lib/bash/compute-concurrency-batches.sh --keys "<k1> ..." --max-concurrency <n>`
    (the bash port of `compute_concurrency_batches(cohort_item_keys, max_concurrency)`), which fills
@@ -560,11 +578,13 @@ The library returns the partition; the planner supplies the record fields.
    scope. This skill performs seeding only.
 7. **Durable scheduling record.** Build the record content with
    `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 record -RunFolder .dev/parallel/<slug> -Entry <entry-json>`
-   from the recorded `conflict_edges`, `tolerated_overlaps`, `precedence`, and `items`; the helper
+   from the recorded `conflict_edges`, `tolerated_overlaps`, `precedence`, and `items`, and include
+   `scheduling_mode` as a top-level key of the `-Entry` object so the record carries the run's mode
+   (edge and overlap `cost_class` values are projected when present); the helper
    prints the content and makes no git write. Write it to
    `.dev/parallel/<slug>/parallel-scheduling.json` and commit it on `parallel/<slug>-plan`
    with the manifest. A re-seed applies the reuse rule per item with
-   `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 reuse-edges -Slug <slug> -IssueNum <issue> -PlanHash <plan_hash>`,
+   `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 reuse-edges -Slug <slug> -IssueNum <issue> -PlanHash <plan_hash> -Mode <scheduling_mode>`,
    where `<plan_hash>` is the item's `plan_hash` from its `assess` output. The helper reads the
    committed record by ref from `origin/parallel/<slug>-plan`, runs no fetch, and prints
    `{action, edges, reason}`. On `action` `reuse` the printed `edges` are that item's recorded
@@ -598,11 +618,11 @@ No production module is added for this check; it is a re-invocation of the lande
 ## Manifest Authoring
 
 Write `.dev/parallel/<slug>/parallel.md` conforming to the F3-owned frontmatter schema
-recorded in `.claude/rules/parallel-orchestration.md` (manifest invariants M1-M9):
+recorded in `.claude/rules/parallel-orchestration.md` (manifest invariants M1-M10):
 
 - `parallel` — the run slug, a non-empty string.
 - `mode` — `closed` or `open`; defaults to `closed` when absent.
-- `max_concurrency` — an integer from 1 through 32; defaults to `4` when absent.
+- `max_concurrency` — an integer from 1 through 32; defaults to `32` (the schema maximum, issue #1294) when absent.
 - `created_at` — a non-empty ISO-8601 string.
 - `items[]` — one entry per item, each carrying `issue_num` (a positive integer, unique across
   items), `feature_folder` (a non-empty string), `kind` (`feature` or `bug`), `state`, and
@@ -620,7 +640,10 @@ recorded in `.claude/rules/parallel-orchestration.md` (manifest invariants M1-M9
   scheduling entry point: `a < b`, both resolving to manifest items; `reasons` the pair's reason
   kinds; `hard` a boolean; `cost` and `benefit` the integer-minute estimates; and `verdict` `edge`
   for a returned edge or `tolerated` for a tolerated overlap, with `hard: true` requiring
-  `verdict: edge`.
+  `verdict: edge`. Under `speed_first` each entry also carries the returned `cost_class`
+  (`read_only`, `mergeable`, or `remediation`) and `hard: false`.
+- `scheduling_mode` — `speed_first` or `safety_first` (invariant M10), the mode resolved by
+  `scheduling-mode`; absent reads `safety_first`, so always write it for a new run.
 
 The manifest carries no `depends_on` field at any level and no top-level `integration_branch`
 field; both are prohibited-key rejections in the schema. Commit it to `parallel/<slug>-plan` in
@@ -675,7 +698,10 @@ severities), `model_routing_receipt`, and `topology_receipt`, plus the optional 
 one-line rationale of each separable path. `conflict_edges[]` entries carry the estimates
 `{a, b, reason, hard, cost, benefit}` and `tolerated_overlaps[]` entries carry
 `{a, b, reasons, cost, benefit}`; the validators check these fields and the access lists when
-present.
+present. Issue #1294 adds the optional top-level `scheduling_mode` and `duration_estimates`
+(`{remediation_minutes, remediation_source}`), the per-item `estimated_minutes`, and a `cost_class`
+on each `conflict_edges[]` and `tolerated_overlaps[]` entry under `speed_first`; write
+`scheduling_mode` for every new run.
 
 **Deliberately absent:** any `epic_worthiness` analogue, any `depends_on` field, and any `wave`
 field. The parallel surface renders no worthiness verdict and expresses ordering only as

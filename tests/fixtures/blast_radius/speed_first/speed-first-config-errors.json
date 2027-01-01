@@ -1,0 +1,126 @@
+{
+  "description": "AC-10: speed_first reader errors. Each case replaces conflict_tolerance.speed_first of the base tolerance with the given value; both runtimes raise exactly expected_error.",
+  "tags": [
+    "#1294",
+    "AC-10"
+  ],
+  "tolerance": {
+    "tolerance_percent": 100,
+    "weights": {
+      "same_file": 90,
+      "possible_overlap": 20,
+      "append_only": 10,
+      "module": 10,
+      "separable": 15,
+      "contract": 90
+    },
+    "band_durations": {
+      "C1": 30,
+      "C2": 45,
+      "C3": 90,
+      "C4": 180
+    },
+    "default_band": "C1",
+    "append_only_paths": [
+      "**/CHANGELOG.md"
+    ],
+    "combination_threshold_percent": 400,
+    "speed_first": {
+      "merge_pass_minutes": 15,
+      "remediation_minutes": 60,
+      "regenerated_paths": [
+        "poetry.lock",
+        ".claude/rules/**"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "not-object",
+      "speed_first": [
+        1
+      ],
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"] must be an object."
+    },
+    {
+      "name": "null",
+      "speed_first": null,
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"] must be an object."
+    },
+    {
+      "name": "unknown-members",
+      "speed_first": {
+        "zeta": 1,
+        "merge_pass": 3
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"] carries unknown members: merge_pass, zeta."
+    },
+    {
+      "name": "merge-pass-bool",
+      "speed_first": {
+        "merge_pass_minutes": true
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"merge_pass_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "merge-pass-string",
+      "speed_first": {
+        "merge_pass_minutes": "15"
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"merge_pass_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "merge-pass-float",
+      "speed_first": {
+        "merge_pass_minutes": 1.5
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"merge_pass_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "merge-pass-zero",
+      "speed_first": {
+        "merge_pass_minutes": 0
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"merge_pass_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "remediation-bool",
+      "speed_first": {
+        "remediation_minutes": false
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"remediation_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "remediation-negative",
+      "speed_first": {
+        "remediation_minutes": -5
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"remediation_minutes\"] must be an integer >= 1."
+    },
+    {
+      "name": "regenerated-not-list",
+      "speed_first": {
+        "regenerated_paths": "poetry.lock"
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"regenerated_paths\"] must be a list of non-empty strings."
+    },
+    {
+      "name": "regenerated-non-string",
+      "speed_first": {
+        "regenerated_paths": [
+          1
+        ]
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"regenerated_paths\"] must be a list of non-empty strings."
+    },
+    {
+      "name": "regenerated-blank",
+      "speed_first": {
+        "regenerated_paths": [
+          " "
+        ]
+      },
+      "expected_error": "config[\"conflict_tolerance\"][\"speed_first\"][\"regenerated_paths\"] must be a list of non-empty strings."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-"""Documentation tests for the G11, G12, and G13 plan-gate rules (issue #964).
+"""Documentation tests for the G11 to G14 plan-gate rules (issues #964 and #1332).
 
-These tests pin the rule-file text that describes G11 to G13, the corpus
+These tests pin the rule-file text that describes G11 to G14, the corpus
 measurement note, the bundled rule copy, and the design-level contract section
 of every copy of the `atomic-plan-contract` skill (Claude, Codex `.agents`,
 and their bundled copies; issue #1032 retired the Copilot copies).
@@ -53,13 +53,20 @@ _G12_HEADING = "### G12 — ships as Blocking by operator-approved scope"
 _G13_HEADING = (
     "### G13 — ships as Blocking because its exoneration is author-controlled"
 )
+_G14_HEADING = "### G14 — ships as Blocking because its section is author-controlled"
+_G14_LIMIT = (
+    "G14 cannot detect an omitted requirement, a wrong `NO-TEST:` reason, or an "
+    "inventory that preflight did not derive independently."
+)
 _FALSE_POSITIVE_HEADING = "### Known false-positive classes — G11 and G12"
 _RULE_TOKENS = (
     "| **G11** |",
     "| **G12** |",
     "| **G13** |",
-    "G1 through G13 are the complete shipped set.",
+    "| **G14** |",
+    "G1 through G14 are the complete shipped set.",
     "`scripts/dev_tools/plan_gate_document.py` evaluates G11, G12, and G13",
+    "`scripts/dev_tools/plan_gate_inventory.py` evaluates G14",
     "`PLAN_TASK_GUIDELINE` (20)",
     "`PLAN_LINE_GUIDELINE` (250)",
     "`LEGACY_PLAN_TASK_GUIDELINE` (40)",
@@ -89,7 +96,7 @@ _CORPUS_NOTE = (
     "decide the channel."
 )
 _DESIGN_HEADING = "## Design-Level Plan Contract (Mandatory)"
-_SHIPPED_SET = "The complete shipped set is therefore G1 through G13."
+_SHIPPED_SET = "The complete shipped set is therefore G1 through G14."
 _ANCHOR_RULE = "**Anchors are symbols, headings, or test names.**"
 _CITATION_FORMAT = (
     "`CITATION: <repository-relative path> | <symbol, heading, or test name>`"
@@ -101,8 +108,8 @@ _STALE_LOCATORS = (
 )
 
 
-def test_rule_file_states_g11_to_g13_sections() -> None:
-    """The rule file carries the G11 to G13 rows and severity sections in order."""
+def test_rule_file_states_g11_to_g14_sections() -> None:
+    """The rule file carries the G11 to G14 rows and severity sections in order."""
 
     # Arrange
     text = _RULE_FILE.read_text(encoding="utf-8")
@@ -120,10 +127,26 @@ def test_rule_file_states_g11_to_g13_sections() -> None:
             _G11_HEADING,
             _G12_HEADING,
             _G13_HEADING,
+            _G14_HEADING,
             _FALSE_POSITIVE_HEADING,
         )
     ]
-    assert severity < order[0] < order[1] < order[2] < order[3] < register
+    assert order == sorted(order), f"severity sections out of order: {order}"
+    assert severity < order[0]
+    assert order[-1] < register
+
+
+def test_rule_file_states_g14_undetectable_omissions() -> None:
+    """The G14 severity section states what the rule cannot detect."""
+
+    # Arrange
+    text = _RULE_FILE.read_text(encoding="utf-8")
+
+    # Act
+    section = text.partition(_G14_HEADING)[2].partition("\n### ")[0]
+
+    # Assert
+    assert _G14_LIMIT in section, "G14 section lacks the undetectable omissions"
 
 
 def test_rule_file_records_corpus_measurement_note() -> None:
@@ -183,7 +206,7 @@ def test_cutoff_value_is_identical_in_rule_file_and_both_validators() -> None:
 
 
 def test_plan_contract_copies_carry_design_level_section() -> None:
-    """Every atomic-plan-contract copy has the design-level section and G1-G13."""
+    """Every atomic-plan-contract copy has the design-level section and G1-G14."""
 
     # Arrange / Act
     lacking = [

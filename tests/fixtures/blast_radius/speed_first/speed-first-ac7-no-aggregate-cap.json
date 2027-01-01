@@ -1,0 +1,148 @@
+{
+  "description": "AC-7: item 1 (C1, 30) overlaps items 2, 3, and 4 in one append-only path each (15 per pair, 45 summed, above its band duration); every pairwise-tolerated overlap stays tolerated because speed_first applies no aggregate cap.",
+  "tags": [
+    "#1294",
+    "AC-7"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "h/a/CHANGELOG.md",
+          "h/b/CHANGELOG.md",
+          "h/c/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "h/a/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "h/b/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "h/c/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 1,
+          "b": 3,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 1,
+          "b": 4,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        }
+      ]
+    }
+  ]
+}

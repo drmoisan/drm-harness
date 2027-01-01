@@ -36,7 +36,7 @@ BeforeAll {
     $script:TrfById = @{}
     foreach ($case in $trfDocument['cases']) { $script:TrfById[$case['id']] = $case }
     $script:Clock = [datetime]::new(2026, 11, 28, 12, 0, 0, [System.DateTimeKind]::Utc)
-    $script:CadenceRow = @{ CURRENT = @('local-full', 'local-full'); T4 = @('ci-merge-base', 'local-full-scoped-restart'); T6 = @('ci-merge-base', 'local-selection-ci-gate') }
+    $script:CadenceRow = @{ CURRENT = @('ci-merge-base', 'local-full'); T4 = @('ci-merge-base', 'local-full-scoped-restart'); T6 = @('ci-merge-base', 'local-selection-ci-gate') }
 
     function Get-TctRecordText {
         # Returns BASE with each named suite's seconds set (first job s, second job min(s, 60)) and optional per_file_coverage false.

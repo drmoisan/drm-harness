@@ -240,8 +240,9 @@ function Add-GateSentinelObservation {
         ($script:GateSentinelToolRef and $script:GateSentinelShellRef). The consumer's effect is
         the fixture latch text placed verbatim at the tool record path plus `.consumed`; NoLatch
         omits it, and a caller that overrides observation_ref passes NoLatch. Tool overrides
-        fields of the tool record after it is built; NoTool and NoShell omit a record. Records
-        are placed directly in Files, so Writes is unchanged.
+        fields of the tool record and Shell overrides fields of the SHELL record after each is
+        built and before its store path is taken from observation_ref; NoTool and NoShell omit
+        a record. Records are placed directly in Files, so Writes is unchanged.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -249,6 +250,7 @@ function Add-GateSentinelObservation {
         [Parameter(Mandatory = $true)][hashtable]$Store,
         [Parameter(Mandatory = $false)][string]$HostName = 'claude-code',
         [Parameter(Mandatory = $false)][hashtable]$Tool = @{},
+        [Parameter(Mandatory = $false)][hashtable]$Shell = @{},
         [Parameter(Mandatory = $false)][switch]$NoTool,
         [Parameter(Mandatory = $false)][switch]$NoShell,
         [Parameter(Mandatory = $false)][switch]$NoLatch
@@ -266,6 +268,7 @@ function Add-GateSentinelObservation {
     }
     if (-not $NoShell) {
         $record = Get-GateSentinelRecord -HostName $HostName -Envelope $fixture.envelopes.shell -HandlerSha256 $handlerSha256
+        foreach ($key in $Shell.Keys) { $record[$key] = $Shell[$key] }
         $Store.Files["$directory/$($record['observation_ref']).json"] = (($record | ConvertTo-Json -Depth 8) + "`n")
     }
     return $Store

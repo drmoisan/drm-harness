@@ -118,11 +118,12 @@ Validation-only required output:
 
 Single-pass rules (`### Single-Pass Preflight` in the `atomic-plan-contract` skill):
   - Review the entire plan in one pass and classify every defect as trivial or substantive.
-  - Run the design check: within this same pass, with no new delegation and no new artifact, name
-    for each spec rule, parameter, and boundary the task that implements it and the test that would
-    fail if the rule were broken; a gap is a substantive defect.
-  - Fix trivial defects in place, in task text only; never add, remove, or reorder tasks. Record each
-    fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`. This in-place edit is the only file
+  - Run the design check: within this same pass, with no new delegation and no new artifact, list
+    every spec requirement before reading the plan's inventory, then name for each the task that
+    implements it and the test that would fail if the rule were broken; a gap with no task to own it
+    is a substantive defect, and any other missing test is fixed in place as an inventory row.
+  - Fix trivial defects in place, in task text and the test inventory only; never add, remove, or reorder
+    tasks. Record each fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`. This in-place edit is the only file
     write validation-only mode permits.
   - After the signal, emit one line per defect: `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>`,
     `PREFLIGHT-DEFECT: <task id or heading> | <defect class> | <required change>`, and
@@ -247,6 +248,7 @@ If the user says "resume", "continue", or "try again":
 - Do not paste large code blocks unless the user asks.
 - Always show the commands/tasks you run and summarize results (pass/fail, key errors).
 - When completing a task or a plan, report the toolchain status explicitly: Black, Ruff, Pyright, Pytest, and coverage.
+- Before completion, confirm that the test of every `TEST:` row in `## Requirement Test Inventory` exists and passes; add a missing one under the row's task.
 - Always end with the updated checklist so the user can see progress.
 
 ---

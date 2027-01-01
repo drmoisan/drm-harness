@@ -37,7 +37,7 @@ Describe 'test-execution-policy helper <Copy> (issue #1158)' -ForEach $script:Po
     }
 
     Context 'defaults' {
-        It 'returns every default when no configuration text exists' {
+        It 'CFG-DEFAULTS: returns every default when no configuration text exists' {
             # Arrange / Act
             $policy = Get-TestPolicy -Text $null
 
@@ -47,6 +47,8 @@ Describe 'test-execution-policy helper <Copy> (issue #1158)' -ForEach $script:Po
             $policy['machineLock']['enabled'] | Should -BeTrue
             $policy['machineLock']['waitMilliseconds'] | Should -Be 90000
             $policy['machineLock']['pollMilliseconds'] | Should -Be 2000
+            $policy['machineLock']['cpuBudgetPercent'] | Should -Be 80
+            @($policy['suites'].Values | Where-Object { $_.Contains('cpuPercent') }).Count | Should -Be 0 -Because 'an unmeasured suite declares no cost'
             $policy['requireLauncher'] | Should -BeTrue
             (@($policy['suites'].Keys) -join ',') | Should -Be 'pytest,pester,jest,dotnet-test'
             (@($policy['suites'].Values | ForEach-Object { $_['runner'] }) -join ',') | Should -Be 'pytest,pester,jest,mstest'
@@ -150,6 +152,32 @@ Describe 'test-execution-policy helper <Copy> (issue #1158)' -ForEach $script:Po
             Get-TestPolicyError -Text $Text | Should -BeNullOrEmpty
         }
 
+        It '<Id>: accepts <Text>' -ForEach @(
+            @{ Id = 'CFG-BUDGET-ENDPOINTS'; Text = '{"machineLock":{"cpuBudgetPercent":0}}' }
+            @{ Id = 'CFG-BUDGET-ENDPOINTS'; Text = '{"machineLock":{"cpuBudgetPercent":100}}' }
+            @{ Id = 'CFG-FULL-ENDPOINTS'; Text = '{"suites":{"pester":{"cpuPercent":{"full":1}}}}' }
+            @{ Id = 'CFG-FULL-ENDPOINTS'; Text = '{"suites":{"pester":{"cpuPercent":{"full":100}}}}' }
+            @{ Id = 'CFG-SELECTION-ENDPOINTS'; Text = '{"suites":{"pester":{"cpuPercent":{"selection":1}}}}' }
+            @{ Id = 'CFG-SELECTION-ENDPOINTS'; Text = '{"suites":{"pester":{"cpuPercent":{"selection":100}}}}' }
+        ) {
+            # Act / Assert
+            Get-TestPolicyError -Text $Text | Should -BeNullOrEmpty
+        }
+
+        It '<Id>: rejects the value <Value> naming the field' -ForEach @(
+            foreach ($value in '-1', '101', '1.5', '"80"') { @{ Id = 'CFG-BUDGET-INVALID'; Value = $value; Text = '{"machineLock":{"cpuBudgetPercent":#}}'; Field = 'machineLock.cpuBudgetPercent'; Range = 'an integer from 0 to 100' } }
+            foreach ($value in '0', '101', '1.5', '"55"') { @{ Id = 'CFG-FULL-INVALID'; Value = $value; Text = '{"suites":{"pester":{"cpuPercent":{"full":#}}}}'; Field = 'suites.pester.cpuPercent.full'; Range = 'an integer from 1 to 100' } }
+            foreach ($value in '0', '101', '1.5', '"15"') { @{ Id = 'CFG-SELECTION-INVALID'; Value = $value; Text = '{"suites":{"pester":{"cpuPercent":{"selection":#}}}}'; Field = 'suites.pester.cpuPercent.selection'; Range = 'an integer from 1 to 100' } }
+            foreach ($value in '55', '[55]', 'null') { @{ Id = 'CFG-CPUPERCENT-NOT-OBJECT'; Value = $value; Text = '{"suites":{"pester":{"cpuPercent":#}}}'; Field = 'suites.pester.cpuPercent'; Range = 'an object' } }
+        ) {
+            # Act
+            $message = Get-TestPolicyError -Text $Text.Replace('#', $Value)
+
+            # Assert
+            $message | Should -BeLike 'TEST_EXECUTION_POLICY_BLOCKED:*config/test-execution-policy.json*'
+            $message.Contains("field '$Field' must be $Range") | Should -BeTrue -Because $message
+        }
+
         It 'returns an error list from Test-TestExecutionPolicyDocument for a valid and an invalid document' {
             # Act
             $valid = @(Test-TestExecutionPolicyDocument -Document ([ordered]@{ version = 1 }))
@@ -174,6 +202,20 @@ Describe 'test-execution-policy helper <Copy> (issue #1158)' -ForEach $script:Po
             ($policy['lanes']['integration']['pytestMarkers'] -join ',') | Should -Be 'slow'
             ($policy['lanes']['integration']['pesterTags'] -join ',') | Should -Be 'Integration'
             (@($policy['suites'].Keys) -join ',') | Should -Be 'pytest,pester,jest,dotnet-test,bats'
+        }
+
+        It 'CFG-MERGE-BUILTIN-SUITE: a cost is added to a built-in suite and keeps its command and runner' {
+            # Act
+            $policy = Get-TestPolicy -Text '{"machineLock":{"cpuBudgetPercent":70},"suites":{"pester":{"cpuPercent":{"full":55,"selection":15}}}}'
+
+            # Assert
+            $policy['machineLock']['cpuBudgetPercent'] | Should -Be 70
+            $policy['machineLock']['waitMilliseconds'] | Should -Be 90000
+            $policy['suites']['pester']['cpuPercent']['full'] | Should -Be 55
+            $policy['suites']['pester']['cpuPercent']['selection'] | Should -Be 15
+            $policy['suites']['pester']['runner'] | Should -BeExactly 'pester'
+            @($policy['suites']['pester']['command'])[0] | Should -BeExactly 'pwsh'
+            $policy['suites']['pytest'].Contains('cpuPercent') | Should -BeFalse
         }
 
         It 'keeps a one-element array as an array after the merge' {

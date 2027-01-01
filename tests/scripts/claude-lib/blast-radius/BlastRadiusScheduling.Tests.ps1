@@ -46,6 +46,25 @@ $readerCase = @(
     'band-duration-zero', 'band-missing-name', 'default-band-out-of-range', 'append-only-not-list'
 )
 
+# Issue #1294 identity and speed-first corpora. Each mode case runs once with no
+# -Mode argument and once with -Mode safety_first.
+$modeCase = @(@{ ModeName = 'no -Mode'; ModeValue = $null }, @{ ModeName = '-Mode safety_first'; ModeValue = 'safety_first' })
+$historicalCase = @('epic-655-followups', 'backlog-2026-09-26', 'followups-2026-09-27' | ForEach-Object {
+        $run = $_
+        foreach ($mode in $modeCase) { @{ Run = $run; RunPath = (Join-Path $fixtureDirectory "historical-runs/$run.json"); ModeName = $mode['ModeName']; ModeValue = $mode['ModeValue'] } }
+    })
+$aggregateIdentityCase = @('aggregate-cap-promotes-cheapest-pair', 'aggregate-cap-tie-break', 'aggregate-cap-cascade' | ForEach-Object {
+        $stem = $_
+        foreach ($mode in $modeCase) { @{ FixtureName = $stem; FixturePath = (Join-Path $fixtureDirectory "aggregate/$stem.json"); ModeName = $mode['ModeName']; ModeValue = $mode['ModeValue'] } }
+    })
+$schedulingModeCase = @($schedulingCase | ForEach-Object {
+        $case = $_
+        foreach ($mode in $modeCase) { @{ FixtureName = $case['FixtureName']; FixturePath = $case['FixturePath']; ModeName = $mode['ModeName']; ModeValue = $mode['ModeValue'] } }
+    })
+$speedFirstCase = @(Get-ChildItem -Path (Join-Path $fixtureDirectory 'speed_first') -Filter '*.json' -File | Sort-Object -Property Name |
+        Where-Object { $_.BaseName -cne 'speed-first-config-errors' } |
+            ForEach-Object { @{ FixtureName = $_.BaseName; FixturePath = $_.FullName } })
+
 BeforeAll {
     # The facade is imported first and the scheduling module second, because the
     # facade re-imports its siblings with -Force; the reverse order leaves the
@@ -369,6 +388,156 @@ Describe 'BlastRadiusScheduling' {
             $decision['conflict'] | Should -BeTrue
             $decision['hard'] | Should -BeTrue
             $decision['reason'] | Should -BeExactly 'contract_dependency'
+        }
+    }
+
+    Context 'Scheduling mode identity (issue #1294, AC-3)' {
+        BeforeAll {
+            # Schedule with no -Mode argument (null) or with the given mode.
+            function Invoke-SafetySchedule {
+                param([object[]] $Item, [hashtable] $Config, [object] $ModeValue)
+                if ($null -eq $ModeValue) { return Get-BlastRadiusConflictEdge -Item $Item -Config $Config -Relation $script:ConflictRelation }
+                return Get-BlastRadiusConflictEdge -Item $Item -Config $Config -Relation $script:ConflictRelation -Mode $ModeValue
+            }
+
+            # Count the records of a result that carry a cost_class key.
+            function Get-CostClassCount {
+                param([hashtable] $Result)
+                return @(@($Result['edges']) + @($Result['tolerated_overlaps']) | Where-Object { $null -ne $_ -and $_.Contains('cost_class') }).Count
+            }
+        }
+
+        foreach ($case in $schedulingModeCase) {
+            It "reproduces $($case['FixtureName']) with $($case['ModeName'])" -ForEach @($case) {
+                $fixture = Read-TestFixture -Path $FixturePath
+                $item = @($fixture['items'] | ForEach-Object { @{ key = $_['key']; radius = $_['radius']; band = $_['band']; read_paths = $_['read_paths']; separable_paths = $_['separable_paths'] } })
+                $index = 0
+                foreach ($fixtureCase in $fixture['cases']) {
+                    $result = Invoke-SafetySchedule -Item $item -Config (Get-ConfigForCase -Config $fixture['config'] -TolerancePercent $fixtureCase['tolerance_percent']) -ModeValue $ModeValue
+                    Format-TestEdge -Edge @($result['edges']) | Should -Be (Format-TestEdge -Edge @($fixtureCase['expected_edges'])) -Because "$FixtureName case $index edges"
+                    Format-TestTolerated -Overlap @($result['tolerated_overlaps']) | Should -Be (Format-TestTolerated -Overlap @($fixtureCase['expected_tolerated'])) -Because "$FixtureName case $index tolerated"
+                    Get-CostClassCount -Result $result | Should -Be 0 -Because "$FixtureName case $index carries no cost_class"
+                    $index++
+                }
+            }
+        }
+
+        foreach ($case in $historicalCase) {
+            It "reproduces the AFTER output of $($case['Run']) with $($case['ModeName'])" -ForEach @($case) {
+                $fixture = Get-Content -Path $RunPath -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+                $after = $fixture['after']
+                $item = @($fixture['items'] | ForEach-Object {
+                        @{ key = [int]$_['issue_num']; radius = (Get-NormalizedDeclaredRadius -Radius $_['radius'] -Config $after['config']); band = $_['complexity_band'] }
+                    })
+
+                $result = Invoke-SafetySchedule -Item $item -Config $after['config'] -ModeValue $ModeValue
+
+                Format-TestEdge -Edge @($result['edges']) | Should -Be (Format-TestEdge -Edge @($after['edges'])) -Because $Run
+                Format-TestTolerated -Overlap @($result['tolerated_overlaps']) | Should -Be (Format-TestTolerated -Overlap @($after['tolerated_overlaps'])) -Because $Run
+                Get-CostClassCount -Result $result | Should -Be 0 -Because "$Run carries no cost_class"
+            }
+        }
+
+        foreach ($case in $aggregateIdentityCase) {
+            It "reproduces every capped case of $($case['FixtureName']) with $($case['ModeName'])" -ForEach @($case) {
+                $fixture = Read-TestFixture -Path $FixturePath
+                foreach ($fixtureCase in $fixture['cases']) {
+                    $result = Invoke-SafetySchedule -Item @($fixtureCase['items']) -Config (Copy-TestValue -Value $fixture['config']) -ModeValue $ModeValue
+                    Format-TestEdge -Edge @($result['edges']) | Should -Be (Format-TestEdge -Edge @($fixtureCase['expected_edges'])) -Because "$FixtureName $($fixtureCase['name'])"
+                    Format-TestTolerated -Overlap @($result['tolerated_overlaps']) | Should -Be (Format-TestTolerated -Overlap @($fixtureCase['expected_tolerated'])) -Because "$FixtureName $($fixtureCase['name'])"
+                    Get-CostClassCount -Result $result | Should -Be 0 -Because "$FixtureName $($fixtureCase['name']) carries no cost_class"
+                }
+            }
+        }
+    }
+
+    Context 'speed_first scheduling (issue #1294)' {
+        BeforeAll {
+            function Format-TestSpeedEdge {
+                param([object[]] $Edge)
+                return @($Edge | Where-Object { $null -ne $_ } | ForEach-Object { '{0}-{1}|{2}|{3}|{4}|{5}|{6}' -f $_['a'], $_['b'], $_['reason'], $_['hard'], $_['cost'], $_['benefit'], $_['cost_class'] })
+            }
+            function Format-TestSpeedTolerated {
+                param([object[]] $Overlap)
+                return @($Overlap | Where-Object { $null -ne $_ } | ForEach-Object { '{0}-{1}|{2}|{3}|{4}|{5}' -f $_['a'], $_['b'], (@($_['reasons']) -join ','), $_['cost'], $_['benefit'], $_['cost_class'] })
+            }
+
+            # Apply a speed-first case's overrides: tolerance_percent and speed_first_member.
+            function Get-SpeedConfigForCase {
+                param([hashtable] $Config, [hashtable] $Case)
+                $copy = Copy-TestValue -Value $Config
+                $tolerance = if ($copy.ContainsKey('conflict_tolerance')) { $copy['conflict_tolerance'] } else { $null }
+                if ($null -ne $tolerance -and $null -ne $Case['tolerance_percent']) { $tolerance['tolerance_percent'] = $Case['tolerance_percent'] }
+                if ($null -ne $tolerance -and $Case.ContainsKey('speed_first_member')) {
+                    if ($null -eq $Case['speed_first_member']) { $tolerance.Remove('speed_first') } else { $tolerance['speed_first'] = $Case['speed_first_member'] }
+                }
+                return $copy
+            }
+
+            function Get-SpeedItem {
+                param([hashtable] $Fixture)
+                return @($Fixture['items'] | ForEach-Object {
+                        @{ key = $_['key']; radius = $_['radius']; band = $_['band']; read_paths = $_['read_paths']; separable_paths = $_['separable_paths']; estimated_minutes = $_['estimated_minutes'] }
+                    })
+            }
+        }
+
+        foreach ($case in $speedFirstCase) {
+            It "reproduces the pinned speed-first output of $($case['FixtureName'])" -ForEach @($case) {
+                $fixture = Read-TestFixture -Path $FixturePath
+                $item = Get-SpeedItem -Fixture $fixture
+                $index = 0
+                foreach ($fixtureCase in $fixture['cases']) {
+                    $remediation = if ($fixtureCase.ContainsKey('remediation_minutes')) { $fixtureCase['remediation_minutes'] } else { $null }
+                    $result = Get-BlastRadiusConflictEdge -Item $item -Config (Get-SpeedConfigForCase -Config $fixture['config'] -Case $fixtureCase) -Relation $script:ConflictRelation -Mode speed_first -RemediationMinutes $remediation
+                    Format-TestSpeedEdge -Edge @($result['edges']) | Should -Be (Format-TestSpeedEdge -Edge @($fixtureCase['expected_edges'])) -Because "$FixtureName case $index edges"
+                    Format-TestSpeedTolerated -Overlap @($result['tolerated_overlaps']) | Should -Be (Format-TestSpeedTolerated -Overlap @($fixtureCase['expected_tolerated'])) -Because "$FixtureName case $index tolerated"
+                    $index++
+                }
+            }
+        }
+
+        It 'returns the strict output with no cost_class when conflict_tolerance is absent (AC-7)' {
+            $fixture = Read-TestFixture -Path (Join-Path $script:FixtureDirectory 'speed_first/speed-first-ac7-absent-key.json')
+            $item = Get-SpeedItem -Fixture $fixture
+
+            $fast = Get-BlastRadiusConflictEdge -Item $item -Config $fixture['config'] -Relation $script:ConflictRelation -Mode speed_first
+            $safe = Get-BlastRadiusConflictEdge -Item $item -Config $fixture['config'] -Relation $script:ConflictRelation
+
+            Format-TestEdge -Edge @($fast['edges']) | Should -Be (Format-TestEdge -Edge @($safe['edges']))
+            @($fast['tolerated_overlaps']).Count | Should -Be 0
+            @(@($fast['edges']) | Where-Object { $_.Contains('cost_class') }).Count | Should -Be 0
+            @(@($fast['edges']) | Where-Object { $_['cost'] -ne 1 -or $_['benefit'] -ne 1 }).Count | Should -Be 0
+        }
+
+        It 'applies no aggregate cap under speed_first (AC-7)' {
+            $fixture = Read-TestFixture -Path (Join-Path $script:FixtureDirectory 'speed_first/speed-first-ac7-no-aggregate-cap.json')
+            $item = Get-SpeedItem -Fixture $fixture
+            $tolerance = Get-ConfigConflictTolerance -Config $fixture['config']
+            Import-Module (Resolve-Path "$PSScriptRoot/../../../../.claude/lib/blast-radius/BlastRadiusAggregate.psm1").Path
+
+            $result = Get-BlastRadiusConflictEdge -Item $item -Config $fixture['config'] -Relation $script:ConflictRelation -Mode speed_first
+
+            # Item 1 keeps three tolerated overlaps whose summed cost exceeds its band,
+            # which the cap would otherwise act on.
+            $first = @(@($result['tolerated_overlaps']) | Where-Object { $_['a'] -eq 1 -or $_['b'] -eq 1 })
+            @($result['edges']).Count | Should -Be 0
+            $first.Count | Should -Be 3
+            ($first | Measure-Object -Property { $_['cost'] } -Sum).Sum | Should -BeGreaterThan $tolerance['band_durations']['C1']
+            $band = @{}
+            foreach ($entry in $item) { $band[[long]$entry['key']] = $entry['band'] }
+            @(Get-AggregateCappedPair -ToleratedOverlap @($result['tolerated_overlaps']) -Band $band -Tolerance $tolerance).Count | Should -BeGreaterThan 0
+        }
+
+        It 'records cost_class and hard false in the pair decision, and rejects an unknown mode' {
+            $same = Get-TestRadius -Paths 'src/app.py'
+            $config = Get-TestConfig -Override @{ tolerance_percent = 0 }
+
+            $decision = Get-BlastRadiusPairDecision -RadiusA $same -RadiusB $same -Config $config -BandA 'C4' -BandB 'C4' -Relation $script:ConflictRelation -Mode speed_first
+
+            @($decision['cost_class'], $decision['hard'], $decision['edge']) | Should -Be @('remediation', $false, $true)
+            { Get-BlastRadiusPairDecision -RadiusA $same -RadiusB $same -Config $config -Relation $script:ConflictRelation -Mode fast } | Should -Throw -ExpectedMessage "scheduling mode must be one of safety_first, speed_first, got 'fast'."
+            { Get-BlastRadiusConflictEdge -Item @() -Config $config -Relation $script:ConflictRelation -Mode fast } | Should -Throw -ExpectedMessage "scheduling mode must be one of safety_first, speed_first, got 'fast'."
         }
     }
 }

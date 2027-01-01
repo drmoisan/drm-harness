@@ -1,0 +1,103 @@
+{
+  "description": "AC-7: with no conflict_tolerance key, speed_first returns the strict safety_first output (unit cost and benefit, every conflict an edge) and no cost_class key. Entry-point only.",
+  "tags": [
+    "#1294",
+    "AC-7"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/a.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/a.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [
+        {
+          "a": 1,
+          "b": 2,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 1,
+          "benefit": 1
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 1,
+          "benefit": 1
+        }
+      ],
+      "expected_tolerated": []
+    }
+  ],
+  "entry_point_only": true
+}

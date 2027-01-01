@@ -244,6 +244,97 @@ Describe 'model-routing records-only file-text seam (#1296)' {
 
         # Assert
         $text | Should -Match 'Get-ModelRoutingRecordsOnlyDecision'
-        $missing | Should -BeNullOrEmpty
+        ($null -eq $missing) | Should -BeTrue
+    }
+}
+
+Describe 'model-routing records-only file-text reader over mocked cmdlets (#1301)' {
+    BeforeAll {
+        $script:ZeroLeaf = '/synthetic-worktrees/zero-byte/artifacts/orchestration/orchestrator-state.json'
+        $script:OtherLeaf = '/synthetic-worktrees/other-item/artifacts/orchestration/orchestrator-state.json'
+    }
+
+    BeforeEach {
+        # Only the named leaf exists under /synthetic-worktrees/, and reading it emits nothing,
+        # which is what Get-Content -Raw does for a zero-byte file. Other paths reach the real cmdlets.
+        $script:ExistingLeaf = $script:ZeroLeaf
+        Mock Test-Path -ParameterFilter { "$LiteralPath" -like '/synthetic-worktrees/*' } -MockWith { "$LiteralPath" -ceq $script:ExistingLeaf }
+        Mock Get-Content -ParameterFilter { "$LiteralPath" -like '/synthetic-worktrees/*' } -MockWith { }
+    }
+
+    It 'returns an empty string for an existing file whose read emits nothing' {
+        # Act
+        $result = Get-ModelRoutingRecordsOnlyFileText -Path $script:ZeroLeaf
+
+        # Assert
+        ($null -eq $result) | Should -BeFalse
+        ($result -is [string]) | Should -BeTrue
+        $result.Length | Should -Be 0
+    }
+
+    It 'returns $null for an absent leaf' {
+        # Arrange
+        $script:ExistingLeaf = ''
+
+        # Act
+        $result = Get-ModelRoutingRecordsOnlyFileText -Path $script:ZeroLeaf
+
+        # Assert
+        ($null -eq $result) | Should -BeTrue
+    }
+
+    It 'returns the text of a non-empty file' {
+        # Arrange
+        Mock Get-Content -ParameterFilter { "$LiteralPath" -like '/synthetic-worktrees/*' } -MockWith { '{"issue_number":1301}' }
+
+        # Act
+        $result = Get-ModelRoutingRecordsOnlyFileText -Path $script:ZeroLeaf
+
+        # Assert
+        $result | Should -BeExactly '{"issue_number":1301}'
+    }
+
+    It 'throws when the read fails' {
+        # Arrange
+        Mock Get-Content -ParameterFilter { "$LiteralPath" -like '/synthetic-worktrees/*' } -MockWith { throw 'read failed' }
+
+        # Act and Assert
+        { Get-ModelRoutingRecordsOnlyFileText -Path $script:ZeroLeaf } | Should -Throw -ExpectedMessage '*read failed*'
+    }
+
+    It 'declines with CHECKPOINT_PRESENT for a zero-byte root checkpoint' {
+        # Arrange: the default checkpoint reader runs against the mocked cmdlets.
+        $git = {
+            param([string] $Root, [string[]] $GitArgs)
+            $null = $Root
+            if ($GitArgs[0] -ceq 'symbolic-ref') { return [pscustomobject]@{ ExitCode = 0; Output = 'records/2026-12-10-intake' } }
+            return [pscustomobject]@{ ExitCode = 0; Output = "A$([char]0).dev/potential/2026-12-10-intake-a.md$([char]0)" }
+        }
+
+        # Act
+        $result = Get-ModelRoutingRecordsOnlyDecision -PromptText $script:Prompt -WorktreeRoot '/synthetic-worktrees/zero-byte' -GitInvoker $git
+
+        # Assert
+        $result.Allowed | Should -BeFalse
+        $result.DenySuffix | Should -BeLike '* RECORDS_ONLY_DELEGATION_CHECKPOINT_PRESENT: *'
+    }
+
+    It 'declines with FOLDER_OPEN for a zero-byte checkpoint in another live worktree' {
+        # Arrange: only the other worktree holds a checkpoint, and it is zero bytes.
+        $script:ExistingLeaf = $script:OtherLeaf
+        $git = {
+            param([string] $Root, [string[]] $GitArgs)
+            $null = $Root
+            if ($GitArgs[0] -ceq 'symbolic-ref') { return [pscustomobject]@{ ExitCode = 0; Output = 'records/2026-12-10-intake' } }
+            if ($GitArgs[0] -ceq 'ls-tree') { return [pscustomobject]@{ ExitCode = 0; Output = "$($script:Folder)`n" } }
+            return [pscustomobject]@{ ExitCode = 0; Output = "A$([char]0)$($script:Folder)/notes.md$([char]0)" }
+        }
+        $listing = { [pscustomobject]@{ ExitCode = 0; Output = $script:Listing } }
+
+        # Act
+        $result = Get-ModelRoutingRecordsOnlyDecision -PromptText $script:Prompt -WorktreeRoot $script:Root -GitInvoker $git -WorktreeListReader $listing
+
+        # Assert
+        $result.DenySuffix | Should -BeLike '* RECORDS_ONLY_DELEGATION_FOLDER_OPEN: *'
     }
 }

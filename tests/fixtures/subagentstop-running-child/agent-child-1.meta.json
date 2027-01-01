@@ -1,0 +1,5 @@
+{
+  "agentType": "atomic-executor",
+  "parentAgentId": "parent-1",
+  "spawnDepth": 2
+}
