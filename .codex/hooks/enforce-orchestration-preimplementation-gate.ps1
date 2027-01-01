@@ -27,8 +27,7 @@ else {
     try { Import-Module (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) '.claude/lib/development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'DevelopmentDocsRoot.psm1' -ErrorRecord $_ }
 }
 # Pure pathspec classifier for the issue #539 orchestration-bookkeeping staging exemption.
-# Extracted to a dot-sourced sibling so this file stays inside the 500-line cap, following
-# the headroom-split precedent already used on this side by enforce-completion-helpers.ps1.
+# A dot-sourced sibling for the 500-line cap, as enforce-completion-helpers.ps1 is on this side.
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-helpers.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-helpers.ps1' -ErrorRecord $_ }
 # Pure mode dispatch and per-mode readiness predicates for issue #554. A new sibling
 # rather than an addition to the helpers file above, whose header declares a different
