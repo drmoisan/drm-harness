@@ -77,7 +77,7 @@
 - [x] [P2-T2] Write a new complete reconciliation record `<FEATURE>/evidence/qa-gates/ac-reconciliation.<timestamp>.md` and check off the three reopened criteria
   - The record replaces the earlier one for readers. It carries all its rows, names `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.TaskTrial.Tests.ps1` as the file of row R-051, and adds the rows of this plan. Each result names its source, the earlier final run or the remediation gate. The earlier record stays unchanged.
   - Acceptance: AC-6 and AC-10 in `spec.md` and the third criterion in `user-story.md` are checked, each with its passing tests. AC-14 and the last user-story criterion stay unchecked and pending the pull request. No criterion text changes.
-- [ ] [P2-T3] Run the self-review of the branch diff and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the checklists through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and apply them to the diff from the merge base of `origin/main` and `HEAD`
+- [x] [P2-T3] Run the self-review of the branch diff and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the checklists through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and apply them to the diff from the merge base of `origin/main` and `HEAD`
   - Acceptance: one PASS, FAIL, or N/A row for each item, plus the rows "Superseded statements" and "Multi-runtime edge values", and no FAIL row. The artifact records the selector names and no absolute path. A FAIL row is fixed, and the phase restarts at P2-T1.
 
 ## Requirement Test Inventory
