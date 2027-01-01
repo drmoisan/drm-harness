@@ -94,7 +94,7 @@
 
 ### Phase 2 — Minimal Fix
 
-- [ ] [P2-T1] Fix `HOOK` (`.claude/hooks/validate-orchestrator-output-owner-pass-down.ps1`) and remove the stub from `NEW-TESTS`, so that a missing production function fails the tests. In `HOOK`:
+- [x] [P2-T1] Fix `HOOK` (`.claude/hooks/validate-orchestrator-output-owner-pass-down.ps1`) and remove the stub from `NEW-TESTS`, so that a missing production function fails the tests. In `HOOK`:
   - Add `Write-OrchestratorOutputOwnerPassDownWarning` with a mandatory `[string] $Message` and an optional `[System.IO.TextWriter] $Writer = [Console]::Error`; it calls `$Writer.WriteLine($Message)`, as `Write-OrchestratorOutputAllowNote` does.
   - In `Get-OrchestratorOutputOwnerPassDownItemDecision` and `Get-OrchestratorOutputOwnerPassDownParentDecision`, replace the ledger-invalid block return with one writer call that carries the pinned warning, then continue to the existing coverage check.
   - Correct the file `.DESCRIPTION` sentence and the `.PARAMETER Code` help of `New-OrchestratorOutputOwnerPassDownBlock`.

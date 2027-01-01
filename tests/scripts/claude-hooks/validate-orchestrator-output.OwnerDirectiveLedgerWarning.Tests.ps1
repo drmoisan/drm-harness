@@ -20,8 +20,6 @@ BeforeAll {
     Import-Module (Join-Path $script:RepoRoot '.claude/lib/worktree-resolution/WorktreeRunResolution.psm1') -Force -ErrorAction Stop
     Import-Module (Join-Path $script:RepoRoot '.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1') -Force -ErrorAction Stop
     Import-Module (Join-Path $script:RepoRoot '.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveSelection.psm1') -Force -ErrorAction Stop
-    # STUB-1291: lets the writer be mocked before the hook defines it; removed with the fix.
-    function Write-OrchestratorOutputOwnerPassDownWarning { param([string] $Message, [System.IO.TextWriter] $Writer) $null = $Message, $Writer }
     $script:HookPath = Join-Path $script:RepoRoot '.claude/hooks/validate-orchestrator-output-owner-pass-down.ps1'
     . $script:HookPath
     # The file seam lives in validate-orchestrator-output.ps1, which this suite does not load; the stub gives the mock parameter parity.
