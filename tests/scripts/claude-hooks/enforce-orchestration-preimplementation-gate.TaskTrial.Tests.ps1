@@ -85,6 +85,7 @@ Describe 'Task trial leg' {
             "sh $($script:Launcher) pytest tests/test_a.py"
             "poetry -C $($script:Trial) run ruff check scripts/a.py"
             "poetry --directory $($script:Trial) run black --check ."
+            "poetry -C $($script:Trial) run ruff check -o$($script:Trial)/x.txt scripts/a.py"
             "poetry -C $($script:Trial) run pyright"
             "npm --prefix $($script:Trial) run lint"
             "npm --prefix $($script:Trial)/extensions/drm-harness run lint -- src/a.ts" | ForEach-Object { $_; "env -u VIRTUAL_ENV $_" })
@@ -123,6 +124,11 @@ Describe 'Task trial leg' {
             "poetry -C $($script:Trial) run pytest", "poetry -C $($script:Trial) run python x.py", "poetry -C $($script:Trial) install", "poetry -q -C $($script:Trial) run ruff check ."
             "sh $($script:Trial)/scripts/x.sh a", "sh -x $($script:Launcher) pytest", "bash $($script:Launcher) pytest", "sh $($script:Launcher)", "sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest", "sh $($script:Launcher) pytest $($script:Other)/tests/a.py"
             "sh $($script:Launcher) pytest `"unterminated"
+            # A quoted bracket does not make an unquoted one text, and a quote in a comment hides a second line.
+            "$git commit -m 'x>out.txt' -m x>out.txt", "$git commit -m 'x>$($script:Other)/p' -m x>$($script:Other)/p", "$git commit -m `"x>out.txt`" -F x>out.txt", "$git commit -m '>' -m > out.txt"
+            "$git commit -m x # -m '`n > out.txt #'"
+            # An absolute path that is attached to a short option.
+            "$git commit -m x -o$($script:Other)/a.ps1", "poetry -C $($script:Trial) run ruff check -o$($script:Other)/x.txt a.py"
         )
         $path = "$($script:Trial)/artifacts/orchestration/orchestrator-state.json"
         foreach ($command in $commands) {

@@ -24,9 +24,11 @@
            sh <W>/.claude/skills/test-execution-policy/scripts/run-test-suite.sh <suite> ...
            poetry -C|--directory <path> run black|ruff|pyright ...
            npm --prefix <path> run <script> ...
-         The last three may follow 'env -u VIRTUAL_ENV'. No token is a redirection, has a '..'
-         segment, or names an absolute path outside W. The value of -m or -F of git commit is not
-         an operand, so it may be a quoted text with '<' or a file outside W.
+         The last three may follow 'env -u VIRTUAL_ENV'. No unquoted text has an angle bracket,
+         even an escaped one, or a word that starts with '#', because a quote in a comment can hide
+         a second line. No operand has an angle bracket or a '..' segment, or names an absolute path
+         outside W, also directly after a one-letter option. The value of -m or -F of git commit is
+         not an operand, so it may be a quoted text with '<' or a file outside W.
 
     When a live item checkpoint with a task_trials object lists W's branch, or when the branch has
     that item's prefix, a failed condition gives ' Task trial leg not applied: <CODE>: <detail>':
@@ -44,8 +46,9 @@
     Get-OrchestrationCleanupListingRecord (cleanup sibling); Get-EpicScopeWorktreeHeadBranch
     (EpicScopeResolution.psm1); Get-WorktreeRunCheckpointPath and Get-WorktreeRunCheckpointText
     (WorktreeRunResolution.psm1); Get-HookTargetWorktreeRelativePath (HookTargetWorktree.psm1);
-    Read-CommandLineInvocationSegment (hook-command-payload.ps1); and ConvertFrom-CheckpointJson,
-    Test-OrchestrationReady, and $script:CheckpointPaths (the gate).
+    Read-CommandLineInvocationSegment (hook-command-payload.ps1); Read-CommandLineSegment
+    (hook-command-scanner.ps1); and ConvertFrom-CheckpointJson, Test-OrchestrationReady, and
+    $script:CheckpointPaths (the gate).
 #>
 
 $script:TaskTrialBranchInfix = '-trial-'
@@ -155,6 +158,9 @@ function Test-OrchestrationTaskTrialCommand {
 
     $records = @(Read-CommandLineInvocationSegment -CommandText $Command)
     if ($records.Count -ne 1 -or -not $records[0].Literal -or $records[0].Unbalanced) { return $false }
+    # The tokens carry no quotes, so a redirection is read from the text whose quoted parts are masked.
+    $segments = @(Read-CommandLineSegment -CommandText $records[0].RawText)
+    if ($segments.Count -ne 1 -or $segments[0].MaskedText -match '[<>]|(?:^|\s)#') { return $false }
     $words = [string[]]@($records[0].Tokens)
     $hasEnv = $words.Count -gt 3 -and ($words[0..2] -join ' ') -ceq 'env -u VIRTUAL_ENV'
     if ($hasEnv) { $words = [string[]]@($words | Select-Object -Skip 3) }
@@ -177,15 +183,12 @@ function Test-OrchestrationTaskTrialCommand {
     for ($index = $rest; $index -lt $words.Count; $index++) {
         $word = $words[$index]
         if ($words[0] -ceq 'git' -and $words[3] -ceq 'commit' -and $word -cin @('-m', '--message', '-F', '--file') -and $index + 1 -lt $words.Count) {
-            # The tokens carry no quotes, so an angle bracket is text only when the raw text quotes the whole value.
             $index++
-            $value = $words[$index]
-            $isQuoted = $records[0].RawText.Contains("'$value'") -or $records[0].RawText.Contains("`"$value`"")
-            if ($value -match '[<>]' -and -not $isQuoted) { return $false }
             continue
         }
         if ($word -match '[<>]' -or @($word -split '[\\/=,]') -ccontains '..') { return $false }
-        foreach ($part in $word -split '[=,]') {
+        # An option value can be attached, as in -o/path, so one leading option letter is not part of the path.
+        foreach ($part in ($word -creplace '^-[A-Za-z]', '') -split '[=,]') {
             if ($part -match $script:TaskTrialAbsolutePattern -and -not (Test-OrchestrationTaskTrialPath -Path $part -Root $Root)) { return $false }
         }
     }

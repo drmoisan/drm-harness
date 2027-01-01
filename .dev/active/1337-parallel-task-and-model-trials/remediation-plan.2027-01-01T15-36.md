@@ -29,7 +29,7 @@
 
 ### Phase 1 — Corrections
 
-- [ ] [P1-T1] Correct F1 in `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1`, so that an unquoted angle bracket is always declined, and copy the file to the bundle
+- [x] [P1-T1] Correct F1 in `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1`, so that an unquoted angle bracket is always declined, and copy the file to the bundle
   - Context:
     - Edit: `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Test-OrchestrationTaskTrialCommand`
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Test-OrchestrationTaskTrialCommand`
