@@ -35,7 +35,10 @@
         removed. An unquoted backtick body is returned only when it holds an escaped backtick.
       - The interior of a returned body is written as spaces; line feeds, the opener, and the
         closer stay. Only the outermost body is returned, and the caller reads it as a command
-        text of its own, which finds a nested body.
+        text of its own, which finds a nested body. A body of a double-quoted span in command
+        text also carries Written and Blank, its text with the opener and the closer as written
+        and as the scanner sees it, so that the caller can name an operand as it was written
+        (Add-UxWriteBoundaryCommandOperandText).
       - A body without its closer is returned as not terminated, and the caller reads it fail
         closed: each target inside it is unresolvable.
       - The & of >& before $( or a backtick is written as a space, so the redirection has no
@@ -141,6 +144,8 @@ function Add-UxWriteBoundaryCommandBody {
         Add one body to the body list and write its interior as spaces, keeping line feeds.
     .PARAMETER Backtick
         The body stands between backticks, so a backslash before a backtick, $, or a backslash is removed.
+    .PARAMETER Quoted
+        The body stands in a double-quoted span of command text, so its blank form is part of one token.
     #>
     [CmdletBinding()]
     param(
@@ -150,12 +155,15 @@ function Add-UxWriteBoundaryCommandBody {
         [Parameter(Mandatory)] [int] $Start,
         [Parameter(Mandatory)] [int] $End,
         [Parameter(Mandatory)] [bool] $Terminated,
-        [switch] $Backtick
+        [switch] $Backtick,
+        [switch] $Quoted
     )
 
-    $content = $Source.Substring($Start, [Math]::Max(0, $End - $Start))
-    if ($Backtick) { $content = $content -creplace '\\([`$\\])', '$1' }
-    $Body.Add([pscustomobject]@{ Text = $content; Terminated = $Terminated })
+    $written = $Source.Substring($Start, [Math]::Max(0, $End - $Start))
+    $content = if ($Backtick) { $written -creplace '\\([`$\\])', '$1' } else { $written }
+    $opener = if ($Backtick) { '`' } else { '$(' }
+    $closer = if (-not $Terminated) { '' } elseif ($Backtick) { '`' } else { ')' }
+    $Body.Add([pscustomobject]@{ Text = $content; Terminated = $Terminated; Quoted = [bool] $Quoted; Written = $opener + $written + $closer; Blank = $opener + ($written -creplace '[^\n]', ' ') + $closer })
     for ($index = $Start; $index -lt $End; $index++) { if ($Source[$index] -cne "`n") { $Text[$index] = ' ' } }
 }
 
@@ -182,7 +190,7 @@ function ConvertTo-UxWriteBoundaryCommandText {
     # double-quoted span), expansion (${ }), or heredoc (one heredoc body). Limit is the index at which the
     # frame ends at the latest. Start is the first index of a body that is returned, or -1.
     $frame = [System.Collections.Generic.Stack[object]]::new()
-    $frame.Push([pscustomobject]@{ Kind = 'command'; Limit = $length; Start = -1; Depth = 0; Case = $null; Expanded = $false })
+    $frame.Push([pscustomobject]@{ Kind = 'command'; Limit = $length; Start = -1; Depth = 0; Case = $null; Expanded = $false; Quoted = $false })
     $open = 0
     $angle = -2
     $index = 0
@@ -195,7 +203,7 @@ function ConvertTo-UxWriteBoundaryCommandText {
             do {
                 $closed = $frame.Pop()
                 if ($closed.Kind -ceq 'body') { $open-- }
-                if ($closed.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $closed.Start -End $limit -Terminated $false }
+                if ($closed.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $closed.Start -End $limit -Terminated $false -Quoted:$closed.Quoted }
             } until ($closed.Kind -ceq 'heredoc')
             continue
         }
@@ -205,7 +213,7 @@ function ConvertTo-UxWriteBoundaryCommandText {
         if ($character -ceq '\' -and $pair.Length -eq 2) { $index += 2; continue }
         $inCommand = $kind -ceq 'command' -or $kind -ceq 'body'
         if ($pair -ceq '${' -and $kind -cne 'heredoc') {
-            $frame.Push([pscustomobject]@{ Kind = 'expansion'; Limit = $limit; Start = -1; Depth = 0; Case = $null; Expanded = $false })
+            $frame.Push([pscustomobject]@{ Kind = 'expansion'; Limit = $limit; Start = -1; Depth = 0; Case = $null; Expanded = $false; Quoted = $false })
             $index += 2; continue
         }
         if ($kind -ceq 'expansion') { if ($character -ceq '}') { [void] $frame.Pop() }; $index++; continue }
@@ -214,21 +222,21 @@ function ConvertTo-UxWriteBoundaryCommandText {
             $end = if ($close -lt 0) { $limit } else { $close }
             # In command text the scanner reads the body; it is returned only for the text that an escaped backtick hides.
             $returned = $open -eq 0 -and ($kind -cne 'command' -or ($close -ge 0 -and $source.Substring($index, $end - $index).Contains('\`')))
-            if ($returned) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start ($index + 1) -End $end -Terminated ($close -ge 0) -Backtick }
+            if ($returned) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start ($index + 1) -End $end -Terminated ($close -ge 0) -Backtick -Quoted:($kind -ceq 'quote') }
             $index = if ($returned -or $kind -cne 'command') { $end + 1 } else { $index + 1 }
             continue
         }
         if ($pair -ceq '$(' -and $kind -cne 'command') {
             if ($kind -ceq 'body') { $top.Depth++ }
             else {
-                $frame.Push([pscustomobject]@{ Kind = 'body'; Limit = $limit; Start = $(if ($open -eq 0) { $index + 2 } else { -1 }); Depth = 1; Case = [System.Collections.Generic.Stack[int]]::new(); Expanded = $false })
+                $frame.Push([pscustomobject]@{ Kind = 'body'; Limit = $limit; Start = $(if ($open -eq 0) { $index + 2 } else { -1 }); Depth = 1; Case = [System.Collections.Generic.Stack[int]]::new(); Expanded = $false; Quoted = $kind -ceq 'quote' })
                 $open++
             }
             $index += 2; continue
         }
         if ($character -ceq '"' -and $kind -cne 'heredoc') {
             if ($kind -ceq 'quote') { [void] $frame.Pop() }
-            else { $frame.Push([pscustomobject]@{ Kind = 'quote'; Limit = $limit; Start = -1; Depth = 0; Case = $null; Expanded = $false }) }
+            else { $frame.Push([pscustomobject]@{ Kind = 'quote'; Limit = $limit; Start = -1; Depth = 0; Case = $null; Expanded = $false; Quoted = $false }) }
             $index++; continue
         }
         if (-not $inCommand) { $index++; continue }
@@ -259,7 +267,7 @@ function ConvertTo-UxWriteBoundaryCommandText {
             foreach ($item in $heredoc) {
                 $read = Read-CommandLineHeredocBody -Text $source -StartIndex $start -Delimiter $item.Delimiter -StripTabs $item.StripTabs
                 $stop = [Math]::Min($read.NextIndex, $limit)
-                $range.Add([pscustomobject]@{ Kind = 'heredoc'; Limit = $stop; Start = -1; Depth = 0; Case = $null; Expanded = $item.Expanded -and $kind -ceq 'command' })
+                $range.Add([pscustomobject]@{ Kind = 'heredoc'; Limit = $stop; Start = -1; Depth = 0; Case = $null; Expanded = $item.Expanded -and $kind -ceq 'command'; Quoted = $false })
                 $start = $stop
             }
             $heredoc.Clear()
@@ -284,7 +292,7 @@ function ConvertTo-UxWriteBoundaryCommandText {
             if ($top.Case.Count -eq 0 -or $top.Case.Peek() -ne $top.Depth) { $top.Depth-- }
             if ($top.Depth -eq 0) {
                 [void] $frame.Pop(); $open--
-                if ($top.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $top.Start -End $index -Terminated $true }
+                if ($top.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $top.Start -End $index -Terminated $true -Quoted:$top.Quoted }
             }
         } elseif (($character -ceq 'c' -or $character -ceq 'e') -and $index + 4 -le $limit -and ([char]::IsWhiteSpace($source[$index - 1]) -or ';&|('.Contains($source[$index - 1])) -and ($index + 4 -eq $limit -or [char]::IsWhiteSpace($source[$index + 4]) -or ';)'.Contains($source[$index + 4]))) {
             $name = $source.Substring($index, 4)
@@ -295,9 +303,46 @@ function ConvertTo-UxWriteBoundaryCommandText {
     # A body that is still open has no closer.
     while ($frame.Count -gt 0) {
         $closed = $frame.Pop()
-        if ($closed.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $closed.Start -End $closed.Limit -Terminated $false }
+        if ($closed.Start -ge 0) { Add-UxWriteBoundaryCommandBody -Source $source -Text $text -Body $body -Start $closed.Start -End $closed.Limit -Terminated $false -Quoted:$closed.Quoted }
     }
     return [pscustomobject]@{ Text = $text.ToString(); Body = $body.ToArray() }
+}
+
+function Add-UxWriteBoundaryCommandOperandText {
+    <#
+    .SYNOPSIS
+        Record, for each token that holds the blank form of a quoted body, the token as it was written.
+    .DESCRIPTION
+        The tokens of a command text come in source order, and so do the quoted bodies in the
+        queue; a double-quoted span is part of one token. A token text that stands for two
+        different written texts is recorded as itself, so that no operand is named wrongly.
+    .PARAMETER Map
+        The record: token text to written text, compared by ordinal.
+    .PARAMETER Token
+        The tokens of one segment record.
+    .PARAMETER Body
+        The quoted bodies of the lexical pass that no earlier token held.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [System.Collections.Generic.Dictionary[string, string]] $Map,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[string]] $Token,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.Queue[object]] $Body
+    )
+
+    foreach ($item in $Token) {
+        $written = $item
+        $cursor = 0
+        while ($Body.Count -gt 0) {
+            $next = $Body.Peek()
+            $at = $written.IndexOf([string] $next.Blank, $cursor, [System.StringComparison]::Ordinal)
+            if ($at -lt 0) { break }
+            $written = $written.Remove($at, $next.Blank.Length).Insert($at, [string] $next.Written)
+            $cursor = $at + $next.Written.Length
+            [void] $Body.Dequeue()
+        }
+        if ($written -cne $item) { $Map[$item] = if ($Map.ContainsKey($item) -and $Map[$item] -cne $written) { $item } else { $written } }
+    }
 }
 
 function Get-UxWriteBoundaryCommandHiddenText {

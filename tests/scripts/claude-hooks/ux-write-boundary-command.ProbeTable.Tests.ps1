@@ -101,6 +101,14 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         Test-UxBoundaryProbeRow -Row $row -Observed $observed | Should -BeTrue -Because "'$($row.Text)' gives $expectedText and no uncovered form, and the parser gave $(Format-UxBoundaryProbeResult -Part $observed) with $($observed.Uncovered) uncovered"
     }
 
+    It 'names an operand beside a quoted substitution as it was written' {
+        $command = Get-FixtureProbeResult -Text 'rm "src/main/$(basename fixture-name)"'
+        $redirection = Get-FixtureProbeResult -Text 'echo fixture > "out/$(echo fixture-name).log"'
+
+        (@($command.Unresolvable | ForEach-Object { [string] $_.Operand }) -join ' | ') | Should -BeExactly ' | src/main/$(basename fixture-name)'
+        (@($redirection.Unresolvable | ForEach-Object { [string] $_.Operand }) -join ' | ') | Should -BeExactly 'out/$(echo fixture-name).log'
+    }
+
     It 'returns the stated result for <Form>' -ForEach $script:StatedRow {
         $result = Get-FixtureProbeResult -Text $Text
 

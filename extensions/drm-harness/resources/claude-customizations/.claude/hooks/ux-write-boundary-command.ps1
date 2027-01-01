@@ -339,11 +339,14 @@ function Get-UxWriteBoundaryCommandTarget {
     $afterDirectoryChange = $AfterDirectoryChange
     # Texts that are read after the records: the quoted bodies of the lexical pass and the text that a heredoc without its delimiter line hides.
     $inner = [System.Collections.Generic.List[object]]::new()
+    # The written text of each token that holds a quoted body, which the lexical pass wrote as spaces.
+    $written = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+    $quoted = [System.Collections.Generic.Queue[object]]::new()
     $lexical = $PSBoundParameters.ContainsKey('CommandText')
     if ($lexical) {
         $converted = ConvertTo-UxWriteBoundaryCommandText -CommandText $CommandText
         $Segment = @(Read-CommandLineSegment -CommandText $converted.Text)
-        foreach ($item in $converted.Body) { $inner.Add($item) }
+        foreach ($item in $converted.Body) { $inner.Add($item); if ($item.Quoted) { $quoted.Enqueue($item) } }
     }
 
     # A unit is one simple command: the tokens of one record, or of the records that an & inside an operator split.
@@ -351,6 +354,7 @@ function Get-UxWriteBoundaryCommandTarget {
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
         $scanned = ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record
+        if ($lexical) { Add-UxWriteBoundaryCommandOperandText -Map $written -Token $scanned.Token -Body $quoted }
         $hidden = if ($lexical) { Get-UxWriteBoundaryCommandHiddenText -Record $record } else { '' }
         if ($hidden.Length -gt 0) { $inner.Add([pscustomobject]@{ Text = $hidden; Terminated = $false }) }
         $token = $scanned.Token
@@ -471,6 +475,8 @@ function Get-UxWriteBoundaryCommandTarget {
         }
     }
 
+    # An operand beside a quoted body is named as it was written.
+    foreach ($found in $unresolvable) { if ($written.ContainsKey([string] $found.Operand)) { $found.Operand = $written[[string] $found.Operand] } }
     # Each body starts with the directory-change state that this text has at its end. A body without its closer is read fail closed.
     foreach ($item in $inner) {
         $read = Get-UxWriteBoundaryCommandTarget -CommandText $item.Text -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange -FailClosed:($FailClosed -or -not $item.Terminated)

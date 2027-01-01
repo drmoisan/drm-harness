@@ -74,6 +74,19 @@ Describe 'ux-write-boundary-command-scan.ps1 in <Copy>' -ForEach @(
             return ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record[0]
         }
 
+        function Get-FixtureWrittenText {
+            <# .SYNOPSIS Return the token-to-written-text record of a fixture text and the count of quoted bodies that no token held. #>
+            param([string] $Text)
+            $result = Get-FixtureLexicalResult -Text $Text
+            $map = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
+            $queue = [System.Collections.Generic.Queue[object]]::new()
+            foreach ($item in $result.Body) { if ($item.Quoted) { $queue.Enqueue($item) } }
+            foreach ($record in @(Read-CommandLineSegment -CommandText $result.Text)) {
+                Add-UxWriteBoundaryCommandOperandText -Map $map -Token (ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record).Token -Body $queue
+            }
+            return @{ Map = $map; Left = $queue.Count }
+        }
+
         function Get-FixtureCode {
             <# .SYNOPSIS Return the comment-stripped token text of the file under test. #>
             $token = $null
@@ -216,6 +229,39 @@ Describe 'ux-write-boundary-command-scan.ps1 in <Copy>' -ForEach @(
 
         It 'returns no hidden text for a record without scan text' {
             Get-UxWriteBoundaryCommandHiddenText -Record ([pscustomobject]@{ RawText = 'rm src/fixture.ts'; Unbalanced = $true }) | Should -BeExactly ''
+        }
+    }
+
+    Context 'written operand text' {
+        It 'records the written text of a token that holds <Form>' -ForEach @(
+            @{ Form = 'a quoted $( )'; Text = 'rm "src/main/$(basename fixture-name)"'; Token = 'src/main/$(                     )'; Expected = 'src/main/$(basename fixture-name)' }
+            @{ Form = 'a quoted backtick pair with an escaped backtick'; Text = 'rm "`echo fixture\`s`.ts"'; Token = '`               `.ts'; Expected = '`echo fixture\`s`.ts' }
+            @{ Form = 'two quoted bodies'; Text = 'rm "$(echo fixture-a)/$(echo fixture-bb)"'; Token = '$(              )/$(               )'; Expected = '$(echo fixture-a)/$(echo fixture-bb)' }
+            @{ Form = 'a quoted body with a line feed'; Text = 'rm "src/$(echo fixture{N}name).ts"'; Token = 'src/$(            {N}    ).ts'; Expected = 'src/$(echo fixture{N}name).ts' }
+            @{ Form = 'a quoted body without its closer'; Text = 'rm "src/$(echo fixture-name'; Token = 'src/$(                 '; Expected = 'src/$(echo fixture-name' }
+        ) {
+            $written = Get-FixtureWrittenText -Text $Text
+
+            $written.Map[(ConvertTo-FixtureText -Text $Token)] | Should -BeExactly (ConvertTo-FixtureText -Text $Expected)
+            $written.Map.Count | Should -Be 1
+            $written.Left | Should -Be 0
+        }
+
+        It 'records a token text that stands for two written texts as itself' {
+            $written = Get-FixtureWrittenText -Text 'rm "$(echo fixture-a)" "$(echo fixture-b)"'
+
+            $written.Map['$(              )'] | Should -BeExactly '$(              )'
+            $written.Left | Should -Be 0
+        }
+
+        It 'records nothing for <Form>' -ForEach @(
+            @{ Form = 'a text without a quoted body'; Text = 'rm src/fixture.ts' }
+            @{ Form = 'a body in an expanded heredoc body, which no token holds'; Text = 'cat <<FIXTURE{N}fixture $(touch src/fixture.ts) text{N}FIXTURE' }
+        ) {
+            $written = Get-FixtureWrittenText -Text $Text
+
+            $written.Map.Count | Should -Be 0
+            $written.Left | Should -Be 0
         }
     }
 
