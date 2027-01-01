@@ -52,7 +52,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
   - Row: the planner checkpoint lies in the main checkout, the integration branch is checked out in a sibling worktree, and the canonical fan-in merge of a prepared child runs through `Invoke-EpicMergeGateDecision` or `Invoke-CodexEpicMergeDecision`. Expected result: allow.
   - The suites register the baseline mocks of `EpicStateIsolation.Baseline.Helpers.ps1` and the interception probe. The Codex suite passes `-ReadPlannerCheckpointText` only when the function exposes it, so the pre-fix failure is the stage T denial and not a parameter-binding error.
   - Acceptance: `<FEATURE>/evidence/regression-testing/incident-fail-before.<timestamp>.md` shows `INCIDENT-ADMIT` failing in both suites with the stage T text as the actual reason; every other test of both suites, and the `enforce-gate-suites.EpicStateIsolation.*` suites, pass.
-- [ ] [P1-T2] [phase-gate] Run the phase gate inline and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`; commit the phase.
+- [x] [P1-T2] [phase-gate] Run the phase gate inline and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`; commit the phase.
   - Acceptance: stages 1 to 6 pass, and the only unit failures are the two expected `INCIDENT-ADMIT` tests of [P1-T1], listed by name.
 
 ### Phase 2 — Planner Route, Wiring, and Hook Tests
