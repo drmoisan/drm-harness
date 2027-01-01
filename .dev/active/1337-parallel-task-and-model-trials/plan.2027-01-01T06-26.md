@@ -75,7 +75,7 @@
     - Test: `tests/scripts/dev-tools/TaskTrialReport.Tests.ps1` | `Describe 'TaskTrialRecord report'`
   - Behavior: writes the six sections of the spec section "Report layout" in order. Every missing figure is `not recorded`. A total that includes a missing figure is also `not recorded`.
   - Acceptance: every P2-T2 row of the inventory passes.
-- [ ] [P2-T3] Create `scripts/dev-tools/Invoke-TaskTrial.ps1`, the command for `Check`, `Slice`, `Settle`, and `Report`, with its tests
+- [x] [P2-T3] Create `scripts/dev-tools/Invoke-TaskTrial.ps1`, the command for `Check`, `Slice`, `Settle`, and `Report`, with its tests
   - Context:
     - Edit: `scripts/dev-tools/Invoke-TaskTrial.ps1` | `Invoke-TaskTrialEntry`
     - Match: `scripts/dev-tools/Get-ReviewFindingReport.ps1` | `exit codes and import form`
