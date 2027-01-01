@@ -63,7 +63,7 @@
 - [x] [P1-T3] Move the `ParallelAdmissionJson.psm1` import after the `ParallelSchedulingInput.psm1` import, with the reason comment, in `.claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1` and copy the file to `extensions/drm-harness/resources/claude-customizations/.claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1`
   - Record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/other/bundle-and-counterparts.<timestamp>.md`.
   - Acceptance: both files have equal hashes, neither exceeds 800 lines, and the record states that no generated source and no Codex or `.agents` counterpart of the script exists (`.codex/lib` and `.agents/lib` are absent).
-- [ ] [P1-T4] Run the non-integration test files of `tests/scripts/claude-lib/parallel-admission/` through the launcher `pester` suite with `-TestPath` and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/regression-testing/pass-after.<timestamp>.md`
+- [x] [P1-T4] Run the non-integration test files of `tests/scripts/claude-lib/parallel-admission/` through the launcher `pester` suite with `-TestPath` and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/regression-testing/pass-after.<timestamp>.md`
   - `Invoke-ParallelAdmission.Integration.Tests.ps1` is excluded as an integration lane; the non-blocking deviation is recorded under `FEATURE/evidence/other/`.
   - Acceptance: exit code 0, zero failing tests, and both tests of the new file pass.
 - [ ] [P1-T5] Check the other importers and entry scripts under `.claude/lib/` and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/other/entry-script-check.<timestamp>.md`
