@@ -12,16 +12,20 @@
     Stage order (decision DEC-2): T target, X main push, A source allowlist, F fast mode, S shape,
     O operand, M merge state, P pushed head, C child checkpoint, R review, L1 record, L2 binding, and
     L3 evidence. The first failing stage denies with its literal reason and never falls through.
+    One case leaves this order at stage T: a merge or pull into an integration branch that no epic
+    checkpoint names goes to enforce-epic-merge-gate-direct-planner.ps1 (issue #1331), which admits
+    only the epic planner's fan-in of a prepared child and otherwise denies.
 
     Seams (decision DEC-20): the checkpoint texts arrive through the -ReadEpicCheckpointText and
-    -ReadChildCheckpointText scriptblocks, the session root through -GetSessionRoot, and every git
+    -ReadChildCheckpointText scriptblocks and the optional -ReadPlannerCheckpointText, the session root through -GetSessionRoot, and every git
     call goes through Invoke-DocsOnlyGitExe: at most one worktree listing, one rev-parse for stage M,
     one rev-parse for stage P, two calls for stage R, and one cat-file for stage L3. The leg makes no
     gh call and never fetches. An unexpected error, including a reader throw, denies (fail closed).
 
     Call-time dependencies loaded by the gate: Get-CommandLineInvocation and
     Read-CommandLineInvocationSegment (hook-command-invocation), Invoke-DocsOnlyGitExe (hook-docs-only-
-    diff), the review guard functions (issue #1097), and the child CI functions (issue #1233).
+    diff), the review guard functions (issue #1097), the child CI functions (issue #1233), and
+    Get-EpicMergeGateDirectPlannerDetail (issue #1331).
 #>
 
 $script:EpicMergeGateDirectPrefix = 'EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: '
@@ -521,6 +525,8 @@ function Get-EpicMergeGateDirectStageDetail {
         The epic checkpoint reader.
     .PARAMETER ReadChildCheckpointText
         The child checkpoint reader.
+    .PARAMETER ReadPlannerCheckpointText
+        The epic planner checkpoint reader, or $null.
     .OUTPUTS
         System.Collections.Specialized.OrderedDictionary with Applies and Detail.
     #>
@@ -531,7 +537,8 @@ function Get-EpicMergeGateDirectStageDetail {
         [Parameter(Mandatory)][hashtable] $Invocations,
         [Parameter(Mandatory)][scriptblock] $GetSessionRoot,
         [Parameter(Mandatory)][scriptblock] $ReadEpicCheckpointText,
-        [Parameter(Mandatory)][scriptblock] $ReadChildCheckpointText
+        [Parameter(Mandatory)][scriptblock] $ReadChildCheckpointText,
+        [AllowNull()][scriptblock] $ReadPlannerCheckpointText
     )
 
     $skip = [ordered]@{ Applies = $false; Detail = $null }
@@ -559,7 +566,10 @@ function Get-EpicMergeGateDirectStageDetail {
     $branch = [string]$target[0].Branch
     $epic = Get-EpicMergeGateDirectEpicCheckpoint -Entries $entries -Branch $branch -ReadEpicCheckpointText $ReadEpicCheckpointText
     if ($null -eq $epic) {
-        if ($isMerge -and $branch -cmatch $pattern) { return [ordered]@{ Applies = $true; Detail = "stage T (target): the target worktree is on $branch, which matches the integration branch pattern, but no epic checkpoint resolves for it." } }
+        if ($isMerge -and $branch -cmatch $pattern) {
+            # Planning fan-in (issue #1331): the epic planner merges before any epic checkpoint exists.
+            return [ordered]@{ Applies = $true; Detail = Get-EpicMergeGateDirectPlannerDetail -CommandText $CommandText -MergeLike $mergeLike -Entries $entries -TargetRoot $targetRoot -Branch $branch -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText }
+        }
         return $skip
     }
 
@@ -610,6 +620,9 @@ function Get-EpicMergeGateDirectMergeDecision {
         Takes a worktree root and returns the epic checkpoint text beneath it, or $null.
     .PARAMETER ReadChildCheckpointText
         Takes a worktree root and returns the per-feature checkpoint text beneath it, or $null.
+    .PARAMETER ReadPlannerCheckpointText
+        Takes a worktree root and returns the epic planner checkpoint text beneath it, or $null. Without
+        it, a merge that no epic checkpoint covers keeps the stage T denial.
     .OUTPUTS
         System.Collections.Specialized.OrderedDictionary with Applies, Allowed, and Reason.
     #>
@@ -619,7 +632,8 @@ function Get-EpicMergeGateDirectMergeDecision {
         [AllowNull()][AllowEmptyString()][string] $CommandText,
         [Parameter(Mandatory)][scriptblock] $GetSessionRoot,
         [Parameter(Mandatory)][scriptblock] $ReadEpicCheckpointText,
-        [Parameter(Mandatory)][scriptblock] $ReadChildCheckpointText
+        [Parameter(Mandatory)][scriptblock] $ReadChildCheckpointText,
+        [AllowNull()][scriptblock] $ReadPlannerCheckpointText
     )
 
     try {
@@ -631,7 +645,7 @@ function Get-EpicMergeGateDirectMergeDecision {
         }
         $mainPush = @($invocations.push | Where-Object { Test-EpicMergeGateDirectMainPush -Match $_ }).Count -gt 0
         if ($invocations.merge.Count -eq 0 -and $invocations.pull.Count -eq 0 -and -not $mainPush) { return Get-EpicMergeGateDirectResult -Applies $false -Detail $null }
-        $stage = Get-EpicMergeGateDirectStageDetail -CommandText $text -Invocations $invocations -GetSessionRoot $GetSessionRoot -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText
+        $stage = Get-EpicMergeGateDirectStageDetail -CommandText $text -Invocations $invocations -GetSessionRoot $GetSessionRoot -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText
         return Get-EpicMergeGateDirectResult -Applies $stage.Applies -Detail $stage.Detail
     }
     catch {
