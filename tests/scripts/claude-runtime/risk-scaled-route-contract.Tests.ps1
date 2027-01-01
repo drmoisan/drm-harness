@@ -72,6 +72,8 @@ BeforeDiscovery {
         New-RsrRow -Id 'RSR-STANDARD-ROUTING' -Path '.agents/skills/invoke-python-engineer/references/standard.md' -Required 'routing to the orchestrated path above it' -Forbidden 'large path'
         New-RsrRow -Id 'RSR-STANDARD-ROUTING' -Path '.agents/skills/invoke-csharp-engineer/references/standard.md' -Required 'production-file direct-mode budget' -Forbidden 'small-path budget'
         New-RsrRow -Id 'RSR-NO-FILE-COUNT-DRIVEN' -Path '.claude/skills/epic-orchestrate/SKILL.md', '.claude/skills/parallel-orchestrate/SKILL.md' -Required '`route` governs only agents, skills, and MCP tools' -Forbidden 'file-count driven'
+        New-RsrRow -Id 'RSR-LEDGER-ENTRY' -Path '.dev/engineering/process-reductions/0020-risk-scaled-small-path.md' -Required 'the Phase-0-only run', 'the separate small-path preflight', 'research and specification'
+        New-RsrRow -Id 'RSR-GAPS' -Path '.dev/engineering/process-reductions/0020-risk-scaled-small-path.md' -Required 'omits `route_decision`', 'Codex', 'Copilot', 'Parallel and epic items', 'installed MCP validator', '`evaluate_minor_audit_eligibility`'
     )
 }
 
