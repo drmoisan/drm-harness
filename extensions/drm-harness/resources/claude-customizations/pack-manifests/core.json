@@ -423,6 +423,8 @@
     ".claude/lib/worktree-resolution/WorktreeRunResolution.psm1",
     ".claude/lib/worktree-resolution/HookTargetWorktree.psm1",
     ".claude/lib/worktree-resolution/AgentTargetWorktree.psm1",
+    ".claude/lib/worktree-lock/AgentWorktreeLock.psm1",
+    ".claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1",
     ".claude/lib/child-recovery/ChildWorktreeRecovery.psm1",
     ".claude/lib/child-recovery/Invoke-ChildWorktreeRecovery.ps1",
     ".claude/skills/mermaid-diagram/references/flowchart.md",
