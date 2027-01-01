@@ -291,7 +291,7 @@ Describe 'Invoke-PoshQCParallelSchedule limits (issue #1364)' {
         ($run.World.StartTime.Keys -join ',') | Should -BeExactly '1,2,3'
         $lines = @($run.World.Log | Where-Object { $_ -match 'limit' })
         $lines.Count | Should -Be 1
-        $lines[0] | Should -BeExactly "The run was stopped at the $Limit limit of 1 minutes after $Seconds s. Unfinished batches: 2, 3, 4, 5. No merged artifact was written."
+        $lines[0] | Should -BeExactly "The run was stopped at the $Limit limit of 1 minutes (-$Parameter) after $Seconds s. Unfinished batches: 2, 3, 4, 5. No merged artifact was written."
     }
 }
 
@@ -320,10 +320,14 @@ Describe 'Invoke-PoshQCParallelSchedule memory (issue #1364)' {
         $run.World.MemoryReads | Should -Be 4
     }
 
-    It 'SR04-EXACTLY-RESERVE-STARTS starts a further batch when exactly 2 GB is available' {
-        $run = & $script:NewWorld -Memory { 2GB }
+    It 'SR04-EXACTLY-RESERVE-STARTS starts a further batch when exactly 2 GB is left <Case>' -ForEach @(
+        @{ Case = 'after the 1 GB of a new batch'; Memory = { 3GB }; Expected = '0,0' }
+        @{ Case = 'and not one byte less'; Memory = { 3GB - 1 }; Expected = '0,30' }
+        @{ Case = 'with no new batch'; Memory = { 2GB }; Expected = '0,30' }
+    ) {
+        $run = & $script:NewWorld -Seconds @{ 1 = 40 } -Memory $Memory
         $null = & $script:RunSchedule $run.Seams 2 2
-        ($run.World.StartTime.Values -join ',') | Should -BeExactly '0,0'
+        ($run.World.StartTime.Values -join ',') | Should -BeExactly $Expected
     }
 
     It 'SR05-UNREADABLE-NO-CHECK starts the batches without a warning when the memory is unknown' {
@@ -332,5 +336,23 @@ Describe 'Invoke-PoshQCParallelSchedule memory (issue #1364)' {
         ($run.World.StartTime.Values -join ',') | Should -BeExactly '0,0'
         $result.Completed | Should -BeTrue
         ($run.World.Log -join "`n") | Should -Not -Match 'Warning'
+    }
+
+    It 'SR06-NEW-BATCH-COUNTED starts one batch per 30 seconds when a constant 2.1 GB is available' {
+        $run = & $script:NewWorld -Seconds @{ 1 = 100; 2 = 100; 3 = 100 } -Memory { 2.1GB }
+        $null = & $script:RunSchedule $run.Seams 3 4
+        ($run.World.StartTime.Values -join ',') | Should -BeExactly '0,30,60' -Because 'the memory of a new process is not yet visible, and counts for 30 seconds only'
+    }
+
+    It 'SR07-ENOUGH-MEMORY-STARTS-ALL starts four batches at once when a constant 6 GB is available' {
+        $run = & $script:NewWorld -Memory { 6GB }
+        $null = & $script:RunSchedule $run.Seams 4 4
+        ($run.World.StartTime.Values -join ',') | Should -BeExactly '0,0,0,0'
+    }
+
+    It 'SR08-FINISHED-NOT-COUNTED does not count a new batch that has already finished' {
+        $run = & $script:NewWorld -Seconds @{ 1 = 5; 2 = 100 } -Memory { 3GB }
+        $null = & $script:RunSchedule $run.Seams 3 2
+        ($run.World.StartTime.Values -join ',') | Should -BeExactly '0,0,5'
     }
 }

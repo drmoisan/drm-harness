@@ -421,9 +421,9 @@ function Invoke-PoshQCParallelMerge {
 Runs the Pester suite as concurrent shard processes on one machine and merges the results (issue #1048).
 .DESCRIPTION
 Divides the test files into batches and runs each batch in one pwsh child, so that the memory of a finished batch is
-released (issue #1364). A batch is one shard of the run. At most WorkerCount children run at the same time. Each child imports the PoshQC module and runs Invoke-PoshQCTest with
--ShardIndex, -ShardCount, and per-shard output paths under
-artifacts/pester/parallel/shard-<i>/, writing its console output to shard.log in that directory. After
+released (issue #1364). A batch is one shard of the run. At most WorkerCount children run at the same time.
+Each child imports the PoshQC module and runs Invoke-PoshQCTest with -ShardIndex, -ShardCount, and per-shard output
+paths under artifacts/pester/parallel/shard-<i>/, writing its console output to shard.log in that directory. After
 every child has exited, Invoke-PoshQCParallelMerge verifies completeness and writes the merged
 artifacts/pester/pester-junit.xml and, in a run with coverage, artifacts/pester/powershell-coverage.xml and the
 Koverage copy, but only when every child exited 0 and wrote all of its outputs. Never calls exit.
@@ -448,7 +448,8 @@ A scoped run deletes the merged coverage files of earlier runs, so that they can
 .PARAMETER Coverage
 Collect coverage in a scoped run (issue #1364). It changes nothing in a full run.
 .PARAMETER DurationLimitMinutes
-Longest duration of the run, including the preparation of coverage.
+Longest duration of the run, including the preparation of coverage. A machine with fewer workers may need a higher
+value for a full run.
 .PARAMETER ProgressLimitMinutes
 Longest time in which no child log grows and no batch finishes.
 .PARAMETER ResolveTestFile

@@ -146,7 +146,7 @@ Describe 'Invoke-PoshQCParallelTest limits (issue #1364)' {
         $null = Invoke-PoshQCParallelTest @seams -WorkerCount 2 -DurationLimitMinutes 0.5
         $lines = @($run.State.Log | Where-Object { $_ -match ' limit of ' })
         $lines.Count | Should -Be 1
-        $lines[0] | Should -Match 'duration limit of 0.5 minutes after 30 s\. Unfinished batches: 2\.'
+        $lines[0] | Should -Match 'duration limit of 0.5 minutes \(-DurationLimitMinutes\) after 30 s\. Unfinished batches: 2\.'
     }
 
     It 'PL08-DEFAULT-LIMITS uses <Minutes> minutes as the default of the <Name> limit' -ForEach @(

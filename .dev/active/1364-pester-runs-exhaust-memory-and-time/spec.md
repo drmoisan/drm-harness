@@ -58,7 +58,7 @@ Reproduction steps are in `issue.md`. Measurements are in `evidence/baseline/mea
 
 **D6. Limits.** A run stops after 20 minutes of execution, or after 10 minutes in which no worker log grew and no batch finished. The queue wait is not counted. The longest file took 200 s in the measured full run, and Pester logs a line per finished file, so 10 minutes leaves a margin.
 
-**D7. Memory.** The runner starts a further batch only when at least 2 GB is available. It repeats the check for every batch. With no batch running it starts one anyway and logs a warning, so a run cannot wait forever.
+**D7. Memory.** The runner starts a further batch only when at least 2 GB is available. It repeats the check for every batch. A new process has not yet used its memory, so each running batch that started less than 30 seconds ago is subtracted from the available memory as 1 GB. With no batch running it starts one anyway and logs a warning, so a run cannot wait forever.
 
 **D8. Selection size.** A scoped run of more than 200 files logs one line before any worker starts. The line gives the file count and the instruction to name only the test files that the change affects.
 

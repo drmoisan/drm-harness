@@ -90,7 +90,8 @@ function Stop-PoshQCParallelProcess {
 Runs the batches of a concurrent Pester run in index order, each in its own process (issue #1364).
 .DESCRIPTION
 Starts the next batch whenever a worker is free and enough memory is available. A failed batch does not stop the
-others. At a limit it starts no further batch, ends the running workers, and logs one line. No worker remains when the
+others. A new process does not use its memory yet, so each running batch that started less than 30 seconds ago
+counts as 1 GB of the available memory. At a limit it starts no further batch, ends the running workers, and logs one line. No worker remains when the
 function returns or throws.
 Returns an object with Completed ($false after a limit stop) and Shards, one record per started batch: ShardIndex,
 Directory, LogPath, Process, ExitCode ($null for a stopped worker).
@@ -144,9 +145,12 @@ function Invoke-PoshQCParallelSchedule {
     )
 
     $memoryReserve = 2GB
+    $newBatchMemory = 1GB
+    $newBatchSeconds = 30
     $started = New-Object 'System.Collections.Generic.List[object]'
     $running = New-Object 'System.Collections.Generic.List[object]'
     $logLength = @{}
+    $startSeconds = @{}
     $completed = $true
     $progressSeconds = & $GetElapsedSeconds
     try {
@@ -168,9 +172,9 @@ function Invoke-PoshQCParallelSchedule {
             if ($running.Count -eq 0 -and $started.Count -eq $BatchCount) { break }
 
             $limit = if ($now - $StartedSeconds -ge 60 * $DurationLimitMinutes) {
-                "duration limit of $DurationLimitMinutes minutes"
+                "duration limit of $DurationLimitMinutes minutes (-DurationLimitMinutes)"
             } elseif ($now - $progressSeconds -ge 60 * $ProgressLimitMinutes) {
-                "progress limit of $ProgressLimitMinutes minutes"
+                "progress limit of $ProgressLimitMinutes minutes (-ProgressLimitMinutes)"
             }
             if ($limit) {
                 $unfinished = @(1..$BatchCount | Where-Object { $_ -gt $started.Count -or @($running | ForEach-Object { $_.ShardIndex }) -contains $_ })
@@ -181,7 +185,8 @@ function Invoke-PoshQCParallelSchedule {
 
             while ($running.Count -lt $WorkerCount -and $started.Count -lt $BatchCount) {
                 $available = & $GetAvailableMemory
-                if ($null -ne $available -and $available -lt $memoryReserve) {
+                $newBatches = @($running | Where-Object { $now - $startSeconds[$_.ShardIndex] -lt $newBatchSeconds }).Count
+                if ($null -ne $available -and $available - $newBatches * $newBatchMemory -lt $memoryReserve) {
                     if ($running.Count -gt 0) { break }
                     # Waiting with no running batch could last forever, because this run has no memory to release.
                     & $Logger ('Warning: only {0} MB of memory is available; batch {1} starts because no other batch is running.' -f [math]::Floor($available / 1MB), ($started.Count + 1))
@@ -190,6 +195,7 @@ function Invoke-PoshQCParallelSchedule {
                 $started.Add($shard)
                 $running.Add($shard)
                 $logLength[$shard.ShardIndex] = 0
+                $startSeconds[$shard.ShardIndex] = & $GetElapsedSeconds
             }
             & $Sleep
         }
