@@ -45,7 +45,7 @@ The plan keeps to 20 tasks but exceeds 250 lines because the spec fixes four def
 ### Phase 1 — Regression Tests That Must Fail First
 
 - [x] [P1-T1] [expect-fail] Add the fail-before rows and record the evidence. (a) In both GATE-PW suites add `Context 'parallel planner rows (issue #1298)'` with the two allow rows R-090 and R-091; the planner seam mock returns the parallel checkpoint only when that path is requested. (b) Create both GATE-ST suites with the allow row R-170; seams that do not exist yet are mocked only when the command exists, and the suites register the epic-state baseline mocks and probe as the existing GATE-PW suites do. (c) Create `tests/shell/test_cleanup_worktrees_longpaths.bats` with R-250 to R-252, using `tests/fixtures/cleanup_worktrees/stub-bin/git`. Record each failing row with its observed deny text or argv in `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md`. Record the absence of any lock helper in `fail-before-exception.<timestamp>.md` beside it, with `WhyFailingRunImpossible:`. Existing rows of the edited suites are unchanged (AC-42).
-- [ ] [P1-T2] [phase-gate] Run the phase gate and write `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. The only accepted failures, listed by name, are the [P1-T1] rows R-090, R-091, R-170 (each in both gate suites), and R-250 to R-252.
+- [x] [P1-T2] [phase-gate] Run the phase gate and write `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. The only accepted failures, listed by name, are the [P1-T1] rows R-090, R-091, R-170 (each in both gate suites), and R-250 to R-252.
 
 ### Phase 2 — Removal Gates (Defects A and C)
 
