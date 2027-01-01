@@ -167,8 +167,7 @@ Describe 'UX record path leg parity contracts (issue #1327)' {
         ($text.IndexOf($Token, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) | Should -BeTrue -Because "the help block must state: $Token"
     }
 
-    # [expect-fail] until P6-T17 updates the brief.
-    It 'states <Statement> in brief copy <Copy>' -Tag 'expect-fail' -ForEach $script:BriefRow {
+    It 'states <Statement> in brief copy <Copy>' -ForEach $script:BriefRow {
         $text = Get-UxRecordsParityCollapsedText -RelativePath $Path
 
         ($text.IndexOf($Token, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) | Should -BeTrue -Because "$Path must state: $Token"

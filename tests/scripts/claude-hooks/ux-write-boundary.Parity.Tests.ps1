@@ -120,8 +120,7 @@ Describe 'UX write boundary parity contracts (issue #1327)' {
         @($paths | Where-Object { $_ -clike '*enforce-ux-approve-typed-invocation*' }).Count | Should -Be 0 -Because 'the Codex manifest lists no typed-invocation hook'
     }
 
-    # [expect-fail] until P6-T17 updates the brief.
-    It 'states <Line> in brief copy <Copy>' -Tag 'expect-fail' -ForEach $script:BriefRow {
+    It 'states <Line> in brief copy <Copy>' -ForEach $script:BriefRow {
         $text = ((Get-UxBoundaryParityText -RelativePath $Path) -replace '`', '') -replace '\s+', ' '
 
         ($text.IndexOf($Token, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) | Should -BeTrue -Because "$Path must state: $Token"

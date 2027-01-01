@@ -12,8 +12,8 @@
     AC-50 (the four DD-12 limit statements), AC-51 (the uncovered path classes, apart from the
     covered tools, and the carry contract), and AC-52 (the two DD-9 statements).
 
-    The Contexts named pending hold the rows tagged expect-fail: the Codex bundle copy of the skill
-    exists after P6-T1 and the brief carries the limit statements after P6-T17.
+    The Context named bundle and brief locations holds the rows for the Codex bundle copy of the
+    skill and for the limit statements in the four copies of the execution-environment brief.
 #>
 
 BeforeDiscovery {
@@ -190,35 +190,34 @@ Describe 'ux-approve skill contract' {
         }
     }
 
-    Context 'pending locations' {
-        # [expect-fail] until P6-T1 (the Codex bundle skill copy) and P6-T17 (the brief copies).
-        It 'AC-42 carries disable-model-invocation true in <Copy>' -Tag 'expect-fail' -ForEach $script:PendingCopyRow {
+    Context 'bundle and brief locations' {
+        It 'AC-42 carries disable-model-invocation true in <Copy>' -ForEach $script:PendingCopyRow {
             $full = Join-Path $script:RepoRoot $Path
             Test-Path -LiteralPath $full -PathType Leaf | Should -BeTrue -Because "$Path exists after the bundle copy is placed"
             @([System.IO.File]::ReadAllLines($full) | Where-Object { $_ -ceq 'disable-model-invocation: true' }).Count | Should -Be 1
         }
 
-        It 'AC-43 states <Statement> in <Copy>' -Tag 'expect-fail' -ForEach $script:PendingBodyRow {
+        It 'AC-43 states <Statement> in <Copy>' -ForEach $script:PendingBodyRow {
             Test-ContractToken -Text (Get-ContractText -Path $Path) -Token $Token | Should -BeTrue -Because "$Path must state: $Token"
         }
 
-        It 'AC-50 states <Statement> in <Location>' -Tag 'expect-fail' -ForEach $script:PendingLimitRow {
+        It 'AC-50 states <Statement> in <Location>' -ForEach $script:PendingLimitRow {
             Test-ContractToken -Text (Get-ContractText -Path $Path) -Token $Token | Should -BeTrue -Because "$Path must state: $Token"
         }
 
-        It 'AC-52 states <Statement> in <Location>' -Tag 'expect-fail' -ForEach $script:PendingLimitNineRow {
+        It 'AC-52 states <Statement> in <Location>' -ForEach $script:PendingLimitNineRow {
             Test-ContractToken -Text (Get-ContractText -Path $Path) -Token $Token | Should -BeTrue -Because "$Path must state: $Token"
         }
 
-        It 'AC-51 lists <Class> in <Location>' -Tag 'expect-fail' -ForEach $script:PendingClassRow {
+        It 'AC-51 lists <Class> in <Location>' -ForEach $script:PendingClassRow {
             Test-ContractToken -Text (Get-UncoveredSection -Path $Path) -Token $Class | Should -BeTrue -Because "the uncovered section of $Path must list: $Class"
         }
 
-        It 'AC-51 keeps the uncovered section apart from the covered tools in <Copy>' -Tag 'expect-fail' -ForEach $script:PendingCopyRow {
+        It 'AC-51 keeps the uncovered section apart from the covered tools in <Copy>' -ForEach $script:PendingCopyRow {
             Test-UncoveredSectionApart -Path $Path | Should -BeTrue -Because "$Path lists the uncovered classes in a section that names no covered tool"
         }
 
-        It 'AC-51 states the carry contract in <Copy>' -Tag 'expect-fail' -ForEach $script:PendingCopyRow {
+        It 'AC-51 states the carry contract in <Copy>' -ForEach $script:PendingCopyRow {
             $section = Get-UncoveredSection -Path $Path
 
             Test-ContractToken -Text $section -Token 'the ux-orchestrate skill carries this list' | Should -BeTrue -Because "$Path must state that ux-orchestrate carries the list"
