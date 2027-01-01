@@ -18,6 +18,7 @@ BeforeAll {
     $script:RepositoryRoot = [System.IO.Path]::GetFullPath((Join-Path -Path $PSScriptRoot -ChildPath '../../../..'))
     $script:LibraryRoot = Join-Path -Path $script:RepositoryRoot -ChildPath '.claude/lib'
     Import-Module -Name (Join-Path -Path $script:LibraryRoot -ChildPath 'docs/DocsSchema.psm1') -Force -ErrorAction Stop
+    Import-Module -Name (Join-Path -Path $script:LibraryRoot -ChildPath 'docs/DocsFinding.psm1') -Force -ErrorAction Stop
     Import-Module -Name (Join-Path -Path $script:LibraryRoot -ChildPath 'docs/DocsJson.psm1') -Force -ErrorAction Stop
     Import-Module -Name (Join-Path -Path $script:LibraryRoot -ChildPath 'docs/DocsSurface.psm1') -Force -ErrorAction Stop
     Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath 'Docs.TestSupport.psm1') -Force -ErrorAction Stop
@@ -233,6 +234,45 @@ Describe 'Envelope schema mutations' {
 
         # Assert
         @($result | Where-Object { $_.code -eq $Code -and $_.pointer -eq $Pointer }).Count | Should -BeGreaterThan 0
+    }
+}
+
+Describe 'Bounded command envelopes' {
+    BeforeAll {
+        function Get-TestWarningFinding {
+            param([int] $Count)
+            1..$Count | ForEach-Object { New-DocsFinding -Code ('DOCS_N{0:d3}' -f $_) -Severity 'warning' -Message 'Message text.' -NextAction 'Act on it.' }
+        }
+    }
+
+    It 'accepts the exit-0 envelope of 101 warning findings' {
+        # Arrange
+        $example = Get-TestExampleValue -Kind 'docs-command-envelope'
+        $commandResult = New-DocsCommandResult -Command $example['command'] -ExitCode 0 -Finding @(Get-TestWarningFinding -Count 101) -Result $example['result']
+
+        # Act
+        $schemaFindings = Test-DocsArtifactText -ArtifactKind 'docs-command-envelope' -JsonText (ConvertTo-DocsEnvelopeText -CommandResult $commandResult) -ComposedSchemaSet $script:Composed
+
+        # Assert
+        $rendered = @($schemaFindings | ForEach-Object { "$($_.code) at $($_.pointer)" }) -join '; '
+        @($schemaFindings).Count | Should -Be 0 -Because "the envelope must satisfy its schema; returned findings: $rendered"
+    }
+
+    It 'bounds an exit-1 result of 150 findings with a dropped error to an error marker' {
+        # Arrange: DOCS_Z sorts after every DOCS_N code, so the only error is dropped.
+        $example = Get-TestExampleValue -Kind 'docs-command-envelope'
+        $findings = @(Get-TestWarningFinding -Count 149) + @(New-DocsFinding -Code 'DOCS_Z' -Severity 'error' -Message 'Message text.' -NextAction 'Act on it.')
+        $commandResult = New-DocsCommandResult -Command $example['command'] -ExitCode 1 -Finding $findings -Result $example['result']
+
+        # Act
+        $schemaFindings = Test-DocsArtifactText -ArtifactKind 'docs-command-envelope' -JsonText (ConvertTo-DocsEnvelopeText -CommandResult $commandResult) -ComposedSchemaSet $script:Composed
+
+        # Assert
+        $commandResult.Findings.Count | Should -BeLessOrEqual 101
+        $commandResult.Findings[-1].code | Should -BeExactly 'FINDINGS_LIMIT'
+        $commandResult.Findings[-1].severity | Should -BeExactly 'error'
+        @($commandResult.Findings | Where-Object { $_.severity -ceq 'error' }).Count | Should -Be 1
+        @($schemaFindings).Count | Should -Be 0 -Because 'a truncated exit-1 envelope must satisfy its schema'
     }
 }
 

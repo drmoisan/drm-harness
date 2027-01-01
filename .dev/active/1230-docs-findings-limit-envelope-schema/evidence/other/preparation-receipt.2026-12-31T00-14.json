@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "stage": "preparation",
+  "issue_num": "1230",
+  "research_path": ".dev/active/1230-docs-findings-limit-envelope-schema/research/2026-12-30T19-00-docs-findings-limit-envelope-schema-research.md",
+  "spec_path": ".dev/active/1230-docs-findings-limit-envelope-schema/spec.md",
+  "plan_path": ".dev/active/1230-docs-findings-limit-envelope-schema/plan.2026-12-30T18-59.md",
+  "plan_hash": "590754f0fec152badc825a166890b6ac48b2cc13",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2026-12-31T00:14:06Z"
+}
