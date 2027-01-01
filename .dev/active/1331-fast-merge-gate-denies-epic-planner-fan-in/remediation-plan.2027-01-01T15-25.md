@@ -131,11 +131,11 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 
 ### Phase 2 — Verification and Self-Review
 
-- [ ] [P2-T1] Set the boxes of AC-3, AC-4, AC-7, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T3], [P1-T4], and [P1-T6], and record the status of all seven criteria in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
+- [x] [P2-T1] Set the boxes of AC-3, AC-4, AC-7, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T3], [P1-T4], and [P1-T6], and record the status of all seven criteria in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
   - Acceptance: each of the four boxes is checked only with a named passing test in the evidence. AC-1, AC-20, and AC-27 stay unchecked and are listed as pending-CI, with Windows CI on the corrected head as the required evidence.
-- [ ] [P2-T2] Compare the files changed in this cycle with `## Write Set` and record the result in `<FEATURE>/evidence/qa-gates/remediation-scope-diff.<timestamp>.md`.
+- [x] [P2-T2] Compare the files changed in this cycle with `## Write Set` and record the result in `<FEATURE>/evidence/qa-gates/remediation-scope-diff.<timestamp>.md`.
   - Acceptance: no changed file lies outside the write set, apart from evidence, review, agent-memory, and this plan file; the leg, its suites and decision table, settings, validators, and the orchestrator-state rule are unchanged in this cycle.
-- [ ] [P2-T3] Perform the self-review of the whole branch diff against the merge base of `origin/main` and `HEAD`, and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P2-T3] Perform the self-review of the whole branch diff against the merge base of `origin/main` and `HEAD`, and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
   - Method: load the checklists with `resolve_policy_audit_template_asset` and the selectors `template`, `code-review-template`, and `feature-audit-template`. Include the rows named in the Pre-Mortem bullet `Review checklists`.
   - Acceptance: every row is PASS or N/A with a reason. A FAIL row is fixed, [P1-T6] is run again, and the row is reviewed again.
 
