@@ -51,14 +51,17 @@ function Get-UxReceiptMismatch {
 function Get-UxReuseBindingDefect {
     <#
     .SYNOPSIS
-        Return why a reuses entry is not bound to a current record and manifest, or null.
+        Return why a reuses entry is not bound to an approved record and a current manifest, or null.
     .DESCRIPTION
         Reads the referenced record, and compares its gate, workflow, and manifest hash with the
-        entry. The manifest path is the record path with .json replaced by .manifest.json.
+        entry. The record must then be well formed, must not be a fixture unless AllowFixture is
+        set, and must have the source owner_receipt and a receipt reference; the referenced receipt
+        itself is not looked up. Last, the manifest and every file it lists must be current. The
+        manifest path is the record path with .json replaced by .manifest.json.
     #>
     [CmdletBinding()]
     [OutputType([string])]
-    param([Parameter(Mandatory)] [object] $Entry, [Parameter(Mandatory)] [scriptblock] $ByteReader)
+    param([Parameter(Mandatory)] [object] $Entry, [Parameter(Mandatory)] [scriptblock] $ByteReader, [switch] $AllowFixture)
 
     $recordPath = Get-UxField -InputObject $Entry -Name 'approval_record_path'
     $byte = Read-UxByte -Path $recordPath -ByteReader $ByteReader
@@ -69,8 +72,14 @@ function Get-UxReuseBindingDefect {
     if ((Get-UxField -InputObject $record -Name 'gate') -cne (Get-UxField -InputObject $Entry -Name 'gate')) { return "the reused record $recordPath is for another gate" }
     if ((Get-UxField -InputObject (Get-UxField -InputObject $record -Name 'scope') -Name 'workflow_slug') -cne (Get-UxField -InputObject $Entry -Name 'workflow_slug')) { return "the reused record $recordPath is for another workflow" }
     if ((Get-UxField -InputObject $record -Name 'manifest_sha256') -cne $sha256) { return "the reused record $recordPath holds another manifest hash" }
+    $defect = Get-UxApprovalRecordDefect -Record $record
+    if ($defect) { return "the reused record $recordPath is malformed: $defect" }
+    if ($record['fixture'] -and -not $AllowFixture) { return "the reused record $recordPath is a test fixture" }
+    if ($record['source'] -cne 'owner_receipt') { return "the reused record $recordPath has the source '$($record['source'])', not owner_receipt" }
+    if ($null -eq $record['receipt']) { return "the reused record $recordPath has no receipt reference" }
     $manifestPath = ConvertTo-UxManifestPath -RecordPath $recordPath
-    if ((Get-UxApprovalManifestHash -ManifestPath $manifestPath -ByteReader $ByteReader) -ne $sha256) { return "the reused manifest of $recordPath is unreadable or changed" }
+    $current = Test-UxApprovalManifestCurrent -ManifestPath $manifestPath -ExpectedSha256 $sha256 -ByteReader $ByteReader
+    if (-not $current.Current) { return "the reused manifest of $recordPath is unreadable or changed: $($current.ReasonCodes -join ', ') $(@($current.MissingPaths) + @($current.ChangedPaths) -join ', ')".TrimEnd() }
     return $null
 }
 
@@ -114,7 +123,7 @@ function Resolve-UxApprovalRecordRejection {
     $current = Test-UxApprovalManifestCurrent -ManifestPath $Check.ManifestPath -ExpectedSha256 $record['manifest_sha256'] -ByteReader $Check.ByteReader
     if (-not $current.Current) { return 'MANIFEST_STALE', "The manifest is not current: $($current.ReasonCodes -join ', ') $(@($current.MissingPaths) + @($current.ChangedPaths) -join ', ')".TrimEnd() }
     foreach ($entry in $record['reuses']) {
-        $defect = Get-UxReuseBindingDefect -Entry $entry -ByteReader $Check.ByteReader
+        $defect = Get-UxReuseBindingDefect -Entry $entry -ByteReader $Check.ByteReader -AllowFixture:$Check.AllowFixture
         if ($defect) { return 'REUSE_INVALID', "$defect." }
     }
     return $null
@@ -151,7 +160,7 @@ function Test-UxApprovalRecord {
     .PARAMETER AtRecordTime
         Also reject a receipt that has expired at the clock time. Used when the record is written.
     .PARAMETER AllowFixture
-        Accept a record marked fixture: true. Tests only.
+        Accept a record, and a reused record, marked fixture: true. Tests only.
     .OUTPUTS
         PSCustomObject with Valid, ReasonCode (null when valid), and Detail.
     #>
