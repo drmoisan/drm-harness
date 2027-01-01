@@ -1,0 +1,31 @@
+// UX-13 PREVIEW DISCLAIMER
+// A preview covers only the behavior it exercises. It is not validation of:
+// - native Electron focus
+// - shortcuts
+// - native dialogs
+// - window sizing or scaling
+// - sidecar lifecycle
+// These checks are recorded as not performed until run in the shell.
+
+// Mock Service Worker handlers for the HTTP boundary. Replace __ENDPOINT__ with the request URL.
+//
+// Keep the import form that the installed MSW version documents:
+//   import { http, HttpResponse } from 'msw';
+//   import { http, HttpResponse } from 'msw/http';
+
+import { http, HttpResponse } from 'msw';
+
+// Replace the body with a representative response of the real endpoint.
+const successHandler = http.get('__ENDPOINT__', () =>
+  HttpResponse.json({ items: [{ id: 'sample-1', name: 'Sample item' }] }),
+);
+
+export const emptyHandler = http.get('__ENDPOINT__', () => HttpResponse.json({ items: [] }));
+
+export const serverErrorHandler = http.get('__ENDPOINT__', () =>
+  HttpResponse.json({ message: 'Sample server error' }, { status: 500 }),
+);
+
+export const networkErrorHandler = http.get('__ENDPOINT__', () => HttpResponse.error());
+
+export const handlers = [successHandler];
