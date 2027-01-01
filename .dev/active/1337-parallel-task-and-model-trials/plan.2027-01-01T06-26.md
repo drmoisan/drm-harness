@@ -57,7 +57,7 @@
     - Test: `tests/scripts/dev-tools/TaskTrial.Routine.Tests.ps1` | `Describe 'TaskTrial routine rules'`
   - Behavior: reads the signal names, the floor flags, and the tier order from the parsed catalog and lists none of them in code. The normal model and the Fable policy come from the last S5 `atomic-executor` receipt.
   - Acceptance: every P1-T3 row of the inventory passes. The floor-signal test takes its cases from the repository catalog and asserts that it found at least one. The bundle-copy test uses the repository configuration files, which shows that AC-8 is reachable.
-- [ ] [P1-T4] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T4] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
 
 ### Phase 2 — Settlement, Report, and Command
 
