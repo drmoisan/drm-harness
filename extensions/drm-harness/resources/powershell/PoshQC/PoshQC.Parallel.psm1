@@ -214,7 +214,7 @@ One-based shard index.
 .PARAMETER ShardCount
 Number of shards.
 .PARAMETER ShardDirectory
-Directory that receives the shard's JUnit, coverage, and manifest files.
+Directory that receives the shard's JUnit, manifest, and coverage hits files.
 .PARAMETER ExcludeTag
 Pester tags passed to the shard's Invoke-PoshQCTest (issue #1158). Appended to the command text only when non-empty,
 as an @(...) array literal of single-quoted values.
@@ -223,6 +223,9 @@ Test file-name suffixes passed to the shard's Invoke-PoshQCTest (issue #1158), a
 .PARAMETER TestPath
 Test files and folders passed to the shard's Invoke-PoshQCTest as -ScanFolders (issue #1158), so the shard enumerates
 only those paths. Appended the same way as ExcludeTag; empty keeps the command text unchanged.
+.PARAMETER CoveragePointPath
+Prepared points file of a run with coverage (issue #1364). The shard traces these points and writes its hits to
+coverage-hits.tsv in ShardDirectory. Empty means no coverage.
 #>
 function Get-PoshQCParallelShardArgument {
     [CmdletBinding()]
@@ -235,7 +238,8 @@ function Get-PoshQCParallelShardArgument {
         [Parameter(Mandatory)][string] $ShardDirectory,
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
-        [string[]] $TestPath = @()
+        [string[]] $TestPath = @(),
+        [string] $CoveragePointPath
     )
 
     $quote = { param([string] $Text) "'" + $Text.Replace("'", "''") + "'" }
@@ -245,10 +249,10 @@ function Get-PoshQCParallelShardArgument {
         $ShardIndex,
         $ShardCount,
         (& $quote (Join-Path $ShardDirectory 'shard-files.json')),
-        (& $quote (Join-Path $ShardDirectory 'pester-junit.xml')),
-        (& $quote (Join-Path $ShardDirectory 'powershell-coverage.xml'))
+        (& $quote (Join-Path $ShardDirectory 'pester-junit.xml'))
     )
-    $command = 'Import-Module {0}; Invoke-PoshQCTest -Root {1} -ShardIndex {2} -ShardCount {3} -ShardFileListPath {4} -TestResultPath {5} -CoverageOutputPath {6} -DisableKoverageCopy' -f $values
+    $command = 'Import-Module {0}; Invoke-PoshQCTest -Root {1} -ShardIndex {2} -ShardCount {3} -ShardFileListPath {4} -TestResultPath {5} -DisableCoverage' -f $values
+    if ($CoveragePointPath) { $command += ' -CoveragePointPath {0} -CoverageHitPath {1}' -f (& $quote $CoveragePointPath), (& $quote (Join-Path $ShardDirectory 'coverage-hits.tsv')) }
     # Issue #1158 (spec D27): each lane value is one single-quoted element, so a value such as '-integration.test.ts'
     # binds as a value and not as a parameter name.
     if (@($ExcludeTag).Count -gt 0) { $command += ' -ExcludeTag @(' + (@($ExcludeTag | ForEach-Object { & $quote $_ }) -join ', ') + ')' }
@@ -330,14 +334,16 @@ function Invoke-PoshQCPwshExe {
 .SYNOPSIS
 Checks and merges the outputs of the finished shards of a concurrent run (issue #1048).
 .DESCRIPTION
-Returns 1 without writing a merged artifact when a shard exited non-zero, when a shard wrote no JUnit,
-coverage, or manifest file, when the manifests fail Test-PoshQCShardCompleteness, or when a merge fails,
-so a partial result never replaces a full one. Otherwise writes artifacts/pester/pester-junit.xml,
-artifacts/pester/powershell-coverage.xml, and its Koverage copy, and returns 0.
+Returns 1 without writing a merged artifact when a shard exited non-zero, when a shard wrote no JUnit or manifest
+file, or no hits file in a run with coverage, when the manifests fail Test-PoshQCShardCompleteness, or when a merge
+fails, so a partial result never replaces a full one. Otherwise writes artifacts/pester/pester-junit.xml and, in a run
+with coverage, artifacts/pester/powershell-coverage.xml and its Koverage copy, and returns 0.
 .PARAMETER Root
 Workspace root.
 .PARAMETER Shard
 The shard records (ShardIndex, Directory, ExitCode) of the run.
+.PARAMETER CoverageCommand
+The measured commands of a run with coverage (issue #1364). Empty means that no coverage report is written.
 .PARAMETER ReadText
 Seam that returns the text of a file, or $null when it does not exist.
 .PARAMETER WriteText
@@ -351,6 +357,7 @@ function Invoke-PoshQCParallelMerge {
     param(
         [Parameter(Mandatory)][string] $Root,
         [Parameter(Mandatory)][object[]] $Shard,
+        [object[]] $CoverageCommand = @(),
         [Parameter(Mandatory)][scriptblock] $ReadText,
         [Parameter(Mandatory)][scriptblock] $WriteText,
         [Parameter(Mandatory)][scriptblock] $Logger
@@ -362,21 +369,22 @@ function Invoke-PoshQCParallelMerge {
         return 1
     }
 
-    # Read every shard's three outputs; a missing output stops the merge before anything is written.
+    # Read the outputs of every shard; a missing output stops the merge before anything is written.
     $outputs = @(foreach ($record in $Shard) {
             [pscustomobject]@{
                 ShardIndex = $record.ShardIndex
                 Junit      = & $ReadText (Join-Path $record.Directory 'pester-junit.xml')
-                Coverage   = & $ReadText (Join-Path $record.Directory 'powershell-coverage.xml')
                 Manifest   = & $ReadText (Join-Path $record.Directory 'shard-files.json')
+                Hits       = if ($CoverageCommand.Count -gt 0) { & $ReadText (Join-Path $record.Directory 'coverage-hits.tsv') }
             }
         })
     foreach ($output in $outputs) {
-        foreach ($name in @('Junit', 'Coverage', 'Manifest')) {
-            if ([string]::IsNullOrWhiteSpace($output.$name)) {
-                & $Logger "Shard $($output.ShardIndex) wrote no $name output. No merged artifact was written."
-                return 1
-            }
+        # A hits file can be empty, when the shard executed no measured command. It must exist all the same.
+        $missing = @(foreach ($name in @('Junit', 'Manifest')) { if ([string]::IsNullOrWhiteSpace($output.$name)) { $name } })
+        if ($CoverageCommand.Count -gt 0 -and $null -eq $output.Hits) { $missing += 'Hits' }
+        if ($missing.Count -gt 0) {
+            & $Logger "Shard $($output.ShardIndex) wrote no $($missing[0]) output. No merged artifact was written."
+            return 1
         }
     }
 
@@ -389,8 +397,10 @@ function Invoke-PoshQCParallelMerge {
 
     try {
         $junit = Merge-PoshQCJunitReport -JunitText @($outputs | ForEach-Object { [string] $_.Junit })
-        $coverage = Merge-PoshQCCoverageReport -CoverageXml @($outputs | ForEach-Object { [string] $_.Coverage })
-        $koverage = Convert-PoshQCCoverageToRelative -InputContent $coverage -RepoRoot $Root -PassThru
+        if ($CoverageCommand.Count -gt 0) {
+            $coverage = New-PoshQCParallelCoverageReport -Command $CoverageCommand -HitText @($outputs | ForEach-Object { $_.Hits }) -Root $Root
+            $koverage = Convert-PoshQCCoverageToRelative -InputContent $coverage -RepoRoot $Root -PassThru
+        }
     } catch {
         & $Logger "Merging the shard outputs failed: $($_.Exception.Message) No merged artifact was written."
         return 1
@@ -398,9 +408,11 @@ function Invoke-PoshQCParallelMerge {
 
     $outputDirectory = Join-Path $Root 'artifacts/pester'
     & $WriteText (Join-Path $outputDirectory 'pester-junit.xml') $junit
-    & $WriteText (Join-Path $outputDirectory 'powershell-coverage.xml') $coverage
-    & $WriteText (Join-Path $outputDirectory 'powershell-coverage.koverage.xml') ([string] $koverage)
-    & $Logger "Wrote the merged JUnit and coverage reports under $outputDirectory."
+    if ($CoverageCommand.Count -gt 0) {
+        & $WriteText (Join-Path $outputDirectory 'powershell-coverage.xml') $coverage
+        & $WriteText (Join-Path $outputDirectory 'powershell-coverage.koverage.xml') ([string] $koverage)
+    }
+    & $Logger ('Wrote the merged {0} under {1}.' -f $(if ($CoverageCommand.Count -gt 0) { 'JUnit and coverage reports' } else { 'JUnit report' }), $outputDirectory)
     0
 }
 
@@ -408,36 +420,63 @@ function Invoke-PoshQCParallelMerge {
 .SYNOPSIS
 Runs the Pester suite as concurrent shard processes on one machine and merges the results (issue #1048).
 .DESCRIPTION
-Starts one pwsh child per shard. Each child imports the PoshQC module and runs Invoke-PoshQCTest with
--ShardIndex, -ShardCount, and per-shard JUnit, coverage, and manifest paths under
-artifacts/pester/parallel/shard-<i>/, writing its console output to shard.log in that directory. After
+Divides the test files into batches and runs each batch in one pwsh child, so that the memory of a finished batch is
+released (issue #1364). A batch is one shard of the run. At most WorkerCount children run at the same time.
+Each child imports the PoshQC module and runs Invoke-PoshQCTest with -ShardIndex, -ShardCount, and per-shard output
+paths under artifacts/pester/parallel/shard-<i>/, writing its console output to shard.log in that directory. After
 every child has exited, Invoke-PoshQCParallelMerge verifies completeness and writes the merged
-artifacts/pester/pester-junit.xml, artifacts/pester/powershell-coverage.xml, and the Koverage copy, but
-only when every child exited 0 and wrote all of its outputs. Never calls exit.
-Returns an object with ExitCode (0 only on full success), WorkerCount, WallClockSeconds, and Shards
-(ShardIndex, ExitCode, LogPath).
+artifacts/pester/pester-junit.xml and, in a run with coverage, artifacts/pester/powershell-coverage.xml and the
+Koverage copy, but only when every child exited 0 and wrote all of its outputs. Never calls exit.
+A full run always collects coverage; a scoped run only with -Coverage (issue #1364). Coverage is prepared once here,
+and every child traces the prepared points.
+At the duration or the progress limit the run ends its children and returns ExitCode 1 without a merged artifact.
+Returns an object with ExitCode (0 only on full success), WorkerCount (concurrent children), WallClockSeconds, and
+Shards (ShardIndex, ExitCode, LogPath), one record per started batch.
 .PARAMETER Root
 Workspace root. Defaults to the current location.
 .PARAMETER WorkerCount
-Number of shard processes. Defaults to Get-PoshQCParallelWorkerCount over [Environment]::ProcessorCount.
+Largest number of concurrent shard processes; never more than the run has test files. Defaults to Get-PoshQCParallelWorkerCount over [Environment]::ProcessorCount.
 .PARAMETER ExcludeTag
 Pester tags excluded in every shard (issue #1158). Empty keeps today's shard command text.
 .PARAMETER ExcludeTestFileSuffix
 Test file-name suffixes excluded in every shard (issue #1158). Empty keeps today's shard command text.
 .PARAMETER TestPath
 Test files and folders of a scoped run (issue #1158). When non-empty, ResolveTestFile is called once: no resolved file
-logs the given paths and returns ExitCode 1 without starting a shard; otherwise the worker count is the lesser of the
-effective WorkerCount and the file count, and every shard receives the resolved file list as -ScanFolders. The merged
+logs the given paths and returns ExitCode 1 without starting a shard; otherwise every shard receives the resolved file list as -ScanFolders. The merged
 files then cover the selection only. Empty keeps today's behavior and never calls ResolveTestFile.
+A scoped run deletes the merged coverage files of earlier runs, so that they cannot be read as its result.
+.PARAMETER Coverage
+Collect coverage in a scoped run (issue #1364). It changes nothing in a full run.
+.PARAMETER DurationLimitMinutes
+Longest duration of the run, including the preparation of coverage. A machine with fewer workers may need a higher
+value for a full run.
+.PARAMETER ProgressLimitMinutes
+Longest time in which no child log grows and no batch finishes.
 .PARAMETER ResolveTestFile
 Seam that takes the root, the test paths, and the lane suffixes and returns the sorted, unique, root-relative test
 files. Defaults to Resolve-PoshQCParallelTestFile.
+.PARAMETER RemoveFile
+Seam that deletes a file when it exists.
+.PARAMETER InitializeCoverage
+Seam that takes a parameter table, prepares coverage, and returns the result of Initialize-PoshQCParallelCoverage.
 .PARAMETER ResetShardDirectory
 Seam that empties or creates one shard directory.
 .PARAMETER StartShardProcess
 Seam that starts pwsh with an argument list and a log path and returns the process.
 .PARAMETER WaitShardProcess
-Seam that waits for a started process and returns its exit code.
+Seam that waits for an exited process and returns its exit code.
+.PARAMETER TestShardExited
+Seam that returns whether a process has exited.
+.PARAMETER StopShardProcess
+Seam that ends a process and its child processes.
+.PARAMETER GetLogLength
+Seam that returns the length of a log file, or 0 when it does not exist.
+.PARAMETER GetAvailableMemory
+Seam that returns the available memory in bytes, or $null when it is unknown.
+.PARAMETER GetElapsedSeconds
+Seam that returns monotonic time in seconds for the two limits.
+.PARAMETER Sleep
+Seam that waits between two checks of the running children.
 .PARAMETER ReadText
 Seam that returns the text of a file, or $null when it does not exist.
 .PARAMETER WriteText
@@ -455,10 +494,15 @@ function Invoke-PoshQCParallelTest {
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
         [string[]] $TestPath = @(),
+        [switch] $Coverage,
+        [ValidateScript({ $_ -gt 0 })][double] $DurationLimitMinutes = 20,
+        [ValidateScript({ $_ -gt 0 })][double] $ProgressLimitMinutes = 10,
         [scriptblock] $ResolveTestFile = {
             param([string] $RootPath, [string[]] $Paths, [string[]] $Suffixes)
             Resolve-PoshQCParallelTestFile -Root $RootPath -TestPath $Paths -ExcludeTestFileSuffix $Suffixes
         },
+        [scriptblock] $RemoveFile = { param([string] $Path) if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force } },
+        [scriptblock] $InitializeCoverage = { param([hashtable] $Parameter) Initialize-PoshQCParallelCoverage @Parameter },
         [scriptblock] $ResetShardDirectory = {
             param([string] $Path)
             if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Recurse -Force }
@@ -467,13 +511,22 @@ function Invoke-PoshQCParallelTest {
         [scriptblock] $StartShardProcess = { param([string[]] $ArgumentList, [string] $LogPath) Invoke-PoshQCPwshExe -PwshArgs $ArgumentList -LogPath $LogPath },
         [scriptblock] $WaitShardProcess = {
             param($Process)
-            # Wait on the held process object: a lookup by id fails once a fast shard has already exited.
-            $Process.WaitForExit()
+            # Wait on the held process object: a lookup by id fails once a fast shard has already exited. The wait
+            # completes the log. It has a limit, because a process that a test left behind can hold the log open.
+            $limitMilliseconds = 10000
+            if ($Process.PSObject.Methods['WaitForExitAsync']) { $null = $Process.WaitForExitAsync().Wait($limitMilliseconds) } else { $null = $Process.WaitForExit($limitMilliseconds) }
             [int] $Process.ExitCode
         },
+        [scriptblock] $TestShardExited = { param($Process) $Process.HasExited },
+        [scriptblock] $StopShardProcess = { param($Process) Stop-PoshQCParallelProcess -Process $Process },
+        [scriptblock] $GetLogLength = { param([string] $Path) $file = New-Object IO.FileInfo $Path; if ($file.Exists) { $file.Length } else { 0 } },
+        [scriptblock] $GetAvailableMemory = { Get-PoshQCAvailableMemory },
+        [scriptblock] $GetElapsedSeconds = { [Diagnostics.Stopwatch]::GetTimestamp() / [Diagnostics.Stopwatch]::Frequency },
+        [scriptblock] $Sleep = { Start-Sleep -Milliseconds 200 },
         [scriptblock] $ReadText = {
             param([string] $Path)
-            if (Test-Path -LiteralPath $Path) { Get-Content -Raw -LiteralPath $Path } else { $null }
+            # Get-Content returns no text for an empty file. The quotes turn that into an empty text.
+            if (Test-Path -LiteralPath $Path) { "$(Get-Content -Raw -LiteralPath $Path)" } else { $null }
         },
         [scriptblock] $WriteText = { param([string] $Path, [string] $Text) Set-Content -LiteralPath $Path -Value $Text -Encoding utf8 },
         [scriptblock] $Clock = { [DateTime]::UtcNow },
@@ -481,6 +534,7 @@ function Invoke-PoshQCParallelTest {
     )
 
     $ErrorActionPreference = 'Stop'
+    $startedSeconds = & $GetElapsedSeconds
 
     if (-not $Root) {
         $Root = $PWD.ProviderPath
@@ -501,36 +555,72 @@ function Invoke-PoshQCParallelTest {
             & $Logger ('Invoke-PoshQCParallelTest: no Pester test file was found under the test paths {0}; no shard was started.' -f (@($TestPath) -join ', '))
             return [pscustomobject]@{ ExitCode = 1; WorkerCount = 0; WallClockSeconds = 0; Shards = @() }
         }
-        # Select-PoshQCShardTestFile throws on an empty shard, so no shard may outnumber the files.
-        $WorkerCount = [math]::Min($WorkerCount, $scopedFile.Count)
+        if ($scopedFile.Count -gt 200) {
+            & $Logger "Invoke-PoshQCParallelTest: the selection has $($scopedFile.Count) test files. Name only the test files that the change affects."
+        }
+        foreach ($name in 'powershell-coverage.xml', 'powershell-coverage.koverage.xml') { & $RemoveFile (Join-Path $Root "artifacts/pester/$name") }
     }
 
     $started = & $Clock
     $manifestPath = Join-Path $script:ModuleRoot 'PoshQC.psd1'
     $parallelDirectory = Join-Path $Root 'artifacts/pester/parallel'
 
-    # Start every shard before waiting for any, so the shards run at the same time.
-    $shards = @(foreach ($index in 1..$WorkerCount) {
-            $directory = Join-Path $parallelDirectory "shard-$index"
-            & $ResetShardDirectory $directory
-            $logPath = Join-Path $directory 'shard.log'
-            $arguments = Get-PoshQCParallelShardArgument -ModuleManifestPath $manifestPath -Root $Root -ShardIndex $index -ShardCount $WorkerCount -ShardDirectory $directory -ExcludeTag $ExcludeTag -ExcludeTestFileSuffix $ExcludeTestFileSuffix -TestPath $scopedFile
-            [pscustomobject]@{
-                ShardIndex = $index
-                Directory  = $directory
-                LogPath    = $logPath
-                Process    = & $StartShardProcess $arguments $logPath
-                ExitCode   = $null
-            }
-        })
-    & $Logger "Started $WorkerCount shard processes; logs are under $parallelDirectory."
-
-    foreach ($shard in $shards) {
-        $shard.ExitCode = [int] (& $WaitShardProcess $shard.Process)
-        & $Logger "Shard $($shard.ShardIndex) exited with code $($shard.ExitCode); log: $($shard.LogPath)"
+    $pointPath = ''
+    $coverageCommand = @()
+    $fileCount = $scopedFile.Count
+    if ($Coverage -or $scopedFile.Count -eq 0) {
+        $pointPath = Join-Path $parallelDirectory 'coverage-points.tsv'
+        try {
+            $prepared = & $InitializeCoverage @{ Root = $Root; PointPath = $pointPath; TestPath = $scopedFile; ExcludeTag = $ExcludeTag; ExcludeTestFileSuffix = $ExcludeTestFileSuffix; Logger = $Logger }
+        } catch {
+            & $Logger "Invoke-PoshQCParallelTest: preparing coverage failed: $($_.Exception.Message) No shard was started."
+            return [pscustomobject]@{ ExitCode = 1; WorkerCount = 0; WallClockSeconds = 0; Shards = @() }
+        }
+        $coverageCommand = @($prepared.Command)
+        $fileCount = @($prepared.TestFile).Count
     }
+    # Select-PoshQCShardTestFile throws on an empty shard, so neither workers nor batches may outnumber the files.
+    $WorkerCount = [math]::Min($WorkerCount, $fileCount)
+    $batchCount = Get-PoshQCParallelBatchCount -FileCount $fileCount -WorkerCount $WorkerCount
 
-    $exitCode = Invoke-PoshQCParallelMerge -Root $Root -Shard $shards -ReadText $ReadText -WriteText $WriteText -Logger $Logger
+    & $Logger "Running $batchCount batches with $WorkerCount workers; logs are under $parallelDirectory."
+    $startBatch = {
+        param([int] $Index)
+        $directory = Join-Path $parallelDirectory "shard-$Index"
+        & $ResetShardDirectory $directory
+        $logPath = Join-Path $directory 'shard.log'
+        $arguments = Get-PoshQCParallelShardArgument -ModuleManifestPath $manifestPath -Root $Root -ShardIndex $Index -ShardCount $batchCount -ShardDirectory $directory -ExcludeTag $ExcludeTag -ExcludeTestFileSuffix $ExcludeTestFileSuffix -TestPath $scopedFile -CoveragePointPath $pointPath
+        [pscustomobject]@{
+            ShardIndex = $Index
+            Directory  = $directory
+            LogPath    = $logPath
+            Process    = & $StartShardProcess $arguments $logPath
+            ExitCode   = $null
+        }
+    }
+    $schedule = @{
+        BatchCount           = $batchCount
+        WorkerCount          = $WorkerCount
+        StartedSeconds       = $startedSeconds
+        DurationLimitMinutes = $DurationLimitMinutes
+        ProgressLimitMinutes = $ProgressLimitMinutes
+        StartBatch           = $startBatch
+        TestExited           = $TestShardExited
+        WaitProcess          = $WaitShardProcess
+        StopProcess          = $StopShardProcess
+        GetLogLength         = $GetLogLength
+        GetAvailableMemory   = $GetAvailableMemory
+        GetElapsedSeconds    = $GetElapsedSeconds
+        Sleep                = $Sleep
+        Logger               = $Logger
+    }
+    $run = Invoke-PoshQCParallelSchedule @schedule
+    $shards = $run.Shards
+
+    $exitCode = 1
+    if ($run.Completed) {
+        $exitCode = Invoke-PoshQCParallelMerge -Root $Root -Shard $shards -CoverageCommand $coverageCommand -ReadText $ReadText -WriteText $WriteText -Logger $Logger
+    }
     $wallClockSeconds = [math]::Round(((& $Clock) - $started).TotalSeconds, 2)
     & $Logger ('Invoke-PoshQCParallelTest: workers={0}; wall-clock={1}s; exit code={2}' -f $WorkerCount, $wallClockSeconds.ToString([System.Globalization.CultureInfo]::InvariantCulture), $exitCode)
 

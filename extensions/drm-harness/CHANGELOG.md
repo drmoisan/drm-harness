@@ -52,6 +52,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Faster and bounded local Pester runs (issue #1364): a scoped `Invoke-PoshQCParallelTest` run
+  measures coverage only with the new `-Coverage` switch and deletes the merged coverage files of
+  earlier runs. A full run still measures coverage, which the runner now prepares once. The runner
+  divides the files into batches with one process each, stops after `-DurationLimitMinutes` (20) or
+  `-ProgressLimitMinutes` (10), and starts a further batch only with 2 GB of memory available.
+  `Invoke-PoshQCTest` accepts `-DisableCoverage`; its default is unchanged.
 - Repository rename: the source repository is now `drmoisan/drm-harness`. Reference-mode callers written by `ci_workflows` call `drmoisan/drm-harness/.github/workflows/harness-<pack>.yml`, and the legacy-name scan reports a managed file that still names the old repository. Destination action: GitHub does not forward `uses:` references, so re-run the push-down with this version; an unedited caller is rewritten, and an edited caller needs its `uses:` lines and `harness_repository` input changed by hand.
 - Product rename (issue #1249): the extension id moves from `DanMoisan.drm-copilot` to `DanMoisan.drm-harness`, the MCP package from `@danmoisan/drm-copilot-mcp` to `@dmoisan/drm-harness-mcp`, the MCP server key and tool prefix from `drm-copilot` and `mcp__drm-copilot__` to `drm-harness` and `mcp__drm-harness__`, the command id prefix from `drmCopilotExtension` to `drmHarnessExtension`, and the settings key prefix from `drmCopilot` to `drmHarness`.
 - Planned deprecation of the old listings (issue #1254): the old Marketplace extension and the old npm package are deprecated in favor of the new listings only after the first release of the new listings is published and verified. This entry states the intent; no deprecation has been performed.
