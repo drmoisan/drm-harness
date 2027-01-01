@@ -343,6 +343,9 @@ export function scanRootGrants(options: ScanRootGrantsOptions): RootGrantScan {
  * A store failure is returned in `failures` and never changes the outcome of
  * the call: a grant that cannot be removed keeps its latch, and a latch that
  * cannot be removed is a harmless orphan. Any other error propagates.
+ *
+ * The single-use guarantee of `consumeRootGrant` depends on this order: a latch
+ * is removed only after the removal of its grant returned.
  */
 export function pruneExpiredRootGrants(
   io: AuthorizationStoreIO,
@@ -393,13 +396,16 @@ function skippedSuffix(skipped: readonly RootGrantSkip[]): string {
  * (none: `DISCOVERY_HOST_BINDING_REQUIRED`); those still issued and unlatched
  * when scanned are live (none: `AUTHORIZATION_CONSUMED`); those inside their
  * validity window are current (none: `AUTHORIZATION_EXPIRED`; several:
- * `AUTHORIZATION_AMBIGUOUS`). The one current record is latched exclusively
- * and its host, session and parent are returned.
+ * `AUTHORIZATION_AMBIGUOUS`). The one current record is latched exclusively,
+ * its file is read again to confirm that no prune removed it (absent:
+ * `AUTHORIZATION_EXPIRED`), and its host, session and parent are returned. A
+ * failed confirmation read propagates and keeps the latch.
  *
  * Every call that completes the scan, admitted or refused, may
  * prune expired grants together with their latches. Grants that are current or
- * not yet valid are never removed, so a replay still finds its latch, and no
- * refusal writes a latch.
+ * not yet valid are never removed, so a replay still finds its latch. A
+ * refusal by the confirmation writes a latch and removes it; every other
+ * refusal writes none.
  *
  * @throws DiscoveryAuthorizationError on every refusal.
  */
@@ -479,6 +485,23 @@ export function consumeRootGrant(
       );
     }
     throw error;
+  }
+  // A prune removes the grant before its latch. So when the latch of an earlier
+  // consumer was pruned and this create succeeded, the grant is already gone,
+  // and this later read finds it absent. No clock is involved.
+  if (io.readText(path) === null) {
+    try {
+      io.remove(`${path}${ROOT_GRANT_CONSUMED_SUFFIX}`);
+    } catch (error) {
+      // An orphan latch is harmless; the call is refused either way.
+      if (!(error instanceof DiscoveryAuthorityError)) {
+        throw error;
+      }
+    }
+    throw refuseNamed(
+      "AUTHORIZATION_EXPIRED",
+      `Root grant ${record.grant_ref} was removed while this call was being admitted.${suffix}`,
+    );
   }
   return {
     rootGrantRef: record.grant_ref,
