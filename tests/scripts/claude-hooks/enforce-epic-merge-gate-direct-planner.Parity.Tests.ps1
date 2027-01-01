@@ -137,16 +137,17 @@ Describe 'planning fan-in helper parity and seam contracts (#1331)' {
             '1. This is a policy-level control, not a security control: the planner writes its own record, and any writer in the session can author one.'
             '2. The leg does not fetch, so a remote-tracking ref can be stale; head_sha still pins the commit.'
             '3. HEAD, the refs, or the checkpoint can change between the hook and the merge.'
-            '4. A cd in an earlier call is not visible when -C is omitted or relative.'
-            '5. K8 examines the net change: a commit that adds a file and a later commit that removes it are not listed, although the merged tree is unaffected.'
-            '6. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.'
-            '7. A zero-length checkpoint file can read as absent through the existing readers.'
+            '4. K8 examines the net change: a commit that adds a file and a later commit that removes it are not listed, although the merged tree is unaffected.'
+            '5. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.'
+            '6. If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies the listed branch and git merges in the link target.'
         )
 
         # Act
         $missing = @($risks | Where-Object { -not $header.Contains($_) })
+        $removed = @('A cd in an earlier call', 'zero-length' | Where-Object { $header.Contains($_) })
 
         # Assert
         $missing | Should -BeNullOrEmpty
+        $removed | Should -BeNullOrEmpty -Because 'the helper now denies both cases'
     }
 }

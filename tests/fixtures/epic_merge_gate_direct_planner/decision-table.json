@@ -48,7 +48,7 @@
     "K1-READ": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.",
     "K1-TWO": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K1 (planner checkpoint): more than one epic planner checkpoint names <target>.",
     "K2": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.",
-    "K3": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K3 (shape): a planning fan-in merge is one command of the form git [-C <path>] merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.",
+    "K3": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.",
     "K4": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K4 (merge state): a merge is in progress or could not be excluded.",
     "K5": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.",
     "K6-PREP": "EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.",

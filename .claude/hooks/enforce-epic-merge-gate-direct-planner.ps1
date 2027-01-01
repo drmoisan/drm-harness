@@ -12,21 +12,28 @@
     the unchanged stage T detail or one stage K detail.
 
     Order of evaluation; the first failure decides: 1 reader supplied (T), 2 a source that is not
-    allowlisted (T), 3 no damaged or matching epic checkpoint (T), 4 planner texts are JSON objects
-    (K1), 5 a planner checkpoint names the branch (T), 6 exactly one does (K1), 7 next_step (K2),
-    8 command shape and operand (K3), 9 no merge in progress (K4), 10 pushed head of one prepared
+    allowlisted (T), 3 exactly one live entry has the target root and the target branch, and no epic
+    checkpoint is damaged or names the branch (T), 4 planner texts are JSON objects (K1),
+    5 a planner checkpoint names the branch (T), 6 exactly one does (K1), 7 next_step (K2), 8 command
+    shape and operand (K3), 9 no merge in progress (K4), 10 pushed head of one prepared
     planner_worktrees entry (K5), 11 prepared and cleared features entry (K6), 12 its head_sha (K6),
     13 one merge base (K7), and 14 changed paths (K8).
 
     Shape check: in addition to the leg's stage S, the raw command text must match one anchored
-    grammar in which every word is a plain bare word, a single-quoted word, or a double-quoted word
-    without an expansion character. Brace expansion, globbing, parameter expansion, and non-ASCII
-    white space could otherwise turn a message word into further merge heads. A -C path with a ..
-    segment is refused, because git resolves it through symbolic links and the gate does not.
+    grammar, so that POSIX shells and PowerShell pass git the same words. Exactly one -C is required,
+    and its value is absolute: without it, git uses the working directory of the shell, which the gate
+    does not know. A bare word holds ASCII letters, digits, and a few plain characters, and does not
+    start with a dash, an at sign, or an equals sign. A quoted word is not empty and holds no control
+    character, backslash, double quote, typographic quote, or replacement character; a double-quoted
+    word also holds no expansion character. A quoted --% is refused, because PowerShell drops it. A -C
+    path with a .. segment is refused, because git resolves it through symbolic links and the gate
+    does not.
 
     Comparison rule: recorded strings, refs, and paths are compared by code unit. The -ceq and
     -ccontains operators compare by culture and ignore invisible characters, so they are used only on
-    values that this file builds itself.
+    values that this file builds itself. The leg selects the target worktree with such an operator and
+    normalizes backslashes, so order 3 compares the target root and branch again and refuses two entries
+    with the same normalized root.
 
     Seams: the checkpoint texts arrive through scriptblocks, and every git call goes through
     Invoke-DocsOnlyGitExe: one rev-parse for K4, one for-each-ref for K5, one merge-base for K7, and
@@ -39,11 +46,11 @@
        any writer in the session can author one.
     2. The leg does not fetch, so a remote-tracking ref can be stale; head_sha still pins the commit.
     3. HEAD, the refs, or the checkpoint can change between the hook and the merge.
-    4. A cd in an earlier call is not visible when -C is omitted or relative.
-    5. K8 examines the net change: a commit that adds a file and a later commit that removes it are
+    4. K8 examines the net change: a commit that adds a file and a later commit that removes it are
        not listed, although the merged tree is unaffected.
-    6. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.
-    7. A zero-length checkpoint file can read as absent through the existing readers.
+    5. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.
+    6. If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies
+       the listed branch and git merges in the link target.
 
     Call-time dependencies loaded by the gate: the direct-merge leg, Invoke-DocsOnlyGitExe, the
     ordinal property and object-id functions of the child CI helper, and the development-docs root
@@ -102,8 +109,8 @@ function Get-EpicMergeGateDirectPlannerOperand {
         Order 8: return the object id of a canonical planning fan-in merge, or $null (pure).
     .DESCRIPTION
         The leg's stage S must accept the command, the raw text must match the anchored grammar of the
-        file header, a -C path must hold no .. segment, and the operand must be a full lowercase
-        object id that both readings agree on.
+        file header with one absolute -C path that holds no .. segment, and the operand must be a full
+        lowercase object id that both readings agree on.
     .PARAMETER CommandText
         The command text.
     .PARAMETER MergeLike
@@ -119,9 +126,11 @@ function Get-EpicMergeGateDirectPlannerOperand {
     $operand = Get-EpicMergeGateDirectShapeOperand -CommandText $CommandText -Match $MergeLike[0].Match
     if (-not (Test-EpicMergeGateChildCiObjectId -Value $operand)) { return $null }
 
-    $word = '(?:[A-Za-z0-9_./:@%+=,-]+|''[^''\r\n]*''|"[^"$`\\!\r\n]*")'
+    $refused = '"\\\p{Cc}\u2018-\u201E\uFFFD'
+    $word = "(?:[A-Za-z0-9_./][A-Za-z0-9_./:@%+=-]*|'(?!--%')[^'$refused]+'|`"(?!--%`")[^`$``!$refused]+`")"
+    $absolute = '(?=[''"]?(?:/(?!/)|[A-Za-z]:/))'
     $option = "(?:[ \t]+(?:--no-ff|--no-edit|(?:-m|--message|-F|--file)[ \t]+$word))*"
-    $shape = [regex]::Match($CommandText, "\A[ \t]*git(?:[ \t]+-C[ \t]+(?<path>$word))?[ \t]+merge$option[ \t]+(?<operand>[0-9a-f]+)$option[ \t\n]*\z", [System.Text.RegularExpressions.RegexOptions]::CultureInvariant)
+    $shape = [regex]::Match($CommandText, "\A[ \t]*git[ \t]+-C[ \t]+$absolute(?<path>$word)[ \t]+merge$option[ \t]+(?<operand>[0-9a-f]+)$option[ \t\n]*\z", [System.Text.RegularExpressions.RegexOptions]::CultureInvariant)
     if (-not $shape.Success -or -not (Test-EpicMergeGateDirectPlannerText -Value $shape.Groups['operand'].Value -Expected $operand)) { return $null }
     if ([Array]::IndexOf($shape.Groups['path'].Value.Trim('''', '"').Split([char[]]@('/', [char]92)), '..') -ge 0) { return $null }
     return $operand
@@ -315,9 +324,11 @@ function Get-EpicMergeGateDirectPlannerDetail {
     $ErrorActionPreference = 'Stop'
     $unresolved = "stage T (target): the target worktree is on $Branch, which matches the integration branch pattern, but no epic checkpoint resolves for it."
 
-    # Orders 1 to 3: no planner reader, an allowlisted source, or an epic checkpoint that is damaged or names the branch.
+    # Orders 1 to 3: no planner reader, an allowlisted source, a target that is not one exact entry, or an epic checkpoint that is damaged or names the branch.
     if ($null -eq $ReadPlannerCheckpointText) { return $unresolved }
     if (@($MergeLike | Where-Object { -not (Test-EpicMergeGateDirectAllowlisted -Match $_.Match -Subcommand $_.Sub -Branch $Branch) }).Count -eq 0) { return $unresolved }
+    $target = @($Entries | Where-Object { Test-EpicMergeGateDirectPlannerText -Value $_.Root -Expected $TargetRoot })
+    if ($target.Count -ne 1 -or -not (Test-EpicMergeGateDirectPlannerText -Value $target[0].Branch -Expected $Branch)) { return $unresolved }
     foreach ($entry in $Entries) {
         $text = & $ReadEpicCheckpointText $entry.Root
         if ($null -eq $text) { continue }
@@ -350,7 +361,7 @@ function Get-EpicMergeGateDirectPlannerDetail {
 
     # Order 8: the canonical command and its operand.
     $operand = Get-EpicMergeGateDirectPlannerOperand -CommandText $CommandText -MergeLike $MergeLike
-    if ([string]::IsNullOrEmpty($operand)) { return 'stage K3 (shape): a planning fan-in merge is one command of the form git [-C <path>] merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.' }
+    if ([string]::IsNullOrEmpty($operand)) { return 'stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.' }
 
     # Orders 9 and 10: git state and the pushed head. Only exit code 1 proves that no merge is in progress.
     $mergeHead = Invoke-DocsOnlyGitExe -WorktreeRoot $TargetRoot -GitArgs @('rev-parse', '-q', '--verify', 'MERGE_HEAD')
