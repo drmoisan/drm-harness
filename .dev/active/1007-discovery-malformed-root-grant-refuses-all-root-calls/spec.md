@@ -260,7 +260,7 @@ Seeded from issue:
 - [x] Per-file coverage for `extensions/drm-harness/src/discovery-root-grant.ts` and `extensions/drm-harness/src/repo-automation-service-discovery-agent.ts` meets their 90% line and 75% branch entries in `jest.discovery-coverage.json`, and `DiscoveryRootGrant.psm1` meets 85% line coverage.
 - [ ] No new or changed test creates temporary or real files; Jest tests use `MemoryStoreIO`, and Pester tests use scriptblock fakes, except that the default seams of `Write-DiscoveryStoreFileAtomic` run against a directory that does not exist, where they create nothing.
 - [x] Fail-before evidence under `evidence/regression-testing/` shows the skipped-neighbour admission test failing on the pre-fix code with `AUTHORIZATION_RECORD_INVALID`.
-- [ ] `consumeToolAuthorization`, `DiscoveryStartRecord.psm1`, and `repo-automation-service-discovery.ts` are unchanged on the branch.
+- [x] `consumeToolAuthorization`, `DiscoveryStartRecord.psm1`, and `repo-automation-service-discovery.ts` are unchanged on the branch.
 - [ ] The full toolchain loop passes for TypeScript and PowerShell in a single clean pass.
 
 ## Risks & Mitigations
