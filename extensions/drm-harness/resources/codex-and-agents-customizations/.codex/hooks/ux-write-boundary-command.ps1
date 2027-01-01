@@ -37,8 +37,12 @@
 
 .NOTES
     Compatible with PowerShell 7+. Tokens arrive with quotes removed, so a quoted operand that is
-    exactly a redirection operator is read as that operator. A redirection written with no space
-    before the operator (echo a>b) is not recognized.
+    exactly a redirection operator is read as that operator. A redirection operator is located in
+    the scan text of the segment record (TokenText and MaskedText), so an operator written with no
+    space around it (echo a>b) is read as the spaced form is, and a > in a quoted span or after a
+    backslash is not an operator. A record without scan text fails closed: a > inside one of its
+    tokens is unresolvable. The function calls ConvertTo-CommandLineToken of
+    hook-command-scanner.ps1, which every caller loads before this file.
 #>
 
 $script:UxWriteBoundaryCommandPrefixWord = @('sudo', 'command', 'nohup', 'time', 'env')
@@ -228,7 +232,33 @@ function Get-UxWriteBoundaryCommandTarget {
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
         $token = [System.Collections.Generic.List[string]]::new()
-        foreach ($item in @($record.Tokens)) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
+        $scan = $record.PSObject.Properties['TokenText']
+        $mask = $record.PSObject.Properties['MaskedText']
+        if ($null -ne $scan -and $null -ne $mask -and $scan.Value -is [string] -and $mask.Value -is [string] -and $scan.Value.Length -eq $mask.Value.Length) {
+            # A live operator is a run of one or two > in the masked text outside a backslash pair.
+            # It is set apart by spaces, so an attached operator is tokenized as the spaced form is.
+            $text = [string] $scan.Value
+            $masked = [string] $mask.Value
+            $spaced = [System.Text.StringBuilder]::new()
+            for ($position = 0; $position -lt $masked.Length; $position++) {
+                if ($masked[$position] -ceq '\' -and $position + 1 -lt $masked.Length) { [void] $spaced.Append($text, $position, 2); $position++; continue }
+                if ($masked[$position] -cne '>') { [void] $spaced.Append($text[$position]); continue }
+                # A file descriptor number or one & before the operator belongs to it.
+                $before = $position - 1
+                if ($before -ge 0 -and $text[$before] -ceq '&') { $before-- } else { while ($before -ge 0 -and '0123456789'.Contains($text[$before])) { $before-- } }
+                if ($before -ge 0 -and -not [char]::IsWhiteSpace($text[$before])) { [void] $spaced.Append(' ') }
+                [void] $spaced.Append('>')
+                if ($position + 1 -lt $masked.Length -and $masked[$position + 1] -ceq '>') { [void] $spaced.Append('>'); $position++ }
+                if ($position + 1 -lt $masked.Length -and -not [char]::IsWhiteSpace($text[$position + 1])) { [void] $spaced.Append(' ') }
+            }
+            foreach ($item in @(ConvertTo-CommandLineToken -Segment $spaced.ToString())) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
+        } else {
+            # No scan text: the quote state of a > inside a token is unknown, so it fails closed.
+            foreach ($item in @($record.Tokens)) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
+            if (@($token | Where-Object { ($_ -creplace '^(?:[0-9]*|&)>{1,2}', '').Contains('>') }).Count -gt 0) {
+                $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' })
+            }
+        }
         # Skip VAR=value prefixes and the prefix words that run the command that follows them.
         $start = 0
         while ($start -lt $token.Count -and ($token[$start] -cmatch '^[A-Za-z_][A-Za-z0-9_]*=' -or $script:UxWriteBoundaryCommandPrefixWord -ccontains $token[$start])) { $start++ }
