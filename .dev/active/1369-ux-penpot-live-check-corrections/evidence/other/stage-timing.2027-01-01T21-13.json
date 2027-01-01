@@ -1,0 +1,41 @@
+{
+  "issue-num": "1369",
+  "stage_timing": [
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:15:20Z",
+      "ended_at": "2027-01-01T19:17:44Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:17:44Z",
+      "ended_at": "2027-01-01T19:20:33Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:20:33Z",
+      "ended_at": "2027-01-01T19:22:34Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:23:25Z",
+      "ended_at": "2027-01-01T19:25:13Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:27:30Z",
+      "ended_at": "2027-01-01T21:10:09Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "started_at": "2027-01-01T21:10:09Z",
+      "ended_at": "2027-01-01T21:13:39Z"
+    }
+  ]
+}
