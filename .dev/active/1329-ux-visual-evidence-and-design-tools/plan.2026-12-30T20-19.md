@@ -135,7 +135,7 @@ Recorded in spec `## Contract Changes`; every task uses these forms.
 - [x] [P2-T7] Re-copy every file under `.claude/lib/ux-evidence/` (including `templates/`) byte-identically into `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-evidence/`, and list each new path in `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json` directly after the P1-T4 lines, so that the additions stay one contiguous block.
   - `tests/scripts/claude-lib/ux-evidence/UxEvidence.Manifest.Tests.ps1` derives its file list from disk and needs no edit; its file-set case gains explicit assertions for `templates/preview-guidance.md` and `penpot-live-check-runbook.md`.
   - Acceptance: the same checks and contract tests as P1-T4 pass in the task check.
-- [ ] [P2-T8] [phase-gate] Run the Phase 2 gate (stages 1 to 6 across the repository, including `scripts.dev_tools.check_quality_tiers`; unit stage over the union of the P2 task selections and `GUARDS`) and write `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` with the union and the rule that produced it.
+- [x] [P2-T8] [phase-gate] Run the Phase 2 gate (stages 1 to 6 across the repository, including `scripts.dev_tools.check_quality_tiers`; unit stage over the union of the P2 task selections and `GUARDS`) and write `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` with the union and the rule that produced it.
   - Acceptance: one clean pass with zero failures, both `GUARDS` suites named in the recorded union; a formatter rewrite of a `UXE` file refreshes its bundle copy and restarts the gate.
 
 ### Phase 3 — Final QA and Close-Out
