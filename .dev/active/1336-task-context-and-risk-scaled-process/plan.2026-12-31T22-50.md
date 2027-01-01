@@ -160,7 +160,7 @@
     - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-EXEC-ESCALATION`
   - Behavior: amend "After execution begins, do not block." with the one permitted stop of section 4.1, and state that it takes precedence over the two shared sections that prohibit stopping early. Add that the executor starts from the context block. Shared and Codex sections are not edited.
   - Acceptance: the rows that read the source pass, and the `blocking-protocol-2` section is unchanged.
-- [ ] [P4-T4] State the risk rule, `route_decision`, the small path, and the escalation steps in `scripts/harness-generation/sources/agents/orchestrator.md`, `.claude/skills/orchestrate/SKILL.md`, and `scripts/harness-generation/sources/rules/orchestrator-state.md`
+- [x] [P4-T4] State the risk rule, `route_decision`, the small path, and the escalation steps in `scripts/harness-generation/sources/agents/orchestrator.md`, `.claude/skills/orchestrate/SKILL.md`, and `scripts/harness-generation/sources/rules/orchestrator-state.md`
   - Context:
     - Edit: `scripts/harness-generation/sources/agents/orchestrator.md` | `## Change Budget Routing`
     - Edit: `.claude/skills/orchestrate/SKILL.md` | `## Route Decision and Small Path`

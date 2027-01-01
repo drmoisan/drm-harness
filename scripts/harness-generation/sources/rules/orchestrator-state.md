@@ -361,6 +361,19 @@ A lifecycle record moved to `docs/features/potential/promoted/` satisfies the `p
 
 Fail-closed behavior: any adoption error waives nothing, so each missing receipt is still reported as `Checkpoint missing successful MCP receipt: <tool>.`. Adoption errors are placed after the receipt-loop errors and before the `local_execution_overrides` errors. Rule 10 and rule 11 errors follow the rule 9 errors in the adoption error list, so a checkpoint that waives `new_active_feature_folder` without a valid record reports the missing-receipt line for each unreceipted required tool first, in `required_mcp_tools` order, and the rule 10 or rule 11 error after them. The waiver affects only receipt presence: the declared `required_mcp_tools` equality check with the routing matrix is unchanged, so a checkpoint must still declare every route tool it waives.
 
+<!-- harness-section: invariants-route-decision-object -->
+## Invariants (route_decision object)
+
+`route_decision` (issue #1336) is an optional top-level key: `{ signals, route, reason, escalated_from }`, defined in `## Route Decision and Small Path` of the `orchestrate` skill. An absent key is valid. When the key is present, the completion gate recomputes `{route}` and `{reason}` from `signals` and reports these errors in order, each after `Checkpoint completion validation failed: `:
+
+1. `route_decision must be an object.` No other check runs.
+2. `route_decision.signals must record every known risk signal, and no other, as true or false.` Checks 3 and 4 are skipped.
+3. `route_decision.route must be {route}.`
+4. `route_decision.reason must be {reason}.`
+5. `route_decision requires route large, but the selected route is small.`
+6. `route_decision.escalated_from must be absent, null, or small.`
+7. `route_decision.escalated_from small requires route large.`
+
 <!-- harness-section: concurrent-review-scope-and-backward-compatibility -->
 ## Concurrent-Review Scope and Backward Compatibility
 

@@ -15,7 +15,7 @@ On every invocation:
 2. Read applicable `.claude/rules/` files for languages in scope.
 3. Read `artifacts/orchestration/orchestrator-state.json` to check for existing checkpoint state.
 4. If a valid checkpoint exists with a matching objective, resume from the recorded `next_step`.
-5. If no checkpoint exists or the objective is new, begin from change-budget estimation.
+5. If no checkpoint exists or the objective is new, begin from `## Change Budget Routing`.
 
 ### Model-choice reconciliation on resume
 
@@ -32,10 +32,10 @@ The orchestrator MUST NOT delegate at a delegating `next_step` while `model_rout
 <!-- harness-section: change-budget-routing -->
 ## Change Budget Routing
 
-The first action is always to estimate the change budget by identifying likely affected production files and tests:
+On every new standalone run, estimate the change budget and record the risk signals in `route_decision` before selecting the route, per `## Route Decision and Small Path` in `.claude/skills/orchestrate/SKILL.md`. File count does not select the route:
 
-- **Small path** (1–3 production files + corresponding tests): promotion, active folder, minimal plan, implementation, QC, small-audit review.
-- **Large path** (4+ production files or cross-cutting changes): scope, promotion, research, spec, atomic planning, atomic execution, feature review.
+- **Small path** (every risk signal is false): promotion, active folder, minimal plan, one combined preflight-and-execute run, independent `feature-review`, pull request, CI.
+- **Large path** (a risk signal is true, or the signals are not valid): scope, promotion, research, spec, atomic planning, atomic execution, feature review.
 - **Epic outcome**: the objective names or references an epic manifest (`.dev/epics/<epic-slug>/epic.md`) or explicitly requests multi-feature/epic orchestration. On this outcome the orchestrator does not route the work itself and does not delegate it: it halts and reports that epic-scale objectives are invoked from the main session — `Agent(epic-planner)` for planning, `Agent(epic-orchestrator)` for execution. The orchestrator never invokes either epic agent; both delegate to `Agent(orchestrator)`, so an orchestrator-originated invocation would nest orchestrator inside its own delegation chain, and the PreToolUse hook `enforce-epic-invocation-origin.ps1` denies it (`EPIC_INVOCATION_ORIGIN_BLOCKED`).
 - **Preparation mode (epic planning)**: the delegation prompt carries the literal marker `Preparation mode: true` (issued by `epic-planner` per the `epic-plan` skill). The orchestrator selects `route_id: preparation` and runs promotion, research, feature documents, atomic planning, and the atomic-executor preflight only, per `## Preparation Mode` in `.claude/skills/orchestrate/SKILL.md`. It stops after `PREFLIGHT: ALL CLEAR` with `next_step: "S5_atomic_execution"`, out-of-scope step statuses `not-applicable`, and no completion assertion; atomic execution, PR authoring, and CI monitoring are out of scope for the run.
 
@@ -147,7 +147,7 @@ This protocol follows the remediation-handoff skill and the strict-handoff memor
 
 Update `artifacts/orchestration/orchestrator-state.json` after every completed step with:
 
-- `objective`, `change_budget_estimate`, `path_selected` (small or large)
+- `objective`, `change_budget_estimate`, `path_selected` (small or large), `route_decision`
 - Variables: `promotion-type`, `short-name`, `relativeFile`, `long-name`, `issue-num`, `feature-folder`, `work-mode`, `plan-path`
 - `completed_steps`, `next_step`, `last_updated` (ISO-8601 UTC date-time string, rewritten on every checkpoint write)
 - Step statuses: `step5_status`, `step6_status`, `step7_status`, `step8_status`, `step9_status`, `step10_status`

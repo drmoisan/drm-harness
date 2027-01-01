@@ -46,6 +46,19 @@ BeforeDiscovery {
         New-RsrRow -Id 'RSR-EXEC-ONE-STOP' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'After execution begins, do not block, with one permitted stop', 'takes precedence over `## Persistence Across Turns` and `## Completion Requirements`'
         New-RsrRow -Id 'RSR-SMALL-COMBINED' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'or of a small-path plan'
         New-RsrRow -Id 'TCC-START-FROM-BLOCK' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'start each code task from its `Context:` block'
+        New-RsrRow -Id 'RSR-ORCH-RISK-RULE' -Path "$sources/agents/orchestrator.md", '.claude/agents/orchestrator.md' -Section '## Change Budget Routing' -Required 'record the risk signals in `route_decision` before selecting the route', '**Small path** (every risk signal is false)', '**Large path** (a risk signal is true' -Forbidden 'production files', 'The first action is always to estimate'
+        New-RsrRow -Id 'RSR-ORCH-RISK-RULE' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required '`gate_or_validator_change`', '`cross_module_contract_change`', '`security_sensitive_change`', '`concurrency_or_ordering`', '`persistent_data_change`', '`classifier_or_model_logic`', '`cause_unknown`', '`no_floor_signal`', '`floor_signal_present`', '`signals_invalid`'
+        New-RsrRow -Id 'RSR-RECORD-REQUIRED' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'Before selecting the route of a new standalone run, record `route_decision`'
+        New-RsrRow -Id 'RSR-FILE-COUNT-NOT-INPUT' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'File count is not an input'
+        New-RsrRow -Id 'RSR-SIZE-TAKES-LARGE' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'an item whose plan would need `## Size Justification` takes `large`'
+        New-RsrRow -Id 'RSR-SMALL-COMBINED' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'one combined `atomic-executor` delegation for preflight and execution'
+        New-RsrRow -Id 'RSR-SMALL-CONTROLS' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'independent `feature-review`, the pull request, and the S9 CI gate'
+        New-RsrRow -Id 'RSR-SMALL-ONE-REVISION' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'one planner revision and a second combined delegation follow', 'a second such stop halts the run with `blocked_reason: "validator_failed"`'
+        New-RsrRow -Id 'RSR-ORCH-ESCALATION-STEPS' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'or when the orchestrator finds the risk itself, for example from a review finding', 'In one checkpoint write, set the signal to `true`, `route` to `large`, `reason` to `floor_signal_present`, and `escalated_from` to `small`', '`route_id` and `path_selected` to `large` with the `large` lists of `config/orchestration-routing.json`', '`next_step` to `S2_research`', 'Change the `- Work Mode:` marker of `issue.md` to the same value', 'revises the same plan file, keeps checked tasks, and replaces unchecked ones', 'insert `S2_research` in `completed_steps` before `S3_promotion`'
+        New-RsrRow -Id 'RSR-GAPS' -Path '.claude/skills/orchestrate/SKILL.md' -Section '## Route Decision and Small Path' -Required 'cannot detect a new `small` run that omits the record', 'Codex and Copilot keep their file-count rules', 'Parallel and epic items', 'The installed MCP validator applies'
+        New-RsrRow -Id 'RSR-NO-PHASE0-ONLY' -Path '.claude/skills/orchestrate/SKILL.md', '.claude/agents/orchestrator.md' -Forbidden 'Execute plan Phase 0 only', 'execute Phase 0 only', 'run Phase 0 only,'
+        New-RsrRow -Id 'RSR-NO-FILE-COUNT-DRIVEN' -Path '.claude/skills/orchestrate/SKILL.md' -Forbidden 'file-count driven'
+        New-RsrRow -Id 'RSR-STATE-RULE' -Path "$sources/rules/orchestrator-state.md", '.claude/rules/orchestrator-state.md' -Section '## Invariants (route_decision object)' -Required 'An absent key is valid', '`route_decision must be an object.`', '`route_decision.signals must record every known risk signal, and no other, as true or false.`', '`route_decision.route must be {route}.`', '`route_decision.reason must be {reason}.`', '`route_decision requires route large, but the selected route is small.`', '`route_decision.escalated_from must be absent, null, or small.`', '`route_decision.escalated_from small requires route large.`'
     )
 }
 
@@ -79,5 +92,11 @@ Describe 'risk-scaled route instruction text (issue #1336)' {
         $text | Should -Not -BeNullOrEmpty -Because "$Copy must keep '$Section'"
         $missing | Should -BeNullOrEmpty -Because "$Copy must state each sentence"
         $stale | Should -BeNullOrEmpty -Because "$Copy must not keep a superseded statement"
+    }
+
+    It 'RSR-ROUTE-CONFIG keeps feature-review on the small route' {
+        $routes = (Get-Content -LiteralPath (Join-Path $script:RepoRoot 'config/orchestration-routing.json') -Raw | ConvertFrom-Json).routes
+        $routes.small.required_agents | Should -Contain 'feature-review'
+        $routes.large.requires_pr_gate | Should -BeTrue
     }
 }
