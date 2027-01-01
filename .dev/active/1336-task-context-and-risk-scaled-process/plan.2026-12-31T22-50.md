@@ -21,7 +21,7 @@
 
 - [x] [P0-T1] Capture static baselines for Python, TypeScript, and PowerShell in `<FEATURE>/evidence/baseline/`
   - Acceptance: one artifact per language records format, lint, and type-check (not PowerShell) results with command, exit code, and finding count; no tracked file changes.
-- [ ] [P0-T2] Capture the CI merge-base baselines of `pester` and `pytest` with the `baseline` command of `Invoke-TestCadence.ps1` in `<FEATURE>/evidence/baseline/`
+- [x] [P0-T2] Capture the CI merge-base baselines of `pester` and `pytest` with the `baseline` command of `Invoke-TestCadence.ps1` in `<FEATURE>/evidence/baseline/`
   - Acceptance: each suite has one artifact with its source, pass and fail counts, repo-wide coverage, and coverage of each existing in-scope file. A `local-fallback` result requires one local run of that suite with the reason code recorded.
 - [ ] [P0-T3] Capture one local coverage run of `jest` and one of `jest-extension` in `<FEATURE>/evidence/baseline/`
   - Acceptance: each suite has one artifact with pass and fail counts, line and branch coverage for the repository and each existing in-scope file, and elapsed seconds.
