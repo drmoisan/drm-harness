@@ -155,7 +155,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
 - [x] [P3-T3] [phase-gate] Run the gate over the union of the [P3-T1] and [P3-T2] selections, concurrently, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`. Acceptance: as [P1-T2], with the epic-state Discovery file in the union.
 
 ### Phase 4 — Production Repeated Work
-- [ ] [P4-T1] [expect-fail] Add `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1`, `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1`, `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1`, and `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1`, and record exactly two expected failures.
+- [x] [P4-T1] [expect-fail] Add `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1`, `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1`, `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1`, and `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1`, and record exactly two expected failures.
   - Context:
     - Edit: `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1` | `DSC-SAME-TEXT`
     - Edit: `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1` | `MPM-SECOND-CALL`
