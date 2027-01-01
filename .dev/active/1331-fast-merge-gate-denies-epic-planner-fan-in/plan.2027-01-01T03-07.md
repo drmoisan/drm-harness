@@ -102,7 +102,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
   - Acceptance: the artifact records zero findings and no drift, and `git status --porcelain` is the same before and after the formatter run.
 - [x] [P4-T2] Run the full Pester gate once with coverage, compare it with the [P0-T2] baseline, and record `<FEATURE>/evidence/qa-gates/final-pester.<timestamp>.md`.
   - Acceptance: the artifact records zero failures, the fields of `### Runtime Tiers`, line coverage of at least 85% for the `.claude` and `.codex` copies of the helper, leg, and gate, and a baseline, post-change, and changed-line table without a drop. With a CI baseline, the drop comparison is the CI-to-CI comparison at S9 and the table says so.
-- [ ] [P4-T3] Run the full pytest gate once with coverage, compare it with the [P0-T3] baseline, and record `<FEATURE>/evidence/qa-gates/final-pytest.<timestamp>.md`.
+- [x] [P4-T3] Run the full pytest gate once with coverage, compare it with the [P0-T3] baseline, and record `<FEATURE>/evidence/qa-gates/final-pytest.<timestamp>.md`.
   - Acceptance: the artifact records zero failures, repository line coverage of at least 85% and branch coverage of at least 75%, and the comparison on the same terms as [P4-T2]. No Python file changes.
 - [ ] [P4-T4] Run the full extension Jest suite once, because its push-down tests read both `core.json` files and the brief, and record `<FEATURE>/evidence/qa-gates/final-jest.<timestamp>.md`.
   - Acceptance: the artifact records zero failures. No TypeScript file changes, so no Jest coverage comparison applies.
