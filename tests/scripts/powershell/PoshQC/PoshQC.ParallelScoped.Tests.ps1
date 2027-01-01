@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 
 # Unit tests for the scoped entry of scripts/powershell/PoshQC/PoshQC.Parallel.psm1 (issue #1158, C1): the TestPath
 # parameter of Get-PoshQCParallelShardArgument and Invoke-PoshQCParallelTest, and the default ResolveTestFile seam.
-# Process start, wait, directory reset, file read, file write, the clock, and the logger are injected seams; the
+# Process start, wait, file access, the coverage preparation, the clock, and the logger are injected seams; the
 # default seam's Test-Path and Get-ChildItem calls are mocked in module scope, so no process is started and no file
 # is read or written.
 
@@ -62,6 +62,8 @@ BeforeAll {
         $runState = $state
         $seams = @{
             Root                = $script:Root
+            RemoveFile          = { param([string] $Path) $null = $Path }
+            InitializeCoverage  = { param([hashtable] $Parameter) $null = $Parameter; [pscustomobject]@{ TestFile = [string[]] @(1..8); Command = @([pscustomobject]@{ File = 'a.ps1'; StartLine = 1; StartColumn = 1 }) } }
             ResetShardDirectory = { param([string] $Path) $null = $Path }
             StartShardProcess   = {
                 param([string[]] $ArgumentList, [string] $LogPath)
@@ -69,6 +71,12 @@ BeforeAll {
                 [pscustomobject]@{ Index = $runState.Started.Count }
             }.GetNewClosure()
             WaitShardProcess    = { param($Process) $null = $Process; 0 }
+            TestShardExited     = { param($Process) $null = $Process; $true }
+            StopShardProcess    = { param($Process) $null = $Process }
+            GetLogLength        = { param([string] $Path) $null = $Path; 0 }
+            GetAvailableMemory  = { $null }
+            GetElapsedSeconds   = { 0 }
+            Sleep               = { }
             ReadText            = { param([string] $Path) $null = $Path; $null }
             WriteText           = { param([string] $Path, [string] $Text) $null = $Path, $Text }
             Clock               = { [datetime]::new(2026, 11, 14, 12, 0, 0, [System.DateTimeKind]::Utc) }

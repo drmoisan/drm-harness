@@ -93,6 +93,27 @@ Describe 'enforce-checkpoint-monotonic.ps1' {
             $decision.hookSpecificOutput.permissionDecisionReason | Should -Match 'S4_atomic_planning'
         }
 
+        # The step order of a small-path item that escalated to the large path (issue #1336).
+        It 'allows S2_research inserted before S3_promotion' {
+            $content = '{"completed_steps":["S0_startup_checks","S1_change_budget_estimation","S2_research","S3_promotion","S4_atomic_planning"]}'
+            $json = (@{
+                    tool_name  = 'Write'
+                    tool_input = @{ file_path = 'artifacts/orchestration/orchestrator-state.json'; content = $content }
+                } | ConvertTo-Json -Compress -Depth 5)
+            (Invoke-CheckpointMonotonicDecision -ToolInputRaw $json).hookSpecificOutput.permissionDecision | Should -Be 'allow'
+        }
+
+        It 'denies S2_research appended after S4_atomic_planning' {
+            $content = '{"completed_steps":["S0_startup_checks","S1_change_budget_estimation","S3_promotion","S4_atomic_planning","S2_research"]}'
+            $json = (@{
+                    tool_name  = 'Write'
+                    tool_input = @{ file_path = 'artifacts/orchestration/orchestrator-state.json'; content = $content }
+                } | ConvertTo-Json -Compress -Depth 5)
+            $decision = Invoke-CheckpointMonotonicDecision -ToolInputRaw $json
+            $decision.hookSpecificOutput.permissionDecision | Should -Be 'deny'
+            $decision.hookSpecificOutput.permissionDecisionReason | Should -Match 'S2_research'
+        }
+
         It 'denies Issue #232 implementation completion without promotion and planning prerequisites' {
             $content = '{"issue-num":"232","completed_steps":["S5_atomic_execution"]}'
             $json = (@{

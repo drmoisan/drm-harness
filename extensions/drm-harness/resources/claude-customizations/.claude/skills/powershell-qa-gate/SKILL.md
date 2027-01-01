@@ -25,7 +25,7 @@ Before invoking this gate, the agent must have:
 
 ## Toolchain Execution Sequence
 
-Run the full toolchain in this exact order. If any step fails or modifies files, fix the issue and restart from step 1. Do not stop the loop until all steps complete without errors in a single pass. In a remediation gate, the test step runs the cycle's test selection in coverage mode (the selected test files appended to the test command, or `-TestPath` for the launcher `pester` suite); the full suite runs only in the final QA loop.
+Run the full toolchain in this exact order. If any step fails or modifies files, fix the issue and restart from step 1. Do not stop the loop until all steps complete without errors in a single pass. In a remediation gate, the test step runs the cycle's test selection in coverage mode (the selected test files appended to the test command, or `-TestPath` and, after the last path, `-Coverage` for the launcher `pester` suite); the full suite runs only in the final QA loop.
 
 1. `mcp__drm-harness__run_poshqc_format`
 2. `mcp__drm-harness__run_poshqc_analyze`

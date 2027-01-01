@@ -1,6 +1,6 @@
 ---
 name: csharp-typed-engineer
-description: Project-scoped worker that implements and verifies C# changes within typed repository boundaries. Applies the CSharpier -> .NET Analyzers -> Nullable Analysis -> MSTest toolchain, the 1-3 production-file small-path budget, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
+description: Project-scoped worker that implements and verifies C# changes within typed repository boundaries. Applies the CSharpier -> .NET Analyzers -> Nullable Analysis -> MSTest toolchain, the 1-3 production-file direct-mode budget, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
 tools:
   - Read
   - Grep

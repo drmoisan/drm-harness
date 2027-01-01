@@ -41,6 +41,9 @@ from scripts.dev_tools._orchestrator_state_remediation_loop import (
     REMEDIATION_LOOP_KEY,
     _validate_remediation_loop,
 )
+from scripts.dev_tools._orchestrator_state_route_decision import (
+    validate_route_decision,
+)
 from scripts.dev_tools._orchestrator_state_routing import (
     route_requires_ci_gate,
     validate_completion_pr_gate,
@@ -511,6 +514,8 @@ def validate_orchestrator_state_text(
             errors.extend(validate_completion_gate_evidence(state_map))
         # Epic fast mode (issue #1246) requires the child CI opt-out.
         errors.extend(validate_fast_mode_child_ci(state_map))
+        # Recorded risk signals select the route (issue #1336).
+        errors.extend(validate_route_decision(state_map))
         errors.extend(validate_phase_completeness(state_map))
         errors.extend(validate_routing_contract(state_map))
         errors.extend(validate_preparation_terminal_contract(state_map))
