@@ -469,6 +469,8 @@ files. Defaults to Resolve-PoshQCParallelTestFile.
 Seam that deletes a file when it exists.
 .PARAMETER InitializeCoverage
 Seam that takes a parameter table, prepares coverage, and returns the result of Initialize-PoshQCParallelCoverage.
+.PARAMETER InitializeTestRegistry
+Seam that prepares the registry key of Pester before the first child starts. It does nothing outside Windows.
 .PARAMETER ResetShardDirectory
 Seam that empties or creates one shard directory.
 .PARAMETER StartShardProcess
@@ -516,6 +518,7 @@ function Invoke-PoshQCParallelTest {
         },
         [scriptblock] $RemoveFile = { param([string] $Path) if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force } },
         [scriptblock] $InitializeCoverage = { param([hashtable] $Parameter) Initialize-PoshQCParallelCoverage @Parameter },
+        [scriptblock] $InitializeTestRegistry = { Initialize-PoshQCParallelTestRegistry },
         [scriptblock] $ResetShardDirectory = {
             param([string] $Path)
             if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Recurse -Force }
@@ -613,6 +616,7 @@ function Invoke-PoshQCParallelTest {
     $WorkerCount = [math]::Min($WorkerCount, $fileCount)
     $batchCount = Get-PoshQCParallelBatchCount -FileCount $fileCount -WorkerCount $WorkerCount
 
+    & $InitializeTestRegistry
     & $Logger "Running $batchCount batches with $WorkerCount workers; logs are under $parallelDirectory."
     $startBatch = {
         param([int] $Index)

@@ -1,0 +1,19 @@
+# Task check P3-T2 (repairs after the first probe)
+
+Timestamp: 2027-01-01T22-25
+Command: sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath <selection>; env -u VIRTUAL_ENV sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest <selection>
+EXIT_CODE: 0
+Output Summary: Pester 1869 passed, 0 failed; pytest 28 passed, 0 failed. Formatter: no change pending. Analyzer: 0 findings in the four changed PowerShell source and test files.
+
+Input: GitHub Actions run 53207536075. Decision of the orchestrator: 4 workers, DurationLimitMinutes 12, and timeout-minutes 15 stay. Two defects were repaired.
+
+1. Shard 5, 5 failed tests: the two brief lines that P2-T4 changed are recorded in the ledger entries 0001, 0011, and 0016 and in the stored patch of 0001. Each record carries the new wording in both images. The patch was changed because the log names its hunk of the brief as not found.
+2. Shard 3: concurrent children raced in the creation of the Pester registry key. `Initialize-PoshQCParallelTestRegistry` in `PoshQC.ParallelCoverage.psm1` makes sure that the key exists before the first child starts. Both bundle copies are byte-identical.
+
+Changed files: three ledger entries, one stored patch, `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` with their bundle copies, `PoshQC.ParallelOuterShard.Tests.ps1`, and the new `PoshQC.ParallelTestRegistry.Tests.ps1`.
+Selection: every `PoshQC.Parallel*.Tests.ps1`, the other PoshQC and workflow suites that name the runner, the ledger suites (`ProcessReduction*`, `runtime-tier-ledger`), the wording suites that read the ledger or the brief, `test_poshqc_bundled_parity.py`, and `test_execution_environment_brief_contracts.py`.
+Added tests (8): TR01 to TR06, OS09, and OS10.
+
+An earlier run of the same selection had 4 failed tests, all in the new test file: its helper returned null in place of an empty text. The helper was corrected and the selection was run again.
+
+Not shown locally: the registry behavior on Windows. The next probe run shows it.

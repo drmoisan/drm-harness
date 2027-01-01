@@ -74,7 +74,7 @@ Conventions:
 
 The executor commits and pushes, then ends its run. The orchestrator reads the CI runs, decides, and resumes the executor with a new delegation. Task state stays unchecked until its acceptance condition holds.
 
-- [ ] [P3-T1] Add the temporary workflow `.github/workflows/ci-time-probe-1370.yml`, commit, push, and stop
+- [x] [P3-T1] Add the temporary workflow `.github/workflows/ci-time-probe-1370.yml`, commit, push, and stop
   - It runs on push to `bug/ci-run-exceeds-fifteen-minutes-1370` only, has read-only contents permission, and has one job that calls `_poshqc.yml` with `run-heavy: true`.
   - **Stop point 1.** The executor ends its run and reports the full head commit and the workflow name. It does not wait for CI.
   - Acceptance: the pushed head contains the workflow and is reported.

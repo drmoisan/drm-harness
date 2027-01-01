@@ -47,30 +47,31 @@ BeforeAll {
             Command  = @(1..3 | ForEach-Object { [pscustomobject]@{ File = '/r/a.ps1'; StartLine = $_; StartColumn = 1 } })
         }
         $seams = @{
-            Root                = $script:Root
-            WorkerCount         = 4
-            ResolveTestFile     = { param([string] $RootPath, [string[]] $Paths, [string[]] $Suffixes) $null = $RootPath, $Paths, $Suffixes; $state.Events.Add('resolve') }.GetNewClosure()
-            RemoveFile          = { param([string] $Path) $state.Events.Add("remove $(Split-Path -Leaf $Path)") }.GetNewClosure()
-            InitializeCoverage  = { param([hashtable] $Parameter) $state.Events.Add('prepare'); $state.Prepared = $Parameter; $prepared }.GetNewClosure()
-            ResetShardDirectory = { param([string] $Path) $null = $Path; $state.Events.Add('reset') }.GetNewClosure()
-            StartShardProcess   = {
+            Root                   = $script:Root
+            WorkerCount            = 4
+            ResolveTestFile        = { param([string] $RootPath, [string[]] $Paths, [string[]] $Suffixes) $null = $RootPath, $Paths, $Suffixes; $state.Events.Add('resolve') }.GetNewClosure()
+            RemoveFile             = { param([string] $Path) $state.Events.Add("remove $(Split-Path -Leaf $Path)") }.GetNewClosure()
+            InitializeCoverage     = { param([hashtable] $Parameter) $state.Events.Add('prepare'); $state.Prepared = $Parameter; $prepared }.GetNewClosure()
+            InitializeTestRegistry = { }
+            ResetShardDirectory    = { param([string] $Path) $null = $Path; $state.Events.Add('reset') }.GetNewClosure()
+            StartShardProcess      = {
                 param([string[]] $ArgumentList, [string] $LogPath)
                 $null = $LogPath
                 $state.Events.Add('start')
                 $state.Commands.Add($ArgumentList[-1])
                 [pscustomobject]@{ Index = $state.Commands.Count }
             }.GetNewClosure()
-            WaitShardProcess    = { param($Process) $state.ExitCode[$Process.Index] }.GetNewClosure()
-            TestShardExited     = { param($Process) $null = $Process; $true }
-            StopShardProcess    = { param($Process) $null = $Process }
-            GetLogLength        = { param([string] $Path) $null = $Path; 0 }
-            GetAvailableMemory  = { $null }
-            GetElapsedSeconds   = { $state.Events.Add('time'); 0 }.GetNewClosure()
-            Sleep               = { }
-            ReadText            = { param([string] $Path) $state.Files[(($Path -replace '\\', '/') -replace '^.*/parallel/shard-', '')] }.GetNewClosure()
-            WriteText           = { param([string] $Path, [string] $Text) $state.Events.Add("write $(Split-Path -Leaf $Path)"); $state.Written[$Path] = $Text }.GetNewClosure()
-            Clock               = { $state.Events.Add('clock'); [datetime]::new(2027, 1, 1, 12, 0, 0, [System.DateTimeKind]::Utc) }.GetNewClosure()
-            Logger              = { param([string] $Message) $null = $Message; $state.Events.Add('log') }.GetNewClosure()
+            WaitShardProcess       = { param($Process) $state.ExitCode[$Process.Index] }.GetNewClosure()
+            TestShardExited        = { param($Process) $null = $Process; $true }
+            StopShardProcess       = { param($Process) $null = $Process }
+            GetLogLength           = { param([string] $Path) $null = $Path; 0 }
+            GetAvailableMemory     = { $null }
+            GetElapsedSeconds      = { $state.Events.Add('time'); 0 }.GetNewClosure()
+            Sleep                  = { }
+            ReadText               = { param([string] $Path) $state.Files[(($Path -replace '\\', '/') -replace '^.*/parallel/shard-', '')] }.GetNewClosure()
+            WriteText              = { param([string] $Path, [string] $Text) $state.Events.Add("write $(Split-Path -Leaf $Path)"); $state.Written[$Path] = $Text }.GetNewClosure()
+            Clock                  = { $state.Events.Add('clock'); [datetime]::new(2027, 1, 1, 12, 0, 0, [System.DateTimeKind]::Utc) }.GetNewClosure()
+            Logger                 = { param([string] $Message) $null = $Message; $state.Events.Add('log') }.GetNewClosure()
         }
         [pscustomobject]@{ State = $state; Seams = $seams }
     }
@@ -185,5 +186,29 @@ Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
         $failedResult.Shards[1].ExitCode | Should -Be 3
         $failedResult.Shards[1].LogPath | Should -BeExactly (Join-Path $script:Root 'artifacts/pester/parallel/shard-2/shard.log')
         ($failed.State.Written.Keys -join ',') | Should -BeExactly ([IO.Path]::GetFullPath((& $script:OutputPath 'shard-files.json')))
+    }
+
+    It 'OS09-REGISTRY-BEFORE-START prepares the registry key once, before the first child starts' {
+        $run = & $script:NewRun
+        $state = $run.State
+        $seams = $run.Seams
+        $outer = $script:Outer
+        $seams.InitializeTestRegistry = { $state.Events.Add('registry') }.GetNewClosure()
+
+        $null = Invoke-PoshQCParallelTest @seams @outer
+
+        (& $script:GetWork $state) | Should -BeLike '*registry,start,start,*'
+        @($state.Events | Where-Object { $_ -eq 'registry' }).Count | Should -Be 1
+    }
+
+    It 'OS10-REGISTRY-ERROR starts no child when the registry key cannot be created' {
+        $run = & $script:NewRun
+        $seams = $run.Seams
+        $outer = $script:Outer
+        $seams.InitializeTestRegistry = { throw 'access denied' }
+
+        { Invoke-PoshQCParallelTest @seams @outer } | Should -Throw '*access denied*'
+
+        $run.State.Commands.Count | Should -Be 0
     }
 }
