@@ -44,7 +44,7 @@ A path can start at the beginning of an operand or later in it, for example afte
 
 ### Phase 1 — Correction
 
-- [ ] [P1-T1] Apply the plain-text rule and the operand rule in `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1`, and copy the file to the bundle
+- [x] [P1-T1] Apply the plain-text rule and the operand rule in `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1`, and copy the file to the bundle
   - Context:
     - Edit: `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Test-OrchestrationTaskTrialCommand, Test-OrchestrationTaskTrialPath, Get-OrchestrationTaskTrialResult`
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Test-OrchestrationTaskTrialCommand`

@@ -97,7 +97,7 @@ Describe 'Task trial leg' {
     }
 
     It 'allows a commit message with angle brackets and a message file' {
-        foreach ($tail in "-m 'fix: a < b and c -> d'", '-m "Co-Authored-By: A <a@example.com>"', "-m 'see /etc/x and ../y'", '-F /tmp/scratch/msg.txt', "-m 'one' -m 'two'", "--allow-empty --message 'x'") {
+        foreach ($tail in "-m 'fix: a < b and c -> d'", '-m "Co-Authored-By: A <a@example.com>"', "-m 'see /etc/x and ../y'", '-F /tmp/scratch/msg.txt', "-m 'one' -m 'two'", "--allow-empty --message 'x'", "-m 'feat!: x'", "-m 'caf$([char]0xE9) $([char]0x2192) x/y'") {
             $result = Get-Decision -Command "git -C $($script:Trial) commit $tail"
             $result.Decision | Should -Be 'allow' -Because "$tail gave $($result.Reason)"
         }
@@ -115,6 +115,7 @@ Describe 'Task trial leg' {
 
     It 'denies each command outside the accepted forms' {
         $git = "git -C $($script:Trial)"
+        $ruff = "poetry -C $($script:Trial) run ruff check"
         $commands = @(
             'git add a.ps1', 'git -C item-trial add a.ps1', "$git -c core.hooksPath=x commit -m y", "git -c a=b -C $($script:Trial) add a.ps1", "$git --no-pager add a.ps1", "$git push origin x", "$git reset --hard"
             "GIT_DIR=/x $git add a.ps1", "env -u VIRTUAL_ENV $git add a.ps1", "env A=b poetry -C $($script:Trial) run ruff check .", "env -i poetry -C $($script:Trial) run ruff check .", "sudo $git add a.ps1", "! $git add a.ps1"
@@ -129,6 +130,15 @@ Describe 'Task trial leg' {
             "$git commit -m x # -m '`n > out.txt #'"
             # An absolute path that is attached to a short option.
             "$git commit -m x -o$($script:Other)/a.ps1", "poetry -C $($script:Trial) run ruff check -o$($script:Other)/x.txt a.py"
+            # A backslash and a line break, which the shell and a word reader can split differently (finding F3).
+            "$git commit -m x\\`ngit add b.ps1", "$ruff -o \$($script:Other)/x a.py", "$ruff -o \`" $($script:Other)/x \`" a.py", "$ruff -o `"\`"`" $($script:Other)/x `"\`"`" a.py", "$git commit -m 'one`n`ntwo'"
+            # A quoted or attached operand that names a path outside the worktree.
+            "$git add '$($script:Other)/a.ps1'", "$git add `"x $($script:Other)/a`"", "$ruff -qo$($script:Other)/x a.py", "$ruff -o../item/x a.py", "$ruff @$($script:Other)/args", "$ruff --config `"cache-dir='$($script:Other)'`" a.py"
+            "$git commit -- -m $($script:Other)/a.ps1", "$ruff -o$($script:Other)/a=b a.py", "$ruff --exclude=..,b a.py", "$ruff -osub/x a.py"
+            # White space at an end of a quoted path belongs to the path.
+            "git -C ' $($script:Trial)' add a.ps1", "git -C '$($script:Trial) ' add a.ps1", "$git add '$($script:Trial) '"
+            # An invisible character makes another option word, so the next word is an operand.
+            "$git commit `"-m$([char]0x200B)`" $($script:Other)/a.ps1"
         )
         $path = "$($script:Trial)/artifacts/orchestration/orchestrator-state.json"
         foreach ($command in $commands) {
@@ -138,6 +148,40 @@ Describe 'Task trial leg' {
         }
         (Get-OrchestrationTaskTrialResult -FilePath "$($script:Trial)/../item/scripts/a.ps1" -CheckpointPath $path).DenySuffix | Should -BeLike '*TASK_TRIAL_COMMAND_NOT_ATTRIBUTED: the file path has a parent segment*'
         (Get-Decision -FilePath "$($script:Trial)/../item/scripts/a.ps1").Decision | Should -Be 'deny'
+    }
+
+    It 'declines each character outside the allowlist' {
+        $git = "git -C $($script:Trial)"
+        $allowed = [char[]]'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _./:=@,+%-'
+        foreach ($code in 0..127) {
+            $expected = $allowed -ccontains [char]$code
+            Test-OrchestrationTaskTrialCommand -Command "$git add a$([char]$code)b.ps1" -Root $script:Trial | Should -Be $expected -Because "character $code is not quoted"
+        }
+        Test-OrchestrationTaskTrialCommand -Command "$git add a.ps1`n" -Root $script:Trial | Should -BeFalse -Because 'a final line feed is a line break'
+
+        foreach ($quote in "'", '"') {
+            Test-OrchestrationTaskTrialCommand -Command "$git add ${quote}a b${quote}" -Root $script:Trial | Should -BeTrue -Because "quoted text in $quote is accepted"
+            foreach ($code in @(0..31) + @(127..159) + [int][char]'\' + [int][char]'`' + [int][char]'$') {
+                Test-OrchestrationTaskTrialCommand -Command "$git add ${quote}a$([char]$code)b${quote}" -Root $script:Trial | Should -BeFalse -Because "character $code is inside $quote"
+            }
+        }
+        Test-OrchestrationTaskTrialCommand -Command "$git add `"a!b`"" -Root $script:Trial | Should -BeFalse -Because 'an interactive shell expands it'
+        Test-OrchestrationTaskTrialCommand -Command "$git add 'a!b'" -Root $script:Trial | Should -BeTrue -Because 'it is text in single quotes'
+    }
+
+    It 'accepts the four forms with quoted text and a drive path' {
+        # The other functions of the leg cannot join a drive path on Linux, so the predicate is called directly.
+        $root = 'C:/work/trial'
+        $launcher = "$root/.claude/skills/test-execution-policy/scripts/run-test-suite.sh"
+        $commands = @(
+            "git -C $root add a.ps1", "git -C `"$root`" add -- '$root/a b.ps1'", "git -C $root commit -m 'x > y'"
+        ) + @(
+            "sh $launcher pester -TestPath 'tests/a b.Tests.ps1'", "poetry -C $root run ruff check -o$root/x.txt `"$root/a b.py`"", "poetry --directory $root run black --check ."
+            "npm --prefix $root run lint -- 'src/a b.ts'" | ForEach-Object { $_; "env -u VIRTUAL_ENV $_" })
+        foreach ($command in $commands) { Test-OrchestrationTaskTrialCommand -Command $command -Root $root | Should -BeTrue -Because $command }
+        foreach ($command in "git -C $root add C:/work/other/a.ps1", "git -C $root add 'x C:/work/other/a.ps1'", "poetry -C $root run ruff check -oC:/work/other/x a.py", "git -C C:/work/other add a.ps1") {
+            Test-OrchestrationTaskTrialCommand -Command $command -Root $root | Should -BeFalse -Because $command
+        }
     }
 
     It 'denies when the trial worktree holds a checkpoint' {

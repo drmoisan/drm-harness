@@ -24,11 +24,14 @@
            sh <W>/.claude/skills/test-execution-policy/scripts/run-test-suite.sh <suite> ...
            poetry -C|--directory <path> run black|ruff|pyright ...
            npm --prefix <path> run <script> ...
-         The last three may follow 'env -u VIRTUAL_ENV'. No unquoted text has an angle bracket,
-         even an escaped one, or a word that starts with '#', because a quote in a comment can hide
-         a second line. No operand has an angle bracket or a '..' segment, or names an absolute path
-         outside W, also directly after a one-letter option. The value of -m or -F of git commit is
-         not an operand, so it may be a quoted text with '<' or a file outside W.
+         The last three may follow 'env -u VIRTUAL_ENV'.
+         Plain-text rule: a command is read only when the shell and the word reader cannot split it
+         differently. It has no control character (so no line break), backslash, backtick, or '$',
+         in or out of quotes. Outside quotes it has only ASCII letters, digits, spaces, and the
+         characters _ . / : = @ , + % -. Every quote is closed, and double quotes hold no '!'.
+         Operand rule: no operand, quoted or not, has a '..' segment or an absolute path outside W,
+         at its start or later in it. An unclear case is declined: write -o sub/x, not -osub/x. Only
+         the value of -m, --message, -F, or --file of git commit before '--' is not an operand.
 
     When a live item checkpoint with a task_trials object lists W's branch, or when the branch has
     that item's prefix, a failed condition gives ' Task trial leg not applied: <CODE>: <detail>':
@@ -46,14 +49,17 @@
     Get-OrchestrationCleanupListingRecord (cleanup sibling); Get-EpicScopeWorktreeHeadBranch
     (EpicScopeResolution.psm1); Get-WorktreeRunCheckpointPath and Get-WorktreeRunCheckpointText
     (WorktreeRunResolution.psm1); Get-HookTargetWorktreeRelativePath (HookTargetWorktree.psm1);
-    Read-CommandLineInvocationSegment (hook-command-payload.ps1); Read-CommandLineSegment
-    (hook-command-scanner.ps1); and ConvertFrom-CheckpointJson, Test-OrchestrationReady, and
-    $script:CheckpointPaths (the gate).
+    ConvertTo-CommandLineToken (hook-command-scanner.ps1); and ConvertFrom-CheckpointJson,
+    Test-OrchestrationReady, and $script:CheckpointPaths (the gate).
 #>
 
 $script:TaskTrialBranchInfix = '-trial-'
 $script:TaskTrialLauncherPath = '.claude/skills/test-execution-policy/scripts/run-test-suite.sh'
-$script:TaskTrialAbsolutePattern = '^(?:/|[A-Za-z]:[\\/]|\\\\|~)'
+# The plain-text rule for the whole command.
+$script:TaskTrialPlainText = '^(?:[A-Za-z0-9 _./:=@,+%-]|''[^\p{Cc}\\`$'']*''|"[^\p{Cc}\\`$"!]*")*\z'
+# Each place in an operand where a path outside W can start: a drive, a slash that continues no name,
+# the first slash of a one-hyphen option without a separator before it, a tilde, and a parent segment.
+$script:TaskTrialPathStart = '[A-Za-z]:/|(?<![\w.%+/-])/|(?<=^-(?!-)[^=,/]*)/|~|\.\.(?![\w.%+-])'
 
 function Get-OrchestrationTaskTrialProperty {
     <#
@@ -126,7 +132,7 @@ function Get-OrchestrationTaskTrialItem {
 function Test-OrchestrationTaskTrialPath {
     <#
     .SYNOPSIS
-        Report whether a path is absolute, lies in a worktree, and has no '..' segment.
+        Report whether a path lies in a worktree, which makes it absolute, and has no '..' segment.
     .PARAMETER Path
         The path.
     .PARAMETER Root
@@ -138,7 +144,8 @@ function Test-OrchestrationTaskTrialPath {
     [OutputType([bool])]
     param([AllowEmptyString()][string] $Path, [Parameter(Mandatory)][string] $Root)
 
-    return ($Path -match $script:TaskTrialAbsolutePattern -and @($Path -split '[\\/]') -cnotcontains '..' -and $null -ne (Get-HookTargetWorktreeRelativePath -Path $Path -WorktreeRoot $Root))
+    # The path reader trims white space, but the shell does not, so ' /x' is another path than '/x'.
+    return ($Path.Trim().Length -eq $Path.Length -and @($Path -split '/') -cnotcontains '..' -and $null -ne (Get-HookTargetWorktreeRelativePath -Path $Path -WorktreeRoot $Root))
 }
 
 function Test-OrchestrationTaskTrialCommand {
@@ -156,40 +163,36 @@ function Test-OrchestrationTaskTrialCommand {
     [OutputType([bool])]
     param([Parameter(Mandatory)][string] $Command, [Parameter(Mandatory)][string] $Root)
 
-    $records = @(Read-CommandLineInvocationSegment -CommandText $Command)
-    if ($records.Count -ne 1 -or -not $records[0].Literal -or $records[0].Unbalanced) { return $false }
-    # The tokens carry no quotes, so a redirection is read from the text whose quoted parts are masked.
-    $segments = @(Read-CommandLineSegment -CommandText $records[0].RawText)
-    if ($segments.Count -ne 1 -or $segments[0].MaskedText -match '[<>]|(?:^|\s)#') { return $false }
-    $words = [string[]]@($records[0].Tokens)
-    $hasEnv = $words.Count -gt 3 -and ($words[0..2] -join ' ') -ceq 'env -u VIRTUAL_ENV'
+    if ($Command -cnotmatch $script:TaskTrialPlainText) { return $false }
+    # Words are compared with -cmatch, because -ceq ignores an invisible character such as U+200B.
+    $words = [string[]]@(ConvertTo-CommandLineToken -Segment $Command)
+    $hasEnv = $words.Count -gt 3 -and ($words[0..2] -join ' ') -cmatch '^env -u VIRTUAL_ENV\z'
     if ($hasEnv) { $words = [string[]]@($words | Select-Object -Skip 3) }
     if ($words.Count -lt 3) { return $false }
 
     # The index of the first word after the form, or 0 when the command has no accepted form.
     $rest = 0
-    if ($words[0] -ceq 'sh') {
-        # A shell with a script operand is always marked opaque, so the mark decides nothing here.
-        if ((Test-OrchestrationTaskTrialPath -Path $words[1] -Root $Root) -and (Get-HookTargetWorktreeRelativePath -Path $words[1] -WorktreeRoot $Root) -ceq $script:TaskTrialLauncherPath -and $words[2] -cmatch '^[a-z]') { $rest = 3 }
-    } elseif (-not $records[0].Opaque -and $words.Count -ge 4 -and (Test-OrchestrationTaskTrialPath -Path $words[2] -Root $Root)) {
+    if ($words[0] -cmatch '^sh\z') {
+        if ([string]::Equals((Get-HookTargetWorktreeRelativePath -Path $words[1] -WorktreeRoot $Root), $script:TaskTrialLauncherPath) -and $words[2] -cmatch '^[a-z]') { $rest = 3 }
+    } elseif ($words.Count -ge 4 -and (Test-OrchestrationTaskTrialPath -Path $words[2] -Root $Root)) {
         $form = "$($words[0]) $($words[1]) $($words[3])"
-        if (-not $hasEnv -and $form -cin @('git -C add', 'git -C commit')) { $rest = 4 }
-        if ($form -cin @('poetry -C run', 'poetry --directory run') -and $words.Count -ge 5 -and $words[4] -cin @('black', 'ruff', 'pyright')) { $rest = 5 }
+        if (-not $hasEnv -and $form -cmatch '^git -C (?:add|commit)\z') { $rest = 4 }
+        if ($form -cmatch '^poetry (?:-C|--directory) run\z' -and $words.Count -ge 5 -and $words[4] -cmatch '^(?:black|ruff|pyright)\z') { $rest = 5 }
         # A later --prefix or -C would replace the working directory of npm.
-        if ($form -ceq 'npm --prefix run' -and $words.Count -ge 5 -and $words[4] -cnotlike '-*' -and @($words | Select-Object -Skip 5 | Where-Object { $_ -cmatch '^(?:--prefix|-C)' }).Count -eq 0) { $rest = 5 }
+        if ($form -cmatch '^npm --prefix run\z' -and $words.Count -ge 5 -and $words[4] -cnotmatch '^-' -and @($words | Select-Object -Skip 5 | Where-Object { $_ -cmatch '^(?:--prefix|-C)' }).Count -eq 0) { $rest = 5 }
     }
     if ($rest -eq 0) { return $false }
 
+    $takesMessage = $words[0] -cmatch '^git\z' -and $words[3] -cmatch '^commit\z'
     for ($index = $rest; $index -lt $words.Count; $index++) {
         $word = $words[$index]
-        if ($words[0] -ceq 'git' -and $words[3] -ceq 'commit' -and $word -cin @('-m', '--message', '-F', '--file') -and $index + 1 -lt $words.Count) {
+        if ($word -cmatch '^--\z') { $takesMessage = $false }
+        if ($takesMessage -and $word -cmatch '^(?:-m|--message|-F|--file)\z') {
             $index++
             continue
         }
-        if ($word -match '[<>]' -or @($word -split '[\\/=,]') -ccontains '..') { return $false }
-        # An option value can be attached, as in -o/path, so one leading option letter is not part of the path.
-        foreach ($part in ($word -creplace '^-[A-Za-z]', '') -split '[=,]') {
-            if ($part -match $script:TaskTrialAbsolutePattern -and -not (Test-OrchestrationTaskTrialPath -Path $part -Root $Root)) { return $false }
+        foreach ($start in [regex]::Matches($word, $script:TaskTrialPathStart)) {
+            if (-not (Test-OrchestrationTaskTrialPath -Path $word.Substring($start.Index) -Root $Root)) { return $false }
         }
     }
     return $true
@@ -241,7 +244,7 @@ function Get-OrchestrationTaskTrialResult {
         } elseif ($qualified.Count -gt 1) {
             "TASK_TRIAL_ITEM_AMBIGUOUS: $($qualified.Count) item checkpoints list '$branch'"
         } elseif (-not [string]::IsNullOrWhiteSpace($Command) -and -not (Test-OrchestrationTaskTrialCommand -Command $Command -Root $root)) {
-            'TASK_TRIAL_COMMAND_NOT_ATTRIBUTED: issue one simple command for each call, with a literal absolute path in the trial worktree, as git -C <path> add|commit, sh <path>/run-test-suite.sh <suite>, poetry -C <path> run black|ruff|pyright, or npm --prefix <path> run <script>'
+            'TASK_TRIAL_COMMAND_NOT_ATTRIBUTED: issue one simple command for each call, with a literal absolute path in the trial worktree, as git -C <path> add|commit, sh <path>/run-test-suite.sh <suite>, poetry -C <path> run black|ruff|pyright, or npm --prefix <path> run <script>; for a message of several lines use git -C <path> commit -F <file>'
         } elseif (-not [string]::IsNullOrWhiteSpace($FilePath) -and @($FilePath -split '[\\/]') -ccontains '..') {
             'TASK_TRIAL_COMMAND_NOT_ATTRIBUTED: the file path has a parent segment; use the absolute path of the file'
         } else { '' }
