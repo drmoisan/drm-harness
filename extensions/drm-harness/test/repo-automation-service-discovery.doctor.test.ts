@@ -10,9 +10,10 @@ import { describe, expect, it, jest } from "@jest/globals";
 jest.mock("vscode", () => ({}), { virtual: true });
 
 import { DiscoveryAuthorityError } from "../src/discovery-authority";
+import { rootGrantsDirectory } from "../src/discovery-root-grant";
 import { projectDoctorCapability } from "../src/repo-automation-service-discovery-agent";
 import { issueRootGrant, rootGrantPath } from "./discovery-grant-test-support";
-import { RUNTIME, seeded } from "./discovery-invocation-test-support";
+import { LOCATION, RUNTIME, seeded } from "./discovery-invocation-test-support";
 import type { MemoryStoreIO } from "./discovery-store-test-helpers";
 import {
   buildServiceResult,
@@ -67,6 +68,16 @@ describe("discovery request composition", () => {
       return io;
     };
     const doctorInput = { workspaceRoot: WS_ROOT, toolInputs: DOCTOR_RAW };
+    /** Path of one file beside the doctor grant in `root-grants/`. */
+    const neighbour = (name: string): string =>
+      `${rootGrantsDirectory(LOCATION)}/${name}`;
+    /** The fields every warning about one skipped grant file carries. */
+    const skipWarning = (name: string) => ({
+      code: "DISCOVERY_ROOT_GRANT_SKIPPED",
+      severity: "warning",
+      pointer: "/summary/deployment",
+      next_action: expect.stringContaining(name),
+    });
 
     it("projects the lazily created host provider without an injected one", async () => {
       // Production never injects a provider, so the doctor must still project the
@@ -92,6 +103,23 @@ describe("discovery request composition", () => {
         ),
       ]);
       expect(io.files.has(`${rootGrantPath()}.consumed`)).toBe(true);
+    });
+
+    it("reports the verified capability and one skip warning beside a malformed unrelated grant", async () => {
+      const io = granted(seeded());
+      io.files.set(neighbour("junk.json"), "{");
+
+      const result = await service(doctor(), provider(io)).runDiscoveryDoctor(
+        doctorInput,
+      );
+
+      expect(codes(result)).toEqual([
+        expect.stringContaining("DISCOVERY_ENFORCEMENT_VERIFIED"),
+        expect.stringContaining("DISCOVERY_ROOT_GRANT_SKIPPED"),
+      ]);
+      expect(result.discovery?.findings[1]).toMatchObject(
+        skipWarning("junk.json"),
+      );
     });
 
     it.each([
