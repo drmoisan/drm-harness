@@ -82,7 +82,7 @@
     - Test: `tests/scripts/dev-tools/Invoke-TaskTrial.Tests.ps1` | `Describe 'Invoke-TaskTrial'`
   - Behavior: the entry function takes an injected file reader, file writer, and process runner; dot-sourcing the script runs nothing. `Check` and `Slice` write slices only after acceptance, below `artifacts/orchestration/task-trials/` in the worktree that holds the checkpoint. `Settle`, with or without `-Resume`, runs only the read commands that the spec section "API / CLI Surface" lists, in the worktree that holds the record, except `git status`, which runs in the trial worktree. `rev-parse` uses `-q --verify`, because a missing name otherwise exits 128. An exit code of 1 from it and from `merge-base --is-ancestor` is an answer. A missing branch gets no further command. `Settle` exits 3 with `TRIAL_INPUT_INVALID` when it cannot use the record. The diff call adds `--no-renames`, so that the old path of a rename is checked against the write set. `Report` writes only to standard output.
   - Acceptance: every P2-T3 row of the inventory passes, including one test for each exit code from 0 to 3.
-- [ ] [P2-T4] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
+- [x] [P2-T4] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
 
 ### Phase 3 — Gate Leg, Instructions, and Tolerance
 
