@@ -152,7 +152,7 @@ Behavior that the merge base already has, and that stays out of scope: the share
   - The header names the new lookup, the plain-text and near-match rules, the strict parser, and the changed orders. Its call-time dependency list keeps the object-id function and removes the ordinal property function. The five residual risks do not change.
   - Selection: `SEVEN`, both `enforce-epic-merge-gate-direct.Tests.ps1` suites, and `enforce-epic-merge-gate-direct.Parity.Tests.ps1`.
   - Acceptance: every row and test of [P1-T1] passes in both runtimes; `uses the git calls of the spec table for every row` passes; the four copies are identical; the direct-leg suites pass without an edit; the result is in `<FEATURE>/evidence/regression-testing/ambiguous-state-pass-after.<timestamp>.md`.
-- [ ] [P1-T3] Update the technical text of `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` to D1 to D5.
+- [x] [P1-T3] Update the technical text of `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` to D1 to D5.
   - Change: the rows of orders 3, 4, 6, 7, 11, 12, and 14; `**Comparison rules.**`, which names `Get-EpicMergeGateDirectPlannerProperty` and the consequence stated in D1; `**JSON rule.**`; and the K7 row of `**Git calls.**`.
   - Selection: the `Parity` suite of the helper and `epic-plan-fan-in-skill-contract.Tests.ps1`.
   - Acceptance: the file states each rule of D1 to D5; it no longer says that the route reads names through `Get-EpicMergeGateChildCiOrdinalProperty`; the stated maximum stays six git calls; no acceptance-criteria text changes.

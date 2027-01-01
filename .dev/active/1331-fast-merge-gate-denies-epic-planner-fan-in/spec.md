@@ -100,25 +100,32 @@ Bundle folders are below `extensions/drm-harness/resources/claude-customizations
 |---|---|---|
 | 1 | A planner reader was supplied | T |
 | 2 | At least one merge or pull of the command is not a stage A allowlisted source (`Test-EpicMergeGateDirectAllowlisted`) | T |
-| 3 | Exactly one live worktree has the target root and its branch is the target branch, both by code unit; and for every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` does not equal the target branch | T |
-| 4 | Every planner text present beneath a live worktree parses as a JSON object | `stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.` |
+| 3 | Exactly one live worktree has the target root and its branch is the target branch, both by code unit; and for every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` is plain text and does not end with the target branch as a near match | T |
+| 4 | Every planner text present beneath a live worktree parses as a JSON object whose `integration_branch` is missing, null, blank, or plain text | `stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.` |
 | 5 | At least one planner checkpoint records a string `integration_branch` equal to the target branch | T |
-| 6 | Exactly one does (DEC-4: identical copies also deny) | `stage K1 (planner checkpoint): more than one epic planner checkpoint names <branch>.` |
-| 7 | `next_step` is a non-blank string and is neither `EPIC_EXECUTION_READY` nor `NON_EPIC_RECOMMENDED` | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
+| 6 | Exactly one does, and the `integration_branch` of no other planner checkpoint ends with the target branch as a near match (DEC-4: identical copies also deny) | `stage K1 (planner checkpoint): more than one epic planner checkpoint names <branch>.` |
+| 7 | `next_step` is plain text and, when case is ignored, is neither `EPIC_EXECUTION_READY` nor `NON_EPIC_RECOMMENDED` | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
 | 8 | The command has the canonical shape and operand (below) | `stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> \| -F <file>] <head_sha>.` |
 | 9 | `symbolic-ref -q HEAD` in the target root names the target branch | `stage K4 (checked-out branch): <branch> is not the branch checked out in the target worktree, or this could not be verified.` |
 | 10 | No merge is in progress | `stage K4 (merge state): a merge is in progress or could not be excluded.` |
-| 11 | The operand is the pushed head of exactly one `planner_worktrees[]` entry with `purpose` `preparation` and `preparation_status` `prepared` | `stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.` |
-| 12 | That entry's `feature_folder` is valid (below), and exactly one `features[]` entry has the same `feature_folder`, `preparation_status` `prepared`, and `preflight_status` `PREFLIGHT: ALL CLEAR` | `stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.` |
+| 11 | The operand is the pushed head of exactly one `planner_worktrees[]` entry with `purpose` `preparation` and `preparation_status` `prepared`; every entry is an object with a readable `branch`, and no second entry has a near match of the matched branch, whatever its purpose and status | `stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.` |
+| 12 | That entry's `feature_folder` is valid (below), and exactly one `features[]` entry has the same `feature_folder`, `preparation_status` `prepared`, and `preflight_status` `PREFLIGHT: ALL CLEAR`; the further rules for the list are below | `stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.` |
 | 13 | That `features[]` entry records `head_sha` as a string equal to the operand (DEC-1) | `stage K6 (feature): the features[] entry of <branch> does not record head_sha <operand>.` |
-| 14 | HEAD and the operand have exactly one merge base | `stage K7 (merge base): the merge base is missing or not unique.` |
+| 14 | HEAD and the operand have exactly one merge base: the output, without trimming, is one full lowercase object id | `stage K7 (merge base): the merge base is missing or not unique.` |
 | 15 | The net change lies inside the permitted paths (below) | `stage K8 (changed paths): <path or reason> is outside the planning fan-in scope.` |
 
 In the table `\|` is a Markdown escape; the literal is `|`. In K2, `<value>` is the recorded string, or `(missing or not a string)`. Order 2 keeps the stage T text for abort, continue, and main sync, as DEC-3 requires.
 
-**Comparison rules.** Property names, strings, and paths are compared by code unit, through `Get-EpicMergeGateChildCiOrdinalProperty` and `Test-EpicMergeGateDirectPlannerText`. The leg selects the target worktree with an operator that compares by culture and after it has normalized backslashes, so order 3 checks the target root and branch again. Two live worktrees with the same normalized root are ambiguous and give the stage T text. A required string that is absent or another type fails its check. `planner_worktrees` and `features` must be arrays; any other value holds no entry. Recorded branch names are compared with git output only and never become git arguments.
+**Comparison rules.** Property names, strings, and paths are compared by code unit, through `Get-EpicMergeGateDirectPlannerProperty` and `Test-EpicMergeGateDirectPlannerText`. A name with an invisible character is an unknown key, and the exact key decides. An exact record that meets the condition is therefore also admitted when an unknown key stands before it. The leg selects the target worktree with an operator that compares by culture and after it has normalized backslashes, so order 3 checks the target root and branch again. Two live worktrees with the same normalized root are ambiguous and give the stage T text. A required string that is absent or another type fails its check. `planner_worktrees` and `features` must be arrays; any other value holds no entry. Recorded branch names are compared with git output and with each other, and they never become git arguments.
 
-**JSON rule.** The helper parses both the epic and the planner texts without array enumeration (`ConvertFrom-Json -NoEnumerate`), because the leg's existing parser unrolls a single-element array into its element. An array root, a scalar, `null`, and blank text are not objects. Only a `$null` reader result means absent. A reader returns an empty string when something exists at the checkpoint path but has no content, for example a zero-length file or a directory; an epic text of that kind fails order 3 and a planner text of that kind fails order 4.
+**Ambiguous state.** Three terms apply to recorded text:
+- *Plain text* is a string that is not blank, equals its own trimmed form, and holds only the characters U+0020 to U+007E. It is required for `integration_branch` and `next_step`.
+- A *readable* name is a string that is not blank, equals its own trimmed form, and does not hold U+FFFD. It is required for recorded branches and folders, which can hold characters outside ASCII.
+- A *near match* is equal to the expected name when case and invisible characters are ignored (`StringComparison.InvariantCultureIgnoreCase`), after `ConvertTo-EpicMergeGateDirectPath` has normalized backslashes, repeated and trailing slashes, and dot segments. It only counts further entries, so it can only add a denial.
+
+The comparison of the end of an `integration_branch` covers forms such as `refs/heads/<branch>` and `origin/<branch>`. In `planner_worktrees`, the near match also covers the branch after `refs/heads/`, `refs/remotes/origin/`, or `origin/`. An entry for another branch has no effect, because a child can be abandoned and prepared again.
+
+**JSON rule.** The helper parses both the epic and the planner texts without array enumeration (`ConvertFrom-Json -NoEnumerate`), because the leg's existing parser unrolls a single-element array into its element. Before that, `Test-EpicMergeGateDirectPlannerUniqueName` parses the text with `System.Text.Json` and its default options. A property name that repeats in one object, compared by code unit after its escapes are decoded, makes the text unreadable, because `ConvertFrom-Json` keeps the last value without an error. Comments, trailing commas, and text that cannot be decoded also make it unreadable. An unreadable text gives stage T for an epic checkpoint and K1 for a planner checkpoint. An array root, a scalar, `null`, and blank text are not objects. Only a `$null` reader result means absent. A reader returns an empty string when something exists at the checkpoint path but has no content, for example a zero-length file or a directory; an epic text of that kind fails order 3 and a planner text of that kind fails order 4.
 
 **Operand and shape (order 8).** The command has exactly one merge-like invocation, it is `merge`, and `Get-EpicMergeGateDirectShapeOperand` returns an operand accepted by `Test-EpicMergeGateChildCiObjectId` (a full lowercase object id). Branch names, short ids, several operands, chains, environment prefixes, `pull`, and every other option fail. The raw text must also match one anchored grammar, so that POSIX shells and PowerShell give git the same words:
 - Exactly one `-C` with an absolute value: it starts with one `/` that no second `/` follows, or with a drive letter, a colon, and `/`. A `..` segment fails.
@@ -130,6 +137,14 @@ PowerShell treats typographic quotes as quotes and drops `--%`, also when it is 
 **Checked-out branch (order 9).** The leg takes the target branch from git's worktree list. In three states `git -C` uses another worktree than the listed one: a locked worktree whose `.git` file is missing, a worktree whose folder name holds a backslash while another folder exists at the slash form, and a worktree folder replaced by a link. Order 9 therefore reads the branch in the folder in which git merges. The exit code must be 0 and the output, without its line end, must equal `refs/heads/<branch>` by code unit. A detached HEAD gives exit code 1. An additional line or trailing text fails. The later git calls run in the same root.
 
 **Feature folder (order 12).** The value is one active prefix from `Get-DevelopmentDocsKnownRootPrefix -Area active`, for either documentation root, followed by exactly one plain segment that matches `\A[A-Za-z0-9][A-Za-z0-9._-]*\z`. The bare active folder, a nested folder, a trailing slash, a backslash, and a dot segment fail.
+
+**Feature list (order 12).** Each of these cases gives the K6 preparation text:
+- an element of `features` is not an object, or its `feature_folder` is neither missing, null, blank, nor a readable name;
+- more than one entry has a last folder segment that is a near match of the last segment of the matched folder, or the one entry does not record the exact folder;
+- the `branch_name` of that entry is present, not null, and not equal to the matched `branch`;
+- the `branch_name` of another entry is the matched branch or a near match of it.
+
+`branch_name` is optional. `path`, `worktree_path`, and `planning_commit` are not part of the condition.
 
 **Permitted paths (order 15).** A path is permitted when it lies strictly below one of these prefixes and has no empty, `.`, or `..` segment:
 - the entry's own feature folder;
@@ -146,7 +161,7 @@ PowerShell treats typographic quotes as quotes and drops `--%`, also when it is 
 | K4 | `symbolic-ref -q HEAD` | Exit code 0 and exactly `refs/heads/<branch>` |
 | K4 | `rev-parse -q --verify MERGE_HEAD` | Exit code exactly 1 |
 | K5 | `for-each-ref --points-at=<operand> --format=%(refname) refs/remotes/origin/` | Exit code 0 |
-| K7 | `merge-base --all HEAD <operand>` | Exit code 0 and one object id |
+| K7 | `merge-base --all HEAD <operand>` | Exit code 0 and exactly one object id, without trimming |
 | K8 | `diff-tree -r --raw -z --no-renames --ignore-submodules=none <base> <operand>` | Exit code 0 |
 
 The maximum for an admitted merge is six: the existing listing, two calls for K4, and one call for each of K5, K7, and K8. Orders 1 to 8 add no git call. The leg still makes no `gh` call and never fetches. The `MERGE_HEAD` check requires exit code 1 rather than excluding only -1, because the seam reports a timeout as 124.
