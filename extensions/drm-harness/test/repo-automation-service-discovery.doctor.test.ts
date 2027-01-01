@@ -139,6 +139,52 @@ describe("discovery request composition", () => {
       expect(findings[2]).toMatchObject(skipWarning("b-junk.json"));
     });
 
+    /** Seed a readable but invalid grant bound to the doctor call itself. */
+    const grantedInvalid = (io: MemoryStoreIO): string => {
+      const ref = issueRootGrant(io, {
+        tool: "run_discovery_doctor",
+        operation: "doctor",
+        inputs: DOCTOR_RAW,
+        host: "cursor",
+      });
+      return `${ref}.json`;
+    };
+
+    it("names an invalid root grant bound to the doctor call and answers context-missing", async () => {
+      const io = seeded();
+      const name = grantedInvalid(io);
+
+      const result = await service(doctor(), provider(io)).runDiscoveryDoctor(
+        doctorInput,
+      );
+
+      const findings = result.discovery?.findings ?? [];
+      expect(codes(result)).toEqual([
+        expect.stringContaining("(context-missing)"),
+        expect.stringContaining(`${name} was skipped`),
+      ]);
+      expect(findings[1]).toMatchObject(skipWarning(name));
+      expect(findings[1]?.message).toContain("(envelope fields)");
+      expect(io.files.has(rootGrantPath())).toBe(true);
+      expect(io.files.has(`${rootGrantPath()}.consumed`)).toBe(false);
+    });
+
+    it("lists skipped neighbours before the invalid grant of the doctor call", async () => {
+      const io = seeded();
+      const name = grantedInvalid(io);
+      io.files.set(neighbour("z-junk.json"), "{");
+
+      const result = await service(doctor(), provider(io)).runDiscoveryDoctor(
+        doctorInput,
+      );
+
+      expect(codes(result)).toEqual([
+        expect.stringContaining("(context-missing)"),
+        expect.stringContaining("z-junk.json was skipped"),
+        expect.stringContaining(`${name} was skipped`),
+      ]);
+    });
+
     it.each([
       ["the listing is refused", true, DOCTOR_RAW],
       ["the input is not canonical", false, { ...DOCTOR_RAW, ratio: 1.5 }],

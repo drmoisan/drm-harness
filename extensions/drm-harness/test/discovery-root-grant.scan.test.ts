@@ -500,10 +500,14 @@ describe("consumeRootGrant expiry pruning", () => {
       expect(io.files.has(`${at(name)}.consumed`)).toBe(false);
     }
     const kinds = io.operations.map((entry) => entry.split(" ")[0]);
-    expect(kinds.lastIndexOf("read")).toBeLessThan(kinds.indexOf("remove"));
-    expect(kinds.lastIndexOf("remove")).toBeLessThan(
-      io.operations.indexOf(`create ${rootGrantPath()}.consumed`),
+    const latchIndex = io.operations.indexOf(
+      `create ${rootGrantPath()}.consumed`,
     );
+    // The read after the latch is the confirmation, not part of the scan.
+    expect(kinds.slice(0, latchIndex).lastIndexOf("read")).toBeLessThan(
+      kinds.indexOf("remove"),
+    );
+    expect(kinds.lastIndexOf("remove")).toBeLessThan(latchIndex);
   });
 
   it("keeps current and not-yet-valid grants and refuses a replay as consumed", () => {
