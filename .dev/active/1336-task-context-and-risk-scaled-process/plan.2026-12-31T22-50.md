@@ -1,0 +1,502 @@
+# task-context-and-risk-scaled-process - Plan
+
+- **Issue:** #1336
+- **Parent (optional):** none
+- **Owner:** drmoisan
+- **Last Updated:** 2026-12-31T22-50
+- **Status:** Draft
+- **Version:** 1.0
+- **Work Mode:** full-feature
+- **Runtime tiers:** pester=CURRENT, pytest=CURRENT, jest=CURRENT, jest-extension=CURRENT
+
+`<FEATURE>` is `.dev/active/1336-task-context-and-risk-scaled-process`. `SCRATCH` is `<session scratchpad>/issue-1336/`. `<RES>` is `extensions/drm-harness/resources`. Requirements are `spec.md` and `user-story.md`; section numbers below are sections of `spec.md`. Tool routes follow the `execution-environment` skill.
+
+**Order.** Code comes first (Phases 1 to 3), and each code file is copied to its mirrors in the task that changes it. Instruction text, generator runs, and text mirrors run once, in Phase 4. The gates of Phases 1 to 3 run concurrently with the next phase through `Invoke-PhaseGate.ps1`; the gate of Phase 4 runs inline and overlaps nothing. The evidence of each concurrent gate records its duration in seconds, the seconds that overlapped other work, and the inline equivalent (the same duration with no overlap). When `run` exits 3, the gate runs inline, its evidence states that reason and zero overlap, and `check` covers only the recorded results.
+
+**Task checks in Phase 4.** P4-T1 to P4-T7 edit sources only. Until P4-T8, a test row that reads a generated file or a bundle copy fails; the task check lists each such row by name, and every row that reads an edited source passes. The process-reduction ledger tests are in the selection of P4-T10 and later tasks only, because their chain is complete only when the new entry exists.
+
+## Implementation Plan (Atomic Tasks)
+
+### Phase 0 — Baselines
+
+- [x] [P0-T1] Capture static baselines for Python, TypeScript, and PowerShell in `<FEATURE>/evidence/baseline/`
+  - Acceptance: one artifact per language records format, lint, and type-check (not PowerShell) results with command, exit code, and finding count; no tracked file changes.
+- [x] [P0-T2] Capture the CI merge-base baselines of `pester` and `pytest` with the `baseline` command of `Invoke-TestCadence.ps1` in `<FEATURE>/evidence/baseline/`
+  - Acceptance: each suite has one artifact with its source, pass and fail counts, repo-wide coverage, and coverage of each existing in-scope file. A `local-fallback` result requires one local run of that suite with the reason code recorded.
+- [x] [P0-T3] Capture one local coverage run of `jest` and one of `jest-extension` in `<FEATURE>/evidence/baseline/`
+  - Acceptance: each suite has one artifact with pass and fail counts, line and branch coverage for the repository and each existing in-scope file, and elapsed seconds.
+
+### Phase 1 — Context Block Rule G15
+
+- [x] [P1-T1] Create the G15 evaluator in `scripts/dev_tools/plan_gate_context.py` with the block grammar, code-task rule, findings, and cutoff of section 1, and the shared corpus `tests/fixtures/plan_gate_context/corpus.json`
+  - Context:
+    - Edit: `scripts/dev_tools/plan_gate_context.py` | `evaluate_context_gates(report, text, *, plan_path=None, cutoff=PLAN_CONTEXT_CUTOFF)`
+    - Edit: `tests/fixtures/plan_gate_context/corpus.json` | `cases`
+    - Match: `scripts/dev_tools/plan_gate_inventory.py` | `evaluate_inventory_gates(report, text)`
+    - Match: `scripts/dev_tools/plan_gate_document.py` | `plan_file_stamp(path)`
+    - Match: `scripts/dev_tools/plan_gate_commands.py` | `normalize_plan_whitespace`
+    - Test: `tests/scripts/dev_tools/test_plan_gate_context.py` | `test_context_corpus_case`
+  - Behavior: reuse `G13_TASK_PATTERN`, `unfenced_lines`, `BLOCKING_CHANNEL`, and the placeholder pattern of the G14 module; do not extend `plan_gate_document.py`. Each corpus case holds an ID, plan text, a plan path or null, and the exact ordered findings.
+  - Acceptance: every corpus case gives exactly its findings; the module has no `repr`-style formatting.
+- [x] [P1-T2] Call the G15 evaluator after G14 from `evaluate_plan_gates` in `scripts/dev_tools/plan_gate_discrimination.py` and state the set G1 through G15 in its docstrings
+  - Context:
+    - Edit: `scripts/dev_tools/plan_gate_discrimination.py` | `evaluate_plan_gates`
+    - Edit: `tests/scripts/dev_tools/test_plan_gate_scratch_docs.py` | `test_discrimination_docstrings_name_g10`
+    - Match: `scripts/dev_tools/plan_gate_context.py` | `evaluate_context_gates(report, text, *, plan_path=None, cutoff=PLAN_CONTEXT_CUTOFF)`
+    - Test: `tests/scripts/dev_tools/test_plan_gate_context.py` | `test_plan_route_passes_path_and_runs_g15_after_g14`
+  - Existing tests: the docstring assertion is updated because the set grows. `test_plan_gate_inventory.py`, `test_plan_gate_inventory_parity.py`, and `test_plan_gate_guideline_cutoff.py` stay unchanged: they pass no path, an earlier stamp, or tasks that name no code path.
+  - Acceptance: the `plan` subcommand reports a G15 finding for a new plan with a missing block, and none for the same text with an earlier stamp.
+- [x] [P1-T3] Create the TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` and call it after G14 from `evaluatePlanGates`
+  - Context:
+    - Edit: `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` | `evaluateContextGates`
+    - Edit: `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` | `evaluatePlanGates`
+    - Edit: `extensions/drm-harness/jest.config.cjs` | `coverageThreshold`
+    - Match: `scripts/dev_tools/plan_gate_context.py` | `evaluate_context_gates(report, text, *, plan_path=None, cutoff=PLAN_CONTEXT_CUTOFF)`
+    - Match: `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` | `evaluateInventoryGates`
+    - Test: `extensions/drm-harness/test/lib/validate/plan-gate-context.test.ts` | `context corpus case`
+  - Existing tests: `plan-gate-inventory.test.ts`, `plan-gate-inventory-parity.test.ts`, and `plan-gate-guideline-cutoff.test.ts` stay unchanged for the reasons of P1-T2.
+  - Behavior: state the set G1 through G15 and the group G10 to G15 in the comments of `plan-gate-discrimination.ts`.
+  - Acceptance: the Jest suite reads the same `corpus.json` and gives byte-identical findings for every case; `jest.config.cjs` holds a threshold entry for the new module equal to the entry of `plan-gate-inventory.ts`.
+- [x] [P1-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 1 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+  - Acceptance: the run exits 0 with result `passed` for its commit, `check` exits 0, and the evidence holds the three timing figures; on exit 3, the inline run passes instead.
+
+### Phase 2 — Route Decision Checks
+
+- [x] [P2-T1] Create `scripts/dev_tools/_orchestrator_state_route_decision.py` with the risk rule and the seven completion checks, call it from the completion gate, and create the corpus `tests/fixtures/orchestrator_state_route_decision/corpus.json`
+  - Context:
+    - Edit: `scripts/dev_tools/_orchestrator_state_route_decision.py` | `resolve_route_decision(signals)`
+    - Edit: `scripts/dev_tools/_orchestrator_state_route_decision.py` | `validate_route_decision(state)`
+    - Edit: `scripts/dev_tools/validate_orchestrator_state.py` | `validate_orchestrator_state_text`
+    - Match: `scripts/dev_tools/_orchestrator_state_route_gates.py` | `validate_fast_mode_child_ci(state)`
+    - Test: `tests/scripts/dev_tools/test_orchestrator_state_route_decision.py` | `test_route_corpus_case`
+  - Behavior: the call follows `validate_fast_mode_child_ci(state_map)` directly and precedes `validate_phase_completeness`. `collect_fast_mode_completion_errors` and its two twins, which serve only the fast-mode corpus, are not extended. The corpus has resolver cases (signals, route, reason) and completion cases (checkpoint fields, exact ordered messages), and states the two rows omitted by section 6 with their reason.
+  - Existing tests: `test_validate_orchestrator_state_completion.py` stays unchanged, because no fixture carries `route_decision`.
+  - Acceptance: every corpus case passes, and an absent key adds no error.
+- [x] [P2-T2] Create the twin `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` and call it from `orchestrator-state-core.ts` at the same position
+  - Context:
+    - Edit: `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` | `resolveRouteDecision`
+    - Edit: `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` | `validateRouteDecision`
+    - Edit: `extensions/drm-harness/src/lib/validate/orchestrator-state-core.ts` | `validateFastModeChildCi(stateMap)`
+    - Edit: `extensions/drm-harness/jest.config.cjs` | `coverageThreshold`
+    - Match: `scripts/dev_tools/_orchestrator_state_route_decision.py` | `validate_route_decision(state)`
+    - Test: `extensions/drm-harness/test/lib/validate/orchestrator-state-route-decision.test.ts` | `route corpus case`
+  - Existing tests: `orchestrator-state-fast-mode.test.ts` stays unchanged, because its fixtures lack the key.
+  - Acceptance: the Jest suite reads the same corpus and every case passes; the threshold entry equals the entry of `orchestrator-state-fast-mode.ts`.
+- [x] [P2-T3] Create `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1`, call it from the PowerShell completion gate, and add the module to the pack manifest and bundle
+  - Context:
+    - Edit: `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` | `Resolve-OrchestratorRouteDecision, Get-OrchestratorStateRouteDecisionError, Get-OrchestratorRouteRiskSignal`
+    - Edit: `.claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1` | `Test-OrchestratorStateCompletionReadiness`
+    - Edit: `tests/scripts/claude-lib/orchestrator-state/OrchestratorState.Manifest.Tests.ps1` | `ExpectedPaths`
+    - Match: `.claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1` | `Get-OrchestratorStateFastModeChildCiError`
+    - Match: `.claude/lib/orchestrator-state/OrchestratorStateCheckpointValue.psm1` | `Test-CheckpointObjectValue`
+    - Test: `tests/scripts/claude-lib/orchestrator-state/OrchestratorStateRouteDecision.Tests.ps1` | `RD-CORPUS`
+  - Behavior: every key lookup (`route_decision` and its fields, the signal names, `route_id`, and `path_selected`) and every string value comparison uses `[string]::Equals` with `Ordinal`. Do not reuse `Get-CheckpointObjectOrdinalMember` or `Get-OrchestratorStateSelectedRouteId` for them: the first compares with `-ceq`, which treats a zero-width character as absent, and the second ignores key case. A present `route_id` of null selects no route. Add the module to `<RES>/claude-customizations/pack-manifests/core.json` and copy both modules to `<RES>/claude-customizations/.claude/lib/orchestrator-state/`.
+  - Existing tests: the manifest test is updated because the module set grows. `OrchestratorStateCompletion.Tests.ps1`, `OrchestratorStateFastMode.Tests.ps1`, `test_push_down_claude_pack_manifest_completeness.py`, `test_push_down_pack_manifest_dependency_closure.py`, and `test_push_down_claude_resource_contracts.py` stay unchanged and pass.
+  - Acceptance: every corpus case passes in PowerShell, and the listed push-down tests pass.
+- [x] [P2-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 2 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
+  - Acceptance: as P1-T4.
+
+### Phase 3 — Hooks
+
+- [x] [P3-T1] Extend `Test-BatchBudgetLargePathRoute` in `.claude/hooks/enforce-batch-budget-route.ps1` with the small-route exemption of section 2.6, in all four copies, and correct the deny text of both batch-budget hooks
+  - Context:
+    - Edit: `.claude/hooks/enforce-batch-budget-route.ps1` | `Test-BatchBudgetLargePathRoute`
+    - Edit: `.claude/hooks/enforce-python-batch-budget.ps1` | `Invoke-PythonBatchBudgetDecision`
+    - Edit: `.claude/hooks/enforce-powershell-batch-budget.ps1` | `Invoke-PowerShellBatchBudgetDecision`
+    - Match: `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` | `Get-OrchestratorRouteRiskSignal`
+    - Test: `tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1` | `BUD-VALID-SMALL`
+    - Test: `tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1` | `BUD-VALID-SMALL`
+  - Behavior: the check and names are inline; no new import. The key `route_decision`, its field and signal names, the selected route `small`, `route`, and `escalated_from` are compared with an explicit ordinal comparison, because `-ceq` and `-ccontains` ignore zero-width characters. The comment-based help states the small-route exemption. In `enforce-python-batch-budget.ps1` and `enforce-powershell-batch-budget.ps1` of both tools, the second sentence of the count deny becomes "A change of this size belongs on an orchestrated path without a production-file cap."; the help and comments that name only the large path, or only the three exempt routes, change the same way. The deny codes, the opening words, the routing target, and the observed route stay. The three `.codex/hooks/` files and the bundle copies under `<RES>/claude-customizations/` and `<RES>/codex-and-agents-customizations/` change in this task.
+  - Existing tests, all unchanged because their `small` checkpoints carry no `route_decision` and keep the cap, and because their deny assertions read only the parts of the text that stay: `enforce-powershell-batch-budget-routing`, `enforce-python-batch-budget-routing`, both `enforce-*-batch-budget` suites and their `TargetWorktree` suites, `enforce-batch-budget.RouteImportFailure`, `codex-powershell-batch-budget-routing`, `codex-python-batch-budget-routing`, `codex-batch-budget-hooks`, `codex-batch-budget.TargetWorktree`, `codex-batch-budget.RouteImportFailure`, `codex-batch-budget-route-parity`, `cross-tree-helper-identity`, `legacy-codex-hook-contracts`, `hook-dependency-failure.Claude`, and `hook-dependency-failure.Codex`.
+  - Acceptance: both hooks of both tools allow a fourth production file only under a valid `small` decision, the four helper copies are byte-identical, each changed hook equals its bundle copy, and no count deny names the large path.
+- [x] [P3-T2] Allow a valid route escalation in `Get-ExecutorOutputBlockDecision` of `.claude/hooks/validate-executor-output.ps1`, directly before the unchecked-task refusal
+  - Context:
+    - Edit: `.claude/hooks/validate-executor-output.ps1` | `Get-ExecutorOutputBlockDecision`
+    - Edit: `.claude/hooks/validate-executor-output.ps1` | `Test-ExecutorRouteEscalation`
+    - Match: `.claude/hooks/feature-folder-resolution.ps1` | `Resolve-FeatureFolderWorkMode`
+    - Match: `.claude/hooks/validate-executor-output.ps1` | `Get-PlanFileContent, Add-HookDependencyFailure`
+    - Match: `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` | `Get-OrchestratorRouteRiskSignal`
+    - Test: `tests/scripts/claude-hooks/validate-executor-output.RouteEscalation.Tests.ps1` | `ESC-VALID`
+  - Behavior: both new dependencies load through the guarded import block. Pass an empty `-UnresolvedMode`, because the default of the marker function is `full-feature`. Copy the hook to its bundle.
+  - Existing tests, all unchanged because none carries an escalation line: the six `validate-executor-output` suites, `subagentstop-uncaught-error`, `hook-dependency-guard-completeness`, `HarnessHookParity.RepoGate`, and the push-down tests of P2-T3.
+  - Acceptance: a valid line with unchecked tasks is allowed, and failing any one condition of section 4.2 gives the existing refusal text.
+- [x] [P3-T3] Add the escalated step order to `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1`
+  - Context:
+    - Edit: `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1` | `Write tool calls`
+    - Match: `.claude/hooks/enforce-checkpoint-monotonic.ps1` | `S2_research`
+  - Acceptance: a Write with `S2_research` inserted before `S3_promotion` is allowed, and a Write that appends it after `S4_atomic_planning` is denied; the hook is not edited.
+- [x] [P3-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 3 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
+  - Acceptance: as P1-T4.
+
+### Phase 4 — Instruction Text, Mirrors, and Ledger
+
+- [x] [P4-T1] State the context block and G15 in `.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, and `scripts/harness-generation/sources/rules/plan-acceptance-gates.md` with its `.json` description
+  - Context:
+    - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `## Design-Level Plan Contract (Mandatory)`
+    - Edit: `.agents/skills/atomic-plan-contract/SKILL.md` | `## Validator Gate (Mandatory)`
+    - Edit: `scripts/harness-generation/sources/rules/plan-acceptance-gates.md` | `### G15`
+    - Edit: `tests/scripts/dev_tools/test_plan_gate_document_docs.py` | `_SHIPPED_SET`
+    - Edit: `tests/scripts/dev_tools/test_plan_gate_scratch_docs.py` | `test_rule_file_scope_and_enforcement_state_the_shipped_set`
+    - Test: `tests/scripts/claude-runtime/task-context-contract.Tests.ps1` | `TCC-BLOCK-FORM`
+  - Behavior: in both contracts add one context-block bullet beside the inventory bullet, replace the shipped-set sentence of the validator section, and add a G15 finding to the trivial-defect list of `### Single-Pass Preflight`. In the rule source add a table row and a severity section, and replace each statement of the set G1 through G14.
+  - Existing tests: both doc tests are updated because the shipped set grows. `planning-contract-wording.Tests.ps1` stays unchanged, because its G14 sentences stay true.
+  - Acceptance: the named source rows pass, and no source states G1 through G14 as the complete set.
+- [x] [P4-T2] Replace the three small-path sections of `.claude/skills/atomic-plan-contract/SKILL.md` with one section that keeps the heading `## Short-Path Minimal Plan Contract`, and restate OB-4 and OB-5 of `.agents/skills/atomic-plan-contract/references/standard.md`
+  - Context:
+    - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `## Short-Path Minimal Plan Contract`
+    - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `### Single-Pass Preflight`
+    - Edit: `.agents/skills/atomic-plan-contract/references/standard.md` | `OB-4`
+    - Edit: `.agents/skills/atomic-plan-contract/references/standard.md` | `OB-5`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-STANDARD-SMALL-PATH`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-SMALL-ONE-SECTION`
+  - Behavior: remove `## Minimal-Audit Directive Contract (Small Path)` and `## Phase-0-Only Execution Contract (Small Path)`. The section keeps `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`, which the promotion skill and the routers name, and states the three phases, the combined delegation, the defect and revision rule, the manual bootstrap clause, and the kept controls of section 3, including the review handoff after implementation, and references the other contract sections for baseline and final-QA detail. The planner still returns `plan-path` and the `PREFLIGHT:` signal that ends its internal review record; the section states that this signal is not executor clearance, which the combined run gives before `[P0-T1]`. Extend the one-return sentence of `### Single-Pass Preflight` to the small path.
+  - Standard: OB-4 states the second block as an implementation block that holds either the handoff to the small-path implementation engineer or the atomic tasks that the plan executor runs, with acceptance criteria in both forms. OB-5 states Phase 1 as either the placeholder or those atomic tasks, and lets a manual-bootstrap plan hold only Phase 0 until the run resumes. Every other duty of OB-4 and OB-5 stays, and the Claude section contradicts none of them.
+  - Existing tests, unchanged because the heading and its cadence reference stay: `test-cadence-wording.Tests.ps1` and the `runtime-tier-wording.json` rows. The `.agents` `SKILL.md` keeps its three sections (section 7), which satisfy the restated OB-4 and OB-5.
+  - Acceptance: the named rows pass, the standard passes `Get-HarnessSkillContractViolation` with no violation, and both "For short-path/minimal-audit plans" paragraphs are unchanged.
+- [x] [P4-T3] State the combined small-path run and the escalation stop in the Claude-only `blocking-protocol` section of `scripts/harness-generation/sources/agents/atomic-executor.md`
+  - Context:
+    - Edit: `scripts/harness-generation/sources/agents/atomic-executor.md` | `## Blocking Protocol`
+    - Match: `.claude/hooks/validate-executor-output.ps1` | `Test-ExecutorRouteEscalation`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-EXEC-ESCALATION`
+  - Behavior: amend "After execution begins, do not block." with the one permitted stop of section 4.1, and state that it takes precedence over the two shared sections that prohibit stopping early. Add that the executor starts from the context block. Shared and Codex sections are not edited.
+  - Acceptance: the rows that read the source pass, and the `blocking-protocol-2` section is unchanged.
+- [x] [P4-T4] State the risk rule, `route_decision`, the small path, and the escalation steps in `scripts/harness-generation/sources/agents/orchestrator.md`, `.claude/skills/orchestrate/SKILL.md`, and `scripts/harness-generation/sources/rules/orchestrator-state.md`
+  - Context:
+    - Edit: `scripts/harness-generation/sources/agents/orchestrator.md` | `## Change Budget Routing`
+    - Edit: `.claude/skills/orchestrate/SKILL.md` | `## Route Decision and Small Path`
+    - Edit: `.claude/skills/orchestrate/SKILL.md` | `## Model Selection`
+    - Edit: `scripts/harness-generation/sources/rules/orchestrator-state.md` | `## Invariants (route_decision object)`
+    - Edit: `scripts/harness-generation/sources/rules/orchestrator-state.json` | `sections`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-ORCH-ESCALATION-STEPS`
+  - Behavior: in the agent source, replace the file counts of the Small path and Large path bullets, the sentence above them that makes the file estimate the first action, startup step 5, and the checkpoint key list of the Claude sections only. The `orchestrate` skill owns the signal table, the record duty before route selection, the small-path steps, section 4.3, and the gaps of sections 2.4 and 7. The rule section, added for the Claude target only, states the key, the seven checks, and that an absent key is valid.
+  - Acceptance: the named source rows pass; the Codex sections of the agent source are unchanged.
+- [x] [P4-T5] State the risk rule and remove the Phase-0-only run in the Claude text of `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` and the three `*-change-budget-router.substitutions.json` files beside it, and correct OB-1 of the three router standards
+  - Context:
+    - Edit: `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` | `substitutions`
+    - Edit: `scripts/harness-generation/sources/skills/python-change-budget-router.substitutions.json` | `substitutions`
+    - Edit: `scripts/harness-generation/sources/skills/powershell-change-budget-router.substitutions.json` | `substitutions`
+    - Edit: `scripts/harness-generation/sources/skills/csharp-change-budget-router.substitutions.json` | `substitutions`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-ROUTER-RISK-RULE`
+  - Behavior: each router keeps the three-file limit for typed-engineer direct mode and refers orchestrated work to the risk rule, and its separate preflight and Phase-0-only bullets become one bullet for the combined run. In the promotion skill, the separate preflight step, the Phase-0-only step, and the bootstrap branch become one combined step and the manual bootstrap clause. Change the `replace` text of an existing entry where one already covers the passage, and add an entry only for a passage that no entry covers, because the generator applies entries in order and rejects a `find` that does not occur exactly once in the text left by the earlier entries.
+  - Standards: in `references/standard.md` of `python-change-budget-router`, `powershell-change-budget-router`, and `csharp-change-budget-router` under `.agents/skills/`, OB-1, and the objective of the Python file, send work above the direct-mode limit to "the orchestrated path" instead of the large path, without naming an agent or the steps of the large path. The file limits stay. The unchanged Codex routers satisfy this text, because their large path is an orchestrated path.
+  - Existing tests: `test_csharp_orchestration_contracts.py` and `test_minor_audit_acceptance_criteria_contracts.py` stay unchanged, because they read `SKILL.md` files under `.agents` and `.github` text, which this task does not edit.
+  - Acceptance: the four files parse, every `find` value occurs exactly once in its `.agents` source after the earlier entries are applied, and the `RSR-STANDARD-ROUTING` rows of the three router standards pass for the source.
+- [x] [P4-T6] Correct the statements that send work above three files only to the large path, in `scripts/harness-generation/sources/rules/powershell.md`, the typed-engineer sources under `scripts/harness-generation/sources/agents/`, and the three `.claude/skills/invoke-*-engineer/SKILL.md` files
+  - Context:
+    - Edit: `scripts/harness-generation/sources/rules/powershell.md` | `harness-section: change-budget`
+    - Edit: `scripts/harness-generation/sources/agents/python-typed-engineer.md` | `harness-section: workflow`
+    - Edit: `scripts/harness-generation/sources/agents/powershell-typed-engineer.md` | `harness-section: workflow`
+    - Edit: `.claude/skills/invoke-python-engineer/SKILL.md` | `## When to Use This Skill`
+    - Edit: `.claude/skills/invoke-powershell-engineer/SKILL.md` | `## When to Use This Skill`
+    - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-DIRECT-MODE-LIMIT`
+  - Behavior: write "the orchestrated path" for "the orchestrated large path" and "the large path", and "orchestrated escalation" for "large-path escalation", and keep the three-file limit, `/orchestrate`, and the router reference, which leads to the risk rule. The hook bullet of the rule says that the threshold applies unless the checkpoint selects an exempt route. Change the Claude `description` in `python-typed-engineer.json` and `powershell-typed-engineer.json`, and the descriptions of the invoke skills, the same way. For C#, and for the "small path" bullet of the Python invoke skill, write "direct-mode" for the three-file "small-path" budget: in the Claude `description` of `csharp-typed-engineer.json`, in `.claude/skills/invoke-csharp-engineer/SKILL.md`, and in both bundle-only legacy copies under `<RES>/claude-customizations/.claude-variants/csharp-legacy/`.
+  - Standards: in the objective of `references/standard.md` of `invoke-python-engineer` write "the orchestrated path", and of `invoke-csharp-engineer` "direct-mode budget". Both stay true for the unchanged Codex skills.
+  - Scope: the Codex and Copilot sections of the sources (`change-budget-2`, `workflow-2`, `head-2`) are separate and unchanged, so no new per-target section is needed.
+  - Existing tests, unchanged because they read other words: `parallel-gate-wording`, `test-cadence-wording`, `claude-architecture-doc`, and `owner-directives-skill-contract`.
+  - Acceptance: the named rows that read a source pass, and no sentence is added to these files.
+- [x] [P4-T7] Correct every other statement the change makes false, in `.claude/skills/execution-environment/SKILL.md`, `.agents/skills/execution-environment/SKILL.md`, `README.md`, `.claude/skills/epic-orchestrate/SKILL.md`, and `.claude/skills/parallel-orchestrate/SKILL.md`, and record the search dispositions
+  - Context:
+    - Edit: `.claude/skills/execution-environment/SKILL.md` | `## Batch Budget`
+    - Edit: `.claude/skills/epic-orchestrate/SKILL.md` | `remains file-count driven and`
+    - Edit: `.claude/skills/parallel-orchestrate/SKILL.md` | `remains file-count driven and`
+    - Edit: `tests/scripts/dev_tools/parallel_orchestrator_surface_expectations.py` | `PINNED_FROZEN_SURFACE_HASHES`
+    - Test: `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py` | `test_brief_batch_budget_section_states_cap_codes_and_exemptions`
+    - Test: `tests/scripts/dev_tools/test_parallel_orchestrator_surface_contracts.py` | `PINNED_FROZEN_SURFACE_HASHES`
+  - Behavior: the Exemption bullet adds a `small` route with a valid `route_decision`. In both coordinator skills delete only the words "remains file-count driven and". Refresh the digest of the epic skill with a dated reason comment. In `README.md` replace the file counts of the change-budget bullet. Write `<FEATURE>/evidence/other/search-dispositions.<timestamp>.md` with one disposition (updated, still correct, or documented gap, with its reason) per hit of the four search terms of section 5, and of `large path` and `large-path`, outside `.dev/`; identical hits in copies may share one disposition.
+  - Named dispositions: the deny sentence of both batch-budget hooks (updated in P3-T1); the codes `PYTHON_LARGE_PATH_REQUIRED` and `POWERSHELL_LARGE_PATH_REQUIRED` (kept, because tests and the brief name them as identifiers); the two-file PowerShell limit of the Codex text and of two standards (documented gap that predates this change); `phase0_execution_summary` in the two orchestration state-machine skills and standards (still correct, because the combined run also produces Phase 0 evidence); `typescript-engineer` (no such statement); the `description` of the `orchestrator` agent (still correct, because the change budget is still estimated and recorded, and the text does not say that it selects the path); the `atomic-planner` sentence that returns the plan for validation-only preflight (still correct as a planner duty, because the caller selects the preflight form, as it already does for a proportionate remediation cycle); and the Codex C# text that says "small-path budget" (still correct, because Codex keeps its file budget).
+  - Existing tests: the brief test gains the new exemption token; the digest test is updated through its expectation because the pinned text changes.
+  - Acceptance: both tests pass for the sources, the two brief sources are byte-identical, and every hit has a disposition.
+- [x] [P4-T8] Regenerate the harness outputs with `scripts/harness-generation/Invoke-HarnessGeneration.ps1` and `scripts/dev_tools/generate_codex_agent_variants.py`, then copy each changed text file to its bundle
+  - Acceptance: the generator's `-Check` reports no drift; a second variant run changes no file; no `.codex/agents/` file, no `.github/` file, and no `SKILL.md` of an `.agents/` router, promotion, or invoke skill differs from the merge base; each changed `references/standard.md` equals its bundle copy; `task-context-contract`, `risk-scaled-route-contract`, `planning-contract-wording`, `test-cadence-wording`, and `HarnessGeneration.RepoGate` pass in Pester; `test_single_pass_preflight_contracts.py`, `test_execution_environment_brief_contracts.py`, both plan-gate doc tests, and the push-down resource tests pass in pytest; no row stays on the Phase 4 pending list.
+- [x] [P4-T9] Measure the instruction text change and write `<FEATURE>/evidence/other/net-size.<timestamp>.md`
+  - Acceptance: the report lists added and removed lines and UTF-8 bytes per file and in total, from the diff against the merge base of `origin/main` and `HEAD`, with the inclusions and exclusions of section 5 stated, including that the two bundle-only legacy C# files are excluded as bundle files; the per-file figures sum to the totals.
+- [x] [P4-T10] Create the ledger entry `.dev/engineering/process-reductions/0020-risk-scaled-small-path.md`, its `README.md` index row, and, last, its stored patch under `patches/`
+  - Behavior: use the next free number if 0020 is taken. Add the entry test `RSR-LEDGER-ENTRY` before the patch is written. The entry names the removed Phase-0-only run, the removed separate small-path preflight, and the skipped research and specification, states the gaps of sections 2.4 and 7, and carries the revert steps and signals of the ledger format. The patch covers every changed path except the ledger folder, the feature folder, and promotion records, and uses the options of entry 0019. The commit subject carries the reduction number.
+  - Acceptance: `ProcessReductionChain.Ledger.Tests.ps1` and the other `ProcessReduction*` suites pass. If a later task changes a covered file, the report of P4-T9 and the patch are written again in the same commit as that change.
+- [x] [P4-T11] [phase-gate] Run the inline phase gate over the union of the Phase 4 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P4.<timestamp>.md`
+  - Acceptance: one clean pass of stages 1 to 6 and the unit stage, with the ledger suites in the union, and no overlapping work.
+
+### Phase 5 — Final QA
+
+- [x] [P5-T1] Run format, lint, and type checks for each language and write one static artifact per language in `<FEATURE>/evidence/qa-gates/`
+  - Acceptance: after `Invoke-PhaseGate.ps1 check` exits 0, each step exits 0 with zero findings and no rewritten file; a rewrite restarts the loop.
+- [x] [P5-T2] Run the full `pytest` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
+  - Acceptance: zero failures; line and branch coverage for the repository and each changed file; the five evidence fields of `### Runtime Tiers`.
+- [x] [P5-T3] Run the full `pester` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
+  - Acceptance: zero failures; line coverage for the repository and each changed file; the five evidence fields; `PATH` includes the worktree's `.venv/bin`.
+- [x] [P5-T4] Run the full `jest` and `jest-extension` gates once each with coverage and record one artifact per suite in `<FEATURE>/evidence/qa-gates/`
+  - Acceptance: zero failures and no threshold error; line and branch coverage for the repository and each changed file; the five evidence fields.
+- [x] [P5-T5] Compare coverage with the baselines in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
+  - Acceptance: each changed or new file meets 85 percent line coverage and, except PowerShell, 75 percent branch coverage. The Jest suites show no drop against P0-T3. For `pytest` and `pester` a CI baseline is marked for the S9 comparison, and a local baseline is compared here.
+- [x] [P5-T6] Collect the gate timing in `<FEATURE>/evidence/other/phase-gate-timings.<timestamp>.md`
+  - Acceptance: one row per gate of Phases 1 to 4 with duration, overlapped seconds, and inline equivalent, and the total seconds saved; the Phase 4 row shows zero overlap.
+- [x] [P5-T7] Write the final self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
+  - Behavior: resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base.
+  - Acceptance: one PASS, FAIL, or N/A row per checklist item and no FAIL row; the rows **Superseded statements** and **Multi-runtime edge values**; rows that the size report and stored patch match the current covered files and that every inventory test exists and passes. Each acceptance criterion of `spec.md` and `user-story.md` is checked off, except the two CI-dependent criteria, which are listed as pending CI.
+
+## Requirement Test Inventory
+
+Test aliases: `CTX[x]` is corpus case x in `test_context_corpus_case` and in the Jest `context corpus case`. `ROUTE[x]` is corpus case x in `test_route_corpus_case`, the Jest `route corpus case`, and the Pester `RD-CORPUS`. `BUD-*` runs for both file kinds in the Claude and Codex `RouteDecision` suites. `ESC-*` is in `validate-executor-output.RouteEscalation.Tests.ps1`, `TCC-*` in `task-context-contract.Tests.ps1`, and `RSR-*` in `risk-scaled-route-contract.Tests.ps1`.
+
+- R-001 | 1.1 Header matches with optional trailing blanks; another indent or text is not a header | P1-T1, P1-T3 | TEST: `CTX[header-trailing-blank]`, `CTX[header-wrong-indent]`
+- R-002 | 1.1 The block ends at the first blank, fenced, or less-indented line | P1-T1, P1-T3 | TEST: `CTX[block-ends-blank]`, `CTX[block-ends-fence]`, `CTX[block-ends-indent]`
+- R-003 | 1.1 Edit, Match, and Test rows are valid, and a row without backticks is not | P1-T1, P1-T3 | TEST: `CTX[three-kinds]`, `CTX[row-no-backticks]`
+- R-004 | 1.1 Row kinds are case-sensitive | P1-T1, P1-T3 | TEST: `CTX[kind-case-variant]`
+- R-005 | 1.1 A path holds no plan whitespace character, ASCII or not | P1-T1, P1-T3 | TEST: `CTX[path-space]`, `CTX[path-nbsp]`
+- R-006 | 1.1 A symbol may hold a vertical bar, spaces, and non-ASCII text | P1-T1, P1-T3 | TEST: `CTX[symbol-bar]`, `CTX[symbol-non-ascii]`
+- R-007 | 1.1 A blank or whitespace-only path or symbol is not valid | P1-T1, P1-T3 | TEST: `CTX[path-blank]`, `CTX[symbol-whitespace-only]`
+- R-008 | 1.1 Each G14 placeholder is rejected, also as a case variant and padded | P1-T1, P1-T3 | TEST: `CTX[placeholder-each]`, `CTX[placeholder-case-variant]`, `CTX[placeholder-padded]`
+- R-009 | 1.1 One and six block lines are within the bound | P1-T1, P1-T3 | TEST: `CTX[one-row]`, `CTX[six-rows]`
+- R-010 | 1.1 A missing Test row gives no finding | P1-T1, P1-T3 | TEST: `CTX[no-test-row]`
+- R-011 | 1.1 G11 and G12 apply inside the block | P1-T2, P1-T3 | TEST: `test_g11_and_g12_apply_inside_context_block` and its Jest twin
+- R-012 | 1.2 The window ends at the next task line or unfenced heading; fenced task lines and headings do not count | P1-T1, P1-T3 | TEST: `CTX[window-next-task]`, `CTX[window-heading]`, `CTX[window-fenced]`
+- R-013 | 1.2 Phase 0 is exempt | P1-T1, P1-T3 | TEST: `CTX[exempt-phase-0]`
+- R-014 | 1.2 The highest phase is exempt only when it is 2 or more | P1-T1, P1-T3 | TEST: `CTX[exempt-highest-2]`, `CTX[highest-1-checked]`
+- R-015 | 1.2 A phase-gate tag exempts, also after another tag; another tag alone does not | P1-T1, P1-T3 | TEST: `CTX[exempt-phase-gate]`, `CTX[exempt-second-tag]`, `CTX[expect-fail-checked]`
+- R-016 | 1.2 Each of the eight verbs exempts, and a case variant or longer word does not | P1-T1, P1-T3 | TEST: `CTX[exempt-verb-each]`, `CTX[verb-case-variant]`, `CTX[verb-prefix-word]`
+- R-017 | 1.2 Each of the eleven suffixes makes a code task, ignoring ASCII case | P1-T1, P1-T3 | TEST: `CTX[suffix-each]`, `CTX[suffix-upper]`
+- R-018 | 1.2 A span with whitespace, another suffix, or a path only in a sub-bullet does not make a code task | P1-T1, P1-T3 | TEST: `CTX[span-with-space]`, `CTX[suffix-markdown]`, `CTX[path-in-sub-bullet]`
+- R-019 | 1.2 A task that writes tests is a code task, and a malformed block on a non-code task is not judged | P1-T1, P1-T3 | TEST: `CTX[test-writing-task]`, `CTX[non-code-malformed]`
+- R-020 | 1.3 Missing-block message and line | P1-T1, P1-T3 | TEST: `CTX[missing-block]`
+- R-021 | 1.3 Above-limit message with the count, at seven rows | P1-T1, P1-T3 | TEST: `CTX[seven-rows]`
+- R-022 | 1.3 No-Edit message, including an empty block | P1-T1, P1-T3 | TEST: `CTX[no-edit-row]`, `CTX[empty-block]`
+- R-023 | 1.3 Malformed-row message on the line of each bad row | P1-T1, P1-T3 | TEST: `CTX[two-malformed-rows]`
+- R-024 | 1.3 Repeated-header message per further header, and only the first block is judged for rows | P1-T1, P1-T3 | TEST: `CTX[repeated-header-twice]`, `CTX[second-block-malformed]`
+- R-025 | 1.3 Findings follow source order, then table order within one task | P1-T1, P1-T3 | TEST: `CTX[combined-order]`, `CTX[two-tasks-order]`
+- R-026 | 1.3 Every finding is Blocking | P1-T1, P1-T3 | TEST: `test_context_findings_are_blocking` and its Jest twin
+- R-027 | 1.3 A G15 finding is a trivial preflight defect | P4-T1 | TEST: `TCC-TRIVIAL-DEFECT`
+- R-028 | 1.4 The cutoff holds the two fixed stamps | P1-T1, P1-T3 | TEST: `test_context_cutoff_values` and its Jest twin
+- R-029 | 1.4 A stamp before, at, and after the cutoff in each zone | P1-T1, P1-T3 | TEST: `CTX[ny-before]`, `CTX[ny-at]`, `CTX[ny-after]`, `CTX[utc-before]`, `CTX[utc-at]`, `CTX[utc-after]`
+- R-030 | 1.4 No path and an unrecognized name give no finding | P1-T1, P1-T3 | TEST: `CTX[no-path]`, `CTX[unrecognized-name]`
+- R-031 | 1.4 A zone without a cutoff entry gives no finding | P1-T1, P1-T3 | TEST: `test_zone_without_cutoff_gives_no_finding` and its Jest twin
+- R-032 | 1.5 G15 runs after G14 and receives the plan path in both runtimes | P1-T2, P1-T3 | TEST: `test_plan_route_passes_path_and_runs_g15_after_g14` and its Jest twin
+- R-033 | 1.5 G13 is unchanged | P1-T2, P1-T3 | TEST: `test_plan_gate_guideline_cutoff.py` and `plan-gate-guideline-cutoff.test.ts`, existing
+- R-034 | 1.1, 1.5 The contract states the form, the required Test row, and what stays on the task line | P4-T1 | TEST: `TCC-BLOCK-FORM`, `TCC-TEST-ROW-REQUIRED`, `TCC-TASK-LINE`
+- R-035 | 1.5 The contract states that the executor starts from the block, and the Match-row language rule | P4-T1, P4-T3 | TEST: `TCC-START-FROM-BLOCK`, `TCC-MATCH-LANGUAGE`
+- R-036 | 1.5 The contract states what G15 cannot detect | P4-T1 | TEST: `TCC-LIMITS`
+- R-037 | 1.5 The rule file and both contracts state the set G1 through G15 and the same cutoff as the validators | P4-T1, P4-T8 | TEST: `test_rule_file_states_g15_section`, `test_context_cutoff_is_identical_in_rule_file_and_both_validators`
+- R-038 | 2.1 The signal set is the seven names, equal in three runtimes | P2-T1, P2-T2, P2-T3 | TEST: `test_route_known_names`, `holds exactly the signal names of the corpus`, `RD-KNOWN-NAMES`
+- R-039 | 2.1 The model-policy signals stay unchanged | P2-T1 | TEST: `test_model_policy_signals_are_unchanged`
+- R-040 | 2.2 All false gives small and no_floor_signal | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[all-false]`
+- R-041 | 2.2 Each signal alone and all signals give large and floor_signal_present | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[only-gate_or_validator_change]`, `ROUTE[only-cross_module_contract_change]`, `ROUTE[only-security_sensitive_change]`, `ROUTE[only-concurrency_or_ordering]`, `ROUTE[only-persistent_data_change]`, `ROUTE[only-classifier_or_model_logic]`, `ROUTE[only-cause_unknown]`, `ROUTE[all-true]`
+- R-042 | 2.2 Null, a list, a string, and an empty object are invalid | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[signals-null]`, `ROUTE[signals-list]`, `ROUTE[signals-string]`, `ROUTE[signals-empty]`
+- R-043 | 2.2 A missing, unknown, whitespace-only, non-ASCII, or case-variant name is invalid | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[name-missing]`, `ROUTE[name-unknown]`, `ROUTE[name-whitespace]`, `ROUTE[name-non-ascii]`, `ROUTE[name-case-variant]`
+- R-044 | 2.2 A name with a zero-width suffix is invalid, added to or replacing a known name | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[name-zero-width-extra]`, `ROUTE[name-zero-width-replace]`
+- R-045 | 2.2 The values "false", "FALSE", 0, 1, and null are invalid, also beside a true signal | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[value-string]`, `ROUTE[value-case-variant]`, `ROUTE[value-zero]`, `ROUTE[value-one]`, `ROUTE[value-null]`, `ROUTE[invalid-beside-true]`
+- R-046 | 2.2 File count is not an input, and a Size Justification item takes large | P4-T4 | TEST: `RSR-FILE-COUNT-NOT-INPUT`, `RSR-SIZE-TAKES-LARGE`
+- R-047 | 2.3 Other fields of the record are ignored | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[extra-field]`
+- R-048 | 2.3 The record is required before route selection on a new standalone run | P4-T4 | TEST: `RSR-RECORD-REQUIRED`
+- R-049 | 2.4 The checks run only under the completion gate | P2-T1, P2-T2, P2-T3 | TEST: `test_route_decision_ignored_without_completion`, its Jest twin, and `RD-ONLY-COMPLETION`
+- R-050 | 2.4 The errors follow the fast-mode child CI error directly | P2-T1, P2-T2, P2-T3 | TEST: `test_route_decision_errors_follow_child_ci_error`, its Jest twin, and `RD-ORDER`
+- R-051 | 2.4 An absent key gives no error; a null key is checked | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[key-absent]`, `ROUTE[key-null]`
+- R-052 | 2.4 The selected route is route_id, else path_selected | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[selected-route-id-wins]`, `ROUTE[selected-path-fallback]`
+- R-053 | 2.4 Check 1, a non-object value, stops the other checks | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-1-list]`, `ROUTE[check-1-stops]`
+- R-054 | 2.4 Check 2, invalid signals, skips checks 3 and 4 and keeps 5 and 6 | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-2]`, `ROUTE[check-2-with-5-and-6]`
+- R-055 | 2.4 Check 3, a wrong or missing route | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-3]`, `ROUTE[route-missing]`
+- R-056 | 2.4 Check 4, a wrong or missing reason | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-4]`, `ROUTE[reason-missing]`
+- R-057 | 2.4 Check 5, large recomputed and small selected; large selected on a small decision is allowed | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-5]`, `ROUTE[longer-path-allowed]`
+- R-058 | 2.4 Check 6, an escalated_from of another value or case | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-6-large]`, `ROUTE[check-6-case]`, `ROUTE[escalated-null]`
+- R-059 | 2.4 Check 7, escalated_from small with a small recomputed route | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[check-7]`
+- R-060 | 2.4 Several errors keep the table order | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[combined-order]`
+- R-061 | 2.5 The module exports the three functions and is in the manifest and bundle | P2-T3 | TEST: `RD-EXPORTS`, `OrchestratorState.Manifest.Tests.ps1`
+- R-062 | 2.6 A valid small decision allows a fourth production file, with escalated_from absent or null | P3-T1 | TEST: `BUD-VALID-SMALL`, `BUD-ESCALATED-NULL`
+- R-063 | 2.6 A small route without the record, or with a null record, keeps the cap | P3-T1 | TEST: `BUD-NO-RECORD`, `BUD-NULL-RECORD`
+- R-064 | 2.6 A true signal on a small route keeps the cap | P3-T1 | TEST: `BUD-SIGNAL-TRUE`
+- R-065 | 2.6 A missing, unknown, case-variant, or zero-width name, or a non-boolean value, keeps the cap | P3-T1 | TEST: `BUD-SIGNALS-INVALID`
+- R-066 | 2.6 Another route value in the record or the checkpoint, or a case variant, keeps the cap | P3-T1 | TEST: `BUD-ROUTE-MISMATCH`, `BUD-SELECTED-CASE`
+- R-067 | 2.6 escalated_from small keeps the cap | P3-T1 | TEST: `BUD-ESCALATED-SMALL`
+- R-068 | 2.6 A terminal checkpoint keeps the cap | P3-T1 | TEST: `BUD-TERMINAL`
+- R-069 | 2.6 Direct mode, with no checkpoint, keeps the cap | P3-T1 | TEST: `BUD-DIRECT-MODE`
+- R-070 | 2.6 The inline names equal the module's names, and the four copies are identical | P3-T1 | TEST: `BUD-NAMES-EQUAL-MODULE`, `cross-tree-helper-identity.Tests.ps1`
+- R-071 | 3 The small path keeps issue.md with acceptance criteria and uses no research, spec, or user story | P4-T2 | TEST: `RSR-SMALL-INPUTS`
+- R-072 | 3 The plan has a baseline phase, real tasks with context blocks, and final QA | P4-T2 | TEST: `RSR-SMALL-THREE-PHASES`
+- R-073 | 3 One combined delegation without the preflight directive | P4-T2, P4-T3, P4-T4, P4-T5 | TEST: `RSR-SMALL-COMBINED`
+- R-074 | 3 No Claude text states a routine Phase-0-only run | P4-T2, P4-T4, P4-T5, P4-T8 | TEST: `RSR-NO-PHASE0-ONLY`
+- R-075 | 3 Task checks, phase gate, final QA, independent review, pull request, and CI are stated | P4-T2, P4-T4 | TEST: `RSR-SMALL-CONTROLS`
+- R-076 | 3 The small route requires feature-review, and its completion requires ci_gate | P2-T1, P4-T4 | TEST: `RSR-ROUTE-CONFIG`, `test_small_route_completion_requires_ci_gate`
+- R-077 | 3 Blocked text on a substantive defect, one revision, and a halt on the second stop | P4-T2, P4-T3, P4-T4 | TEST: `RSR-SMALL-ONE-REVISION`
+- R-078 | 3 The manual bootstrap clause | P4-T2, P4-T5 | TEST: `RSR-BOOTSTRAP`
+- R-079 | 4.1 Executor duties at the boundary: finish or revert, commit, leave others unchecked including an open gate, return the two lines | P4-T3 | TEST: `RSR-EXEC-ESCALATION`
+- R-080 | 4.1 It is the one permitted stop after execution begins | P4-T3 | TEST: `RSR-EXEC-ONE-STOP`
+- R-081 | 4.2 A valid line is allowed, with leading and trailing blanks, and for each signal | P3-T2 | TEST: `ESC-VALID`, `ESC-BLANKS`, `ESC-EACH-SIGNAL`
+- R-082 | 4.2 Zero or two escalation lines, or one valid and one malformed line, are refused | P3-T2 | TEST: `ESC-NONE`, `ESC-TWO`, `ESC-VALID-AND-MALFORMED`
+- R-083 | 4.2 A malformed line or a case variant is refused | P3-T2 | TEST: `ESC-MALFORMED`, `ESC-CASE`
+- R-084 | 4.2 An unknown signal is refused | P3-T2 | TEST: `ESC-UNKNOWN-SIGNAL`
+- R-085 | 4.2 An absent, duplicated, or checked task ID is refused | P3-T2 | TEST: `ESC-TASK-ABSENT`, `ESC-TASK-DUPLICATE`, `ESC-TASK-CHECKED`
+- R-086 | 4.2 A full mode, a missing issue.md, or a missing marker is refused | P3-T2 | TEST: `ESC-FULL-MODE`, `ESC-ISSUE-MISSING`, `ESC-MARKER-MISSING`
+- R-087 | 4.2 Output with BLOCKED is decided by the existing checks, and the refusal text is unchanged | P3-T2 | TEST: `ESC-BLOCKED-TOKEN`, `ESC-REFUSAL-TEXT`
+- R-088 | 4.2 A module load failure blocks through the dependency guard | P3-T2 | TEST: `ESC-IMPORT-FAILURE`, `hook-dependency-guard-completeness.Tests.ps1`
+- R-089 | 4.3 The orchestrator text states the single write, the marker change, the re-run, and plan reuse, also for a review finding | P4-T4 | TEST: `RSR-ORCH-ESCALATION-STEPS`
+- R-090 | 4.3 S2_research inserted in order is allowed and appended is denied | P3-T3 | TEST: `allows S2_research inserted before S3_promotion`, `denies S2_research appended after S4_atomic_planning`
+- R-091 | 4.3 An escalated record on large is accepted and on small is rejected | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[escalated-large-accepted]`, `ROUTE[escalated-small-rejected]`
+- R-092 | 4.3 The large route of an escalated item requires its receipts and pr_gate | P2-T1 | TEST: `test_escalated_large_requires_receipts_and_pr_gate`
+- R-093 | 5 The Claude contract has one small-path section, and no Claude file names a removed heading | P4-T2, P4-T8 | TEST: `RSR-SMALL-ONE-SECTION`
+- R-094 | 5 The orchestrator, orchestrate skill, promotion skill, and routers state the risk rule; the routers, the PowerShell rule, the three typed-engineer agents, the three invoke skills, and the legacy C# copies keep the three-file direct-mode limit and do not send larger work to the large path | P4-T4, P4-T5, P4-T6, P4-T8 | TEST: `RSR-ORCH-RISK-RULE`, `RSR-ROUTER-RISK-RULE`, `RSR-DIRECT-MODE-LIMIT`
+- R-095 | 5 The batch-budget bullet names the small-route exemption in four identical copies | P4-T7, P4-T8 | TEST: `test_brief_batch_budget_section_states_cap_codes_and_exemptions`
+- R-096 | 5 No Claude instruction file states that route is file-count driven | P4-T4, P4-T7, P4-T8 | TEST: `RSR-NO-FILE-COUNT-DRIVEN`
+- R-097 | 5 Each other search hit has a recorded disposition | P4-T7 | NO-TEST: a disposition is a recorded judgment; `search-dispositions.<timestamp>.md` is the evidence
+- R-098 | 5 Both short-path evidence paragraphs stay | P4-T2 | TEST: `PCW-INV-PHASE0-ONCE-CLAUDE`, `test_output_summary_paragraph_appears_once`
+- R-099 | 5 The size report holds the measured lines and bytes | P4-T9 | NO-TEST: it is a one-time measurement of the branch diff; the evidence file and the P5-T7 row verify it
+- R-100 | 6 Each corpus holds its required rows, and the route corpus states the two omissions | P1-T1, P2-T1 | TEST: `test_context_corpus_has_required_cases`, `test_route_corpus_has_required_cases_and_omissions`
+- R-101 | 7 The Codex, Copilot, parallel and epic, and installed-MCP gaps and the 2.4 gap are stated | P4-T4, P4-T10 | TEST: `RSR-GAPS`
+- R-102 | 7 The Codex text keeps the separate Phase 0 run | P4-T5, P4-T8 | TEST: `test_csharp_change_budget_router_requires_orchestrated_small_path_wording`, `RSR-CODEX-UNCHANGED`
+- R-103 | 7 The eligibility function and its twin are not edited | P5-T7 | NO-TEST: an absence of edits is visible only in the branch diff, which the self-review reads
+- R-104 | 8 The ledger entry, index row, and patch exist and revert in order | P4-T10 | TEST: `PRC-LEDGER-CHAIN-HOLDS`, `PRC-LEDGER-END-STATE-RECORDED`, `PRC-LEDGER-SUBCHAIN-HOLDS`
+- R-105 | 8 The entry names each removed step | P4-T10 | TEST: `RSR-LEDGER-ENTRY`
+- R-106 | AC Mirrors, bundles, and generated files match their sources | P2-T3, P3-T1, P3-T2, P4-T8 | TEST: `HarnessGeneration.RepoGate.Tests.ps1`, `test_push_down_claude_resource_contracts.py`, `test_push_down_codex_and_agents_resource_contracts.py`
+- R-107 | 3, 5 OB-4 and OB-5 of the plan-contract standard admit the engineer handoff with the placeholder and the executor-run tasks, and the Phase-0-only manual-bootstrap plan, in the source and the bundle | P4-T2, P4-T8 | TEST: `RSR-STANDARD-SMALL-PATH`
+- R-108 | 5 The router standards and the Python and C# invoke standards name no large path for work above the direct-mode limit, in the source and the bundle | P4-T5, P4-T6, P4-T8 | TEST: `RSR-STANDARD-ROUTING`
+- R-109 | 2.6, 5 The count deny of both hooks and both tools names an orchestrated path without a file cap and not the large path | P3-T1 | TEST: `BUD-DENY-TEXT`
+- PF-001 | 1.1 A line of four or more spaces only ends the block | P1-T1, P1-T3 | TEST: `CTX[block-ends-whitespace-only]`
+- PF-002 | 2.4 A zero-width suffix on route, reason, escalated_from, or the selected route makes it another value | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[route-zero-width]`, `ROUTE[reason-zero-width]`, `ROUTE[escalated-zero-width]`, `ROUTE[selected-zero-width]`
+- PF-003 | 2.4 A case variant of the key route_decision is an absent key, and a case variant of route_id is not read | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[key-case-variant]`, `ROUTE[route-id-key-case-variant]`
+- PF-004 | 2.4 A route_id of null selects no route, also when path_selected is small, so check 5 gives no error | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[route-id-null]`
+- PF-005 | 2.6 A zero-width suffix on the selected route, route, or escalated_from keeps the cap | P3-T1 | TEST: `BUD-VALUE-ZERO-WIDTH`
+- PF-006 | 3 The one small-path section keeps the minimal-audit directive that the promotion skill and routers name | P4-T2 | TEST: `RSR-SMALL-DIRECTIVE`
+
+## Write Set
+
+- `scripts/dev_tools/plan_gate_context.py` (create)
+- `scripts/dev_tools/plan_gate_discrimination.py` (modify)
+- `scripts/dev_tools/_orchestrator_state_route_decision.py` (create)
+- `scripts/dev_tools/validate_orchestrator_state.py` (modify)
+- `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` (create)
+- `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` (modify)
+- `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` (create)
+- `extensions/drm-harness/src/lib/validate/orchestrator-state-core.ts` (modify)
+- `extensions/drm-harness/jest.config.cjs` (modify)
+- `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` (create)
+- `.claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1` (modify)
+- `.claude/hooks/enforce-batch-budget-route.ps1` (modify)
+- `.claude/hooks/validate-executor-output.ps1` (modify)
+- `.codex/hooks/enforce-batch-budget-route.ps1` (modify)
+- `.claude/hooks/enforce-python-batch-budget.ps1` (modify)
+- `.claude/hooks/enforce-powershell-batch-budget.ps1` (modify)
+- `.codex/hooks/enforce-python-batch-budget.ps1` (modify)
+- `.codex/hooks/enforce-powershell-batch-budget.ps1` (modify)
+- `.claude/skills/atomic-plan-contract/SKILL.md` (modify)
+- `.claude/skills/invoke-python-engineer/SKILL.md` (modify)
+- `.claude/skills/invoke-powershell-engineer/SKILL.md` (modify)
+- `.claude/skills/invoke-csharp-engineer/SKILL.md` (modify)
+- `.claude/agents/python-typed-engineer.md` (modify)
+- `.claude/agents/powershell-typed-engineer.md` (modify)
+- `.claude/agents/csharp-typed-engineer.md` (modify)
+- `.claude/rules/powershell.md` (modify)
+- `.agents/skills/atomic-plan-contract/references/standard.md` (modify)
+- `.agents/skills/python-change-budget-router/references/standard.md` (modify)
+- `.agents/skills/powershell-change-budget-router/references/standard.md` (modify)
+- `.agents/skills/csharp-change-budget-router/references/standard.md` (modify)
+- `.agents/skills/invoke-python-engineer/references/standard.md` (modify)
+- `.agents/skills/invoke-csharp-engineer/references/standard.md` (modify)
+- `scripts/harness-generation/sources/agents/python-typed-engineer.md` (modify)
+- `scripts/harness-generation/sources/agents/python-typed-engineer.json` (modify)
+- `scripts/harness-generation/sources/agents/powershell-typed-engineer.md` (modify)
+- `scripts/harness-generation/sources/agents/powershell-typed-engineer.json` (modify)
+- `scripts/harness-generation/sources/agents/csharp-typed-engineer.json` (modify)
+- `scripts/harness-generation/sources/rules/powershell.md` (modify)
+- `.claude/skills/orchestrate/SKILL.md` (modify)
+- `.claude/skills/execution-environment/SKILL.md` (modify)
+- `.claude/skills/epic-orchestrate/SKILL.md` (modify)
+- `.claude/skills/parallel-orchestrate/SKILL.md` (modify)
+- `.claude/skills/feature-promotion-lifecycle/SKILL.md` (modify)
+- `.claude/skills/csharp-change-budget-router/SKILL.md` (modify)
+- `.claude/skills/powershell-change-budget-router/SKILL.md` (modify)
+- `.claude/skills/python-change-budget-router/SKILL.md` (modify)
+- `.claude/agents/atomic-executor.md` (modify)
+- `.claude/agents/orchestrator.md` (modify)
+- `.claude/rules/orchestrator-state.md` (modify)
+- `.claude/rules/plan-acceptance-gates.md` (modify)
+- `.agents/skills/atomic-plan-contract/SKILL.md` (modify)
+- `.agents/skills/execution-environment/SKILL.md` (modify)
+- `scripts/harness-generation/sources/agents/atomic-executor.md` (modify)
+- `scripts/harness-generation/sources/agents/orchestrator.md` (modify)
+- `scripts/harness-generation/sources/rules/orchestrator-state.md` (modify)
+- `scripts/harness-generation/sources/rules/orchestrator-state.json` (modify)
+- `scripts/harness-generation/sources/rules/plan-acceptance-gates.md` (modify)
+- `scripts/harness-generation/sources/rules/plan-acceptance-gates.json` (modify)
+- `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` (modify)
+- `scripts/harness-generation/sources/skills/csharp-change-budget-router.substitutions.json` (modify)
+- `scripts/harness-generation/sources/skills/powershell-change-budget-router.substitutions.json` (modify)
+- `scripts/harness-generation/sources/skills/python-change-budget-router.substitutions.json` (modify)
+- `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` (create)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-batch-budget-route.ps1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/validate-executor-output.ps1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/orchestrate/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/epic-orchestrate/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/feature-promotion-lifecycle/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/csharp-change-budget-router/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/powershell-change-budget-router/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/python-change-budget-router/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/atomic-executor.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/orchestrator.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/rules/orchestrator-state.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/rules/plan-acceptance-gates.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-python-batch-budget.ps1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-powershell-batch-budget.ps1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/invoke-python-engineer/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/invoke-powershell-engineer/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/invoke-csharp-engineer/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/python-typed-engineer.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/powershell-typed-engineer.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/agents/csharp-typed-engineer.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/rules/powershell.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude-variants/csharp-legacy/agents/csharp-typed-engineer.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude-variants/csharp-legacy/skills/invoke-csharp-engineer/SKILL.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-python-batch-budget.ps1` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-powershell-batch-budget.ps1` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/references/standard.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/python-change-budget-router/references/standard.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/powershell-change-budget-router/references/standard.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/csharp-change-budget-router/references/standard.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/invoke-python-engineer/references/standard.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/invoke-csharp-engineer/references/standard.md` (modify)
+- `README.md` (modify)
+- `.dev/engineering/process-reductions/0020-risk-scaled-small-path.md` (create)
+- `.dev/engineering/process-reductions/patches/0020-risk-scaled-small-path.patch` (create)
+- `.dev/engineering/process-reductions/README.md` (modify)
+- `tests/fixtures/plan_gate_context/corpus.json` (create)
+- `tests/fixtures/orchestrator_state_route_decision/corpus.json` (create)
+- `tests/scripts/dev_tools/test_plan_gate_context.py` (create)
+- `tests/scripts/dev_tools/test_orchestrator_state_route_decision.py` (create)
+- `tests/scripts/dev_tools/test_plan_gate_document_docs.py` (modify)
+- `tests/scripts/dev_tools/test_plan_gate_scratch_docs.py` (modify)
+- `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py` (modify)
+- `tests/scripts/dev_tools/parallel_orchestrator_surface_expectations.py` (modify)
+- `tests/scripts/claude-lib/orchestrator-state/OrchestratorStateRouteDecision.Tests.ps1` (create)
+- `tests/scripts/claude-lib/orchestrator-state/OrchestratorState.Manifest.Tests.ps1` (modify)
+- `tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1` (create)
+- `tests/scripts/claude-hooks/validate-executor-output.RouteEscalation.Tests.ps1` (create)
+- `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1` (modify)
+- `tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1` (create)
+- `tests/scripts/claude-runtime/task-context-contract.Tests.ps1` (create)
+- `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` (create)
+- `extensions/drm-harness/test/lib/validate/plan-gate-context.test.ts` (create)
+- `extensions/drm-harness/test/lib/validate/orchestrator-state-route-decision.test.ts` (create)
+
+## Pre-Mortem
+
+- Review checklists: P5-T7 walks the three templates and the two mandatory rows; P4-T7 records a disposition for each search hit, so a remaining false statement is found before review.
+- Coverage: every new module has a corpus suite per runtime; both new TypeScript modules get a Jest threshold entry; P5-T5 checks each changed file.
+- Mirror parity: code mirrors change with the code in P2-T3, P3-T1, and P3-T2; text mirrors are copied once in P4-T8, except the two bundle-only legacy C# files, which P4-T6 edits. P4-T7 and P4-T8 update the execution-environment brief in all four copies, because the batch-budget rule changes.
+- File size: new logic goes into new modules and new test files. The edited files with the most lines (`validate_orchestrator_state.py`, `orchestrator-state-core.ts`, and `validate-executor-output.ps1`) gain a call or one short function and stay below the 700 tier.
+- Test isolation: one `Invoke-PoshQCParallelTest` run, one `pytest -n auto` run, and Jest through its normal parallel workers, each re-run only after a fix. New tests read checked-in files or in-memory values and create no temporary file.
+- CI-only behavior: the PowerShell corpus avoids keys that differ only by case, and ordinal comparison avoids culture differences between Windows and Linux. The coverage comparison of `pytest` and `pester` with CI baselines runs at S9 on CI figures. The installed MCP validator lacks G15, so the Python CLI is the current check.
+- Evidence: every artifact is under `<FEATURE>/evidence/`, named with a clock-read timestamp; the size report and the patch are written after the last covered edit and again after any later fix.
+
+## Size Justification
+
+The plan has 33 tasks and more than 250 lines. The change adds rules in three runtimes, two hooks with mirrored copies, and instruction text with five separate owners. Merging these would join unrelated outcomes. The inventory needs one row per requirement, and the write set must list each mirror.
+
+## Open Questions / Notes
+
+- The cutoff exempts this plan from G15; its code tasks use the block by choice.
+- `config/orchestration-routing.json` is not edited. Its route descriptions mention the language budget, which stays correct for Codex; P4-T7 records this.
+- The orchestrator replaces the pull-request number of the ledger entry after the pull request exists. The ledger folder is outside the stored patch, so the patch stays current.

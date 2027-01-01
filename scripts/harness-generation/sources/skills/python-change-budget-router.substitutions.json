@@ -4,12 +4,12 @@
     {
       "file": "SKILL.md",
       "find": "Canonical guidance for deciding whether Python work stays on the small path (`python-typed-engineer` direct mode) or escalates to the orchestrated large path through `.codex/prompts/orchestrate-work.md`.\n",
-      "replace": "Canonical guidance for deciding whether Python work stays on the small path (`python-typed-engineer` direct mode) or escalates to the orchestrated large path through `/orchestrate` (the `orchestrator` agent).\n"
+      "replace": "Canonical guidance for deciding whether Python work stays in direct mode (`python-typed-engineer`) or escalates to the orchestrated path through `/orchestrate` (the `orchestrator` agent).\n"
     },
     {
       "file": "SKILL.md",
       "find": "   - More than 3 production files \u2192 **large path** (`.codex/prompts/orchestrate-work.md`). The large path has no production-file cap.\n",
-      "replace": "   - More than 3 production files \u2192 **large path** (`/orchestrate`, the `orchestrator` agent). The large path has no production-file cap.\n"
+      "replace": "   - More than 3 production files \u2192 the orchestrated path (`/orchestrate`, the `orchestrator` agent). On the orchestrated path, the risk rule of `## Route Decision and Small Path` in the `orchestrate` skill selects the small or large path.\n"
     },
     {
       "file": "SKILL.md",
@@ -20,6 +20,21 @@
       "file": "SKILL.md",
       "find": "When routed through the orchestrator, the small path still requires lifecycle scaffolding before implementation:\n\n- invoke promotion and folder lifecycle steps through the `drm-harness` MCP tools required by `repo-automation-adapter`. If the MCP server or required tool is unavailable, stop before promotion.\n",
       "replace": "When routed through `/orchestrate`, the small path still requires lifecycle scaffolding before implementation:\n\n- invoke promotion and folder lifecycle steps through `vscode/runCommand` and extension access per `feature-promotion-lifecycle` when available. Use script or CLI fallback only when direct extension command execution is unavailable.\n"
+    },
+    {
+      "file": "SKILL.md",
+      "find": "choose small vs large path, and route direct-mode work of more than 3 production files to the orchestrated large path.",
+      "replace": "choose direct mode or the orchestrated path, and route direct-mode work of more than 3 production files to the orchestrated path."
+    },
+    {
+      "file": "SKILL.md",
+      "find": "\u2192 **small path** (`python-typed-engineer` direct mode).",
+      "replace": "\u2192 `python-typed-engineer` direct mode."
+    },
+    {
+      "file": "SKILL.md",
+      "find": "- require single-pass `atomic_executor` preflight ending in `PREFLIGHT: ALL CLEAR` (at most one return to the planner),\n- execute Phase 0 only via `atomic_executor` before branching,\n",
+      "replace": "- run preflight and execution in one combined `atomic_executor` delegation, per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill,\n"
     }
   ]
 }

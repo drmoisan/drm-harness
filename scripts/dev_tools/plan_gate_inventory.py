@@ -53,7 +53,7 @@ _TASKS_RE = re.compile(r"P[0-9]+-T[0-9]+(?:, ?P[0-9]+-T[0-9]+)*")
 _TASK_ID_RE = re.compile(r"P[0-9]+-T[0-9]+")
 _TASK_LINE_RE = re.compile(G13_TASK_PATTERN)
 # A blank value, a placeholder word, or one angle-bracket token; ASCII case only.
-_PLACEHOLDER_RE = re.compile(
+PLACEHOLDER_RE = re.compile(
     r"(?:|TBD|TODO|N/A|none|-|<[^<>]*>)", re.ASCII | re.IGNORECASE
 )
 
@@ -151,7 +151,7 @@ def _row_messages(
                 f"{start} row `{row.row_id}` names task `{task_id}`, which is not "
                 "a task line of this plan; name an existing task."
             )
-    if _PLACEHOLDER_RE.fullmatch(row.value) is not None:
+    if PLACEHOLDER_RE.fullmatch(row.value) is not None:
         messages.append(
             f"{start} row `{row.row_id}` has a blank or placeholder "
             f"`{row.prefix}` value; name the test, or state the reason and its "

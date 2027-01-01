@@ -305,6 +305,11 @@ FILLED_RESERVED_HEADINGS: tuple[str, ...] = (
 # (epic #1249) replaced the old product's MCP tool-name prefix with
 # `mcp__drm-harness__` in both files. Only that token rename moved both digests;
 # no other byte changed, and the pin stays live for both entries.
+#
+# RE-BASELINED by issue #1336 (2027-01-01). Risk signals, not file counts, select the
+# small or large route, so the words "remains file-count driven and" were deleted
+# from `## Model Selection` of the epic skill. Only the skill digest moved, and the
+# pin stays live for both entries.
 PINNED_FROZEN_SURFACE_HASHES: tuple[tuple[str, str], ...] = (
     (
         ".claude/agents/epic-orchestrator.md",
@@ -312,7 +317,7 @@ PINNED_FROZEN_SURFACE_HASHES: tuple[tuple[str, str], ...] = (
     ),
     (
         ".claude/skills/epic-orchestrate/SKILL.md",
-        "2a6d56329fc8c8a30f4d5399cec2f899afc1d75b8fa76ecbf8c19ae9c895875d",
+        "fa4488695b8ead3f68cb75b6ae81a95c1fa0ffa4da324f7ed5df2bdf52fd79f0",
     ),
 )
 

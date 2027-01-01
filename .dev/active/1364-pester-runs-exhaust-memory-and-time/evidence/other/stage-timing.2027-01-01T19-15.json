@@ -1,0 +1,59 @@
+{
+  "issue-num": "1364",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:08:12Z",
+      "ended_at": "2027-01-01T15:36:06Z"
+    },
+    {
+      "stage": "S4_spec",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:36:06Z",
+      "ended_at": "2027-01-01T15:39:53Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:39:53Z",
+      "ended_at": "2027-01-01T15:55:06Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:55:06Z",
+      "ended_at": "2027-01-01T18:17:25Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T18:17:25Z",
+      "ended_at": "2027-01-01T18:19:04Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T18:19:04Z",
+      "ended_at": "2027-01-01T18:31:30Z"
+    },
+    {
+      "stage": "S7_post_review_changes",
+      "attempt": 1,
+      "started_at": "2027-01-01T18:31:30Z",
+      "ended_at": "2027-01-01T18:46:39Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 2,
+      "started_at": "2027-01-01T18:46:39Z",
+      "ended_at": "2027-01-01T18:53:21Z"
+    },
+    {
+      "stage": "S9_ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T18:53:21Z",
+      "ended_at": "2027-01-01T19:15:27Z"
+    }
+  ]
+}

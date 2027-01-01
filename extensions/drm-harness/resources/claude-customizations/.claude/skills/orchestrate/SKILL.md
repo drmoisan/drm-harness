@@ -155,7 +155,7 @@ When a worker returns, the orchestrator writes the worker's owner-directive deci
 2. Read the worker's decision files under `artifacts/orchestration/owner-directive-decisions/<agent_id>/` and the `OWNER-DIRECTIVE-DECISION:` lines of its final message. A decision file takes precedence over a return line for the same `id`.
 3. Append one `owner_directive_records` entry per decision, with `decided_by` set to the worker's agent type and `decided_at` set to the recorded value, or to the orchestrator's own clock reading when the recorded value is `-`. The optional fields `agent_id` and `decision_source` (`decision_file` or `return_line`) may be added.
 
-Single-pass preflight for S4 planning (and for preparation mode). The directive `DIRECTIVE: PREFLIGHT VALIDATION ONLY` goes in the `atomic-executor` delegation prompt only, never in the plan file. Preflight follows `### Single-Pass Preflight` in the `atomic-plan-contract` skill: the preflight executor fixes trivial defects in place and returns only substantive defects as `PREFLIGHT-DEFECT:` lines. The at-most-one-return rule applies:
+Single-pass preflight for S4 planning on the large path (and for preparation mode). The directive `DIRECTIVE: PREFLIGHT VALIDATION ONLY` goes in the `atomic-executor` delegation prompt only, never in the plan file. Preflight follows `### Single-Pass Preflight` in the `atomic-plan-contract` skill: the preflight executor fixes trivial defects in place and returns only substantive defects as `PREFLIGHT-DEFECT:` lines. The at-most-one-return rule applies:
 
 1. Preflight round one returns `PREFLIGHT: ALL CLEAR` (in-place `PREFLIGHT-FIX:` lines permitted) or `PREFLIGHT: REVISIONS REQUIRED` with every substantive defect listed.
 2. On `PREFLIGHT: REVISIONS REQUIRED`, delegate one `atomic-planner` revision of the same plan file carrying the full `PREFLIGHT-DEFECT:` list, then run preflight round two. A plan returns to the planner at most once.
@@ -166,6 +166,35 @@ Single-pass preflight for S4 planning (and for preparation mode). The directive 
 Before delegating `atomic-planner`, the orchestrator runs Invoke-TestCadence.ps1 refresh and then Invoke-TestCadence.ps1 resolve with `-Suite` naming each launcher suite the item's tests use, `-Runtime claude`, `-ChildCi` from the checkpoint, `-FastMode` for a fast-mode epic child, and `-Format evidence` (both through a `.sh` file under `SCRATCH`, as the `test-execution-policy` skill states). It writes the output to the feature folder's `evidence/baseline/` file whose name starts with test-cadence-tier. and the clock-read timestamp, commits that file, and passes one line Runtime tiers: followed by the suite=cadence pairs in the planner prompt. The tier is binding for that plan, and the executor does not re-resolve it. A resolve exit 2 or 3 gives CURRENT for the affected suites, and the evidence records the reason.
 
 Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. The runtime-tier evidence commit carries the memory written during research, spec, plan, and preflight fixes in execution mode.
+
+## Route Decision and Small Path
+
+Before selecting the route of a new standalone run, record `route_decision` in the checkpoint: `signals`, `route`, and `reason`. `signals` holds exactly these names, each `true` or `false`:
+
+| Signal | True when the change touches or the item has |
+|---|---|
+| `gate_or_validator_change` | A hook, validator, CI gate, or permission or merge rule |
+| `cross_module_contract_change` | An interface, schema, or contract used by another module |
+| `security_sensitive_change` | Authentication, tokens, secrets, permissions, or untrusted input |
+| `concurrency_or_ordering` | Parallel execution, locking, or order-dependent behavior |
+| `persistent_data_change` | A stored format, a migration, or a deletion of data |
+| `classifier_or_model_logic` | Classification, scoring, or model-selection logic |
+| `cause_unknown` | No established cause or fix, so research is needed |
+
+Every signal `false` gives `small` with reason `no_floor_signal`; any signal `true` gives `large` with `floor_signal_present`; any other `signals` value gives `large` with `signals_invalid`. File count is not an input. The longer path is always allowed, and an item whose plan would need `## Size Justification` takes `large`.
+
+**Small path.** Promotion with work mode `minor-audit`, a plan per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill, one combined `atomic-executor` delegation for preflight and execution, independent `feature-review`, the pull request, and the S9 CI gate. When the run stops with `BLOCKED at preflight (before [P0-T1])`, one planner revision and a second combined delegation follow; a second such stop halts the run with `blocked_reason: "validator_failed"`.
+
+**Escalation.** When the executor returns `ROUTE-ESCALATION: <signal> at [P#-T#]`, or when the orchestrator finds the risk itself, for example from a review finding:
+
+1. In one checkpoint write, set the signal to `true`, `route` to `large`, `reason` to `floor_signal_present`, and `escalated_from` to `small`; `route_id` and `path_selected` to `large` with the `large` lists of `config/orchestration-routing.json`; `work-mode` to `full-bug` or `full-feature`; `next_step` to `S2_research`; and the status of every step that runs again to `pending`.
+2. Change the `- Work Mode:` marker of `issue.md` to the same value.
+3. Run research, `prd-feature`, and the planner, which revises the same plan file, keeps checked tasks, and replaces unchecked ones.
+4. Run preflight and the rest of the large path. When research completes, insert `S2_research` in `completed_steps` before `S3_promotion`.
+
+Escalation is one-way.
+
+**Gaps.** The validators cannot detect a new `small` run that omits the record; without it the batch-budget cap applies. Codex and Copilot keep their file-count rules. Parallel and epic items use the `preparation` route. The installed MCP validator applies the `route_decision` checks only after an extension release that carries them.
 
 ## Preparation Mode
 
@@ -220,7 +249,7 @@ The stop hook `validate-agent-memory-committed.ps1` blocks a coordinator's compl
 
 ## Model Selection
 
-Model selection is a second axis, strictly separate from `route`. `route` (`small | large | remediation | preparation | epic`) is deterministic — file-count driven for `small`/`large`, marker-driven for `preparation` (the `Preparation mode: true` kickoff line) and `epic`; it governs `required_agents`, `required_skills`, and `required_mcp_tools` only. `route` is NOT an input to model selection anywhere. The sole feature-level input to the delegation model tier is a judgment-based `complexity_band` (`C1 | C2 | C3 | C4`). The authoritative values live in the `model_policy` block of `config/orchestration-routing.json`.
+Model selection is a second axis, strictly separate from `route`. `route` (`small | large | remediation | preparation | epic`) is deterministic — set by `## Route Decision and Small Path` for `small`/`large`, marker-driven for `preparation` (the `Preparation mode: true` kickoff line) and `epic`; it governs `required_agents`, `required_skills`, and `required_mcp_tools` only. `route` is NOT an input to model selection anywhere. The sole feature-level input to the delegation model tier is a judgment-based `complexity_band` (`C1 | C2 | C3 | C4`). The authoritative values live in the `model_policy` block of `config/orchestration-routing.json`.
 
 The two canonical, tested reference implementations express the formulas the orchestrator applies by judgment:
 
@@ -648,6 +677,29 @@ During S5 the executor commits each checked-off task as it goes: it stages only 
 
 - **Empty staged set at the Pre-Feature-Review Commit.** When the Pre-Feature-Review Commit finds an empty staged set and the branch carries task commits since the merge base (`git log --oneline <base>..HEAD` is non-empty, where `<base>` is `git merge-base <recorded base branch> HEAD`), the empty staged set is not an error. Record the existing head as the reviewed head and continue; do not create an empty commit.
 - **Planner guidance for task assertions.** A task's acceptance assertions anchor on `git diff --name-only <base>...HEAD`, where `<base>` is `git merge-base <recorded base branch> HEAD`, plus `git status --porcelain` for the current task's paths only. No assertion depends on an earlier task's uncommitted state, because the executor has already committed it.
+
+## Task Trials (issue #1337)
+
+Two optional trials can change S5 of a standalone large run. Both are off by default. The kickoff line `Parallel task trial: true.` sets `task_trials.parallel_tasks` (Trial A), and `Routine model trial: true.` sets `task_trials.routine_model` (Trial B), each to JSON `true`. This section applies only when the checkpoint holds the key `task_trials`; otherwise run S5 as usual and call no trial command. Never add the key on resume, and never add it in an epic child or a parallel item. For Trial A, ask `atomic-planner` to tag independent tasks `[independent]`.
+
+The command is `pwsh -NoProfile -File <item>/scripts/dev-tools/Invoke-TaskTrial.ps1 -Action Check|Slice|Settle|Report`, with absolute paths. Its help defines the arguments, the codes, the record, and the checkpoint schema. Perform the steps of its `next` field in order. A missing command means that the trials are off, and any refusal means that the tasks run in sequence on the normal model; neither stops the run.
+
+**Order of S5:**
+
+1. Before each trial, run `Slice` for every unchecked task before the candidate and delegate that normal slice to the normal executor. When `Slice` refuses, delegate the master plan and run no trial.
+2. After each successful run of a normal slice, or of a Trial B task outside a Trial A group, this orchestrator marks the tasks `[x]` in the master plan and commits. A Trial A task is marked only after its merge. An executor never edits the master plan.
+3. Before `Check`, every earlier phase gate is closed and `Invoke-PhaseGate.ps1 check` exits 0.
+4. After the last trial, delegate the master plan, which runs every remaining task and the final phase.
+
+**Trial A (two tasks):** run `Check -Trial parallel`, write the record with the base and both trial branches, and commit it before any worktree is created. Then set `task_trials.trial_branches`, create both trial worktrees, delegate both tasks at the same time, wait for both, commit the outcomes, run `Settle`, and merge the listed branches in plan order. On any non-zero merge exit, run `git -C <item> merge --abort` only when `git -C <item> rev-parse -q --verify MERGE_HEAD` succeeds, and merge no further branch: that task and any later one fall back with `TRIAL_MERGE_CONFLICT` and are completed in sequence. An earlier merge stays, and the commits of a fallback stay on the kept trial branch. Use no reset, rebase, forced push, or branch deletion. Close the group and set `trial_branches` to `[]`.
+
+**Trial B (one task):** record every signal of the routing catalog as a boolean in `task_trials.task_signals["<task id>"]`, run `Check -Trial routine`, and delegate the slice with the returned model. When the run of a task outside a Trial A group fails, the normal executor finishes the task. A task in a group uses that model in its one Trial A delegation, and `Settle` and the merge decide.
+
+**Delegation:** record a `complexity_assessments` and a `model_routing_receipts` entry with the phase `S5_atomic_execution:<task id>` for each trial task. The prompt has the canonical issue line, `branch: <item branch>` as its single `branch:` label, the slice as an absolute `plan-path`, and the preamble of the slice. For Trial A it also names the trial worktree as the place of every edit and commit, without a label for the trial branch, and it requires one command for each call, `git -C <trial>`, the absolute launcher path, and evidence files named by task.
+
+**Record and report:** after each S5 delegation, including a normal one, add its usage figures to the record, and add the queue and run time of each suite run. Write an unknown figure as `null`, never 0. After the last trial, and before the pull request, run `Report` and save its output as `<FEATURE>/evidence/other/task-trial-report.<timestamp>.md`.
+
+**Recovery:** when a resumed run has an open Trial A group, first make sure that no trial executor is still running. Then run `Settle -Resume`, which merges nothing. End a merge in progress with the conditional abort before any other work, check off the tasks that it reports as merged, and treat every other task as a fallback with `TRIAL_INTERRUPTED`. An interrupted slice needs no `Settle`: mark its committed `[x]` tasks in the master plan.
 
 ## Gate Denial Recording (issue #1274)
 

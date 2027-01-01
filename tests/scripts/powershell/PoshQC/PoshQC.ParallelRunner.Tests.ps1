@@ -1,8 +1,8 @@
 Set-StrictMode -Version Latest
 
 # Unit tests for Invoke-PoshQCParallelTest in scripts/powershell/PoshQC/PoshQC.Parallel.psm1 (issue #1048).
-# Process start, wait, directory reset, file read, file write, and the clock are injected seams. The
-# default-seam case mocks the pwsh wrapper seam (Invoke-PoshQCPwshExe) and the file cmdlets by name, so no
+# Process start, exit test, wait, directory reset, file read, file write, the coverage preparation, and the clock are injected
+# seams. The default-seam case mocks the pwsh wrapper seam (Invoke-PoshQCPwshExe) and the file cmdlets by name, so no
 # process is started and no file is read or written.
 
 BeforeAll {
@@ -27,12 +27,18 @@ BeforeAll {
     $script:NewShardOutput = {
         param([int] $Index, [int] $Count, [string[]] $Selected)
         $suite = '<testsuite name="{0}" tests="2" errors="0" failures="0" hostname="h" id="0" skipped="0" disabled="0" package="{0}" time="1.5" />' -f "C:\r\tests\s$Index.Tests.ps1"
-        $covered = if ($Index -eq 1) { 1 } else { 0 }
         @{
-            'pester-junit.xml'        = '<?xml version="1.0" encoding="utf-8"?><testsuites name="Pester" tests="2" errors="0" failures="0" disabled="0" time="{0}">{1}</testsuites>' -f ($Index * 10), $suite
-            'powershell-coverage.xml' = '<report name="Pester"><package name="scripts"><sourcefile name="x.ps1"><line nr="1" mi="{1}" ci="{0}" mb="0" cb="0" /><counter type="LINE" missed="{1}" covered="{0}" /></sourcefile><counter type="LINE" missed="{1}" covered="{0}" /></package><counter type="LINE" missed="{1}" covered="{0}" /></report>' -f $covered, (1 - $covered)
-            'shard-files.json'        = [ordered]@{ shardIndex = $Index; shardCount = $Count; all = @('tests/a.Tests.ps1', 'tests/b.Tests.ps1'); selected = $Selected } | ConvertTo-Json -Depth 4
+            'pester-junit.xml'  = '<?xml version="1.0" encoding="utf-8"?><testsuites name="Pester" tests="2" errors="0" failures="0" disabled="0" time="{0}">{1}</testsuites>' -f ($Index * 10), $suite
+            # Only shard 1 executes the one measured command.
+            'coverage-hits.tsv' = if ($Index -eq 1) { "$(Join-Path $script:Root 'scripts/x.ps1')`t1`t1`n" } else { '' }
+            'shard-files.json'  = [ordered]@{ shardIndex = $Index; shardCount = $Count; all = @('tests/a.Tests.ps1', 'tests/b.Tests.ps1'); selected = $Selected } | ConvertTo-Json -Depth 4
         }
+    }
+
+    # The prepared coverage of a full run: one measured command, and as many test files as the largest worker count.
+    $script:Prepared = [pscustomobject]@{
+        TestFile = [string[]] @(1..8 | ForEach-Object { "tests/f$_.Tests.ps1" })
+        Command  = @([pscustomobject]@{ File = (Join-Path $script:Root 'scripts/x.ps1'); StartLine = 1; StartColumn = 1 })
     }
 
     # Returns the in-memory state of a two-shard run in which every shard succeeds and writes its outputs.
@@ -62,8 +68,10 @@ BeforeAll {
     $script:NewSeams = {
         param([hashtable] $State)
         $runState = $State
+        $prepared = $script:Prepared
         @{
             Root                = $script:Root
+            InitializeCoverage  = { param([hashtable] $Parameter) $null = $Parameter; $prepared }.GetNewClosure()
             ResetShardDirectory = { param([string] $Path) $runState.Resets.Add($Path) }.GetNewClosure()
             StartShardProcess   = {
                 param([string[]] $ArgumentList, [string] $LogPath)
@@ -71,6 +79,12 @@ BeforeAll {
                 [pscustomobject]@{ Index = $runState.Started.Count }
             }.GetNewClosure()
             WaitShardProcess    = { param($Process) if ($runState.ExitCodes.ContainsKey($Process.Index)) { $runState.ExitCodes[$Process.Index] } else { 0 } }.GetNewClosure()
+            TestShardExited     = { param($Process) $null = $Process; $true }
+            StopShardProcess    = { param($Process) $null = $Process }
+            GetLogLength        = { param([string] $Path) $null = $Path; 0 }
+            GetAvailableMemory  = { $null }
+            GetElapsedSeconds   = { 0 }
+            Sleep               = { }
             ReadText            = { param([string] $Path) $runState.Files[$Path] }.GetNewClosure()
             WriteText           = { param([string] $Path, [string] $Text) $runState.Written[$Path] = $Text }.GetNewClosure()
             Clock               = { $runState.Clock.Dequeue() }.GetNewClosure()
@@ -98,8 +112,8 @@ Describe 'Invoke-PoshQCParallelTest' {
         $command | Should -Match ([regex]::Escape('-ShardIndex 2 -ShardCount 2'))
         $command | Should -Match ([regex]::Escape("-ShardFileListPath '$(& $script:ShardPath 2 'shard-files.json')'"))
         $command | Should -Match ([regex]::Escape("-TestResultPath '$(& $script:ShardPath 2 'pester-junit.xml')'"))
-        $command | Should -Match ([regex]::Escape("-CoverageOutputPath '$(& $script:ShardPath 2 'powershell-coverage.xml')'"))
-        $command | Should -Match '-DisableKoverageCopy$'
+        $pointPath = Join-Path $script:Root 'artifacts/pester/parallel/coverage-points.tsv'
+        $command | Should -Match ([regex]::Escape(" -DisableCoverage -CoveragePointPath '$pointPath' -CoverageHitPath '$(& $script:ShardPath 2 'coverage-hits.tsv')'") + '$')
         $command | Should -Match "^Import-Module '.*PoshQC\.psd1';"
     }
 
@@ -119,7 +133,7 @@ Describe 'Invoke-PoshQCParallelTest' {
         $junit.testsuites.tests | Should -Be '4'
         $junit.testsuites.time | Should -Be '20' -Because 'the merged root time is the longest shard'
         $coverage = [xml] $state.Written[(& $script:OutputPath 'powershell-coverage.xml')]
-        $coverage.report.package.sourcefile.line.ci | Should -Be '1' -Because 'coverage is merged by maximum hit count'
+        $coverage.report.package.sourcefile.line.ci | Should -Be '1' -Because 'the report holds the union of the hits of all shards'
     }
 
     It 'PR03-FAILED-SHARD-EXITS-NONZERO returns a non-zero exit code and writes no merged artifact when a shard fails' {
@@ -168,10 +182,10 @@ Describe 'Invoke-PoshQCParallelTest' {
         ($state.Log -join "`n") | Should -Match 'Shard completeness check failed'
     }
 
-    It 'PR06-MERGE-FAILURE-EXITS-NONZERO returns a non-zero exit code when a shard report cannot be merged' {
+    It 'PR06-MERGE-FAILURE-EXITS-NONZERO returns a non-zero exit code when the output of a shard cannot be merged' {
         # Arrange
         $state = & $script:NewState
-        $state.Files[(& $script:ShardPath 2 'powershell-coverage.xml')] = '<report><unclosed>'
+        $state.Files[(& $script:ShardPath 2 'coverage-hits.tsv')] = '<report><unclosed>'
         $seams = & $script:NewSeams $state
 
         # Act
@@ -221,18 +235,21 @@ Describe 'Invoke-PoshQCParallelTest' {
         # Arrange: each shard output is served by a Get-Content mock filtered on its path.
         $outputs = @{ 1 = (& $script:NewShardOutput 1 2 @('tests/a.Tests.ps1')); 2 = (& $script:NewShardOutput 2 2 @('tests/b.Tests.ps1')) }
 
-        $result = InModuleScope PoshQC -Parameters @{ Root = $script:Root; Outputs = $outputs } {
-            param([string] $Root, [hashtable] $Outputs)
+        $result = InModuleScope PoshQC -Parameters @{ Root = $script:Root; Outputs = $outputs; Coverage = $script:Prepared } {
+            param([string] $Root, [hashtable] $Outputs, $Coverage)
+            $prepared = $Coverage
+            Mock -CommandName Initialize-PoshQCParallelCoverage -MockWith { $prepared }
             Mock -CommandName Test-Path -MockWith { $true }
             Mock -CommandName Remove-Item -MockWith { }
             Mock -CommandName New-Item -MockWith { }
             # The fake process reports exit code 99 until its WaitForExit method runs, so an overall exit code of 0
             # proves the default WaitShardProcess seam waited on every shard's process object.
             Mock -CommandName Invoke-PoshQCPwshExe -MockWith {
-                $fakeProcess = [pscustomobject]@{ Id = 4242; ExitCode = 99 }
+                $fakeProcess = [pscustomobject]@{ Id = 4242; ExitCode = 99; HasExited = $true }
                 $fakeProcess | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { $this.ExitCode = 0 }
                 $fakeProcess
             }
+            Mock -CommandName Start-Sleep -MockWith { }
             Mock -CommandName Set-Content -MockWith { }
             Mock -CommandName Write-Information -MockWith { }
             Mock -CommandName Get-Content -MockWith { $null }
