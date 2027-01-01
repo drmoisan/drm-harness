@@ -119,7 +119,7 @@
   - It points to the command help for schemas and codes.
   - Existing tests that read this skill stay unchanged and must pass: `StageTimingDocumentation.Tests.ps1`, `child-worktree-resume-recovery-skill-contract.Tests.ps1`, `test-cadence-wording.Tests.ps1`, `runtime-tier-wording.Tests.ps1`, `risk-scaled-route-contract.Tests.ps1`, `additive-index-wiring.test.ts`, and the Python suites that name the file. Use none of the swept cadence phrases.
   - Acceptance: every P3-T3 row of the inventory passes, and both copies are byte-identical.
-- [ ] [P3-T4] Add tolerance tests for the checkpoint key `task_trials`: `tests/scripts/dev_tools/test_task_trials_checkpoint_key.py` and its Pester and Jest siblings
+- [x] [P3-T4] Add tolerance tests for the checkpoint key `task_trials`: `tests/scripts/dev_tools/test_task_trials_checkpoint_key.py` and its Pester and Jest siblings
   - Context:
     - Edit: `tests/scripts/dev_tools/test_task_trials_checkpoint_key.py` | `test_python_validation_ignores_task_trials`
     - Edit: `tests/scripts/claude-lib/orchestrator-state/OrchestratorStateTaskTrials.Tests.ps1` | `Describe 'Orchestrator-state task_trials tolerated key'`
