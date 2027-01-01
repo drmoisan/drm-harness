@@ -57,7 +57,7 @@
   - Existing tests: `plan-gate-inventory.test.ts`, `plan-gate-inventory-parity.test.ts`, and `plan-gate-guideline-cutoff.test.ts` stay unchanged for the reasons of P1-T2.
   - Behavior: state the set G1 through G15 and the group G10 to G15 in the comments of `plan-gate-discrimination.ts`.
   - Acceptance: the Jest suite reads the same `corpus.json` and gives byte-identical findings for every case; `jest.config.cjs` holds a threshold entry for the new module equal to the entry of `plan-gate-inventory.ts`.
-- [ ] [P1-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 1 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 1 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Acceptance: the run exits 0 with result `passed` for its commit, `check` exits 0, and the evidence holds the three timing figures; on exit 3, the inline run passes instead.
 
 ### Phase 2 — Route Decision Checks
