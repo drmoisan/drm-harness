@@ -269,6 +269,106 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         }
     }
 
+    Context 'prefix word options' {
+        It 'reads the command behind <Prefix>' -ForEach @(
+            @{ Prefix = 'env with the unset option'; Text = 'env -u FIXTURE_NAME rm src/fixture.ts' }
+            @{ Prefix = 'env with the long unset option'; Text = 'env --unset FIXTURE_NAME rm src/fixture.ts' }
+            @{ Prefix = 'env with an inline long value'; Text = 'env --unset=FIXTURE_NAME rm src/fixture.ts' }
+            @{ Prefix = 'env with an attached short value'; Text = 'env -uFIXTURE_NAME rm src/fixture.ts' }
+            @{ Prefix = 'env with the ignore option and an assignment'; Text = 'env -i FIXTURE=1 rm src/fixture.ts' }
+            @{ Prefix = 'nohup without an option'; Text = 'nohup rm src/fixture.ts' }
+            @{ Prefix = 'sudo with the user option'; Text = 'sudo -u fixture-user rm src/fixture.ts' }
+            @{ Prefix = 'sudo with a flag and the group option'; Text = 'sudo -n -g fixture-group rm src/fixture.ts' }
+            @{ Prefix = 'sudo with a flag cluster'; Text = 'sudo -En rm src/fixture.ts' }
+            @{ Prefix = 'sudo with the end-of-options marker'; Text = 'sudo -- rm src/fixture.ts' }
+            @{ Prefix = 'time with the portability option'; Text = 'time -p rm src/fixture.ts' }
+            @{ Prefix = 'time with the format option'; Text = 'time -f fixture-format rm src/fixture.ts' }
+            @{ Prefix = 'command with the default-path option'; Text = 'command -p rm src/fixture.ts' }
+            @{ Prefix = 'two prefix words with options'; Text = 'sudo -u fixture-user env -u FIXTURE_NAME rm src/fixture.ts' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target.Operand) | Should -Be @('src/fixture.ts')
+            @($result.Target.Command) | Should -Be @('rm')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'marks a relative operand behind a directory option of <Prefix> as unresolvable' -ForEach @(
+            @{ Prefix = 'env in the short form'; Text = 'env -C src rm fixture.ts' }
+            @{ Prefix = 'env in the long inline form'; Text = 'env --chdir=src rm fixture.ts' }
+            @{ Prefix = 'sudo in the short form'; Text = 'sudo -D src rm fixture.ts' }
+            @{ Prefix = 'sudo in the long form'; Text = 'sudo --chdir src rm fixture.ts' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable | Where-Object { $_.Command -ceq 'rm' -and $_.Kind -ceq 'relative-after-cd' -and $_.Operand -ceq 'fixture.ts' }).Count | Should -Be 1
+            @($result.Unresolvable).Count | Should -Be 1
+        }
+
+        It 'resolves an absolute operand behind a directory option' {
+            $result = Get-FixtureWriteTarget -Command 'env -C src rm /synthetic-worktrees/fixture-app/src/fixture.ts'
+
+            @($result.Target.Path) | Should -Be @('/synthetic-worktrees/fixture-app/src/fixture.ts')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'limits a directory option to its own segment' {
+            $result = Get-FixtureWriteTarget -Command 'env -C src true && rm fixture.ts'
+
+            @($result.Target.Path) | Should -Be @("$($script:FixtureCwd)/fixture.ts")
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'keeps a redirection target beside an unmodelled prefix option' {
+            $result = Get-FixtureWriteTarget -Command 'sudo -s ls > out/fixture.txt'
+
+            @($result.Target.Operand) | Should -Be @('out/fixture.txt')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'marks <Form> behind a prefix word as unresolvable' -ForEach @(
+            @{ Form = 'an unmodelled option'; Text = 'sudo -s rm src/fixture.ts'; Word = 'sudo'; Operand = '-s' }
+            @{ Form = 'a cluster with an unmodelled letter'; Text = 'sudo -Es rm src/fixture.ts'; Word = 'sudo'; Operand = '-Es' }
+            @{ Form = 'an option of nohup'; Text = 'nohup --fixture-option rm src/fixture.ts'; Word = 'nohup'; Operand = '--fixture-option' }
+            @{ Form = 'the chroot option'; Text = 'sudo -R /synthetic-root rm src/fixture.ts'; Word = 'sudo'; Operand = '-R' }
+            @{ Form = 'the split-string option'; Text = 'env -S "rm src/fixture.ts"'; Word = 'env'; Operand = '-S' }
+            @{ Form = 'the long split-string option'; Text = 'env --split-string="rm src/fixture.ts"'; Word = 'env'; Operand = '--split-string=rm src/fixture.ts' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable).Count | Should -Be 1
+            $result.Unresolvable[0].Command | Should -BeExactly $Word
+            $result.Unresolvable[0].Kind | Should -BeExactly 'substitution'
+            $result.Unresolvable[0].Operand | Should -BeExactly $Operand
+        }
+
+        It 'reports an uncovered form behind a prefix option' {
+            $result = Get-FixtureWriteTarget -Command 'env -u FIXTURE_NAME npm run fixture-build'
+
+            @($result.Uncovered.Form) | Should -Be @('package-script')
+            @($result.Target).Count + @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'returns no record for <Form>' -ForEach @(
+            @{ Form = 'cat behind env with the unset option'; Text = 'env -u FIXTURE_NAME cat src/fixture.ts' }
+            @{ Form = 'ls behind sudo with the user option'; Text = 'sudo -u fixture-user ls src' }
+            @{ Form = 'ls behind time with the portability option'; Text = 'time -p ls src' }
+            @{ Form = 'sleep behind nohup'; Text = 'nohup sleep 1' }
+            @{ Form = 'env with the ignore option and no command'; Text = 'env -i' }
+            @{ Form = 'a value option at the end of the segment'; Text = 'env -u' }
+            @{ Form = 'the lookup option of command'; Text = 'command -v rm' }
+            @{ Form = 'the verbose lookup option of command'; Text = 'command -V rm' }
+            @{ Form = 'the list option of sudo'; Text = 'sudo -l' }
+            @{ Form = 'ls behind an unmodelled sudo option'; Text = 'sudo -s ls src' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count + @($result.Unresolvable).Count + @($result.Uncovered).Count | Should -Be 0
+        }
+    }
+
     Context 'uncovered forms' {
         It 'returns an uncovered-form record for <Form>' -ForEach @(
             @{ Form = 'a script file run by a shell or an interpreter'; Text = 'bash scripts/fixture-build.sh'; Expected = 'script-file' }
