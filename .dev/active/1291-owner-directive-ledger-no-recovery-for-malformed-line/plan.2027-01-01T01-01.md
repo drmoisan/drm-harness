@@ -67,7 +67,7 @@
 
 ### Phase 1 — Regression Tests (fail before)
 
-- [ ] [P1-T1] [expect-fail] Create `NEW-TESTS` (`tests/scripts/claude-hooks/validate-orchestrator-output.OwnerDirectiveLedgerWarning.Tests.ps1`) against the unchanged `HOOK`. Reuse the module imports, `/synthetic-worktrees/` fixtures, `Get-CheckpointFileContent` seam, and `AfterAll` probe reset of `PASS-DOWN-TESTS`, with helpers in `BeforeAll` script scope. Declare a stub `Write-OrchestratorOutputOwnerPassDownWarning` (`[string] $Message`, `[System.IO.TextWriter] $Writer`) before `HOOK` is dot-sourced so that it can be mocked in both trees.
+- [x] [P1-T1] [expect-fail] Create `NEW-TESTS` (`tests/scripts/claude-hooks/validate-orchestrator-output.OwnerDirectiveLedgerWarning.Tests.ps1`) against the unchanged `HOOK`. Reuse the module imports, `/synthetic-worktrees/` fixtures, `Get-CheckpointFileContent` seam, and `AfterAll` probe reset of `PASS-DOWN-TESTS`, with helpers in `BeforeAll` script scope. Declare a stub `Write-OrchestratorOutputOwnerPassDownWarning` (`[string] $Message`, `[System.IO.TextWriter] $Writer`) before `HOOK` is dot-sourced so that it can be mocked in both trees.
   Decision tests, with the writer mocked to record `$Message` (each is an expected failure):
   - `allows the issue repro item stop and warns about ledger lines #1 and #2`: ids `OD-PDF-1`, `OD-PDF-2`, `OD-1`, `OD-2`; the decision is `$null`, one warning names both lines, and the ledger and the clock are each read once.
   - `blocks an item checkpoint lacking OD-1 with OWNER_DIRECTIVE_RELAY_MISSING after writing the warning`.
