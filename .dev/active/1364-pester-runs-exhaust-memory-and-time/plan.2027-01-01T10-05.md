@@ -158,11 +158,11 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
 
 A failure or a rewrite restarts this phase from P3-T1. Scoped runs delete the coverage report, so no scoped `pester` run follows P3-T4; if one is needed, P3-T4 runs again.
 
-- [ ] [P3-T1] Record the final PowerShell static checks in `<FEATURE>/evidence/qa-gates/static-powershell.<timestamp>.md`
+- [x] [P3-T1] Record the final PowerShell static checks in `<FEATURE>/evidence/qa-gates/static-powershell.<timestamp>.md`
   - Acceptance: format rewrites no file, no analyzer finding, leak scan passes, generator `-Check` reports no drift, and every bundle and skill copy has the hash of its source.
-- [ ] [P3-T2] Record the final Python static checks in `<FEATURE>/evidence/qa-gates/static-python.<timestamp>.md`
+- [x] [P3-T2] Record the final Python static checks in `<FEATURE>/evidence/qa-gates/static-python.<timestamp>.md`
   - Acceptance: Black check, Ruff check, and Pyright pass for the SEL-PY file, and Black would rewrite no file.
-- [ ] [P3-T3] Record the scoped measurements and the live checks in `<FEATURE>/evidence/qa-gates/scoped-measurements.<timestamp>.md`
+- [x] [P3-T3] Record the scoped measurements and the live checks in `<FEATURE>/evidence/qa-gates/scoped-measurements.<timestamp>.md`
   - A script under `SCRATCH` samples the worker RSS, the process tree, and the machine load beside each launcher run.
   - One file, `tests/scripts/ci/CiChangeScope.Tests.ps1`: wall time minus test time (AC-23), and no merged coverage file afterward (AC-02).
   - Five files, `PoshQC.ParallelRunner`, `PoshQC.ParallelScoped`, `PoshQC.ParallelMerge`, `PoshQC.Shard`, and `PoshQC.TestingShard`: wall time and peak (AC-26; before: 95.2 s, 5,591 MB process tree, longest worker test time 1.0 s). The artifact states that the before figure belongs to the base content of these files, and gives both test counts.
@@ -170,16 +170,16 @@ A failure or a rewrite restarts this phase from P3-T1. Scoped runs delete the co
   - SEL-160 with `-Coverage`: copy the report to `SCRATCH/issue-1364-s160-after-coverage.xml` and compare it by script with `SCRATCH/issue-1364-s160-before-coverage.xml`. For every source file that the branch does not change, the set of measured lines is equal and no line covered in the reference is lost (AC-10). Added covered lines are listed with their cause.
   - Limit stop: the five files with `-DurationLimitMinutes 0.02`. Expected: exit code 1, the limit message, no remaining worker or child process, and a following one-file run that starts and passes (AC-17).
   - Acceptance: every figure and check is recorded. A missed time or memory target is reported, not changed; a failed live check or a lost line is a defect to fix.
-- [ ] [P3-T4] Run the full launcher `pester` suite and record `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`
+- [x] [P3-T4] Run the full launcher `pester` suite and record `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`
   - The sampler runs beside it. This run is the only source of the full-run figures: wall time without queue wait (AC-25), peak sum of worker RSS plus runner (AC-24), and machine load.
   - Acceptance: no failing test; figures and repo-wide line coverage are recorded; a missed target is reported and not changed.
-- [ ] [P3-T5] Run the full launcher `pytest` suite and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`
+- [x] [P3-T5] Run the full launcher `pytest` suite and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`
   - Acceptance: no failing test, and counts compared with P0-T2. New-code coverage is not applicable, because only a test file changes in Python.
-- [ ] [P3-T6] Verify coverage and test counts against P0-T2 in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
+- [x] [P3-T6] Verify coverage and test counts against P0-T2 in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
   - File level: local coverage of P3-T4 against the baseline of P0-T2. For each unchanged file that is lower, show the cause from the line comparison of P3-T3 or, only with a CI baseline, from the platform difference; otherwise it is a defect. A report from another worktree is not evidence.
   - Count: the merged test count equals the base count plus the added cases; a platform difference is listed by test name (AC-11).
   - Acceptance: each new or changed POSHQC module has at least 85 percent line coverage, no changed line that was covered is uncovered, repo-wide line coverage is at least 85 percent, and every exception has its evidence.
-- [ ] [P3-T7] Complete the self-review and record `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
+- [x] [P3-T7] Complete the self-review and record `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
   - Resolve the templates with `resolve_policy_audit_template_asset` (`template`, `code-review-template`, `feature-audit-template`) and check them against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Acceptance: one PASS, FAIL, or N/A row per checklist item, per acceptance criterion, and for "Superseded statements" and "Multi-runtime edge values"; no FAIL row. `.claude/settings.json` and `settings/pester.runsettings.psd1` have no difference from the merge base (AC-28, AC-05). Criteria with evidence are checked off in `spec.md`. The artifact lists what the pull request must state: changed assertions with reasons, net change of instruction text, and missed targets. AC-27 stays open for the orchestrator until CI on the pull request head is green.
 

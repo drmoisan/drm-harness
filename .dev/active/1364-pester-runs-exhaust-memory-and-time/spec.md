@@ -151,46 +151,46 @@ Reproduction steps are in `issue.md`. Measurements are in `evidence/baseline/mea
 ## Acceptance Criteria
 
 Coverage on request
-- [ ] AC-01: A scoped run without `-Coverage` starts no coverage work in the runner or any worker, succeeds when its tests pass, and writes the merged JUnit report.
-- [ ] AC-02: After a scoped run without `-Coverage`, no merged coverage file exists, including when one existed before. For a changed PowerShell file in an item worktree, the unchanged review hook blocks with its "absent" reason.
-- [ ] AC-03: A scoped run with `-Coverage` writes the merged coverage report and its Koverage copy, and they contain the hits of its selection. If the run fails, neither file exists.
-- [ ] AC-04: A full run without the switch collects coverage, and adding the switch changes nothing.
-- [ ] AC-05: `Invoke-PoshQCTest` collects coverage by default and collects none with `-DisableCoverage`. `settings/pester.runsettings.psd1` is unchanged.
+- [x] AC-01: A scoped run without `-Coverage` starts no coverage work in the runner or any worker, succeeds when its tests pass, and writes the merged JUnit report.
+- [x] AC-02: After a scoped run without `-Coverage`, no merged coverage file exists, including when one existed before. For a changed PowerShell file in an item worktree, the unchanged review hook blocks with its "absent" reason.
+- [x] AC-03: A scoped run with `-Coverage` writes the merged coverage report and its Koverage copy, and they contain the hits of its selection. If the run fails, neither file exists.
+- [x] AC-04: A full run without the switch collects coverage, and adding the switch changes nothing.
+- [x] AC-05: `Invoke-PoshQCTest` collects coverage by default and collects none with `-DisableCoverage`. `settings/pester.runsettings.psd1` is unchanged.
 
 Coverage preparation and results
-- [ ] AC-06: In a run with coverage, the points are prepared once in the runner, and no worker parses the coverage population or writes a coverage report.
-- [ ] AC-07: The tracer is stopped when `Invoke-Pester` throws or exits.
-- [ ] AC-08: If a required internal Pester function is missing, the run returns a non-zero exit code, starts no worker, and names the function.
-- [ ] AC-09: The report shape is unchanged for its readers: the review hooks, `Get-PoshQCCoverageLineSummary`, and `Invoke-TestCadence.ps1` read the new report without a change to them.
-- [ ] AC-10: For unchanged files, a full run measures the same set of lines as the base run. No line covered in the base run is lost, except lines whose coverage is shown to vary between runs of the same code. Each exception is listed with that evidence.
-- [ ] AC-11: The merged test count of a full run equals the base count plus the tests added by this item. No existing test is removed, skipped, or weakened; each changed assertion is listed in the pull request with its reason.
+- [x] AC-06: In a run with coverage, the points are prepared once in the runner, and no worker parses the coverage population or writes a coverage report.
+- [x] AC-07: The tracer is stopped when `Invoke-Pester` throws or exits.
+- [x] AC-08: If a required internal Pester function is missing, the run returns a non-zero exit code, starts no worker, and names the function.
+- [x] AC-09: The report shape is unchanged for its readers: the review hooks, `Get-PoshQCCoverageLineSummary`, and `Invoke-TestCadence.ps1` read the new report without a change to them.
+- [x] AC-10: For unchanged files, a full run measures the same set of lines as the base run. No line covered in the base run is lost, except lines whose coverage is shown to vary between runs of the same code. Each exception is listed with that evidence.
+- [x] AC-11: The merged test count of a full run equals the base count plus the tests added by this item. No existing test is removed, skipped, or weakened; each changed assertion is listed in the pull request with its reason.
 
 Batches
-- [ ] AC-12: The batch count follows D4, including the worker-count minimum, the file-count maximum, and rounding to a multiple of the worker count.
-- [ ] AC-13: Batches start in index order, each in its own process, as soon as a worker is free, and never more at once than the worker count. `WorkerCount` in the result reports concurrent workers.
-- [ ] AC-14: A missing or repeated test file fails the completeness check, and no merged file is written.
+- [x] AC-12: The batch count follows D4, including the worker-count minimum, the file-count maximum, and rounding to a multiple of the worker count.
+- [x] AC-13: Batches start in index order, each in its own process, as soon as a worker is free, and never more at once than the worker count. `WorkerCount` in the result reports concurrent workers.
+- [x] AC-14: A missing or repeated test file fails the completeness check, and no merged file is written.
 
 Limits, memory, and selection size
-- [ ] AC-15: When the duration limit is reached, the runner behaves as stated under "Error handling and logging updates" and returns exit code 1.
-- [ ] AC-16: When the progress limit is reached, the runner behaves in the same way. Growth of any worker log or a finished batch restarts that limit.
-- [ ] AC-17: After a limit stop, no worker or child process of a worker remains, and the next queued run can start.
-- [ ] AC-18: With less than 2 GB available, no further batch starts while another batch runs. With no batch running, one starts and a warning is logged.
-- [ ] AC-19: An unreadable memory value neither delays nor fails the run.
-- [ ] AC-20: A scoped run of more than 200 files logs the message of D8 before the first worker starts. A run of 200 files does not.
+- [x] AC-15: When the duration limit is reached, the runner behaves as stated under "Error handling and logging updates" and returns exit code 1.
+- [x] AC-16: When the progress limit is reached, the runner behaves in the same way. Growth of any worker log or a finished batch restarts that limit.
+- [x] AC-17: After a limit stop, no worker or child process of a worker remains, and the next queued run can start.
+- [x] AC-18: With less than 2 GB available, no further batch starts while another batch runs. With no batch running, one starts and a warning is logged.
+- [x] AC-19: An unreadable memory value neither delays nor fails the run.
+- [x] AC-20: A scoped run of more than 200 files logs the message of D8 before the first worker starts. A run of 200 files does not.
 
 Contract texts
-- [ ] AC-21: The texts for the remediation gate, the T6 selection run, and the reviewer's re-run each lead to `-Coverage` for a scoped Pester run, and no other scoped step asks for it. The wording and process-reduction ledger tests pass.
-- [ ] AC-22: PoshQC bundle copies, skill copies, and generated files are in sync. The new modules are in the parity list. The pull request reports the net change of instruction text.
+- [x] AC-21: The texts for the remediation gate, the T6 selection run, and the reviewer's re-run each lead to `-Coverage` for a scoped Pester run, and no other scoped step asks for it. The wording and process-reduction ledger tests pass.
+- [x] AC-22: PoshQC bundle copies, skill copies, and generated files are in sync. The new modules are in the parity list. The pull request reports the net change of instruction text.
 
 Measured targets on 8 processors and 24 GB (a missed target is reported with its measurement and is not changed)
-- [ ] AC-23: A one-file scoped run without coverage ends within 15 s more than its tests (before: 96.5 s more).
-- [ ] AC-24: Peak memory of a full run is within 8 GB, as the sum of worker RSS plus the runner (before: 11.35 GB for the workers).
-- [ ] AC-25: A full run is no slower than 604 s, and faster if possible (before: 625 s under load). Machine load is recorded with the result.
-- [ ] AC-26: Wall time and peak memory of the same typical five-file selection are reported before and after the change.
+- [x] AC-23: A one-file scoped run without coverage ends within 15 s more than its tests (before: 96.5 s more).
+- [x] AC-24: Peak memory of a full run is within 8 GB, as the sum of worker RSS plus the runner (before: 11.35 GB for the workers).
+- [x] AC-25: A full run is no slower than 604 s, and faster if possible (before: 625 s under load). Machine load is recorded with the result.
+- [x] AC-26: Wall time and peak memory of the same typical five-file selection are reported before and after the change.
 
 Delivery
 - [ ] AC-27: CI is green on the pull request head.
-- [ ] AC-28: The branch does not change `.claude/settings.json`.
+- [x] AC-28: The branch does not change `.claude/settings.json`.
 
 ## Risks & Mitigations
 - A Pester update changes an internal function. Mitigation: the supported range and AC-08.
