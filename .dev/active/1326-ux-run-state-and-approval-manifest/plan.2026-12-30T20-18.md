@@ -93,7 +93,7 @@
 
 ### Phase 3 — Final QA Loop and Self-Review
 
-- [ ] [P3-T1] Run the final static loop for each language (format, lint, type check where applicable) and record one artifact per language: `<FEATURE>/evidence/qa-gates/final-qc-static-python.<timestamp>.md`, `final-qc-static-typescript.<timestamp>.md`, `final-qc-static-powershell.<timestamp>.md`.
+- [x] [P3-T1] Run the final static loop for each language (format, lint, type check where applicable) and record one artifact per language: `<FEATURE>/evidence/qa-gates/final-qc-static-python.<timestamp>.md`, `final-qc-static-typescript.<timestamp>.md`, `final-qc-static-powershell.<timestamp>.md`.
   - Acceptance: each step records command, exit code, and finding count; Black reports `unchanged` and no file reformatted, Prettier check and PoshQC format report no changed file (confirmed by an empty `git status --porcelain` after the step); findings are not above the Phase 0 counts. A rewrite or failure restarts the loop from formatting.
 - [ ] [P3-T2] Run the final Pester gate: one full `pester` launcher run with coverage; record `<FEATURE>/evidence/qa-gates/final-qc-pester.<timestamp>.md` with `Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files: none`, and `Duration seconds:`.
   - Acceptance: zero failures; per-file line coverage of 85% or more for every `.claude/lib/ux-workflow/*.psm1` file; no drop against `pester-baseline` for the two measured gate copies.
