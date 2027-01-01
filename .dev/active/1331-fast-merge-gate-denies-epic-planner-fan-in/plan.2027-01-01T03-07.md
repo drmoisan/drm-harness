@@ -77,7 +77,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 - [x] [P2-T6] Create the sibling parity suite `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`, and add the helper, fixture, cases helper, and Phase 1 and Phase 2 suites to `## Files Changed` and the revert steps of 0017.
   - The suite checks byte identity of the helper and the leg, both manifest listings, one guarded dot-source per gate placed after the leg line, the 700-line bounds, the seam rules, and the seven header risks. A new suite leaves the leg suites unmodified (AC-19).
   - Acceptance: the suite and the five ledger suites under `tests/scripts/dev-tools/` pass.
-- [ ] [P2-T7] [phase-gate] Commit any remaining change of the phase under the commit rule, run the phase gate, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
+- [x] [P2-T7] [phase-gate] Commit any remaining change of the phase under the commit rule, run the phase gate, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
   - Acceptance: every stage passes with no expected failure, `<FEATURE>/evidence/regression-testing/incident-pass-after.<timestamp>.md` records `INCIDENT-ADMIT` passing in both suites, and each commit of the phase that changes a recorded hook or manifest region holds its 0017 change and carries `reduction: 0017`.
 
 ### Phase 3 — Fan-In Procedure and Brief
