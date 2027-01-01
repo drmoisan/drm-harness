@@ -22,9 +22,9 @@ Finding-Scope: contained
 
 ## Light Fix Tasks
 
-- [ ] [P0-T1] Fix F1 in `.claude/lib/ux-workflow/UxApprovalRecord.psm1`: make `Get-UxReuseBindingDefect` reject a reused record that is malformed, a disallowed fixture, not from `owner_receipt`, or without a receipt reference, and a reused manifest that `Test-UxApprovalManifestCurrent` does not report as current; copy the file byte for byte to `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-workflow/UxApprovalRecord.psm1` and `extensions/drm-harness/resources/lib/ux-workflow/UxApprovalRecord.psm1`.
-- [ ] [P0-T2] Cover F1 in `tests/scripts/claude-lib/ux-workflow/UxApprovalRecord.Binding.Tests.ps1`: add `reuse` rows for a source of `recommendation`, an absent receipt reference, a fixture record without `-AllowFixture`, a malformed record, a changed evidence file, and a deleted evidence file, each expecting `REUSE_INVALID`; keep the existing rows passing.
-- [ ] [P0-T3] Close F1 in `.dev/active/1326-ux-run-state-and-approval-manifest/user-story.md`: change the UX-15 checkbox back to checked, without a text change, after the verification commands below pass.
+- [x] [P0-T1] Fix F1 in `.claude/lib/ux-workflow/UxApprovalRecord.psm1`: make `Get-UxReuseBindingDefect` reject a reused record that is malformed, a disallowed fixture, not from `owner_receipt`, or without a receipt reference, and a reused manifest that `Test-UxApprovalManifestCurrent` does not report as current; copy the file byte for byte to `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-workflow/UxApprovalRecord.psm1` and `extensions/drm-harness/resources/lib/ux-workflow/UxApprovalRecord.psm1`.
+- [x] [P0-T2] Cover F1 in `tests/scripts/claude-lib/ux-workflow/UxApprovalRecord.Binding.Tests.ps1`: add `reuse` rows for a source of `recommendation`, an absent receipt reference, a fixture record without `-AllowFixture`, a malformed record, a changed evidence file, and a deleted evidence file, each expecting `REUSE_INVALID`; keep the existing rows passing.
+- [x] [P0-T3] Close F1 in `.dev/active/1326-ux-run-state-and-approval-manifest/user-story.md`: change the UX-15 checkbox back to checked, without a text change, after the verification commands below pass.
 
 ## Verification
 
