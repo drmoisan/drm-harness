@@ -29,7 +29,9 @@ Describe 'Task trial skill contract' {
     }
 
     It 'states the order of normal tasks and trials' {
-        Assert-Stated 'Before each trial, run `Slice` for every unchecked task before the candidate', 'this orchestrator marks the tasks `[x]` in the master plan and commits', 'An executor never edits the master plan', 'every earlier phase gate is closed and `Invoke-PhaseGate.ps1 check` exits 0', 'After the last trial, delegate the master plan'
+        Assert-Stated 'Before each trial, run `Slice` for every unchecked task before the candidate', 'After each successful run of a normal slice, or of a Trial B task outside a Trial A group', 'this orchestrator marks the tasks `[x]` in the master plan and commits', 'A Trial A task is marked only after its merge', 'An executor never edits the master plan', 'every earlier phase gate is closed and `Invoke-PhaseGate.ps1 check` exits 0', 'After the last trial, delegate the master plan'
+        Assert-Stated '**Trial B (one task):**', 'When the run of a task outside a Trial A group fails, the normal executor finishes the task', 'A task in a group', '`Settle` and the merge decide'
+        $script:Section | Should -Not -Match 'After each successful run, this orchestrator|When that run fails' -Because 'an unlimited rule would mark a Trial A task before its merge'
     }
 
     It 'states the merge failure fallback' {

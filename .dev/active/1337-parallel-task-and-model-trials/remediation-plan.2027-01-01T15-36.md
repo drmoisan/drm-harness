@@ -59,7 +59,7 @@
   - Existing tests: `returns the next steps for each result` gets the new assertions for the `grouped` case and an assertion of the unchanged completion step for the `routine` case. `writes slices and returns the accepted result` in `Invoke-TaskTrial.Tests.ps1` asserts the text from the model to the trial branch and must pass unchanged. The `TaskTrialReport.Tests.ps1` suite is unaffected and must pass.
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before.F2.<timestamp>.md`.
   - Acceptance: rows R-107 to R-110 of the inventory pass, and the fail-before artifact shows that the grouped assertions fail before the correction.
-- [ ] [P1-T3] Correct the check-off text in `## Task Trials (issue #1337)` of `.claude/skills/orchestrate/SKILL.md` and its bundle copy
+- [x] [P1-T3] Correct the check-off text in `## Task Trials (issue #1337)` of `.claude/skills/orchestrate/SKILL.md` and its bundle copy
   - Context:
     - Edit: `.claude/skills/orchestrate/SKILL.md` | `## Task Trials (issue #1337)`
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/skills/orchestrate/SKILL.md` | `## Task Trials (issue #1337)`

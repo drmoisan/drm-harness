@@ -687,13 +687,13 @@ The command is `pwsh -NoProfile -File <item>/scripts/dev-tools/Invoke-TaskTrial.
 **Order of S5:**
 
 1. Before each trial, run `Slice` for every unchecked task before the candidate and delegate that normal slice to the normal executor. When `Slice` refuses, delegate the master plan and run no trial.
-2. After each successful run, this orchestrator marks the tasks `[x]` in the master plan and commits. An executor never edits the master plan.
+2. After each successful run of a normal slice, or of a Trial B task outside a Trial A group, this orchestrator marks the tasks `[x]` in the master plan and commits. A Trial A task is marked only after its merge. An executor never edits the master plan.
 3. Before `Check`, every earlier phase gate is closed and `Invoke-PhaseGate.ps1 check` exits 0.
 4. After the last trial, delegate the master plan, which runs every remaining task and the final phase.
 
 **Trial A (two tasks):** run `Check -Trial parallel`, write the record with the base and both trial branches, and commit it before any worktree is created. Then set `task_trials.trial_branches`, create both trial worktrees, delegate both tasks at the same time, wait for both, commit the outcomes, run `Settle`, and merge the listed branches in plan order. On any non-zero merge exit, run `git -C <item> merge --abort` only when `git -C <item> rev-parse -q --verify MERGE_HEAD` succeeds, and merge no further branch: that task and any later one fall back with `TRIAL_MERGE_CONFLICT` and are completed in sequence. An earlier merge stays, and the commits of a fallback stay on the kept trial branch. Use no reset, rebase, forced push, or branch deletion. Close the group and set `trial_branches` to `[]`.
 
-**Trial B (one task):** record every signal of the routing catalog as a boolean in `task_trials.task_signals["<task id>"]`, run `Check -Trial routine`, and delegate the slice with the returned model. When that run fails, the normal executor finishes the task.
+**Trial B (one task):** record every signal of the routing catalog as a boolean in `task_trials.task_signals["<task id>"]`, run `Check -Trial routine`, and delegate the slice with the returned model. When the run of a task outside a Trial A group fails, the normal executor finishes the task. A task in a group uses that model in its one Trial A delegation, and `Settle` and the merge decide.
 
 **Delegation:** record a `complexity_assessments` and a `model_routing_receipts` entry with the phase `S5_atomic_execution:<task id>` for each trial task. The prompt has the canonical issue line, `branch: <item branch>` as its single `branch:` label, the slice as an absolute `plan-path`, and the preamble of the slice. For Trial A it also names the trial worktree as the place of every edit and commit, without a label for the trial branch, and it requires one command for each call, `git -C <trial>`, the absolute launcher path, and evidence files named by task.
 
