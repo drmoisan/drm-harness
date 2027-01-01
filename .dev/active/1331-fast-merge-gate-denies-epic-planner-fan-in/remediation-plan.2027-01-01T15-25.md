@@ -81,7 +81,7 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 
 ### Phase 1 — Corrections
 
-- [ ] [P1-T1] [expect-fail] Add the rows of the table below to `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, and let a row override `worktree_listing` in `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`.
+- [x] [P1-T1] [expect-fail] Add the rows of the table below to `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, and let a row override `worktree_listing` in `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`.
   - Change: `Get-EpicMergeGateDirectPlannerTableDefect` knows the key `worktree_listing`, and `Initialize-EpicMergeGateDirectPlannerCase` picks it from the row before the defaults. `reasons.K3` does not change in this task, so that a new row fails because the merge was admitted.
   - T rows make no planner read and no git call after the listing. K3 rows read each live root once.
 
@@ -106,7 +106,7 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
     | `ADMIT-C-ACCENTED` | quoted `-C` with U+00E9 that equals the listed path by code unit | ADMIT |
 
   - Acceptance: both helper suites run. Every new T and K3 row fails because the decision is admitted, and `ADMIT-C-ACCENTED` passes; the result per row and runtime is in `<FEATURE>/evidence/regression-testing/remediation-fail-before.<timestamp>.md`. If a row is already denied, the evidence names its reason and its correction to a form that the current helper admits; the row is not counted as fail-before until then. `ADMIT-MESSAGE`, `ADMIT-MESSAGE-QUOTED`, and `ADMIT-FILE` are unchanged and pass.
-- [ ] [P1-T2] [expect-fail] Add gate rows to `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`.
+- [x] [P1-T2] [expect-fail] Add gate rows to `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`.
   - `GATE-EMPTY-PLANNER`: the planner checkpoint file exists and its content is `$null`; expect the K1 text.
   - `GATE-EMPTY-EPIC`: an epic checkpoint file exists with `$null` content beside a valid planner checkpoint; expect the stage T text.
   - `GATE-DRIVE-ROOT`: all roots are `D:/synthetic-worktrees/...`; expect admission, and expect that the epic and planner readers receive exactly `D:/synthetic-worktrees/<name>/artifacts/orchestration/<file>` for each live root, compared without separator normalization.

@@ -41,7 +41,7 @@ function Get-EpicMergeGateDirectPlannerTableDefect {
 
     $known = @('id', 'requirement', 'expect', 'planner_reads', 'value', 'command', 'session_root', 'target', 'target_root', 'operand', 'base',
         'no_planner_reader', 'epic_texts', 'planner_texts', 'planner_edits', 'planner_reader_error', 'epic_reader_error',
-        'merge_head', 'refs', 'merge_base', 'diff', 'changes')
+        'merge_head', 'refs', 'merge_base', 'diff', 'changes', 'worktree_listing')
     $codes = @($Table.reasons.Keys) + @('ADMIT', 'NONE')
     $entries = @($Table.entries)
     return [string[]]@(
@@ -124,7 +124,7 @@ function Initialize-EpicMergeGateDirectPlannerCase {
     )
     $session = & $pick 'session_root'
     $script:PlannerCase = @{
-        Id = $Id; Entry = $entry; Command = [string](& $pick 'command'); SessionRoot = $session; Listing = $defaults.worktree_listing
+        Id = $Id; Entry = $entry; Command = [string](& $pick 'command'); SessionRoot = $session; Listing = [string](& $pick 'worktree_listing')
         EpicTexts = $epics; PlannerTexts = $planners; Answers = $answers; Reason = $reason
         GitCalls = @("$session|worktree|list|--porcelain") + @($stageCalls | Select-Object -First ([int]$table.git_calls_after_listing[$entry.expect]))
     }

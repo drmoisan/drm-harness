@@ -29,6 +29,31 @@ BeforeAll {
     $script:HeadSha = 'a' * 40
     $script:DenyPrefix = 'EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: '
     $script:StageT = 'stage T (target): the target worktree is on epic/demo-integration, which matches the integration branch pattern, but no epic checkpoint resolves for it.'
+    $script:StageK1 = 'stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.'
+    $script:PathTypes = @{}
+
+    # The readers of the entry point, taken from its syntax tree because the entry-point tail does not run when it is dot-sourced.
+    $script:EntryAst = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Resolve-Path "$PSScriptRoot/../../..").Path '.codex/hooks/enforce-epic-merge-gate.ps1'), [ref] $null, [ref] $null)
+
+    function Get-PlannerFanInEntryReader {
+        # Return the script block that the entry point assigns to one reader variable.
+        param([Parameter(Mandatory)][string] $Name)
+        $assignments = @($script:EntryAst.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $Node.Left.Extent.Text -ceq "`$$Name" }, $true))
+        $assignments.Count | Should -Be 1 -Because "the entry point assigns `$$Name once"
+        return $assignments[0].Right.Expression.ScriptBlock.GetScriptBlock()
+    }
+
+    function Invoke-PlannerFanInEntryGate {
+        # Run the gate from the main checkout with the readers of the entry point over synthetic paths.
+        param([AllowNull()] $PlannerText)
+        $planner = "$($script:MainRoot)/artifacts/orchestration/epic-planner-state.json"
+        $script:PlannerText = $PlannerText
+        $script:PathTypes[$planner] = 'Leaf'
+        $script:FileTexts = @{ $planner = $PlannerText }
+        $command = "git -C $($script:IntegrationRoot) merge --no-ff --no-edit $($script:HeadSha)"
+        return Invoke-CodexEpicMergeDecision -PayloadRaw (@{ tool_name = 'Bash'; tool_input = @{ command = $command } } | ConvertTo-Json -Compress) -ChildCheckpointRaw '' -EpicCheckpointRaw '' -RepositoryRoot $script:MainRoot `
+            -ReadEpicCheckpointText (Get-PlannerFanInEntryReader -Name 'readEpic') -ReadChildCheckpointText { param($Root) $null = $Root; $null } -ReadPlannerCheckpointText (Get-PlannerFanInEntryReader -Name 'readPlanner')
+    }
 
     function Get-PlannerFanInCheckpoint {
         # Build the planner checkpoint of the incident layout.
@@ -61,6 +86,13 @@ BeforeAll {
         return Invoke-CodexEpicMergeDecision @arguments
     }
 
+    Mock Test-Path -ParameterFilter { [string]$LiteralPath -like '*synthetic-worktrees*' } {
+        # A synthetic path exists only when the row lists it; the separators are compared as received.
+        $script:ReadPaths.Add([string]$LiteralPath)
+        $type = $script:PathTypes[[string]$LiteralPath]
+        return ($null -ne $type -and ([string]$PathType -ceq 'Any' -or [string]$PathType -ceq $type))
+    }
+    Mock Get-Content -ParameterFilter { [string]$LiteralPath -like '*synthetic-worktrees*' } { $script:FileTexts[[string]$LiteralPath] }
     Mock Invoke-DocsOnlyGhExe { throw 'The planning fan-in route makes no gh call.' }
     Mock Invoke-DocsOnlyGitExe {
         $answer = switch -CaseSensitive ($GitArgs[0]) {
@@ -76,10 +108,17 @@ BeforeAll {
 }
 
 AfterAll {
-    foreach ($name in 'Get-PlannerFanInCheckpoint', 'Invoke-PlannerFanInGate') { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
+    foreach ($name in 'Get-PlannerFanInCheckpoint', 'Invoke-PlannerFanInGate', 'Get-PlannerFanInEntryReader', 'Invoke-PlannerFanInEntryGate') { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
 }
 
 Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
+    BeforeEach {
+        $script:PathTypes = @{}
+        $script:ReadPaths = [System.Collections.Generic.List[string]]::new()
+        $script:MainRoot = '/synthetic-worktrees/main'
+        $script:IntegrationRoot = '/synthetic-worktrees/integration'
+    }
+
     It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }
 
     It 'INCIDENT-ADMIT admits the canonical fan-in merge of a prepared child (AC-1)' {
@@ -106,5 +145,70 @@ Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
         # Assert
         $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
         $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageT)
+    }
+
+    It 'GATE-EMPTY-PLANNER denies an empty planner checkpoint file beside a valid one' {
+        # Arrange
+        $script:PathTypes["$($script:IntegrationRoot)/artifacts/orchestration/epic-planner-state.json"] = 'Leaf'
+
+        # Act
+        $decision = Invoke-PlannerFanInEntryGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageK1)
+    }
+
+    It 'GATE-DIRECTORY-PLANNER denies a directory at a planner checkpoint path beside a valid checkpoint' {
+        # Arrange
+        $script:PathTypes["$($script:IntegrationRoot)/artifacts/orchestration/epic-planner-state.json"] = 'Container'
+
+        # Act
+        $decision = Invoke-PlannerFanInEntryGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageK1)
+    }
+
+    It 'GATE-EMPTY-EPIC denies an empty epic checkpoint file beside a valid planner checkpoint' {
+        # Arrange
+        $script:PathTypes["$($script:IntegrationRoot)/artifacts/orchestration/epic-orchestrator-state.json"] = 'Leaf'
+
+        # Act
+        $decision = Invoke-PlannerFanInEntryGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageT)
+    }
+
+    It 'GATE-DIRECTORY-EPIC denies a directory at an epic checkpoint path beside a valid planner checkpoint' {
+        # Arrange
+        $script:PathTypes["$($script:IntegrationRoot)/artifacts/orchestration/epic-orchestrator-state.json"] = 'Container'
+
+        # Act
+        $decision = Invoke-PlannerFanInEntryGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageT)
+    }
+
+    It 'GATE-DRIVE-ROOT admits the merge and composes each reader path beneath a drive root with forward slashes' {
+        # Arrange
+        $script:MainRoot = 'D:/synthetic-worktrees/main'
+        $script:IntegrationRoot = 'D:/synthetic-worktrees/integration'
+
+        # Act
+        $decision = Invoke-PlannerFanInEntryGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision | Should -BeNullOrEmpty -Because ([string]$decision.hookSpecificOutput.permissionDecisionReason)
+        foreach ($leaf in 'epic-orchestrator-state.json', 'epic-planner-state.json') {
+            $expected = @($script:MainRoot, $script:IntegrationRoot) | ForEach-Object { "$_/artifacts/orchestration/$leaf" }
+            $read = @($script:ReadPaths | Where-Object { $_.EndsWith($leaf, [System.StringComparison]::Ordinal) } | Select-Object -Unique)
+            ($read -join "`n") | Should -BeExactly ($expected -join "`n") -Because "the reader of $leaf receives these exact paths"
+        }
     }
 }
