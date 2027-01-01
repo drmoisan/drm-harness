@@ -261,6 +261,8 @@ function Read-UxWriteBoundaryCommandPrefix {
         # A backslash in the word at the command position is removed before the word is compared.
         $word = $Token[$index].Replace('\', '')
         if ($word -cmatch '^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=' -or $script:UxWriteBoundaryCommandReservedWord -ccontains $word) { $index++; continue }
+        # A prefix word is compared by its file name part (env for /usr/bin/env), as the command word is.
+        $word = Get-UxWriteBoundaryCommandLeaf -Word $word
         if ($script:UxWriteBoundaryCommandPrefixWord -cnotcontains $word) { break }
         $table = $script:UxWriteBoundaryCommandPrefixOption[$word]
         $index++
@@ -361,7 +363,10 @@ function Get-UxWriteBoundaryCommandTarget {
         $operator = if ($null -ne $last -and $last.Token.Count -gt 0) { $last.Token[$last.Token.Count - 1] } else { '' }
         $split = $operator -cmatch '^[0-9]*(?:>{1,2}|\x01)$'
         if ($null -eq $last -or $last.Delimiter -cne '&' -or -not ($split -or $entry.RawText.StartsWith('>', [System.StringComparison]::Ordinal))) { $unit.Add($entry); continue }
-        if ($split -and $token.Count -gt 0 -and ($operator.EndsWith([char] 1) -or $token[0] -cmatch '^(?:[0-9]+-?|-)$')) {
+        if ($split -and $token.Count -gt 0 -and $token[0] -cmatch '^[0-9]+(?<next>>{1,2}|\x01)$') {
+            # The descriptor stands against the next operator (2>&1>file): the duplication goes, the operator stays.
+            $last.Token.RemoveAt($last.Token.Count - 1); $token[0] = $Matches['next']
+        } elseif ($split -and $token.Count -gt 0 -and ($operator.EndsWith([char] 1) -or $token[0] -cmatch '^(?:[0-9]+-?|-)$')) {
             # A descriptor duplication (N>&M, >&-) and an input duplication (<&N) name no file.
             $last.Token.RemoveAt($last.Token.Count - 1); $token.RemoveAt(0)
         }
@@ -430,7 +435,7 @@ function Get-UxWriteBoundaryCommandTarget {
         if (-not $script:UxWriteBoundaryCommandValueOption.ContainsKey($word)) { continue }
 
         if ($word -ceq 'sed') {
-            $inPlace = @($argument | Where-Object { $_ -cmatch '^(-i|--i)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' }).Count -gt 0
+            $inPlace = @($argument | Where-Object { $_ -cmatch '^(-i|--i)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' -or $_ -cmatch '^-[A-Za-dg-km-z]*i' }).Count -gt 0
             if (-not $inPlace) { continue }
         }
         $operandList = @(Get-UxWriteBoundaryCommandOperand -Argument $argument -ValueOption $script:UxWriteBoundaryCommandValueOption[$word])

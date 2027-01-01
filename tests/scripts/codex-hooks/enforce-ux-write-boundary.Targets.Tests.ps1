@@ -228,6 +228,10 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Outcome = 'denies'; Command = 'sed with an inline long script option'; PathKind = 'production'; Text = 'sed -i --expression=s/fixture-a/fixture-b/ src/main/fixture.ts' }
         @{ Outcome = 'denies'; Command = 'sed with an attached script option'; PathKind = 'production'; Text = 'sed -i -es/fixture-a/fixture-b/ src/main/fixture.ts' }
         @{ Outcome = 'denies'; Command = 'sed with an abbreviated in-place option'; PathKind = 'production'; Text = 'sed --in s/fixture-a/fixture-b/ src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm behind a prefix word named by its path'; PathKind = 'production'; Text = '/usr/bin/env rm src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'a redirection written against a descriptor duplication'; PathKind = 'production'; Text = 'echo fixture 2>&1>src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'a redirection written against an input duplication'; PathKind = 'production'; Text = 'cat <&3>src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'sed with a suffix after a cluster that ends in the in-place letter'; PathKind = 'production'; Text = 'sed -rni.bak s/fixture-a/fixture-b/ src/main/fixture.ts' }
         @{ Outcome = 'gives no output for'; Command = 'cp from a production path into an other folder by option'; PathKind = 'other'; Text = 'cp -t docs src/main/fixture.ts' }
         @{ Outcome = 'gives no output for'; Command = 'cp with a suffix value that holds the letter t'; PathKind = 'other'; Text = 'cp -Stmp src/main/fixture.ts docs/fixture.ts' }
     ) {
