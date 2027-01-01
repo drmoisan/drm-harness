@@ -127,7 +127,7 @@ No test asserts a count of the agent's tools.
 - [ ] [P3-T2] Run the full pester and pytest gates once each in coverage mode through `.claude/skills/test-execution-policy/scripts/run-test-suite.sh`.
   - Evidence: `<FEATURE>/evidence/qa-gates/final-pester.<timestamp>.md` and `final-pytest.<timestamp>.md`, with the evidence fields of `### Runtime Tiers`.
   - Acceptance: zero failures, and line and branch coverage meet the repository thresholds. Against a local baseline there is no coverage drop; for a CI baseline the artifact states that S9 compares CI with CI. A failure restarts at [P3-T1].
-- [ ] [P3-T3] Run the full `jest-extension` gate of `extensions/drm-harness` once in coverage mode and compare it with [P0-T3].
+- [x] [P3-T3] Run the full `jest-extension` gate of `extensions/drm-harness` once in coverage mode and compare it with [P0-T3].
   - Evidence: `<FEATURE>/evidence/qa-gates/final-jest-extension.<timestamp>.md` with baseline and final figures side by side.
   - Acceptance: zero failures, all coverage thresholds met, and no repo-wide drop or drop for the validator source. A failure restarts at [P3-T1].
 - [ ] [P3-T4] Record the size report and the scope check in `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/size-and-scope.<timestamp>.md` after the last text commit.
