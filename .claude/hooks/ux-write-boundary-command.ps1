@@ -37,10 +37,15 @@
 
 .NOTES
     Compatible with PowerShell 7+. Tokens arrive with quotes removed, so a quoted operand that is
-    exactly a redirection operator is read as that operator. A redirection operator is located in
-    the scan text of the segment record (TokenText and MaskedText), so an operator written with no
-    space around it (echo a>b) is read as the spaced form is, and a > in a quoted span or after a
-    backslash is not an operator. A record without scan text fails closed: a > inside one of its
+    exactly > or >> is read as that operator. An operator is located in the scan text of the
+    segment record (TokenText and MaskedText), so an operator written with no space around it
+    (echo a>b, cat >a<<WORD) is read as the spaced form is, and a > or < in a quoted span or after
+    a backslash is not an operator. The <> operator is read as >. An input operator (<, <<, <<-,
+    <<<) and its word are removed: the word is no target and is no part of an operand. The scanner
+    ends a record at &, so the records of >&word, N>&M, <&N, &>, and &>> are joined again: >& with
+    a descriptor number or - names no file, >& with another word writes that file, and &> and &>>
+    are read both ways (the words after the operand are also read as a command of their own). The
+    >| form stays unresolvable. A record without scan text fails closed: a > inside one of its
     tokens is unresolvable. The function calls ConvertTo-CommandLineToken of
     hook-command-scanner.ps1, which every caller loads before this file.
 
@@ -306,14 +311,18 @@ function Get-UxWriteBoundaryCommandTarget {
     $uncovered = [System.Collections.Generic.List[object]]::new()
     $afterDirectoryChange = $false
 
+    # A unit is one simple command: the tokens of one record, or of the records that an & inside an operator split.
+    $unit = [System.Collections.Generic.List[object]]::new()
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
         $token = [System.Collections.Generic.List[string]]::new()
+        $failClosed = $false
         $scan = $record.PSObject.Properties['TokenText']
         $mask = $record.PSObject.Properties['MaskedText']
         if ($null -ne $scan -and $null -ne $mask -and $scan.Value -is [string] -and $mask.Value -is [string] -and $scan.Value.Length -eq $mask.Value.Length) {
-            # A live operator is a run of one or two > in the masked text outside a backslash pair.
-            # It is set apart by spaces, so an attached operator is tokenized as the spaced form is.
+            # A live operator is the longest of <<<, <<-, <<, <>, >>, <, and > in the masked text outside a
+            # backslash pair. It is set apart by spaces, so an attached operator is tokenized as the spaced
+            # form is. An input operator is written as the marker U+0001, and <> is written as >.
             $text = [string] $scan.Value
             $masked = [string] $mask.Value
             $spaced = [System.Text.StringBuilder]::new()
@@ -323,39 +332,60 @@ function Get-UxWriteBoundaryCommandTarget {
                     if ($masked[$position + 1] -cne "`n") { [void] $spaced.Append($text, $position, 2) }
                     $position++; continue
                 }
-                if ($masked[$position] -cne '>') { [void] $spaced.Append($text[$position]); continue }
-                # A file descriptor number or one & before the operator belongs to it.
+                if ($masked[$position] -cne '>' -and $masked[$position] -cne '<') { [void] $spaced.Append($text[$position]); continue }
+                # Descriptor digits at the start of a word belong to the operator.
                 $before = $position - 1
-                if ($before -ge 0 -and $text[$before] -ceq '&') { $before-- } else { while ($before -ge 0 -and '0123456789'.Contains($text[$before])) { $before-- } }
+                while ($before -ge 0 -and '0123456789'.Contains($text[$before])) { $before-- }
                 if ($before -ge 0 -and -not [char]::IsWhiteSpace($text[$before])) { [void] $spaced.Append(' ') }
-                [void] $spaced.Append('>')
-                if ($position + 1 -lt $masked.Length -and $masked[$position + 1] -ceq '>') { [void] $spaced.Append('>'); $position++ }
+                $operator = [string] $masked[$position]
+                foreach ($candidate in '<<<', '<<-', '<<', '<>', '>>') {
+                    if ([string]::CompareOrdinal($masked, $position, $candidate, 0, $candidate.Length) -eq 0) { $operator = $candidate; break }
+                }
+                [void] $spaced.Append($(if ($operator -ceq '<>') { '>' } elseif ($operator[0] -ceq '<') { [string] [char] 1 } else { $operator }))
+                $position += $operator.Length - 1
                 if ($position + 1 -lt $masked.Length -and -not [char]::IsWhiteSpace($text[$position + 1])) { [void] $spaced.Append(' ') }
             }
             foreach ($item in @(ConvertTo-CommandLineToken -Segment $spaced.ToString())) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
         } else {
             # No scan text: the quote state of a > inside a token is unknown, so it fails closed.
             foreach ($item in @($record.Tokens)) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
-            if (@($token | Where-Object { ($_ -creplace '^(?:[0-9]*|&)>{1,2}', '').Contains('>') }).Count -gt 0) {
-                $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' })
-            }
+            $failClosed = @($token | Where-Object { ($_ -creplace '^(?:[0-9]*|&)>{1,2}', '').Contains('>') }).Count -gt 0
         }
+        $entry = [pscustomobject]@{ Token = $token; Delimiter = [string] $record.Delimiter; Opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution; RawText = [string] $record.RawText; FailClosed = $failClosed }
+        $last = if ($unit.Count -gt 0) { $unit[$unit.Count - 1] } else { $null }
+        $operator = if ($null -ne $last -and $last.Token.Count -gt 0) { $last.Token[$last.Token.Count - 1] } else { '' }
+        $split = $operator -cmatch '^[0-9]*(?:>{1,2}|\x01)$'
+        if ($null -eq $last -or $last.Delimiter -cne '&' -or -not ($split -or $entry.RawText.StartsWith('>', [System.StringComparison]::Ordinal))) { $unit.Add($entry); continue }
+        if ($split -and $token.Count -gt 0 -and ($operator.EndsWith([char] 1) -or $token[0] -cmatch '^(?:[0-9]+-?|-)$')) {
+            # A descriptor duplication (N>&M, >&-) and an input duplication (<&N) name no file.
+            $last.Token.RemoveAt($last.Token.Count - 1); $token.RemoveAt(0)
+        }
+        $last.Token.AddRange($token); $last.Delimiter = $entry.Delimiter; $last.Opaque = $last.Opaque -or $entry.Opaque; $last.RawText += '&' + $entry.RawText
+        # &> and &>> are read both ways: the words after the operand are also a command of their own.
+        if (-not $split -and $token.Count -gt 2) { $entry.Token = $token.GetRange(2, $token.Count - 2); $unit.Add($entry) }
+    }
+
+    foreach ($entry in $unit) {
+        if ($entry.FailClosed) { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' }) }
         # Redirections: each operator and its operand are removed before the command position is read.
         $plain = [System.Collections.Generic.List[string]]::new()
         $redirect = [System.Collections.Generic.List[string]]::new()
-        $pendingRedirect = $false
-        foreach ($item in $token) {
-            if ($pendingRedirect) { $redirect.Add($item); $pendingRedirect = $false; continue }
+        $fed = [System.Collections.Generic.List[string]]::new()
+        $pending = ''
+        foreach ($item in $entry.Token) {
+            if ($pending -cne '') { if ($pending -ceq '>') { $redirect.Add($item) } else { $fed.Add($item) }; $pending = ''; continue }
+            # A marker token is an input operator: its word feeds the command and is no target.
+            if ($item -cmatch '^[0-9]*\x01$') { $pending = '<'; continue }
             # An operator token starts with > or >>, after an optional file descriptor number or &.
             if ($item -cmatch '^(?:[0-9]*|&)>{1,2}(?<rest>\S*)$') {
                 $rest = $Matches['rest']
                 if ($rest.StartsWith('&', [System.StringComparison]::Ordinal)) { continue }
-                if ($rest.Length -gt 0) { $redirect.Add($rest) } else { $pendingRedirect = $true }
+                if ($rest.Length -gt 0) { $redirect.Add($rest) } else { $pending = '>' }
                 continue
             }
             $plain.Add($item)
         }
-        if ($pendingRedirect -and [string] $record.Delimiter -cne '&') {
+        if ($pending -ceq '>' -and $entry.Delimiter -cne '&') {
             # The operand is not in this segment (a substitution, a group, or the >| form).
             $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' })
         }
@@ -374,8 +404,8 @@ function Get-UxWriteBoundaryCommandTarget {
             }
         }
         $relativeUnknown = $afterDirectoryChange -or $prefix.Directory
-        $opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution
-        $openEnded = @('$(', '`', '{', '(') -ccontains [string] $record.Delimiter
+        $opaque = $entry.Opaque
+        $openEnded = @('$(', '`', '{', '(') -ccontains $entry.Delimiter
         foreach ($operand in $redirect) {
             $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange
             if ($opaque -or $null -ne $resolved.Kind) {
@@ -387,9 +417,9 @@ function Get-UxWriteBoundaryCommandTarget {
 
         if (@('cd', 'pushd', 'popd') -ccontains $word) { $afterDirectoryChange = $true; continue }
 
-        $form = Get-UxWriteBoundaryCommandUncoveredForm -Word $word -RawWord $rawWord -Argument $argument
+        $form = Get-UxWriteBoundaryCommandUncoveredForm -Word $word -RawWord $rawWord -Argument ([string[]] @($argument + $fed))
         if ($null -ne $form) {
-            $uncovered.Add([pscustomobject]@{ Form = $form; Command = $word; Text = ([string] $record.RawText).Trim() })
+            $uncovered.Add([pscustomobject]@{ Form = $form; Command = $word; Text = $entry.RawText.Trim() })
             continue
         }
         if (-not $script:UxWriteBoundaryCommandValueOption.ContainsKey($word)) { continue }
