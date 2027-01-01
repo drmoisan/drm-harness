@@ -81,7 +81,7 @@ A path can start at the beginning of an operand or later in it, for example afte
 - [x] [P2-T2] Write a new complete reconciliation record `<FEATURE>/evidence/qa-gates/ac-reconciliation.<timestamp>.md` and check off AC-10 in `.dev/active/1337-parallel-task-and-model-trials/spec.md`
   - The record carries all rows of `ac-reconciliation.2027-01-01T16-33.md` and adds the rows of this plan. Each result names its source run. The earlier records stay unchanged.
   - Acceptance: AC-10 is checked with its passing tests. AC-14 and the last user-story criterion stay unchecked and pending the pull request. No criterion text changes.
-- [ ] [P2-T3] Run the self-review of the branch diff and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the checklists through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and apply them to the diff from the merge base of `origin/main` and `HEAD`
+- [x] [P2-T3] Run the self-review of the branch diff and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the checklists through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and apply them to the diff from the merge base of `origin/main` and `HEAD`
   - Acceptance: one PASS, FAIL, or N/A row for each item, plus the rows "Superseded statements" and "Multi-runtime edge values", and no FAIL row. The artifact records the selector names and no absolute path. A FAIL row is fixed, and the phase restarts at P2-T1.
 
 ## Requirement Test Inventory
