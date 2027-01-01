@@ -26,12 +26,10 @@ if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '../lib/development-docs/Dev
 else {
     try { Import-Module (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) '.claude/lib/development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'DevelopmentDocsRoot.psm1' -ErrorRecord $_ }
 }
-
 # Pure pathspec classifier for the issue #539 orchestration-bookkeeping staging exemption.
 # Extracted to a dot-sourced sibling so this file stays inside the 500-line cap, following
 # the headroom-split precedent already used on this side by enforce-completion-helpers.ps1.
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-helpers.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-helpers.ps1' -ErrorRecord $_ }
-
 # Pure mode dispatch and per-mode readiness predicates for issue #554. A new sibling
 # rather than an addition to the helpers file above, whose header declares a different
 # normative contract and which lacks headroom; leaving that file byte-untouched is the
@@ -49,6 +47,7 @@ try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-c
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-classify.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-classify.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-bookkeeping.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-bookkeeping.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-records.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-records.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-ux-records.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-ux-records.ps1' -ErrorRecord $_ }
 
 # Every orchestration checkpoint a planner or orchestrator surface writes. Writing one
 # of these is orchestration bookkeeping, not implementation, so the gate must not
@@ -146,6 +145,7 @@ function Test-ImplementationPath {
             return $false
         }
     }
+    if (Test-OrchestrationGateUxRecordPath -NormalizedPath $NormalizedPath) { return $false }
     return $NormalizedPath -match '\.(py|ps1|psm1|ts|tsx|js|jsx|cs|json|yml|yaml)$'
 }
 
