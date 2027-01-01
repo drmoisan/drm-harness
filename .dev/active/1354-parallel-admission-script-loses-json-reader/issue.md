@@ -49,7 +49,7 @@ Since PR #1350 (issue #1294), `Invoke-ParallelAdmission.ps1` cannot parse JSON w
 - [x] A regression test checks that every command that `Invoke-ParallelAdmission.ps1` names resolves after a fresh start, so that the loss of any other imported function also fails the test.
 - [x] The reason why the existing dot-sourcing tests passed with the defect is recorded in the evidence and stated in the description of the new test.
 - [x] Every other entry script that imports `ParallelAdmissionJson.psm1` or `ParallelSchedulingInput.psm1` is checked for the same loss, and the result is recorded.
-- [ ] When it is started with `pwsh -File`, `guard-run` exits 0 for the checkpoint of an open run, and `assess` runs for a prepared item branch without an undefined command. Both runs are recorded as evidence, and neither changes any parallel run state.
+- [x] When it is started with `pwsh -File`, `guard-run` exits 0 for the checkpoint of an open run, and `assess` runs for a prepared item branch without an undefined command. Both runs are recorded as evidence, and neither changes any parallel run state.
 
 ## Impact / Severity
 
