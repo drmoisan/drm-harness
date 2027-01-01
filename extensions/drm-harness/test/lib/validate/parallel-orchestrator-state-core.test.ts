@@ -82,6 +82,18 @@ describe("invariant 1 required top-level keys", () => {
   });
 });
 
+describe("next_step values of the coordinator event loop", () => {
+  it.each(["await_admission_or_close", "await_owner_decision"])(
+    "accepts event-loop end value %s",
+    (nextStep) => {
+      const state = buildValidParallelState();
+      state["next_step"] = nextStep;
+
+      expect(validateState(state)).toEqual([]);
+    },
+  );
+});
+
 describe("invariants 2-4 run identity", () => {
   it("rejects a checkpoint claiming another route", () => {
     const state = buildValidParallelState();
@@ -225,6 +237,22 @@ describe("invariants 7-8 merge status", () => {
     "accepts non-terminal merge status %s",
     (mergeStatus) => {
       const state = buildValidParallelState();
+      itemAt(state, 0)["merge_status"] = mergeStatus;
+
+      expect(validateState(state)).toEqual([]);
+    },
+  );
+
+  it.each(["worktree_created", "pr_open", "ci_green"])(
+    "accepts a stopped item in flight at merge status %s",
+    (mergeStatus) => {
+      const state = buildValidParallelState();
+      state["next_step"] = "await_owner_decision";
+      state["completed_steps"] = [
+        "manifest_parsed",
+        "item_444_stopped: no_progress",
+      ];
+      itemAt(state, 0)["state"] = "in_flight";
       itemAt(state, 0)["merge_status"] = mergeStatus;
 
       expect(validateState(state)).toEqual([]);
