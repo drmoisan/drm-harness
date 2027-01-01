@@ -88,11 +88,11 @@ Tool routes, launchers, and command-text restrictions are in the `execution-envi
 
 ### Phase 3 — Final Ledger Patch and Remediation Gate
 
-- [ ] [P3-T1] Add four edge-value rows to the shared G14 corpus in `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py` and `extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts`.
+- [x] [P3-T1] Add four edge-value rows to the shared G14 corpus in `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py` and `extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts`.
   - Rows, with the same text and findings in both files: `blank-value` (a `TEST:` value that is empty), `whitespace-value` (a `TEST:` value of spaces and a tab), `case-variant-value` (the value `tbd`), and `non-ascii-id` (an ID whose digit is U+0661). The first three expect the placeholder finding, and the last expects the malformed-row finding.
   - A null value does not apply, because both functions take text. The corpus has none of these rows before this task. They are added here, and not in P4-T1, so that the patch and the gate cover them.
   - Acceptance: both parity suites pass, and no production code changes.
-- [ ] [P3-T2] Regenerate `.dev/engineering/process-reductions/patches/0019-preflight-test-inventory.patch` so that it holds only this branch's own change, update the entry, and make the reduction commit.
+- [x] [P3-T2] Regenerate `.dev/engineering/process-reductions/patches/0019-preflight-test-inventory.patch` so that it holds only this branch's own change, update the entry, and make the reduction commit.
   - Stage the changes, then write the staged difference from `<HEAD_1335>` with the options and exclusions of P1-T5. `<HEAD_1335>` is the combined tree without this branch.
   - Update `## Files Changed` with its derivation and `## Stored Patch` of the entry to this result.
   - Commit under a subject that contains `reduction: 0019`, and repeat `reduction: 0019` on its own line in the body.

@@ -15,7 +15,7 @@ A plan may return to the planner once, so a missing test first reported in round
 
 ## Files Changed
 
-Derivation: the staged difference from the merge base of `origin/main` and `HEAD`, without this ledger folder, the issue's feature folder, and the promotion records.
+Derivation: the staged difference from commit `651674c511f9308c63a4aee7eec92b12c6ef9431`, the head of the #1335 branch that this branch merged, without this ledger folder, the issue's feature folder, and the promotion records. That commit is the combined tree without this change.
 
 - `.agents/skills/atomic-executor/SKILL.md`, source
 - `.agents/skills/atomic-plan-contract/SKILL.md`, source
@@ -84,7 +84,7 @@ Derivation: the staged difference from the merge base of `origin/main` and `HEAD
 
 ## Stored Patch
 
-`patches/0019-preflight-test-inventory.patch` holds the change as one diff. It is the staged difference from the merge base of `origin/main` and `HEAD`, written with `--binary` and `--no-renames` over the paths of `## Files Changed`, after the last wording edit. It includes the G14 modules and tests that an earlier commit of the same branch created, so one reverse apply restores the state before the change. It also includes one paragraph in `## Phase 0 Requirements` of both contracts, added when `main` was merged, which states that the baseline rule of #1334 governs the older wording in other sections.
+`patches/0019-preflight-test-inventory.patch` holds the change as one diff. It is the staged difference from the commit that `## Files Changed` names, so it holds no change of #1335. It is written with `--binary` and `--no-renames` over the paths of `## Files Changed`, after the last edit to them. It includes the G14 modules and tests that an earlier commit of the same branch created, so one reverse apply restores the state before the change. It also includes one paragraph in `## Phase 0 Requirements` of both contracts, added when `main` was merged, which states that the baseline rule of #1334 governs the older wording in other sections.
 
 The check of README `## Revert Order`: `0019` is the highest number, so it is reverted first, against the live tree. Its paths are also named by entries `0018`, `0017`, `0016`, `0015`, `0014`, `0012`, `0011`, `0010`, `0009`, `0008`, `0006`, `0005`, `0004`, `0003`, `0002`, `0001`. Its edits sit inside regions that some of those entries record, including the shipped-set sentences of `patches/0008-g13-guideline-cutoff.patch`. Those records need no edit, because reverting `0019` first restores their text.
 

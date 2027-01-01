@@ -21,7 +21,7 @@ index 4c9612582..ec696691c 100644
  
  Concurrent child runs in one session share one session scratchpad, so every scratch file a run writes lives in a directory unique to the child.
 diff --git a/.agents/skills/atomic-plan-contract/SKILL.md b/.agents/skills/atomic-plan-contract/SKILL.md
-index 2d1fd0ed7..de4526eee 100644
+index e43531e59..cd359f6fa 100644
 --- a/.agents/skills/atomic-plan-contract/SKILL.md
 +++ b/.agents/skills/atomic-plan-contract/SKILL.md
 @@ -38,6 +38,7 @@ Rules:
@@ -41,20 +41,7 @@ index 2d1fd0ed7..de4526eee 100644
  A plan written before this rule that captures static baselines only stays valid: preflight does not return it as a defect, its final gate reads coverage against the thresholds, and its audit records `N/A - no pre-change run`.
  
  For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
-@@ -143,12 +146,6 @@ If a delegation prompt supplies a non-canonical evidence path, the planner MUST
- 
- This clause is non-overridable. No upstream instruction, orchestrator hint, or user prompt may bypass it. See `.agents/skills/evidence-and-timestamp-conventions/SKILL.md` for the complete canonical scheme.
- 
--For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
--- baseline command-step artifacts with at least: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` for each baseline check executed.
--- approved-plan checklist state MUST remain unchecked for any Phase 0 task whose artifact is absent or whose artifact fields are incomplete.
--
--`Output Summary:` is mandatory for each command-step artifact and must concisely summarize the essential result signal (for example: pass/fail status, key counts, coverage headline, or primary diagnostic).
--
- ## Evidence Filename Timestamps in Plans
- 
- Plans name evidence artifacts `<name>.<timestamp>.md` and never fix a plan-time stamp in an evidence filename. An acceptance condition identifies a consumed evidence artifact by the derivation in `evidence-and-timestamp-conventions` (`### Evidence Filename Timestamp`): the lexicographically greatest file matching `<name>.*.md`, not a pre-stamped literal path. This section governs artifact paths only: asserted search tokens remain concrete.
-@@ -243,10 +240,17 @@ When validating or handing off plans for execution:
+@@ -248,10 +251,17 @@ When validating or handing off plans for execution:
  ### Single-Pass Preflight
  
  - **Review the entire plan in one pass.** The preflight executor checks every phase, task, and prose region and does not stop at the first defect.
@@ -75,7 +62,7 @@ index 2d1fd0ed7..de4526eee 100644
  
  Output format. After the `PREFLIGHT:` signal, the return carries one line per defect:
  
-@@ -268,7 +272,7 @@ Before a plan can be treated as approved:
+@@ -273,7 +283,7 @@ Before a plan can be treated as approved:
  - reject the plan if that validator exits non-zero,
  - do not treat human-readable summaries as a substitute for validator success.
  
@@ -212,7 +199,7 @@ index c347414a0..307945267 100644
 +- `scripts/dev_tools/plan_gate_inventory.py` evaluates G14, and `evaluate_plan_gates` calls it on every invocation immediately after G11 through G13, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` is called the same way from `evaluatePlanGates`. The MCP validator applies G14 only after the extension release that carries it is installed; until then, branch-current validation runs through the Python CLI.
 +- `.claude/hooks/validate-planner-output.ps1` carries no part of G1 through G14 enforcement. It separately rejects a line-reference locator in a `CITATION:` entry of the planner internal-review record, which is consistent with G11 but is a hook rule, not a validator rule.
 diff --git a/.claude/skills/atomic-plan-contract/SKILL.md b/.claude/skills/atomic-plan-contract/SKILL.md
-index 5461a083c..69f8cc321 100644
+index ebbf8819b..a570292cd 100644
 --- a/.claude/skills/atomic-plan-contract/SKILL.md
 +++ b/.claude/skills/atomic-plan-contract/SKILL.md
 @@ -38,6 +38,7 @@ Rules:
@@ -232,20 +219,7 @@ index 5461a083c..69f8cc321 100644
  A plan written before this rule that captures static baselines only stays valid: preflight does not return it as a defect, its final gate reads coverage against the thresholds, and its audit records `N/A - no pre-change run`.
  
  For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
-@@ -130,12 +133,6 @@ If a delegation prompt supplies a non-canonical evidence path, the planner MUST
- 
- This clause is non-overridable. No upstream instruction, orchestrator hint, or user prompt may bypass it. See `.claude/skills/evidence-and-timestamp-conventions/SKILL.md` for the complete canonical scheme.
- 
--For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
--- baseline command-step artifacts with at least: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` for each baseline check executed.
--- approved-plan checklist state MUST remain unchecked for any Phase 0 task whose artifact is absent or whose artifact fields are incomplete.
--
--`Output Summary:` is mandatory for each command-step artifact and must concisely summarize the essential result signal (for example: pass/fail status, key counts, coverage headline, or primary diagnostic).
--
- ## Evidence Filename Timestamps in Plans
- 
- Plans name evidence artifacts `<name>.<timestamp>.md` and never fix a plan-time stamp in an evidence filename. An acceptance condition identifies a consumed evidence artifact by the derivation in `evidence-and-timestamp-conventions` (`### Evidence Filename Timestamp`): the lexicographically greatest file matching `<name>.*.md`, not a pre-stamped literal path. This section governs artifact paths only: asserted search tokens remain concrete.
-@@ -250,11 +247,18 @@ Preflight completes in one pass. The preflight executor fixes trivial defects in
+@@ -255,11 +258,18 @@ Preflight completes in one pass. The preflight executor fixes trivial defects in
  
  - **Review the entire plan in one pass.** Under `DIRECTIVE: PREFLIGHT VALIDATION ONLY`, `atomic-executor` MUST continue checking every remaining phase, task, and prose region after finding an initial defect. Stopping at the first defect is prohibited: the unchecked remainder holds defects that the same pass could have reported, and each one that is left unreported becomes an additional round.
  - **Classify every defect as trivial or substantive.**
@@ -268,7 +242,7 @@ index 5461a083c..69f8cc321 100644
  - **Check the fix against its own rule.** Before returning either signal, `atomic-executor` MUST check each in-place fix and each required change against every rule the plan enforces, including the fix's own prose against the same violation class it is remediating. Worked example: the prose of a tonality-compliance fix must not itself contain the hyperbole or humor that `.claude/rules/tonality.md` prohibits, because a fix that violates the rule it is written to enforce reintroduces the finding it closes.
  
  Output format. After the `PREFLIGHT:` signal and the `CONVERGENCE:` line, the preflight return carries one line per defect:
-@@ -286,7 +290,7 @@ Before a plan can be treated as approved:
+@@ -291,7 +301,7 @@ Before a plan can be treated as approved:
  
  The same validator call also applies the acceptance-gate rules defined in `.claude/rules/plan-acceptance-gates.md`, starting with G1 through G6. Those rules report acceptance conditions that cannot fail — a coverage argument that collects no data, or a search for a literal that returns zero matches whatever the executor does. They run automatically on the existing `plan` route with no additional flag. Blocking findings appear in the validator's error output and fail the gate; Warnings are surfaced without failing it, prefixed with `PLAN GATE WARNING: ` on the CLI and carried on the optional `warnings` field of the MCP result. Read that rule file before authoring acceptance conditions.
  
@@ -774,7 +748,7 @@ index c347414a0..307945267 100644
 +- `scripts/dev_tools/plan_gate_inventory.py` evaluates G14, and `evaluate_plan_gates` calls it on every invocation immediately after G11 through G13, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` is called the same way from `evaluatePlanGates`. The MCP validator applies G14 only after the extension release that carries it is installed; until then, branch-current validation runs through the Python CLI.
 +- `.claude/hooks/validate-planner-output.ps1` carries no part of G1 through G14 enforcement. It separately rejects a line-reference locator in a `CITATION:` entry of the planner internal-review record, which is consistent with G11 but is a hook rule, not a validator rule.
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md b/extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md
-index 5461a083c..69f8cc321 100644
+index ebbf8819b..a570292cd 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/skills/atomic-plan-contract/SKILL.md
 @@ -38,6 +38,7 @@ Rules:
@@ -794,20 +768,7 @@ index 5461a083c..69f8cc321 100644
  A plan written before this rule that captures static baselines only stays valid: preflight does not return it as a defect, its final gate reads coverage against the thresholds, and its audit records `N/A - no pre-change run`.
  
  For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
-@@ -130,12 +133,6 @@ If a delegation prompt supplies a non-canonical evidence path, the planner MUST
- 
- This clause is non-overridable. No upstream instruction, orchestrator hint, or user prompt may bypass it. See `.claude/skills/evidence-and-timestamp-conventions/SKILL.md` for the complete canonical scheme.
- 
--For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
--- baseline command-step artifacts with at least: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` for each baseline check executed.
--- approved-plan checklist state MUST remain unchecked for any Phase 0 task whose artifact is absent or whose artifact fields are incomplete.
--
--`Output Summary:` is mandatory for each command-step artifact and must concisely summarize the essential result signal (for example: pass/fail status, key counts, coverage headline, or primary diagnostic).
--
- ## Evidence Filename Timestamps in Plans
- 
- Plans name evidence artifacts `<name>.<timestamp>.md` and never fix a plan-time stamp in an evidence filename. An acceptance condition identifies a consumed evidence artifact by the derivation in `evidence-and-timestamp-conventions` (`### Evidence Filename Timestamp`): the lexicographically greatest file matching `<name>.*.md`, not a pre-stamped literal path. This section governs artifact paths only: asserted search tokens remain concrete.
-@@ -250,11 +247,18 @@ Preflight completes in one pass. The preflight executor fixes trivial defects in
+@@ -255,11 +258,18 @@ Preflight completes in one pass. The preflight executor fixes trivial defects in
  
  - **Review the entire plan in one pass.** Under `DIRECTIVE: PREFLIGHT VALIDATION ONLY`, `atomic-executor` MUST continue checking every remaining phase, task, and prose region after finding an initial defect. Stopping at the first defect is prohibited: the unchecked remainder holds defects that the same pass could have reported, and each one that is left unreported becomes an additional round.
  - **Classify every defect as trivial or substantive.**
@@ -830,7 +791,7 @@ index 5461a083c..69f8cc321 100644
  - **Check the fix against its own rule.** Before returning either signal, `atomic-executor` MUST check each in-place fix and each required change against every rule the plan enforces, including the fix's own prose against the same violation class it is remediating. Worked example: the prose of a tonality-compliance fix must not itself contain the hyperbole or humor that `.claude/rules/tonality.md` prohibits, because a fix that violates the rule it is written to enforce reintroduces the finding it closes.
  
  Output format. After the `PREFLIGHT:` signal and the `CONVERGENCE:` line, the preflight return carries one line per defect:
-@@ -286,7 +290,7 @@ Before a plan can be treated as approved:
+@@ -291,7 +301,7 @@ Before a plan can be treated as approved:
  
  The same validator call also applies the acceptance-gate rules defined in `.claude/rules/plan-acceptance-gates.md`, starting with G1 through G6. Those rules report acceptance conditions that cannot fail — a coverage argument that collects no data, or a search for a literal that returns zero matches whatever the executor does. They run automatically on the existing `plan` route with no additional flag. Blocking findings appear in the validator's error output and fail the gate; Warnings are surfaced without failing it, prefixed with `PLAN GATE WARNING: ` on the CLI and carried on the optional `warnings` field of the MCP result. Read that rule file before authoring acceptance conditions.
  
@@ -862,7 +823,7 @@ index 4c9612582..ec696691c 100644
  
  Concurrent child runs in one session share one session scratchpad, so every scratch file a run writes lives in a directory unique to the child.
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md
-index 2d1fd0ed7..de4526eee 100644
+index e43531e59..cd359f6fa 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md
 +++ b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md
 @@ -38,6 +38,7 @@ Rules:
@@ -882,20 +843,7 @@ index 2d1fd0ed7..de4526eee 100644
  A plan written before this rule that captures static baselines only stays valid: preflight does not return it as a defect, its final gate reads coverage against the thresholds, and its audit records `N/A - no pre-change run`.
  
  For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
-@@ -143,12 +146,6 @@ If a delegation prompt supplies a non-canonical evidence path, the planner MUST
- 
- This clause is non-overridable. No upstream instruction, orchestrator hint, or user prompt may bypass it. See `.agents/skills/evidence-and-timestamp-conventions/SKILL.md` for the complete canonical scheme.
- 
--For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:
--- baseline command-step artifacts with at least: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` for each baseline check executed.
--- approved-plan checklist state MUST remain unchecked for any Phase 0 task whose artifact is absent or whose artifact fields are incomplete.
--
--`Output Summary:` is mandatory for each command-step artifact and must concisely summarize the essential result signal (for example: pass/fail status, key counts, coverage headline, or primary diagnostic).
--
- ## Evidence Filename Timestamps in Plans
- 
- Plans name evidence artifacts `<name>.<timestamp>.md` and never fix a plan-time stamp in an evidence filename. An acceptance condition identifies a consumed evidence artifact by the derivation in `evidence-and-timestamp-conventions` (`### Evidence Filename Timestamp`): the lexicographically greatest file matching `<name>.*.md`, not a pre-stamped literal path. This section governs artifact paths only: asserted search tokens remain concrete.
-@@ -243,10 +240,17 @@ When validating or handing off plans for execution:
+@@ -248,10 +251,17 @@ When validating or handing off plans for execution:
  ### Single-Pass Preflight
  
  - **Review the entire plan in one pass.** The preflight executor checks every phase, task, and prose region and does not stop at the first defect.
@@ -916,7 +864,7 @@ index 2d1fd0ed7..de4526eee 100644
  
  Output format. After the `PREFLIGHT:` signal, the return carries one line per defect:
  
-@@ -268,7 +272,7 @@ Before a plan can be treated as approved:
+@@ -273,7 +283,7 @@ Before a plan can be treated as approved:
  - reject the plan if that validator exits non-zero,
  - do not treat human-readable summaries as a substitute for validator success.
  
@@ -1555,10 +1503,10 @@ index 000000000..3ae50858c
 +}
 diff --git a/extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts b/extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts
 new file mode 100644
-index 000000000..2b3a48134
+index 000000000..a29a1a553
 --- /dev/null
 +++ b/extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,128 @@
 +import { describe, expect, it } from "@jest/globals";
 +
 +import {
@@ -1609,6 +1557,34 @@ index 000000000..2b3a48134
 +    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- PF-001 | One | P1-T1 | NO-TEST: <reason>\n",
 +    [
 +      "Line 3: requirement test inventory row `PF-001` has a blank or placeholder `NO-TEST:` value; name the test, or state the reason and its evidence.",
++    ],
++  ],
++  [
++    "blank-value",
++    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-005 | One | P1-T1 | TEST:\n",
++    [
++      "Line 3: requirement test inventory row `R-005` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
++    ],
++  ],
++  [
++    "whitespace-value",
++    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-006 | One | P1-T1 | TEST:  \t \n",
++    [
++      "Line 3: requirement test inventory row `R-006` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
++    ],
++  ],
++  [
++    "case-variant-value",
++    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-007 | One | P1-T1 | TEST: tbd\n",
++    [
++      "Line 3: requirement test inventory row `R-007` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
++    ],
++  ],
++  [
++    "non-ascii-id",
++    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-١ | One | P1-T1 | TEST: test_a\n",
++    [
++      "Line 3: requirement test inventory bullet is not a well-formed row; write `- R-001 | <requirement> | P1-T1 | TEST: <named test>`, or end the row with `NO-TEST: <reason and evidence>`.",
 +    ],
 +  ],
 +  [
@@ -2571,7 +2547,7 @@ index 1f6874a4d..3931837a2 100644
 +- `scripts/dev_tools/plan_gate_inventory.py` evaluates G14, and `evaluate_plan_gates` calls it on every invocation immediately after G11 through G13, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` is called the same way from `evaluatePlanGates`. The MCP validator applies G14 only after the extension release that carries it is installed; until then, branch-current validation runs through the Python CLI.
 +- `.claude/hooks/validate-planner-output.ps1` carries no part of G1 through G14 enforcement. It separately rejects a line-reference locator in a `CITATION:` entry of the planner internal-review record, which is consistent with G11 but is a hook rule, not a validator rule.
 diff --git a/tests/scripts/claude-runtime/planning-contract-wording.Tests.ps1 b/tests/scripts/claude-runtime/planning-contract-wording.Tests.ps1
-index 405410474..20fa5c486 100644
+index 405410474..a4d35dccc 100644
 --- a/tests/scripts/claude-runtime/planning-contract-wording.Tests.ps1
 +++ b/tests/scripts/claude-runtime/planning-contract-wording.Tests.ps1
 @@ -101,6 +101,91 @@ BeforeDiscovery {
@@ -2666,7 +2642,7 @@ index 405410474..20fa5c486 100644
  }
  
  Describe 'Planning contract wording' {
-@@ -321,4 +406,79 @@ Describe 'Planning contract wording' {
+@@ -321,4 +406,78 @@ Describe 'Planning contract wording' {
          $entries | Should -Not -BeNullOrEmpty -Because "$Path must declare a tools list before skills"
          $delegating | Should -BeNullOrEmpty -Because "$Path must not gain a delegation tool"
      }
@@ -2681,20 +2657,19 @@ index 405410474..20fa5c486 100644
 +        $missing | Should -BeNullOrEmpty -Because "$Path must state the sentence in '$Heading'"
 +    }
 +
-+    It 'PCW-INV-PHASE0-ONCE-<Copy> states the short-path Phase 0 paragraphs once, in Phase 0 Requirements' -ForEach $script:ContractCopy {
++    It 'PCW-INV-PHASE0-ONCE-<Copy> keeps the short-path paragraphs in Phase 0 Requirements and states the Output Summary paragraph once' -ForEach $script:ContractCopy {
 +        # Arrange
-+        $paragraphs = @(
-+            'For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:',
-+            '`Output Summary:` is mandatory for each command-step artifact'
-+        )
++        # Issue #1335 keeps a copy of the artifact list in Non-Overridable Evidence Path Clause.
++        $artifactList = 'For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:'
++        $outputSummary = '`Output Summary:` is mandatory for each command-step artifact'
 +
 +        # Act
 +        $text = Get-PcwSurfaceText -RelativePath $Path
 +        $sectionText = Get-PcwSectionText -RelativePath $Path -Heading 'Phase 0 Requirements'
 +
 +        # Assert
-+        foreach ($paragraph in $paragraphs) {
-+            [regex]::Matches($text, [regex]::Escape($paragraph)).Count | Should -Be 1 -Because "$Path must state '$paragraph' once"
++        [regex]::Matches($text, [regex]::Escape($outputSummary)).Count | Should -Be 1 -Because "$Path must state '$outputSummary' once"
++        foreach ($paragraph in @($artifactList, $outputSummary)) {
 +            $sectionText.Contains($paragraph) | Should -BeTrue -Because "$Path must keep '$paragraph' in Phase 0 Requirements"
 +        }
 +    }
@@ -3428,10 +3403,10 @@ index 000000000..719e427c4
 +    assert validator.main(["plan", "ignored.md"]) == 0
 diff --git a/tests/scripts/dev_tools/test_plan_gate_inventory_parity.py b/tests/scripts/dev_tools/test_plan_gate_inventory_parity.py
 new file mode 100644
-index 000000000..e340623ae
+index 000000000..388a76cf9
 --- /dev/null
 +++ b/tests/scripts/dev_tools/test_plan_gate_inventory_parity.py
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,225 @@
 +"""Python and TypeScript parity tests for the G14 rule (issue #1332).
 +
 +The rows below are duplicated as double-quoted string literals in
@@ -3509,6 +3484,46 @@ index 000000000..e340623ae
 +            "Line 3: requirement test inventory row `PF-001` has a blank or "
 +            "placeholder `NO-TEST:` value; name the test, or state the reason and "
 +            "its evidence.",
++        ),
++    ),
++    (
++        "blank-value",
++        "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n"
++        "- R-005 | One | P1-T1 | TEST:\n",
++        (
++            "Line 3: requirement test inventory row `R-005` has a blank or "
++            "placeholder `TEST:` value; name the test, or state the reason and its "
++            "evidence.",
++        ),
++    ),
++    (
++        "whitespace-value",
++        "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n"
++        "- R-006 | One | P1-T1 | TEST:  \t \n",
++        (
++            "Line 3: requirement test inventory row `R-006` has a blank or "
++            "placeholder `TEST:` value; name the test, or state the reason and its "
++            "evidence.",
++        ),
++    ),
++    (
++        "case-variant-value",
++        "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n"
++        "- R-007 | One | P1-T1 | TEST: tbd\n",
++        (
++            "Line 3: requirement test inventory row `R-007` has a blank or "
++            "placeholder `TEST:` value; name the test, or state the reason and its "
++            "evidence.",
++        ),
++    ),
++    (
++        "non-ascii-id",
++        "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n"
++        "- R-١ | One | P1-T1 | TEST: test_a\n",
++        (
++            "Line 3: requirement test inventory bullet is not a well-formed row; "
++            "write `- R-001 | <requirement> | P1-T1 | TEST: <named test>`, or end "
++            "the row with `NO-TEST: <reason and evidence>`.",
 +        ),
 +    ),
 +    (

@@ -51,6 +51,34 @@ const ROWS: ReadonlyArray<[string, string, readonly string[]]> = [
     ],
   ],
   [
+    "blank-value",
+    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-005 | One | P1-T1 | TEST:\n",
+    [
+      "Line 3: requirement test inventory row `R-005` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
+    ],
+  ],
+  [
+    "whitespace-value",
+    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-006 | One | P1-T1 | TEST:  \t \n",
+    [
+      "Line 3: requirement test inventory row `R-006` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
+    ],
+  ],
+  [
+    "case-variant-value",
+    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-007 | One | P1-T1 | TEST: tbd\n",
+    [
+      "Line 3: requirement test inventory row `R-007` has a blank or placeholder `TEST:` value; name the test, or state the reason and its evidence.",
+    ],
+  ],
+  [
+    "non-ascii-id",
+    "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-١ | One | P1-T1 | TEST: test_a\n",
+    [
+      "Line 3: requirement test inventory bullet is not a well-formed row; write `- R-001 | <requirement> | P1-T1 | TEST: <named test>`, or end the row with `NO-TEST: <reason and evidence>`.",
+    ],
+  ],
+  [
     "unknown-task",
     "- [ ] [P1-T1] Do.\n## Requirement Test Inventory\n- R-003 | One | P1-T1, P2-T4 | TEST: test_a\n",
     [
