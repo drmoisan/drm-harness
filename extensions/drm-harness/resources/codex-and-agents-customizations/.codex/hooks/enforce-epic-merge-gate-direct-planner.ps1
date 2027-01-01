@@ -39,7 +39,8 @@
 
     Ambiguous state denies. Get-EpicMergeGateDirectPlannerProperty compares property names by code
     unit. integration_branch and next_step must be plain text: trimmed, not blank, printable ASCII. A
-    near match is equal when case, invisible characters, and the slash form are ignored. It counts only
+    branch must not hold a character that git refuses, and next_step must not start with a terminal
+    value in any case or with other separators. A near match is equal when case, invisible characters, and the slash form are ignored. It counts only
     as a further entry, so it can only add a denial. A malformed element beside a valid one denies.
     ConvertFrom-Json keeps the last value of a repeated name, so each text must also pass the strict
     parser System.Text.Json, and no object in it may repeat a name.
@@ -130,8 +131,6 @@ function ConvertFrom-EpicMergeGateDirectPlannerJson {
     .DESCRIPTION
         An array root, including one that holds a single object, a scalar, null, blank text, text that
         is not strict JSON, and text with a repeated property name are not objects.
-    .PARAMETER Text
-        The checkpoint text.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -153,8 +152,6 @@ function Test-EpicMergeGateDirectPlannerText {
     <#
     .SYNOPSIS
         True when a recorded value is a string equal to the expected text by code unit (pure).
-    .PARAMETER Expected
-        The expected text.
     #>
     [CmdletBinding()]
     [OutputType([bool])]
@@ -179,12 +176,15 @@ function Test-EpicMergeGateDirectPlannerReadableName {
     <#
     .SYNOPSIS
         True when a value is a trimmed, non-blank string without the replacement character (pure).
+    .PARAMETER Ref
+        Also refuse the characters that no git branch name can hold.
     #>
     [CmdletBinding()]
     [OutputType([bool])]
-    param([AllowNull()] $Value)
+    param([AllowNull()] $Value, [switch] $Ref)
 
     if ($Value -isnot [string] -or [string]::IsNullOrWhiteSpace($Value)) { return $false }
+    if ($Ref -and $Value.IndexOfAny([char[]]' ~^:?*[') -ge 0) { return $false }
     return ([string]::Equals($Value, $Value.Trim(), [System.StringComparison]::Ordinal) -and $Value.IndexOf([char]0xFFFD) -lt 0)
 }
 
@@ -194,8 +194,6 @@ function Test-EpicMergeGateDirectPlannerNearMatch {
         True when a recorded value could be meant as the expected name (pure).
     .DESCRIPTION
         Ignores case, invisible characters, and the slash form. The result is used only to deny.
-    .PARAMETER Expected
-        The expected name.
     .PARAMETER Part
         End compares the end of the value, Leaf its last segment, and Branch the whole value with or
         without a ref prefix.
@@ -334,7 +332,7 @@ function Get-EpicMergeGateDirectPlannerWorktree {
     $refs = [string[]]@(([string]$RefResult.Output).Split("`n") | ForEach-Object { $_.TrimEnd("`r") } | Where-Object { $_.Length -gt 0 })
     $worktrees = Get-EpicMergeGateDirectPlannerProperty -InputObject $Checkpoint -Name 'planner_worktrees'
     if ($worktrees -isnot [System.Array]) { return $null }
-    foreach ($worktree in $worktrees) { if (-not (Test-EpicMergeGateDirectPlannerReadableName -Value (Get-EpicMergeGateDirectPlannerProperty -InputObject $worktree -Name 'branch'))) { return $null } }
+    foreach ($worktree in $worktrees) { if (-not (Test-EpicMergeGateDirectPlannerReadableName -Ref -Value (Get-EpicMergeGateDirectPlannerProperty -InputObject $worktree -Name 'branch'))) { return $null } }
     $found = @(foreach ($worktree in $worktrees) {
             $branch = Get-EpicMergeGateDirectPlannerProperty -InputObject $worktree -Name 'branch'
             $purpose = Get-EpicMergeGateDirectPlannerProperty -InputObject $worktree -Name 'purpose'
@@ -354,8 +352,8 @@ function Get-EpicMergeGateDirectPlannerFeatureReason {
     .SYNOPSIS
         Orders 12 and 13: return the K6 detail of the matched entry's feature, or $null when it passes (pure).
     .DESCRIPTION
-        Every features element must be an object whose folder is absent, blank, or readable. Exactly one
-        may record the feature folder, a near match included, and no other one may record the branch.
+        Each element needs an absent, blank, or readable folder. Exactly one may record the feature
+        folder, a near match included, and no other one may record the branch.
     .PARAMETER Checkpoint
         The planner checkpoint.
     .PARAMETER Worktree
@@ -380,7 +378,8 @@ function Get-EpicMergeGateDirectPlannerFeatureReason {
         $unassigned = $null -eq $recorded -or ($recorded -is [string] -and [string]::IsNullOrWhiteSpace($recorded))
         if (-not $unassigned -and -not (Test-EpicMergeGateDirectPlannerReadableName -Value $recorded)) { return $unprepared }
         if (Test-EpicMergeGateDirectPlannerNearMatch -Value $recorded -Expected $leaf -Part Leaf) { $found.Add($feature); continue }
-        if (Test-EpicMergeGateDirectPlannerNearMatch -Value (Get-EpicMergeGateDirectPlannerProperty -InputObject $feature -Name 'branch_name') -Expected $branch -Part Branch) { return $unprepared }
+        $other = Get-EpicMergeGateDirectPlannerProperty -InputObject $feature -Name 'branch_name'
+        if (($null -ne $other -and $other -isnot [string]) -or (Test-EpicMergeGateDirectPlannerNearMatch -Value $other -Expected $branch -Part Branch)) { return $unprepared }
     }
     if ($found.Count -ne 1 -or -not (Test-EpicMergeGateDirectPlannerText -Value (Get-EpicMergeGateDirectPlannerProperty -InputObject $found[0] -Name 'feature_folder') -Expected $folder)) { return $unprepared }
     $recordedBranch = Get-EpicMergeGateDirectPlannerProperty -InputObject $found[0] -Name 'branch_name'
@@ -442,7 +441,7 @@ function Get-EpicMergeGateDirectPlannerDetail {
         $epic = ConvertFrom-EpicMergeGateDirectPlannerJson -Text $text
         if ($null -eq $epic) { return $unresolved }
         $named = Get-EpicMergeGateDirectPlannerProperty -InputObject $epic -Name 'integration_branch'
-        if (-not (Test-EpicMergeGateDirectPlannerPlainText -Value $named) -or (Test-EpicMergeGateDirectPlannerNearMatch -Value $named -Expected $Branch -Part End)) { return $unresolved }
+        if (-not (Test-EpicMergeGateDirectPlannerPlainText -Value $named) -or -not (Test-EpicMergeGateDirectPlannerReadableName -Ref -Value $named) -or (Test-EpicMergeGateDirectPlannerNearMatch -Value $named -Expected $Branch -Part End)) { return $unresolved }
     }
 
     # Orders 4 to 7: the one planner checkpoint that names the branch, still in planning. A missing, null, or blank branch names none.
@@ -453,7 +452,7 @@ function Get-EpicMergeGateDirectPlannerDetail {
         $planner = ConvertFrom-EpicMergeGateDirectPlannerJson -Text $text
         $planned = Get-EpicMergeGateDirectPlannerProperty -InputObject $planner -Name 'integration_branch'
         $unnamed = $null -eq $planned -or ($planned -is [string] -and [string]::IsNullOrWhiteSpace($planned))
-        if ($null -eq $planner -or -not ($unnamed -or (Test-EpicMergeGateDirectPlannerPlainText -Value $planned))) { return 'stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.' }
+        if ($null -eq $planner -or -not ($unnamed -or ((Test-EpicMergeGateDirectPlannerPlainText -Value $planned) -and (Test-EpicMergeGateDirectPlannerReadableName -Ref -Value $planned)))) { return 'stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.' }
         $planners.Add($planner)
     }
     $named = @($planners | Where-Object { Test-EpicMergeGateDirectPlannerText -Value (Get-EpicMergeGateDirectPlannerProperty -InputObject $_ -Name 'integration_branch') -Expected $Branch })
@@ -462,8 +461,8 @@ function Get-EpicMergeGateDirectPlannerDetail {
     if ($near.Count -gt 1) { return "stage K1 (planner checkpoint): more than one epic planner checkpoint names $Branch." }
     $checkpoint = $named[0]
     $nextStep = Get-EpicMergeGateDirectPlannerProperty -InputObject $checkpoint -Name 'next_step'
-    $terminal = @('EPIC_EXECUTION_READY', 'NON_EPIC_RECOMMENDED' | Where-Object { [string]::Equals($_, [string]$nextStep, [System.StringComparison]::OrdinalIgnoreCase) })
-    if (-not (Test-EpicMergeGateDirectPlannerPlainText -Value $nextStep) -or $terminal.Count -gt 0) {
+    $terminal = [regex]::IsMatch([string]$nextStep, '\A[^A-Za-z]*(?:EPIC[^A-Za-z]*EXECUTION[^A-Za-z]*READY|NON[^A-Za-z]*EPIC[^A-Za-z]*RECOMMENDED)', 'IgnoreCase, CultureInvariant')
+    if (-not (Test-EpicMergeGateDirectPlannerPlainText -Value $nextStep) -or $terminal) {
         $value = if ($nextStep -is [string]) { $nextStep } else { '(missing or not a string)' }
         return "stage K2 (planning state): next_step $value does not permit a planning fan-in merge."
     }

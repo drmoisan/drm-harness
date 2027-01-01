@@ -100,11 +100,11 @@ Bundle folders are below `extensions/drm-harness/resources/claude-customizations
 |---|---|---|
 | 1 | A planner reader was supplied | T |
 | 2 | At least one merge or pull of the command is not a stage A allowlisted source (`Test-EpicMergeGateDirectAllowlisted`) | T |
-| 3 | Exactly one live worktree has the target root and its branch is the target branch, both by code unit; and for every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` is plain text and does not end with the target branch as a near match | T |
-| 4 | Every planner text present beneath a live worktree parses as a JSON object whose `integration_branch` is missing, null, blank, or plain text | `stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.` |
+| 3 | Exactly one live worktree has the target root and its branch is the target branch, both by code unit; and for every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` is a plain-text branch value and does not end with the target branch as a near match | T |
+| 4 | Every planner text present beneath a live worktree parses as a JSON object whose `integration_branch` is missing, null, blank, or a plain-text branch value | `stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.` |
 | 5 | At least one planner checkpoint records a string `integration_branch` equal to the target branch | T |
 | 6 | Exactly one does, and the `integration_branch` of no other planner checkpoint ends with the target branch as a near match (DEC-4: identical copies also deny) | `stage K1 (planner checkpoint): more than one epic planner checkpoint names <branch>.` |
-| 7 | `next_step` is plain text and, when case is ignored, is neither `EPIC_EXECUTION_READY` nor `NON_EPIC_RECOMMENDED` | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
+| 7 | `next_step` is plain text and does not start with `EPIC_EXECUTION_READY` or `NON_EPIC_RECOMMENDED`, when case and the separators between the words are ignored | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
 | 8 | The command has the canonical shape and operand (below) | `stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> \| -F <file>] <head_sha>.` |
 | 9 | `symbolic-ref -q HEAD` in the target root names the target branch | `stage K4 (checked-out branch): <branch> is not the branch checked out in the target worktree, or this could not be verified.` |
 | 10 | No merge is in progress | `stage K4 (merge state): a merge is in progress or could not be excluded.` |
@@ -120,6 +120,7 @@ In the table `\|` is a Markdown escape; the literal is `|`. In K2, `<value>` is 
 
 **Ambiguous state.** Three terms apply to recorded text:
 - *Plain text* is a string that is not blank, equals its own trimmed form, and holds only the characters U+0020 to U+007E. It is required for `integration_branch` and `next_step`.
+- A *branch value* (`integration_branch`, and `branch` in `planner_worktrees`) also must not hold a space or one of the characters `~^:?*[`, which git refuses in a branch name.
 - A *readable* name is a string that is not blank, equals its own trimmed form, and does not hold U+FFFD. It is required for recorded branches and folders, which can hold characters outside ASCII.
 - A *near match* is equal to the expected name when case and invisible characters are ignored (`StringComparison.InvariantCultureIgnoreCase`), after `ConvertTo-EpicMergeGateDirectPath` has normalized backslashes, repeated and trailing slashes, and dot segments. It only counts further entries, so it can only add a denial.
 
@@ -142,7 +143,7 @@ PowerShell treats typographic quotes as quotes and drops `--%`, also when it is 
 - an element of `features` is not an object, or its `feature_folder` is neither missing, null, blank, nor a readable name;
 - more than one entry has a last folder segment that is a near match of the last segment of the matched folder, or the one entry does not record the exact folder;
 - the `branch_name` of that entry is present, not null, and not equal to the matched `branch`;
-- the `branch_name` of another entry is the matched branch or a near match of it.
+- the `branch_name` of another entry is present and neither null nor a string, or it is the matched branch or a near match of it.
 
 `branch_name` is optional. `path`, `worktree_path`, and `planning_commit` are not part of the condition.
 
