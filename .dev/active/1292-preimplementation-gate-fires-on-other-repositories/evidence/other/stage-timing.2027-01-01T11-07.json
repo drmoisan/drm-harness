@@ -1,0 +1,89 @@
+{
+  "issue-num": "1292",
+  "stage_timing": [
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:34:15Z",
+      "ended_at": "2026-12-31T00:45:17Z"
+    },
+    {
+      "stage": "spec",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:45:17Z",
+      "ended_at": "2026-12-31T00:48:17Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:48:17Z",
+      "ended_at": "2026-12-31T00:58:27Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:58:27Z",
+      "ended_at": "2026-12-31T01:20:09Z"
+    },
+    {
+      "stage": "spec",
+      "attempt": 2,
+      "started_at": "2027-01-01T07:26:20Z",
+      "ended_at": "2027-01-01T07:27:59Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 2,
+      "started_at": "2027-01-01T07:27:59Z",
+      "ended_at": "2027-01-01T07:36:07Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 2,
+      "started_at": "2027-01-01T07:36:07Z",
+      "ended_at": "2027-01-01T07:41:47Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 3,
+      "started_at": "2027-01-01T07:41:47Z",
+      "ended_at": "2027-01-01T07:45:55Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 3,
+      "started_at": "2027-01-01T07:45:55Z",
+      "ended_at": "2027-01-01T07:51:01Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:30:06Z",
+      "ended_at": "2027-01-01T10:43:14Z"
+    },
+    {
+      "stage": "pr_create",
+      "attempt": 1,
+      "started_at": "2027-01-01T10:43:14Z",
+      "ended_at": "2027-01-01T10:44:47Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "started_at": "2027-01-01T10:44:47Z",
+      "ended_at": "2027-01-01T10:51:06Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T10:51:06Z",
+      "ended_at": "2027-01-01T11:07:18Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 2,
+      "started_at": "2027-01-01T11:07:18Z",
+      "ended_at": null
+    }
+  ]
+}
