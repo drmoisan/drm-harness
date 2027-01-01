@@ -137,7 +137,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D4, D6, D7, D8, and "Error handling and logging updates". The worker count is at most the file count in full runs too. After the loop sees that a worker has exited, the default wait also has a time limit, so a process left behind by a test cannot block the loop beyond the limits of the run. `WorkerCount` in the result and summary stays the number of concurrent workers. The changelog entry covers both runner tasks. The CS, PS, and PR cases that start workers receive the new schedule seams and keep their assertions.
   - Selection: SEL-PQ, `tests/scripts/claude-hooks/test-execution-admission-cost.Tests.ps1`, SEL-PY.
   - Acceptance: every PL, PR, PS, and PM case passes, and `PoshQC.Parallel.psm1` stays below 700 logical lines.
-- [ ] [P2-T4] Add `-Coverage` to the three contract texts under `.agents/skills/`, their copies, and the patches in `.dev/engineering/process-reductions/patches/`, in one commit
+- [x] [P2-T4] Add `-Coverage` to the three contract texts under `.agents/skills/`, their copies, and the patches in `.dev/engineering/process-reductions/patches/`, in one commit
   - Context:
     - Edit: `.agents/skills/test-execution-policy/SKILL.md` | `### Scoped Pester runs`
     - Edit: `.agents/skills/powershell-qa-gate/SKILL.md` | `-TestPath`
