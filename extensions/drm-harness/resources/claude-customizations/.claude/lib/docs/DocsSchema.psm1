@@ -148,7 +148,8 @@ function Test-DocsSchemaSelfReference {
         foreach ($key in @($Node.Keys)) {
             $child = $Node[$key]
             if ([string] $key -ceq '$ref' -and $child -is [string] -and $child -ceq $Ref) { return $true }
-            if (Test-DocsSchemaSelfReference -Node $child -Ref $Ref) { return $true }
+            # A scalar holds no reference; the type test here saves one call per scalar (issue #1307).
+            if (($child -is [System.Collections.IDictionary] -or $child -is [System.Collections.IList]) -and (Test-DocsSchemaSelfReference -Node $child -Ref $Ref)) { return $true }
         }
     } elseif ($Node -is [System.Collections.IList]) {
         foreach ($item in $Node) {
@@ -186,8 +187,10 @@ function Update-DocsSchemaRef {
     }
     if ($Node -isnot [System.Collections.IDictionary]) { return }
     foreach ($key in @($Node.Keys)) {
-        $childPointer = Get-DocsChildPointer -Pointer $Pointer -Part $key
         $value = $Node[$key]
+        # A scalar other than a string-valued $ref needs no rewrite and no pointer (issue #1307).
+        if ($value -isnot [System.Collections.IDictionary] -and $value -isnot [System.Collections.IList] -and ($value -isnot [string] -or [string] $key -cne '$ref')) { continue }
+        $childPointer = Get-DocsChildPointer -Pointer $Pointer -Part $key
         if ([string] $key -cne '$ref' -or $value -isnot [string]) {
             Update-DocsSchemaRef -Node $value -Pointer $childPointer -CommonName $CommonName -Findings $Findings -InCommon:$InCommon
             continue

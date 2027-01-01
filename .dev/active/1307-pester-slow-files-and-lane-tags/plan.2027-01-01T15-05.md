@@ -173,7 +173,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
     - Test: `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1` | `MPM-SECOND-CALL`
   - Before the edit, `<FEATURE>/evidence/other/schema-mutation-check.<timestamp>.md` lists every production and test caller of `Get-DocsComposedSchemaSet` and whether it writes to `Schemas` or a `Value` dictionary; a writer receives a copy. The header sentence that no composition cache exists is replaced.
   - Existing tests, all unchanged: `DocsSchema.Tests.ps1`, `DocsSchemaContract.Tests.ps1`, the other docs suites, `BlastRadiusConflict.Tests.ps1`, and the other blast-radius suites. Acceptance: these and both new files pass, and each copy pair is byte-identical.
-- [ ] [P4-T3] Implement R16 in `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` (two further copies) and R18 in `.claude/lib/docs/DocsPythonTokens.psm1` (one further copy) with identical output, and measure the docs and blast-radius files.
+- [x] [P4-T3] Implement R16 in `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` (two further copies) and R18 in `.claude/lib/docs/DocsPythonTokens.psm1` (one further copy) with identical output, and measure the docs and blast-radius files.
   - Context:
     - Edit: `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` | `ConvertTo-DiscoveryJsonString`
     - Edit: `.claude/lib/docs/DocsPythonTokens.psm1` | `Get-DocsPythonToken`
