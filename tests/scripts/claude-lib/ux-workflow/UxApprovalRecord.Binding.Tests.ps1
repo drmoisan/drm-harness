@@ -212,10 +212,10 @@ Describe 'UxApprovalRecord binding' {
         }
 
         It '<Id>' -ForEach @(
-            @{ Id = 'reused-file-name-two-digit-sequence-valid'; Path = '.dev/ux/fixture-foundation/approvals/G3-10.json' }
-            @{ Id = 'reused-file-name-backslash-path-valid'; Path = '.dev\ux\fixture-foundation\approvals\G3-1.json' }
+            @{ Id = 'reused-file-name-two-digit-sequence-valid'; ReusedPath = '.dev/ux/fixture-foundation/approvals/G3-10.json' }
+            @{ Id = 'reused-file-name-backslash-path-valid'; ReusedPath = '.dev\ux\fixture-foundation\approvals\G3-1.json' }
         ) {
-            Copy-UxReusedRecord -Path $Path
+            Copy-UxReusedRecord -Path $ReusedPath
             $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3
             $result.Valid | Should -BeTrue -Because $result.Detail
         }
