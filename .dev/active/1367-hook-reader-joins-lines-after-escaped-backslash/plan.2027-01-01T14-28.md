@@ -5,9 +5,9 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-01
 - **Status:** Draft
-- **Version:** 1.0
+- **Version:** 1.1 (revised for spec version 0.3 after execution stopped at P1-T4)
 - **Work Mode:** full-bug
-- **Requirements source:** `spec.md` in this folder (AC-1 to AC-20)
+- **Requirements source:** `spec.md` in this folder, version 0.3 (AC-1 to AC-21)
 - **Runtime tiers:** pester=CURRENT, pytest=CURRENT
 
 Notation follows the spec: `BS` is one backslash, `LF` a line feed, and a "run" is the backslashes directly before a line break. `FEATURE` is `.dev/active/1367-hook-reader-joins-lines-after-escaped-backslash`. `SCRATCH` is `<session scratchpad>/issue-1367/`.
@@ -24,13 +24,17 @@ Tool routes, launchers, the batch budget, and command-text restrictions are in t
   - `test_push_down_codex_and_agents_pack_manifest_completeness.py`
   - `test_push_down_pack_manifest_dependency_closure.py`
 
+- **State at this revision.** The Phase 0 evidence stays valid, because no production file has changed. Both new test files are committed for spec version 0.2. P1-T1 to P1-T3 are open again: the two files are edited, not recreated, and the failing run is repeated.
+
 ## Design
 
-`ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` keeps its name, parameters, output type, and `{}` loop. The one statement that assigns `$text` is replaced. The reference form below was measured; it may be restyled for the analyzer without a behavior change.
+`ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` keeps its name, parameters, output type, and `{}` loop. The one statement that assigns `$text` is replaced. The reference form below is the measured candidate "heredoc as today"; it may be restyled for the analyzer without a behavior change.
 
 ```powershell
 $join = '(?<!\\)((?:\\\\)*)\\\r?\n'
-$text = if ([regex]::IsMatch($CommandText, '<<|(?:^|[\s;&|()])#')) {
+$text = if ($CommandText.Contains('<<')) {
+    [regex]::Replace($CommandText, '\\\r?\n', ' ')
+} elseif ([regex]::IsMatch($CommandText, '(?:^|[\s;&|()])#')) {
     [regex]::Replace($CommandText, $join, '$1 ')
 } else {
     [regex]::Replace($CommandText, "(?<literal>'[^']*')|(?:[^'""\\]|\\[\s\S])+|""(?:[^""\\]|\\[\s\S])*""|['""][\s\S]*", {
@@ -41,7 +45,8 @@ $text = if ([regex]::IsMatch($CommandText, '<<|(?:^|[\s;&|()])#')) {
 }
 ```
 
-- The first branch is the R3 whole-text fallback. In the second branch, `literal` is R2, and the last alternative is the R3 unclosed-quote case.
+- The first branch is R3 for text that holds `<<`: today's join, unchanged and with precedence over the other branches. The second branch is the R3 whole-text fallback for a word-start `#`.
+- The third branch is quote-aware: `literal` is R2, and the last alternative is the R3 unclosed-quote case.
 - The `.DESCRIPTION` states R1 to R3 in place of the old sentence. Code and help together add at most 16 net lines.
 - No other production file changes; every gate receives the fix through this function.
 
@@ -66,7 +71,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 - Every `It` title starts with the ID given below and runs for each runtime listed. Every line break is composed as an escape sequence in the string.
 - Files that hold governed commands are written with the Write or Edit tool, because live hooks deny such text in a Bash command. No test or command uses the parallel gate's abandon option.
 - Each `Describe` dot-sources its hook in `BeforeAll`, then registers its mocks. The direct and review rows dot-source `enforce-epic-merge-gate.ps1`, which loads both helper files and the mocked seams. No test reads a live checkpoint, the environment, `git`, or `gh`, and none creates a file.
-- The IDs marked `[expect-fail]` in P1-T1 and P1-T2 must fail on the unfixed reader in every row. The unmarked IDs are controls and must pass both before and after the fix.
+- The IDs marked `[expect-fail]` in P1-T1 and P1-T2 must fail on the unfixed reader in every row. The unmarked IDs are controls and must pass both before and after the fix. If a control does not hold on the unfixed reader, the executor stops and reports it. It does not alter the assertion.
 
 ### Phase 0 — Baseline Capture
 
@@ -78,7 +83,8 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 
 ### Phase 1 — Regression Tests and Fix
 
-- [x] [P1-T1] [expect-fail] Add the reader tests in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1`
+- [ ] [P1-T1] [expect-fail] Edit the reader tests in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1`
+  - Change `LC-08`, `LC-09`, `LC-14`, `LC-15`, and `LC-16`, add `LC-19`, and update the file help to the new R3. The other IDs stay as committed.
   - Load `hook-command-invocation.ps1` from `.claude/hooks` and `.codex/hooks`. Call `ConvertTo-CommandLineNormalizedText` for text and `Read-CommandLineInvocationSegment` for records. Run rows cover one to four backslashes with LF and with CRLF where the ID concerns runs.
   - `LC-01` joins an odd unquoted run and keeps the other backslashes.
   - `LC-02` `[expect-fail]` returns an even unquoted run and its break unchanged.
@@ -87,20 +93,23 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - `LC-05` `[expect-fail]` returns an even run inside double quotes unchanged.
   - `LC-06` `[expect-fail]` returns a closed single-quoted span unchanged for every run.
   - `LC-07` joins an odd run after a single quote inside double quotes, and after an escaped single quote. Each text also holds a later single-quoted word, so a reader that opened a span would fail.
-  - `LC-08` joins an odd run under each fallback trigger, outside and inside single quotes. The triggers are `<<`, and `#` at the text start and after whitespace, `;`, `&`, `|`, `(`, and `)`. Rows include a trigger inside quotes, a here-string, a comment, and heredocs with a quoted and an unquoted delimiter.
-  - `LC-09` `[expect-fail]` returns an even run unchanged for the same triggers and positions.
+  - `LC-08` joins an odd run in text without `<<` under each `#` trigger, outside and inside single quotes. The triggers are `#` at the text start and after whitespace, `;`, `&`, `|`, `(`, and `)`. Rows include a trigger inside quotes, a trigger after the run, and the end of a comment.
+  - `LC-09` `[expect-fail]` returns an even run unchanged for the same triggers and positions. No row of `LC-08` or `LC-09` holds `<<`.
   - `LC-10` `[expect-fail]` keeps a single-quoted span unchanged when `#` is only inside a word.
   - `LC-11` joins an odd run after an unclosed single quote and after an unclosed double quote.
   - `LC-12` `[expect-fail]` returns an even run unchanged after each unclosed quote.
   - `LC-13` `[expect-fail]` keeps a closed single-quoted span unchanged when an unclosed quote follows it.
-  - `LC-14` returns the same text when applied to its own output, for every row of `LC-01`, `LC-02`, and `LC-04` to `LC-13`.
-  - `LC-15` returns literal expected values for null, empty, text without a backslash before a break, a standalone `{}`, and `{}` directly before and one blank before a one-backslash continuation.
-  - `LC-16` `[expect-fail]` reads a quoted-delimiter heredoc whose last body line ends in two backslashes as terminated: no record is `Unbalanced`, and the command after it is its own record.
+  - `LC-14` returns the same text when applied to its own output, for every row of `LC-01`, `LC-02`, `LC-04` to `LC-13`, and `LC-19`.
+  - `LC-15` returns literal expected values for null, empty, text without a backslash before a break, a standalone `{}`, `{}` directly before and one blank before a one-backslash continuation, and `{}` one blank before a two-backslash run in text that holds `<<`.
+  - `LC-16` (control) reads a quoted-delimiter heredoc whose last body line ends in two backslashes as today: for the text with `git status` after the terminator there is exactly one record, it is headed by `cat`, and it is `Unbalanced`.
   - `LC-17` joins a one-backslash continuation in a single-quoted `sh -c` payload when the payload is expanded.
   - `LC-18` `[expect-fail]` reports the line after a two-backslash run in a single-quoted `sh -c` payload as its own record.
-  - Acceptance: the file has all listed IDs, at most 500 lines, and no formatter change or analyzer finding.
-- [x] [P1-T2] [expect-fail] Add the gate tests in `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
-  - Use one `Describe` per gate in the gate table below, with the mock pattern of `hook-command-consumers.Issue824.Tests.ps1`.
+  - `LC-19` (control) returns today's join for text that holds `<<`, for runs of one to four backslashes before LF and before CRLF. The expected value of each row is composed in the row as the text before the run, the run without its last backslash, one space, and the text after the break; no function or regular expression computes it.
+    - Contexts outside and inside single quotes: after a heredoc with a quoted and with an unquoted delimiter, a here-string, `<<` inside double quotes, and a shift in `$((1 << 2))`; each of the first two also with a word-start `#` in the text.
+    - Further contexts: in the body of each heredoc, directly after each delimiter word, and before the `<<`.
+  - Acceptance: the file has `LC-01` to `LC-19`, at most 500 lines, and no formatter change or analyzer finding.
+- [ ] [P1-T2] [expect-fail] Edit the gate tests in `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
+  - Add `GC-11` and `GC-12` and update the file help. `GC-01` to `GC-10` stay as committed, with one `Describe` per gate in the gate table below.
   - `GC-01` `[expect-fail]` recognizes the governed command after `echo a BS BS LF`, for the first eight gates.
   - `GC-02` recognizes the same command with one continuation inside it, for the first nine gates.
   - `GC-03` does not recognize the ungoverned text `echo a BS BS LF git status`, for the first nine gates.
@@ -111,14 +120,24 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - `GC-08` keeps recognizing `gh pr merge 12 --merge` after the heredoc of `LC-16`.
   - `GC-09` binds 42 for `gh pr merge 42 BS LF --merge` and binds no number for `gh pr view 42`.
   - `GC-10` keeps recognizing `pwsh -NoProfile -Command "poetry BS LF install"` at the Poetry gate.
-  - Acceptance: every gate and runtime in the gate table has its rows, and the file has at most 500 lines and no formatter change or analyzer finding.
-- [x] [P1-T3] Record the failing run of the two new test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
-  - Run only the two new files, before any production edit. Record the failing and passing titles from the shard results and `ExpectedExitCode:` equal to the non-zero launcher exit code.
-  - Acceptance: every row of every `[expect-fail]` ID fails on an assertion, not on a load or mock error, and every unmarked ID passes. A deviation is corrected in the tests and the run is repeated before P1-T4.
+  - `GC-11` (control) denies the two Poetry texts of the heredoc control table, and `GC-12` (control) denies its promotion text.
+  - Acceptance: every gate and runtime in both tables has its rows, and the file has at most 500 lines and no formatter change or analyzer finding.
+- [ ] [P1-T3] Record a new failing run of the two edited test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
+  - Run only the two files, before any production edit. Record the failing and passing titles from the shard results and `ExpectedExitCode:` equal to the non-zero launcher exit code. The earlier record stays as history and is not the evidence for this task.
+  - Acceptance: every row of every `[expect-fail]` ID fails on an assertion, not on a load or mock error, and every unmarked ID passes. An `[expect-fail]` row that passes is corrected in the tests and the run is repeated. A control that fails on its assertion stops execution and is reported.
 - [ ] [P1-T4] Apply the fix to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
   - Edit the `.claude/hooks/` file as `## Design` states, format it, then copy it byte for byte to the other three paths in `## Write Set`.
   - Acceptance: the four files have one hash and at most 500 lines each, the help states R1 to R3, every `LC-` and `GC-` test passes, and the task check over the Pester selection and the pytest selection has zero failures.
-- [ ] [P1-T5] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [ ] [P1-T5] Compare the gate decisions of the unfixed and the fixed reader and record `FEATURE/evidence/other/reader-comparison.<timestamp>.md`
+  - Commit P1-T4 first. The fixed side is the committed `.claude/hooks` and `.codex/hooks` files; the unfixed side is a copy of them and of `.claude/lib` under `SCRATCH`, with the reader from the merge base of `origin/main` and `HEAD`.
+  - Cover the decision functions of the gate table, and the allow-side consumers in the consumer table below, in each runtime listed.
+  - Texts: every text of both case tables of the spec; the three seeded sets and the 34 wrapper forms of `FEATURE/evidence/other/reader-variant-measurement.2027-01-01T20-23.md` with the same seeds; and seeded texts built from the forms that each allow-side consumer admits, with runs of one to four backslashes before LF and CRLF. Each function gets at least 5000 seeded texts per runtime. Record seeds and counts.
+  - Owner limit on load: at most 2 probe processes run at a time, each started with `nice -n 15` and lasting about one minute, unless a reliable result needs longer. Split a larger set by seed over successive processes.
+  - Probes call decision functions only and never run a governed command, `git`, or `gh`. Probe text lives in files under `SCRATCH`.
+  - List every text that loses a denial, with its function, runtime, kind, and the reason why the denial is incorrect. For a helper function, also state the result of its gate's decision function. Decide whether the governed command runs by reading the text under the dash, bash, and PowerShell rules that the evidence files record as measured.
+  - For the spec's "three backslashes" kind, record `env BS BS LF git worktree BS BS BS LF remove /tmp/x` and its cause: the even run on the earlier line makes the later line its own command, whose subcommand then starts with a backslash.
+  - Acceptance: every listed function and runtime has recorded counts, and no text whose governed command runs loses its denial. Otherwise execution stops and is reported. A later change to the reader repeats this task.
+- [ ] [P1-T6] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Run inline, because the final phase follows: format, analyze, the `Invoke-PoshQCLeakScan` leak scan, then the union of the Pester and pytest selections. Restart after any failure or rewrite.
   - Acceptance: one clean pass of every stage with zero failures and no expected failure left.
 
@@ -137,6 +156,26 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 | `enforce-epic-merge-gate-direct` | both | `git -C /tmp/x merge child` | `Get-EpicMergeGateDirectGitWord` with `-Subcommand 'merge'` returns one match | As `enforce-epic-merge-gate` |
 | `enforce-epic-merge-gate-review` | both | Full texts of `GC-05` and `GC-09` | `Get-EpicMergeGateReviewBoundPrNumber` | As `enforce-epic-merge-gate` |
 
+#### Heredoc control table for P1-T2
+
+A run directly follows the preceding word or delimiter, and the operator of the third text is attached to `create`. Each row uses the decision function and seams of its gate above.
+
+| ID | Gate | Runtimes | Full text |
+|---|---|---|---|
+| `GC-11` | `enforce-worktree-poetry-venv` | both | `poetry install <<'EOF'BS BS LF x LF EOF BS` |
+| `GC-11` | `enforce-worktree-poetry-venv` | both | `poetry install <<EOF BS BS LF x LF EOF BS` |
+| `GC-12` | `enforce-promotion-mcp-only` | both | `gh issue create<<-"EOF" LF x BS BS LF EOF` |
+
+#### Consumer table for P1-T5
+
+| Consumer | Runtimes | Function | A denial is lost when |
+|---|---|---|---|
+| `enforce-pr-author-command-allowlist.ps1` | Claude | `Get-PrAuthorCommandAllowlistReason` | A reason becomes null |
+| `enforce-epic-merge-gate-review.ps1` | both | `Get-EpicMergeGateReviewBoundPrNumber`, `Test-EpicMergeGateReviewMergeText`, `Test-EpicMergeGateReviewGraphqlReadOnly` | A number appears or differs, merge text becomes false, or read-only becomes true |
+| `enforce-docs-complete-gate-target.ps1` | Claude | `Test-DocsCompleteGateMergeCandidate`, `Get-DocsCompleteGateMergeTarget` | A candidate becomes false, or an unresolved target becomes resolved or a resolved one differs |
+| `enforce-orchestration-preimplementation-gate-commands.ps1` | both | `Test-OrchestrationGateInvocationConfirmed` for each pattern index | True becomes false |
+| `enforce-orchestration-preimplementation-gate-classify.ps1` | both | `Get-OrchestrationGateSupplementalPatternIndex`, `Get-OrchestrationGateWrappedPatternIndex` | A pattern index disappears |
+
 ### Phase 2 — Final QA and Handoff
 
 - [ ] [P2-T1] Run the final PowerShell format and analyze steps and record `FEATURE/evidence/qa-gates/powershell-static.<timestamp>.md`
@@ -150,7 +189,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - Acceptance: each copy has at least 85% line coverage, and every changed executable line of `ConvertTo-CommandLineNormalizedText` is covered. With a local baseline there is no per-file or repo-wide drop. With a CI baseline the drop comparison is made CI to CI at S9 and is recorded as pending.
 - [ ] [P2-T5] Verify the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
   - List the committed changes since the merge base of `origin/main` and `HEAD`, and the uncommitted and untracked files. Acceptance: outside `FEATURE/` and `.claude/agent-memory/`, the combined list is exactly the six files in `## Write Set`, and no existing test file is in it.
-- [ ] [P2-T6] Check off the verified criteria AC-1 to AC-19 in `FEATURE/spec.md`
+- [ ] [P2-T6] Check off the verified criteria AC-1 to AC-19 and AC-21 in `FEATURE/spec.md`
   - Acceptance: each checked criterion has passing evidence on disk. AC-20 stays unchecked and is reported to the orchestrator as pending CI. An AC-18 drop comparison that is pending CI keeps AC-18 unchecked with the same report.
 - [ ] [P2-T7] Complete the self-review and record `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`
   - Resolve the templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base. Include the `Superseded statements` and `Multi-runtime edge values` rows, and record selector names only.
@@ -158,12 +197,12 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 
 ## Requirement Test Inventory
 
-- R-001 | AC-1, R1: odd unquoted runs join with LF and CRLF | P1-T1, P1-T4 | TEST: LC-01
+- R-001 | AC-1, R1, R4: odd unquoted runs join with LF and with CRLF | P1-T1, P1-T4 | TEST: LC-01
 - R-002 | AC-2, R1: even unquoted runs are unchanged and end the command | P1-T1, P1-T4 | TEST: LC-02, LC-03
 - R-003 | AC-3, R1: runs inside double quotes follow the same rule | P1-T1, P1-T4 | TEST: LC-04, LC-05
 - R-004 | AC-4, R2: a closed single-quoted span is unchanged | P1-T1, P1-T4 | TEST: LC-06
 - R-005 | AC-4, R2: a quoted or escaped single quote opens no span | P1-T1, P1-T4 | TEST: LC-07
-- R-006 | AC-5, R3: every whole-text fallback trigger applies R1, also inside single quotes and for heredocs and comments | P1-T1, P1-T4 | TEST: LC-08, LC-09
+- R-006 | AC-5, R3: without `<<`, every word-start `#` applies R1 to the whole text, also inside single quotes | P1-T1, P1-T4 | TEST: LC-08, LC-09
 - R-007 | AC-5: `#` inside a word is not a trigger | P1-T1, P1-T4 | TEST: LC-10
 - R-008 | AC-6, R3: R1 applies after an unclosed quote | P1-T1, P1-T4 | TEST: LC-11, LC-12
 - R-009 | AC-6: a closed span before an unclosed quote is unchanged | P1-T1, P1-T4 | TEST: LC-13
@@ -177,7 +216,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 - R-017 | AC-14, R5: single-quoted PowerShell payloads are recognized | P1-T2, P1-T4 | TEST: GC-07
 - R-018 | R5: a continuation in a double-quoted PowerShell or POSIX shell payload is joined | P1-T2, P1-T4 | TEST: GC-10, PM-23
 - R-019 | AC-15: one-backslash continuations stay recognized and the ungoverned control does not match | P1-T2, P1-T4 | TEST: GC-02, GC-03, GC-09
-- R-020 | Accepted effect: the heredoc reads as terminated and a governed command after it stays recognized | P1-T1, P1-T2, P1-T4 | TEST: LC-16, GC-08
+- R-020 | Invariant: a quoted-delimiter heredoc whose last body line ends in an escaped backslash reads as today, and a governed command after it stays recognized | P1-T1, P1-T2, P1-T4 | TEST: LC-16, GC-08
 - R-021 | Nested shell payloads follow R1 when expanded | P1-T1, P1-T4 | TEST: LC-17, LC-18
 - R-022 | AC-16: the existing suite passes with no existing test file changed | P2-T2, P2-T5 | NO-TEST: a property of the full run and the branch diff, recorded in `pester-full` and `change-scope` evidence
 - R-023 | AC-17: the copies are identical and have at most 500 lines | P1-T4 | TEST: `keeps the Claude and Codex copies of <Helper> byte-identical`, `test_bundled_claude_payload_contains_all_repo_runtime_contracts`, `parse-checks each root and bundled hook and keeps every file within 500 lines`
@@ -185,6 +224,9 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 - R-025 | AC-18: line coverage threshold, no drop, and changed-line coverage | P2-T4 | NO-TEST: a measurement of the gate run, recorded in `coverage-delta` evidence
 - R-026 | AC-19: no production file changes outside the listed copies | P2-T5 | NO-TEST: a property of the branch diff, recorded in `change-scope` evidence
 - R-027 | AC-20: required CI checks pass on the pull request head | P2-T6 | NO-TEST: observable only in CI; pending for the orchestrator
+- R-028 | AC-5, R3, R5: text that holds `<<` keeps today's join for every run length, break, quoting, and with a word-start `#` also present | P1-T1, P1-T4 | TEST: LC-19
+- R-029 | AC-15: each heredoc control text is denied with the unfixed and with the fixed reader in both runtimes | P1-T2, P1-T3, P1-T4 | TEST: GC-11, GC-12
+- R-030 | AC-21: no text whose governed command runs loses its denial, and each lost kind is listed with its reason | P1-T5 | NO-TEST: a comparison with the unfixed reader, which is absent after the fix; recorded in `reader-comparison` evidence
 
 ## Write Set
 
@@ -198,10 +240,10 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 
 ## Pre-Mortem
 
-- Review checklists: a reviewer could report the remaining fallback readings as gaps. The spec lists them under Follow-ups as out of scope, and P2-T7 cites that section.
-- Coverage: a fallback branch or the unclosed-quote alternative could stay uncovered in one runtime. LC-08 to LC-13 run each branch in both runtimes, and P2-T4 reads every changed line.
-- Mirror parity: a copy could be missed or differ. P1-T4 copies the formatted file and compares hashes, and the identity and bundle contract tests run in P1-T5, P2-T2, and P2-T3. No fact in the execution-environment brief changes, so no brief update is needed.
+- Review checklists: a reviewer could report the unchanged join in text that holds `<<`, or a remaining fallback reading, as a gap. The spec requires the first in R3 and lists both under Follow-ups as out of scope, and P2-T7 cites those sections.
+- Coverage: the `<<` branch, the `#` branch, or the unclosed-quote alternative could stay uncovered in one runtime. LC-08 to LC-13 and LC-19 run each branch in both runtimes, and P2-T4 reads every changed line.
+- Mirror parity: a copy could be missed or differ. P1-T4 copies the formatted file and compares hashes, and the identity and bundle contract tests run in P1-T6, P2-T2, and P2-T3. No fact in the execution-environment brief changes, so no brief update is needed.
 - File size: the Codex contract test fails above 500 lines and the file has 484. The change adds at most 16 net lines including help, and P1-T4 checks the count.
-- Test isolation: a gate test could read a live checkpoint or the main checkout. Mocks are registered after dot-sourcing in each `Describe`, the leak scan runs in P1-T5, and the parallel gates are one `Invoke-PoshQCParallelTest` run and one `pytest -n auto` run, each re-run only after a fix. Jest is not used.
+- Test isolation: a gate test could read a live checkpoint or the main checkout. Mocks are registered after dot-sourcing in each `Describe`, the leak scan runs in P1-T6, and the parallel gates are one `Invoke-PoshQCParallelTest` run and one `pytest -n auto` run, each re-run only after a fix. Jest is not used.
 - CI-only behavior: checkout line endings or Windows paths could alter a case. Every break is an escape sequence, no fixture file is used, paths are only text, and AC-20 stays pending until the Windows and Linux jobs pass.
-- Evidence: a case that was already denied would prove nothing. P1-T3 requires every marked ID to fail and every control to pass on the unfixed reader, and the spellings are those the spec lists as admitted today.
+- Evidence: a case that was already denied would prove nothing. P1-T3 requires every marked ID to fail and every control to pass on the unfixed reader, and the spellings are those the spec lists as admitted today. A correct denial could also be lost where no test looks; P1-T5 compares both readers and stops execution on such a loss.
