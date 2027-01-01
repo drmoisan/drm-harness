@@ -72,6 +72,7 @@
     ".agents/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1",
     ".agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1",
     ".agents/skills/test-execution-policy/scripts/run-test-suite.sh",
+    ".agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
     ".agents/skills/validate-discovery-artifacts/SKILL.md",
     ".codex/config.toml",
     ".codex/agents/atomic-executor.toml",

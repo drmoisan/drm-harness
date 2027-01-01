@@ -24,18 +24,37 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from scripts.dev_tools._blast_radius_aggregate import select_capped_pairs
 from scripts.dev_tools._blast_radius_scheduling import (
     STRICT_CONFLICT_TOLERANCE,
     ConflictTolerance,
     ItemAccess,
     SchedulingItem,
+    SchedulingResult,
     config_conflict_tolerance,
     decide_pair,
     pair_benefit,
     pair_cost,
     schedule_conflict_edges,
 )
-from scripts.dev_tools.compute_blast_radius import BlastRadius, conflicts
+from scripts.dev_tools.compute_blast_radius import (
+    BlastRadius,
+    conflicts,
+    normalize_declared_radius,
+)
+from scripts.dev_tools.parallel_cohort_computation import compute_cohorts
+from tests.scripts.dev_tools.blast_radius_speed_first_test_support import (
+    case_config as speed_case_config,
+)
+from tests.scripts.dev_tools.blast_radius_speed_first_test_support import (
+    fixture_items as speed_fixture_items,
+)
+from tests.scripts.dev_tools.blast_radius_speed_first_test_support import (
+    load_fixture as load_speed_fixture,
+)
+from tests.scripts.dev_tools.blast_radius_speed_first_test_support import (
+    scheduling_stems as speed_scheduling_stems,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -450,3 +469,214 @@ def test_edges_and_tolerated_overlaps_are_sorted_by_pair() -> None:
         schedule_conflict_edges([items[0], items[0]], make_config())
     with pytest.raises(TypeError, match="key"):
         schedule_conflict_edges([SchedulingItem(True, make_radius())], make_config())
+
+
+# Issue #1294: the scheduling mode. safety_first is the default and must leave
+# every pinned output unchanged; speed_first dispatches to the pricing module.
+HISTORICAL_RUNS: tuple[str, ...] = (
+    "epic-655-followups",
+    "backlog-2026-09-26",
+    "followups-2026-09-27",
+)
+AGGREGATE_STEMS: tuple[str, ...] = (
+    "aggregate-cap-promotes-cheapest-pair",
+    "aggregate-cap-tie-break",
+    "aggregate-cap-cascade",
+)
+# None runs with no mode argument; "safety_first" passes the mode explicitly.
+SAFETY_MODES: tuple[str | None, ...] = (None, "safety_first")
+
+
+def _schedule_safety(
+    items: Sequence[SchedulingItem], config: Mapping[str, object], mode: str | None
+) -> SchedulingResult:
+    """Schedule with no mode argument (None) or with the given mode."""
+    if mode is None:
+        return schedule_conflict_edges(items, config)
+    return schedule_conflict_edges(items, config, mode=mode)
+
+
+def _dicts(result: SchedulingResult) -> tuple[list[object], list[object]]:
+    """Project a result to its edge and overlap dict lists."""
+    return (
+        [edge.to_dict() for edge in result.edges],
+        [overlap.to_dict() for overlap in result.tolerated_overlaps],
+    )
+
+
+def _no_cost_class(result: SchedulingResult) -> bool:
+    """Report whether no serialized record of a result carries cost_class."""
+    edges, overlaps = _dicts(result)
+    return all(
+        "cost_class" not in cast("dict[str, object]", r) for r in edges + overlaps
+    )
+
+
+def _speed_items(fixture: Mapping[str, object]) -> list[SchedulingItem]:
+    """Build scheduling items, with estimates, from a speed-first fixture."""
+    return [
+        SchedulingItem(
+            item.key, item.radius, item.band, item.access, item.estimated_minutes
+        )
+        for item in speed_fixture_items(fixture)
+    ]
+
+
+@pytest.mark.parametrize("mode", SAFETY_MODES, ids=["no-mode", "safety_first"])
+@pytest.mark.parametrize("stem", SCHEDULING_STEMS)
+def test_safety_first_reproduces_scheduling_fixtures(
+    stem: str, mode: str | None
+) -> None:
+    """AC-3: explicit safety_first and no mode both yield the pinned output."""
+    fixture = load_json(SCHEDULING_DIR / f"{stem}.json")
+    config = cast("Mapping[str, object]", fixture["config"])
+    items = fixture_items(fixture)
+
+    for index, case in enumerate(records(fixture["cases"])):
+        case_config = config_for_case(config, case["tolerance_percent"])
+        result = _schedule_safety(items, case_config, mode)
+
+        expected = (case["expected_edges"], case["expected_tolerated"])
+        assert _dicts(result) == expected, f"{stem} case {index}"
+        assert _no_cost_class(result), f"{stem} case {index}"
+
+
+@pytest.mark.parametrize("mode", SAFETY_MODES, ids=["no-mode", "safety_first"])
+@pytest.mark.parametrize("run", HISTORICAL_RUNS)
+def test_safety_first_reproduces_historical_runs(run: str, mode: str | None) -> None:
+    """AC-3: each named historical run reproduces its pinned AFTER output."""
+    path = FIXTURE_DIR / "historical-runs" / f"{run}.json"
+    fixture = load_json(path)
+    after = cast("Mapping[str, object]", fixture["after"])
+    config = cast("Mapping[str, object]", after["config"])
+    items = [
+        SchedulingItem(
+            key=cast("int", item["issue_num"]),
+            radius=normalize_declared_radius(
+                BlastRadius.from_dict(cast("Mapping[str, object]", item["radius"])),
+                config,
+            ),
+            band=cast("str | None", item["complexity_band"]),
+        )
+        for item in records(fixture["items"])
+    ]
+
+    result = _schedule_safety(items, config, mode)
+
+    assert _dicts(result) == (after["edges"], after["tolerated_overlaps"]), run
+    assert _no_cost_class(result), run
+
+
+@pytest.mark.parametrize("mode", SAFETY_MODES, ids=["no-mode", "safety_first"])
+@pytest.mark.parametrize("stem", AGGREGATE_STEMS)
+def test_safety_first_reproduces_aggregate_cases(stem: str, mode: str | None) -> None:
+    """AC-3: every aggregate case keeps its pinned capped output."""
+    fixture = load_json(FIXTURE_DIR / "aggregate" / f"{stem}.json")
+    config = cast("Mapping[str, object]", fixture["config"])
+
+    for case in records(fixture["cases"]):
+        items = [
+            SchedulingItem(
+                key=cast("int", item["key"]),
+                radius=BlastRadius.from_dict(
+                    cast("Mapping[str, object]", item["radius"])
+                ),
+                band=cast("str | None", item.get("band")),
+            )
+            for item in records(case["items"])
+        ]
+        result = _schedule_safety(items, config, mode)
+
+        expected = (case["expected_edges"], case["expected_tolerated"])
+        assert _dicts(result) == expected, f"{stem} {case['name']}"
+        assert _no_cost_class(result), f"{stem} {case['name']}"
+
+
+@pytest.mark.parametrize("stem", speed_scheduling_stems())
+def test_speed_first_corpus_runs_end_to_end(stem: str) -> None:
+    """Every speed-first fixture case is reproduced by schedule_conflict_edges."""
+    fixture = load_speed_fixture(stem)
+    config = cast("Mapping[str, object]", fixture["config"])
+    items = _speed_items(fixture)
+
+    for index, case in enumerate(records(fixture["cases"])):
+        result = schedule_conflict_edges(
+            items,
+            speed_case_config(config, case),
+            mode="speed_first",
+            remediation_minutes=cast("int | None", case.get("remediation_minutes")),
+        )
+
+        expected = (case["expected_edges"], case["expected_tolerated"])
+        assert _dicts(result) == expected, f"{stem} case {index}"
+
+
+def test_speed_first_without_key_is_strict_with_no_cost_class() -> None:
+    """AC-7: with no conflict_tolerance key, speed_first equals safety_first."""
+    fixture = load_speed_fixture("speed-first-ac7-absent-key")
+    config = cast("Mapping[str, object]", fixture["config"])
+    items = _speed_items(fixture)
+
+    fast = schedule_conflict_edges(items, config, mode="speed_first")
+    safe = schedule_conflict_edges(items, config)
+
+    assert fast == safe
+    assert _no_cost_class(fast)
+    assert all(edge.cost == 1 and edge.benefit == 1 for edge in fast.edges)
+
+
+def test_speed_first_skips_the_aggregate_cap() -> None:
+    """AC-7: an item whose summed cost exceeds its band keeps every overlap."""
+    fixture = load_speed_fixture("speed-first-ac7-no-aggregate-cap")
+    config = cast("Mapping[str, object]", fixture["config"])
+    items = _speed_items(fixture)
+    tolerance = config_conflict_tolerance(config)
+
+    result = schedule_conflict_edges(items, config, mode="speed_first")
+
+    # Item 1 carries three tolerated overlaps; the cap would promote one of them.
+    first = [o for o in result.tolerated_overlaps if 1 in (o.a, o.b)]
+    bands = {item.key: item.band for item in items}
+    assert result.edges == ()
+    assert len(first) == 3
+    assert sum(o.cost for o in first) > tolerance.band_durations["C1"]
+    assert select_capped_pairs(result.tolerated_overlaps, bands, tolerance)
+
+
+def test_speed_first_read_only_and_mergeable_run_is_one_cohort() -> None:
+    """AC-4: the speed-first run of the AC-4 fixture is one cohort."""
+    fixture = load_speed_fixture("speed-first-ac4-read-only-and-mergeable")
+    config = cast("Mapping[str, object]", fixture["config"])
+    items = _speed_items(fixture)
+
+    edges = schedule_conflict_edges(items, config, mode="speed_first").edges
+    cohorts = compute_cohorts(
+        [item.key for item in items], [(edge.a, edge.b) for edge in edges]
+    )
+
+    assert cohorts == fixture["expected_cohorts"]
+    assert len(cohorts) == 1
+
+
+def test_speed_first_records_carry_cost_class_and_mode_is_validated() -> None:
+    """speed_first records cost_class on both records; an unknown mode fails."""
+    shared = ["src/app.py"]
+    items = [
+        SchedulingItem(1, make_radius(paths=shared), "C4"),
+        SchedulingItem(2, make_radius(paths=shared), "C4"),
+    ]
+    config = make_config(tolerance_percent=0)
+
+    result = schedule_conflict_edges(items, config, mode="speed_first")
+    decision = decide_pair(items[0].radius, items[1].radius, config, mode="speed_first")
+
+    assert result.edges[0].to_dict()["cost_class"] == "remediation"
+    assert (decision.cost_class, decision.hard, decision.edge) == (
+        "remediation",
+        False,
+        True,
+    )
+    with pytest.raises(ValueError, match="scheduling mode"):
+        schedule_conflict_edges(items, config, mode="fast")
+    with pytest.raises(ValueError, match="scheduling mode"):
+        decide_pair(items[0].radius, items[1].radius, config, mode="fast")

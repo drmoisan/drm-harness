@@ -296,14 +296,15 @@ The orchestrator must not report completion until:
 Before delegating to the `feature-review` subagent, the orchestrator must:
 
 1. Confirm the self-review: the lexicographically greatest `self-review.*.md` under `<FEATURE>/evidence/qa-gates/` exists and records no FAIL row. If it is missing or records a FAIL row, run a proportionate correction (one planner delegation and one combined preflight-and-execute executor delegation, as under `## Remediation Loop (R1–R5)`) that fixes the failing items and rewrites the self-review, then repeat this check before the commit.
-2. Stage all modified and new files: `git add -A`.
-3. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
-4. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
-5. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
+2. Run `Invoke-PhaseGate.ps1 check` (`test-execution-policy` skill) in the item worktree. A nonzero exit blocks this commit, and so the review and the pull request: return the item to the executor, and never delete a result file to clear it.
+3. Stage all modified and new files: `git add -A`.
+4. Delegate to `Agent(commit-message)` to generate a conventional commit message from the staged diff. The agent is read-only and returns message text only; it does not commit.
+5. Commit using the generated message: `git commit -m "<generated message>"`. The `git add` and `git commit` actions remain on the orchestrator.
+6. Only after a successful commit may the orchestrator proceed to the `feature-review` delegation.
 
 The review subagent compares against a base branch; uncommitted changes are invisible to the diff tool and cannot be audited.
 
-Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 2, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
+Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. Run it before step 3, so the checked path list, not the implicit `git add -A` inclusion, decides which memory paths the commit carries.
 
 ## Post-Review Outcome Evaluation
 
@@ -384,7 +385,7 @@ S9 procedure:
 
 CI-dependent acceptance criteria: when the item has acceptance criteria whose verification requires the result of CI on the PR head, the item's own orchestrator run owns their check-off, and a parent or coordinating session never commits them from its own root. After step 5 records `ci_gate.conclusion == "success"`, check off each CI-dependent criterion in the item's own worktree, commit, push to the PR branch, and re-run S9 from step 1 against the new head SHA, so that `ci_gate.head_sha` equals the final PR head before DONE. In epic mode this completes before step 6 merges. A failed re-run enters `## Remediation Loop — CI-Failure Handling` below; the shared `remediation_loop.completed_attempts` count and its halt after three completed attempts are unchanged.
 
-Runtime-tier coverage gate (issue #1244): when the tier evidence of the item records T6 for a suite, after step 5 records `ci_gate.conclusion == "success"`, S9 runs Invoke-TestCadence.ps1 compare -HeadRunId with the PR-head CI run id over that run's coverage artifacts and the CI baseline evidence of the suite, writes the comparison evidence to the feature folder's `evidence/qa-gates/` file whose name starts with ci-coverage-gate. and the clock-read timestamp, and records step9_status as passed only when the compare command exits 0. A compare exit 1 is a synthetic Blocking finding handled by ## Remediation Loop — CI-Failure Handling. A compare exit 3 on a completed run (COMPARE_ARTIFACT_MISSING) is also a synthetic Blocking finding, and its remediation runs the local full run with coverage for that suite as the coverage gate. No checkpoint key is added.
+Runtime-tier coverage gate (issue #1244): when the tier evidence of the item records T6 for a suite, or records CURRENT for a suite whose `evidence/baseline/` record has the source `ci-merge-base` (issue #1334), after step 5 records `ci_gate.conclusion == "success"`, S9 runs Invoke-TestCadence.ps1 compare -HeadRunId with the PR-head CI run id recorded in `ci_gate` over that run's coverage artifacts and the CI baseline evidence of the suite, writes the comparison evidence to the feature folder's `evidence/qa-gates/` file whose name starts with ci-coverage-gate. and the clock-read timestamp, and records step9_status as passed only when the compare command exits 0. When compare exits 1 and `origin/main` is ahead of the recorded merge base, first sync main, read the baseline for the new merge base, and compare the new PR run: the drop is a finding if it remains, and when the new merge base has no usable CI baseline, the original result stands. When the head run has no artifacts because the head is docs-only, compare the newest run with a successful `CI full run` job at an ancestor whose diff to the head lists only feature-folder paths. A compare exit 1 is a synthetic Blocking finding handled by ## Remediation Loop — CI-Failure Handling. A compare exit 3 on a completed run (COMPARE_ARTIFACT_MISSING) is also a synthetic Blocking finding, and its remediation runs the local full run with coverage for that suite as the coverage gate. No checkpoint key is added.
 
 DONE is not written while `step9_status` is anything other than `passed`.
 

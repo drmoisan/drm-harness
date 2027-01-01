@@ -81,8 +81,10 @@ def _known_task_ids(lines: list[tuple[int, str]]) -> set[str]:
 def _parse_row(line: str) -> _InventoryRow | None:
     """Return the fields of a well-formed row, or `None` for any other bullet.
 
-    Normalization collapses adjacent separators, so a row with an empty field
-    never splits into four fields and needs no separate check.
+    Normalization collapses adjacent separators, so a row with exactly four
+    intended fields, one of them empty, does not split into four fields and is
+    malformed. A row with an additional separator can still split into four
+    fields; the field checks below then judge it.
     """
 
     if not line.startswith(_ROW_PREFIX):

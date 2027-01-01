@@ -26,7 +26,7 @@ In scope:
 
 - A `## Requirement Test Inventory` section in plans, and validator rule G14 that checks its rows in Python and TypeScript.
 - Preflight, execution, and feature-review duties for that inventory, in the Claude, Codex, and Copilot surfaces.
-- Process-reduction ledger entry 0018.
+- Process-reduction ledger entry 0019.
 
 Out of scope:
 
@@ -127,7 +127,7 @@ The recommended design in the research is adopted, including its corrections, fi
 
 ### Process-reduction ledger
 
-- Requirement 21 moves a defect class from "returned to the planner" to "fixed in place", which reduces what the gate returns. Create `.dev/engineering/process-reductions/0018-<short-name>.md`, its stored patch, and its index row in the commit that makes the reduction, with `reduction: 0018` in the subject.
+- Requirement 21 moves a defect class from "returned to the planner" to "fixed in place", which reduces what the gate returns. Create `.dev/engineering/process-reductions/0019-<short-name>.md`, its stored patch, and its index row in the commit that makes the reduction, with `reduction: 0019` in the subject.
 - The stored patch covers every changed path that an earlier entry records, including the shipped-set sentences of entry 0008 and the region removed by change E, which entry 0005 records.
 - Generate the patch after the last wording edit, and regenerate it after any later fix or merge from `main`. If 0018 is taken on `main` at merge time, use the next free number throughout.
 
@@ -158,7 +158,7 @@ The recommended design in the research is adopted, including its corrections, fi
 - [x] AC-7: The plan-acceptance-gates rule and both contracts document G14 and state the shipped set as G1 through G14, and the documentation tests pass.
 - [x] AC-8: The harness generation check, the Codex variant check, and the push-down resource contract tests pass, showing that generated files and bundle copies match their sources.
 - [x] AC-9: The branch diff against `main` changes no file under `.claude/hooks/` or `.codex/hooks/`, no preflight signal, and no MCP tool schema.
-- [x] AC-10: Ledger entry 0018, its stored patch, and its index row exist, the reduction commit's subject carries the entry's `reduction:` token, and `ProcessReductionChain.Ledger.Tests.ps1` passes on the final tree.
+- [x] AC-10: Ledger entry 0019, its stored patch, and its index row exist, the reduction commit's subject carries the entry's `reduction:` token, and `ProcessReductionChain.Ledger.Tests.ps1` passes on the final tree.
 - [x] AC-11: Fail-before evidence for the new G14 and wording tests is recorded under `evidence/regression-testing/`.
 - [x] AC-12: The new modules meet the repository coverage thresholds, and `jest.config.cjs` carries a threshold entry for the TypeScript module.
 - [x] AC-13: The replay comparison described in `## Test Strategy` is recorded under `evidence/other/`. This criterion is met by the complete record, whatever the comparison shows. If the replay cannot run, the record states the reason.
@@ -170,4 +170,4 @@ The recommended design in the research is adopted, including its corrections, fi
 - The planner and preflight can omit the same requirement. The independent list in requirement 18 lowers this risk but does not remove it, and no check enforces the reading order.
 - A wrong `NO-TEST:` reason passes G14. Preflight and feature review judge it.
 - Long inventories add context and move test work from planning to execution, so execution of an affected plan may take longer.
-- To roll back, follow `## Revert Steps` of entry 0018.
+- To roll back, follow `## Revert Steps` of entry 0019.

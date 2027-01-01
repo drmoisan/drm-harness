@@ -137,7 +137,10 @@ list of operator and planner precedence entries (declared in
 `## Prepared-Item Admission (issue #1047)` of `.claude/rules/parallel-orchestration.md`). The
 `conflict_edges[]` estimates `hard`, `cost`, and `benefit`, the `tolerated_overlaps` entries, each
 item's `read_paths` and `separable_paths`, and `precedence[].kind` and `reason` are checked when
-present by the validators (issue #1164).
+present by the validators (issue #1164). Also record the top-level `scheduling_mode` and
+`duration_estimates` (`{remediation_minutes, remediation_source}`), each item's
+`estimated_minutes`, and, under `speed_first`, the `cost_class` of every edge and tolerated overlap
+(issue #1294); the validators check these fields when present.
 
 Each `items[]` entry carries `issue_num`, `feature_folder`, `kind`, `state`, `complexity_band`,
 `complexity_assessment`, `preparation_status`, `research_path`, `plan_path`, `plan_hash`,
@@ -203,12 +206,30 @@ The facade exports `Get-PlanPaths`, `Get-BlastRadius`, `Get-BlastRadiusFromObser
 
 Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
 
-Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Hard classes are always edges. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Under `safety_first`, hard classes are always edges. Under `speed_first`, no class is hard: merge time is instead one reconciliation pass per class present (`read_only` 0, `mergeable` one merge pass, `remediation` one remediation cycle), and gain is the shorter of the two items' estimated remaining minutes. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+
+**Scheduling mode (issue #1294).** `speed_first` is the default for a new run. An owner directive
+of class `scheduling` or the `/parallel-plan` flag `--scheduling safety-first` selects
+`safety_first`, and `safety_first` applies the pre-#1294 rule unchanged (hard classes, per-path
+weights, band-duration gain, and the aggregate cap). Before seeding, resolve the mode with
+`scheduling-mode`
+(`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 scheduling-mode [-Flag <safety-first|speed-first>] [-DirectiveMode <safety_first|speed_first>]`).
+Honor a relayed owner directive of class `scheduling` by passing its mode as `-DirectiveMode`, and
+record one `OWNER-DIRECTIVE-DECISION:` line for it per the `owner-directives` skill; honoring it
+changes no hook, gate, or setting. An invalid flag or directive value exits 1 and stops the run.
+Then run `estimate-durations`
+(`pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 estimate-durations -PlanPath <issue_num>=<plan path> ...`)
+for every item, and pass scheduling_mode to the scheduling entry point as -Mode, with each item's
+`estimated_minutes` and the printed `remediation_minutes` (the config
+`conflict_tolerance.speed_first.remediation_minutes`, 60 when absent, when the source is
+`default`). Record scheduling_mode on the planner checkpoint, the manifest, and
+parallel-scheduling.json: the manifest as the top-level `scheduling_mode` key (invariant M10), and
+the durable record by including `scheduling_mode` in the `record` `-Entry` object.
 
 The facade also exports the scheduling entry point Get-BlastRadiusConflictEdge (with its per-pair
 helper `Get-BlastRadiusPairDecision`), the PowerShell port of `schedule_conflict_edges` in
 `scripts/dev_tools/_blast_radius_scheduling.py`. Build the conflict edges with one call,
-`Get-BlastRadiusConflictEdge -Item <records carrying key, radius, band, read_paths, separable_paths> -Config <parsed truth table> -Relation ${function:Test-BlastRadiusConflict}`,
+`Get-BlastRadiusConflictEdge -Item <records carrying key, radius, band, read_paths, separable_paths, estimated_minutes> -Config <parsed truth table> -Relation ${function:Test-BlastRadiusConflict} -Mode <scheduling_mode> -RemediationMinutes <remediation_minutes>`,
 rather than applying `Test-BlastRadiusConflict` to each pair by hand. The -Relation argument is
 required: the scheduling module does not resolve the relation itself, and an omitted relation fails
 fast. It applies the detection

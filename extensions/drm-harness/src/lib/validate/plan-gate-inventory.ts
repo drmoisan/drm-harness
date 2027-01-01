@@ -67,8 +67,10 @@ function knownTaskIds(lines: ReadonlyArray<[number, string]>): Set<string> {
 /**
  * Return the fields of a well-formed row, or null for any other bullet.
  *
- * Normalization collapses adjacent separators, so a row with an empty field
- * never splits into four fields and needs no separate check.
+ * Normalization collapses adjacent separators, so a row with exactly four
+ * intended fields, one of them empty, does not split into four fields and is
+ * malformed. A row with an additional separator can still split into four
+ * fields; the field checks below then judge it.
  *
  * @param line Bullet line of an inventory section.
  * @returns The parsed row, or null when the bullet is malformed.

@@ -47,27 +47,27 @@ Tool routes, launchers, and command-text restrictions are in the `execution-envi
 
 ### Phase 1 — Merge origin/main and Renumber the Entry
 
-- [ ] [P1-T1] Merge `<MAIN_A>` with `git merge --no-ff --no-commit` and resolve `.dev/engineering/process-reductions/README.md`.
+- [x] [P1-T1] Merge `<MAIN_A>` with `git merge --no-ff --no-commit` and resolve `.dev/engineering/process-reductions/README.md`.
   - Keep the `main` row `0018-ci-baselines-and-concurrent-phase-gates.md` unchanged, and add this branch's row after it as 0019.
   - Acceptance: the README file was the only conflicted path, and no path is unmerged. A further conflicted path is a stop condition.
-- [ ] [P1-T2] Renumber this branch's ledger entry to `.dev/engineering/process-reductions/0019-preflight-test-inventory.md` and correct finding F2.
+- [x] [P1-T2] Renumber this branch's ledger entry to `.dev/engineering/process-reductions/0019-preflight-test-inventory.md` and correct finding F2.
   - Rename the entry from `0018-preflight-test-inventory.md`, and rename its patch in `<LEDGER>/patches/` in the same way.
   - In the entry, change the title, the `reduction:` value, the patch path, the check text in `## Stored Patch` (which now also names entry 0018 among the earlier entries), and the revert steps. Add one sentence that the entry was written as 0018 and renumbered because #1334 took that number.
   - F2: delete the `## Summary` sentence about a stand-in number. Keep `Merge commit: pending (PR #1344)`.
   - In `<FEATURE>/spec.md`, change the number in the citations of this entry under scope, design, AC-10, and rollback. The criteria keep their meaning. The sentence that says what to do when 0018 is taken stays. Evidence, audits, research, and the executed plan are records and stay unchanged.
   - Acceptance: every remaining `0018` in the entry refers to the `main` entry or to the renumbering, and no file outside `<FEATURE>/` names `0018-preflight-test-inventory`.
-- [ ] [P1-T3] Correct finding F3 in the comments of `_parse_row` in `scripts/dev_tools/plan_gate_inventory.py` and `parseRow` in `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts`.
+- [x] [P1-T3] Correct finding F3 in the comments of `_parse_row` in `scripts/dev_tools/plan_gate_inventory.py` and `parseRow` in `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts`.
   - State that normalization collapses adjacent separators, so a row with exactly four intended fields, one of them empty, does not split into four fields and is malformed, and that a row with an additional separator can still split into four fields and is then judged by the field checks.
   - Acceptance: only comment lines change, and this task edits no test.
-- [ ] [P1-T4] Read the shared files for contradictions, correct them, and record `<FEATURE>/evidence/other/contradiction-read.P1.<timestamp>.md`.
+- [x] [P1-T4] Read the shared files for contradictions, correct them, and record `<FEATURE>/evidence/other/contradiction-read.P1.<timestamp>.md`.
   - Read in full: both contract sources, both `orchestrate` skills, `scripts/harness-generation/sources/agents/atomic-executor.md`, `.agents/skills/atomic-executor/SKILL.md`, the `test-execution-policy` skill, the cadence text in the `general-code-change` and `general-unit-test` rule sources, and every other file that both sides changed since their merge base.
   - Compare: the preflight and inventory rules of this branch, the `ci-merge-base` baselines and concurrent phase gates of #1334, and the admission rule of #1339.
   - When a source changed, run `Invoke-HarnessGeneration.ps1` and the variant generator in write mode and copy native sources to their bundles. Then run both generator checks.
   - Acceptance: the artifact lists each file read and, per comparison, "consistent" or the corrected statement; both checks report no drift; and each contract source equals its bundle copy.
-- [ ] [P1-T5] Regenerate `.dev/engineering/process-reductions/patches/0019-preflight-test-inventory.patch` for the merged tree.
+- [x] [P1-T5] Regenerate `.dev/engineering/process-reductions/patches/0019-preflight-test-inventory.patch` for the merged tree.
   - Stage the changes, then write the staged difference from `<MAIN_A>` with `--binary` and `--no-renames`. Exclude `<LEDGER>/`, `<FEATURE>/`, `.dev/potential/promoted/`, and `.claude/agent-memory/`.
   - Acceptance: `git apply -R --check` of the patch exits 0, and the patch paths equal the list in `## Files Changed` of the entry.
-- [ ] [P1-T6] Run the targeted checks of this phase, record `<FEATURE>/evidence/other/task-check.P1.<timestamp>.md`, and commit the merge.
+- [x] [P1-T6] Run the targeted checks of this phase, record `<FEATURE>/evidence/other/task-check.P1.<timestamp>.md`, and commit the merge.
   - Checks: format, lint, and type check on the changed files; `test_plan_gate_inventory.py`, `test_plan_gate_inventory_parity.py`, `test_plan_gate_document_docs.py`, `test_plan_gate_scratch_docs.py`, and both `plan-gate-inventory` Jest suites; `planning-contract-wording.Tests.ps1`, `ci-baseline-gate-wording.Tests.ps1`, `ProcessReductionChain.Ledger.Tests.ps1`, and `ProcessReductionLedger.Index.Tests.ps1`.
   - Acceptance: every check passes, the commit has two parents of which the second is `<MAIN_A>`, and the working tree is clean. This is the resumable state.
 

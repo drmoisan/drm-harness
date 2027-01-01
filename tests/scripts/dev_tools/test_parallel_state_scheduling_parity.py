@@ -31,6 +31,26 @@ CORPUS_DIR = REPO_ROOT / "tests" / "fixtures" / "parallel_state_scheduling"
 # vacuously: three accepted cases and one rejecting case per check.
 MINIMUM_CASE_COUNT = 20
 
+# The issue #1294 scheduling-mode cases (AC-17): each must stay in the corpus, so
+# both ports keep pinning the field checks and the speed_first hard-reason rule.
+SCHEDULING_MODE_CASES: tuple[str, ...] = (
+    "accept-planner-speed-first-fields-valid",
+    "accept-speed-first-hard-reason-tolerated",
+    "reject-overlap-hard-reason",
+    "reject-overlap-hard-reason-safety-first",
+    "reject-scheduling-mode-out-of-enum",
+    "reject-duration-estimates-not-an-object",
+    "reject-remediation-minutes-zero",
+    "reject-remediation-minutes-boolean",
+    "reject-remediation-minutes-not-integer",
+    "reject-remediation-source-out-of-enum",
+    "reject-item-estimated-minutes-zero",
+    "reject-item-estimated-minutes-boolean",
+    "reject-item-estimated-minutes-not-integer",
+    "reject-edge-cost-class-out-of-enum",
+    "reject-overlap-cost-class-out-of-enum",
+)
+
 
 def corpus_paths() -> list[Path]:
     """Return the committed corpus files in name order."""
@@ -66,3 +86,15 @@ def test_validator_reproduces_the_expected_errors(path: Path) -> None:
     errors = validate_case(case)
 
     assert errors == case["expected_errors"], path.stem
+
+
+def test_corpus_holds_the_scheduling_mode_cases() -> None:
+    """Every issue #1294 case is present in the corpus."""
+    # Arrange
+    stems = {path.stem for path in corpus_paths()}
+
+    # Act
+    missing = [name for name in SCHEDULING_MODE_CASES if name not in stems]
+
+    # Assert
+    assert missing == [], missing
