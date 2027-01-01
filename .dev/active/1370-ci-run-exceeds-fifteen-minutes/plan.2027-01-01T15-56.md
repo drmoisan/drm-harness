@@ -22,7 +22,7 @@ Conventions:
 
 ### Phase 0 — Static Baseline
 
-- [ ] [P0-T1] Record the PowerShell static baseline (format, analyzer, and leak scan) in `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`
+- [x] [P0-T1] Record the PowerShell static baseline (format, analyzer, and leak scan) in `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`
   - Acceptance: the artifact records each command, its exit code, and the number of reformatted files, analyzer findings, and leak-scan findings on the unchanged tree.
 
 ### Phase 1 — Outer Shard in the Concurrent Runner
