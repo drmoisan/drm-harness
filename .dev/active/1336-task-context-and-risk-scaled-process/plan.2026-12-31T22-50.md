@@ -120,7 +120,7 @@
   - Behavior: both new dependencies load through the guarded import block. Pass an empty `-UnresolvedMode`, because the default of the marker function is `full-feature`. Copy the hook to its bundle.
   - Existing tests, all unchanged because none carries an escalation line: the six `validate-executor-output` suites, `subagentstop-uncaught-error`, `hook-dependency-guard-completeness`, `HarnessHookParity.RepoGate`, and the push-down tests of P2-T3.
   - Acceptance: a valid line with unchecked tasks is allowed, and failing any one condition of section 4.2 gives the existing refusal text.
-- [ ] [P3-T3] Add the escalated step order to `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1`
+- [x] [P3-T3] Add the escalated step order to `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1`
   - Context:
     - Edit: `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1` | `Write tool calls`
     - Match: `.claude/hooks/enforce-checkpoint-monotonic.ps1` | `S2_research`
