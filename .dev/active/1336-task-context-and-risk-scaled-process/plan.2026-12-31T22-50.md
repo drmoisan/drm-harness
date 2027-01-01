@@ -125,7 +125,7 @@
     - Edit: `tests/scripts/claude-hooks/enforce-checkpoint-monotonic.Tests.ps1` | `Write tool calls`
     - Match: `.claude/hooks/enforce-checkpoint-monotonic.ps1` | `S2_research`
   - Acceptance: a Write with `S2_research` inserted before `S3_promotion` is allowed, and a Write that appends it after `S4_atomic_planning` is denied; the hook is not edited.
-- [ ] [P3-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 3 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
+- [x] [P3-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 3 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
   - Acceptance: as P1-T4.
 
 ### Phase 4 — Instruction Text, Mirrors, and Ledger
