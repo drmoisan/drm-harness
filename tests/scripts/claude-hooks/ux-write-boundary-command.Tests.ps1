@@ -159,12 +159,37 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'a quoted arrow in a message'; Text = 'git commit -m "fixture -> text"' }
             @{ Form = 'an escaped operator'; Text = 'echo fixture\>out/fixture.txt' }
             @{ Form = 'an attached descriptor duplication'; Text = 'echo fixture>&2' }
+            @{ Form = 'a closed descriptor'; Text = 'echo fixture >&-' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
             @($result.Target).Count | Should -Be 0
             @($result.Unresolvable).Count | Should -Be 0
             @($result.Uncovered).Count | Should -Be 0
+        }
+
+        It 'returns exactly the targets of <Form>' -ForEach @(
+            @{ Form = 'a leading redirection'; Text = '>out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
+            @{ Form = 'a redirection between env and the command'; Text = 'env >out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
+            @{ Form = 'a line continuation before the command word'; Text = "true && \`n rm src/fixture.ts"; Expected = @('src/fixture.ts') }
+            @{ Form = 'a heredoc operator after a redirection operand'; Text = "cat >src/fixture.ts<<FIXTURE`nfixture text`nFIXTURE"; Expected = @('src/fixture.ts') }
+            @{ Form = 'an attached input redirection'; Text = 'cat >src/fixture.ts<fixture-in.txt'; Expected = @('src/fixture.ts') }
+            @{ Form = 'an attached here-string beside tee'; Text = 'tee src/fixture.ts<<<fixture'; Expected = @('src/fixture.ts') }
+            @{ Form = 'a spaced here-string beside tee'; Text = 'tee src/fixture.ts <<<fixture'; Expected = @('src/fixture.ts') }
+            @{ Form = 'a spaced input redirection beside tee'; Text = 'tee src/fixture.ts < fixture-in.txt'; Expected = @('src/fixture.ts') }
+            @{ Form = 'a quoted input character before a redirection'; Text = 'echo "<" >out/fixture.txt'; Expected = @('out/fixture.txt') }
+            @{ Form = 'the descriptor-join operator before a file name'; Text = 'echo fixture >&out/fixture.log'; Expected = @('out/fixture.log') }
+            @{ Form = 'the attached descriptor-join operator before a file name'; Text = 'echo fixture>&out/fixture.log'; Expected = @('out/fixture.log') }
+            @{ Form = 'an operand after a descriptor duplication'; Text = 'rm 2>&1 src/fixture.ts'; Expected = @('src/fixture.ts') }
+            @{ Form = 'an operand after the appending both-streams operator'; Text = 'rm &>>out/fixture.log src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
+            @{ Form = 'a modelled command name after the both-streams operator'; Text = 'echo fixture &>out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
+            @{ Form = 'the read-write operator with a descriptor'; Text = 'touch src/fixture.ts 3<>out/fixture.lock'; Expected = @('out/fixture.lock', 'src/fixture.ts') }
+            @{ Form = 'a group, a subshell, and attached separators'; Text = '{ rm src/fixture-a.ts;};(touch src/fixture-b.ts)|cat&'; Expected = @('src/fixture-a.ts', 'src/fixture-b.ts') }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target.Operand) | Should -Be $Expected
+            @($result.Unresolvable).Count | Should -Be 0
         }
     }
 
@@ -216,6 +241,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'a variable'; Text = 'echo fixture>$FIXTURE_OUT'; Kind = 'variable'; Operand = '$FIXTURE_OUT' }
             @{ Form = 'a glob'; Text = 'echo fixture>out/*.txt'; Kind = 'glob'; Operand = 'out/*.txt' }
             @{ Form = 'absent'; Text = 'echo fixture>'; Kind = 'substitution'; Operand = '' }
+            @{ Form = 'a variable after the descriptor-join operator'; Text = 'echo fixture>&$FIXTURE_FD'; Kind = 'variable'; Operand = '$FIXTURE_FD' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
@@ -285,6 +311,17 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Prefix = 'time with the format option'; Text = 'time -f fixture-format rm src/fixture.ts' }
             @{ Prefix = 'command with the default-path option'; Text = 'command -p rm src/fixture.ts' }
             @{ Prefix = 'two prefix words with options'; Text = 'sudo -u fixture-user env -u FIXTURE_NAME rm src/fixture.ts' }
+            @{ Prefix = 'the reserved word then'; Text = 'if true; then rm src/fixture.ts; fi' }
+            @{ Prefix = 'the reserved word do'; Text = 'for fixture in a; do rm src/fixture.ts; done' }
+            @{ Prefix = 'the reserved word else'; Text = 'if false; then true; else rm src/fixture.ts; fi' }
+            @{ Prefix = 'the reserved word elif'; Text = 'if false; then true; elif rm src/fixture.ts; then true; fi' }
+            @{ Prefix = 'the reserved word while'; Text = 'while rm src/fixture.ts; do true; done' }
+            @{ Prefix = 'the reserved word until'; Text = 'until rm src/fixture.ts; do true; done' }
+            @{ Prefix = 'the negation word'; Text = '! rm src/fixture.ts' }
+            @{ Prefix = 'the reserved word if and the negation word'; Text = 'if ! rm src/fixture.ts; then true; fi' }
+            @{ Prefix = 'the reserved word coproc'; Text = 'coproc rm src/fixture.ts' }
+            @{ Prefix = 'a reserved word before env with the unset option'; Text = 'if true; then env -u FIXTURE_NAME rm src/fixture.ts; fi' }
+            @{ Prefix = 'a backslash before the command name'; Text = '\rm src/fixture.ts' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
@@ -363,6 +400,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'the verbose lookup option of command'; Text = 'command -V rm' }
             @{ Form = 'the list option of sudo'; Text = 'sudo -l' }
             @{ Form = 'ls behind an unmodelled sudo option'; Text = 'sudo -s ls src' }
+            @{ Form = 'cat after the reserved word then'; Text = 'if true; then cat src/fixture.ts; fi' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
@@ -380,6 +418,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'git apply'; Text = 'git -C /synthetic-worktrees/fixture-app apply fixture.patch'; Expected = 'git-apply' }
             @{ Form = 'a package script'; Text = 'npm run fixture-build'; Expected = 'package-script' }
             @{ Form = 'a formatter with a write option'; Text = 'prettier --write src/fixture.ts'; Expected = 'formatter-write' }
+            @{ Form = 'a heredoc fed to a shell'; Text = "bash <<FIXTURE`ntouch src/fixture.ts`nFIXTURE"; Expected = 'script-file' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
