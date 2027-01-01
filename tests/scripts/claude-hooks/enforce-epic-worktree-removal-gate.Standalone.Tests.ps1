@@ -57,16 +57,13 @@ Describe 'enforce-epic-worktree-removal-gate.ps1 standalone branch' {
         Mock Get-EpicWorktreeGateParallelCheckpointContent { '{"route_id":"parallel","items":[]}' }
         Mock Get-EpicWorktreeGateCheckpointContent { '{"features":[]}' }
         Mock Get-PlannerWorktreeCheckpointText { }
-        # These seams do not exist before the standalone adapter is added.
-        if (Get-Command Get-StandaloneWorktreeCheckpointText -ErrorAction SilentlyContinue) {
-            Mock Get-StandaloneWorktreeCheckpointText { $script:StandaloneText }
-            Mock Resolve-StandaloneWorktreeRunRecord { [pscustomobject]@{ Status = $(if ($script:RecordedQuery -ccontains "$Kind $RecordField") { 'SessionRoot' } else { 'NoTarget' }) } }
-            Mock Invoke-StandaloneWorktreeGitExe {
-                param([string[]] $GitArgs)
-                $key = $GitArgs[2]
-                if ($key -eq 'merge-base') { $key = if ($GitArgs[4] -ceq 'HEAD') { 'head' } else { 'merge' } }
-                [pscustomobject] $script:StandaloneGit[$key]
-            }
+        Mock Get-StandaloneWorktreeCheckpointText { $script:StandaloneText }
+        Mock Resolve-StandaloneWorktreeRunRecord { [pscustomobject]@{ Status = $(if ($script:RecordedQuery -ccontains "$Kind $RecordField") { 'SessionRoot' } else { 'NoTarget' }) } }
+        Mock Invoke-StandaloneWorktreeGitExe {
+            param([string[]] $GitArgs)
+            $key = $GitArgs[2]
+            if ($key -eq 'merge-base') { $key = if ($GitArgs[4] -ceq 'HEAD') { 'head' } else { 'merge' } }
+            [pscustomobject] $script:StandaloneGit[$key]
         }
     }
 
@@ -75,5 +72,176 @@ Describe 'enforce-epic-worktree-removal-gate.ps1 standalone branch' {
     It 'allows a merged standalone worktree that satisfies S1 to S7' {
         $output = Invoke-StandaloneGateRow
         $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+    }
+
+    Context 'refusals' {
+        It 'denies with STANDALONE_WORKTREE_<Code>' -ForEach @(
+            @{ Code = 'HEAD_AFTER_MERGE'; Git = @{ head = @{ ExitCode = 1; Output = @() } }; Lock = @(); Recorded = @() }
+            @{ Code = 'MERGE_NOT_ON_MAIN'; Git = @{ merge = @{ ExitCode = 1; Output = @() } }; Lock = @(); Recorded = @() }
+            @{ Code = 'DIRTY'; Git = @{ status = @{ ExitCode = 0; Output = @('?? notes.txt') } }; Lock = @(); Recorded = @() }
+            @{ Code = 'LOCKED'; Git = @{}; Lock = @('locked claude agent agent-a (pid 4242 start 99)'); Recorded = @() }
+            @{ Code = 'RUN_RECORDED'; Git = @{}; Lock = @(); Recorded = @('parallel worktree_path') }
+        ) {
+            $listing = @($script:Listing[0..4]) + $Lock + @('')
+            Use-GateStandaloneScenario -Git $Git -Listing $listing -Recorded $Recorded
+            $output = Invoke-StandaloneGateRow
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike ([WildcardPattern]::Escape($script:DenyText.Replace('<TARGET>', $script:Target)) + " Standalone worktree: STANDALONE_WORKTREE_$($Code): *.")
+        }
+
+        It 'denies a removal issued from inside the target' {
+            Mock Get-Location { [pscustomobject]@{ Path = '/synthetic-worktrees/standalone-a/src' } }
+            $output = Invoke-StandaloneGateRow
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike '* Standalone worktree: STANDALONE_WORKTREE_IN_USE: *'
+            Should -Invoke Invoke-StandaloneWorktreeGitExe -Times 1 -Exactly
+        }
+
+        It 'denies <Flag> for a standalone worktree' -ForEach @(@{ Flag = '--force' }, @{ Flag = '-f' }) {
+            $output = Invoke-StandaloneGateRow -Command "git worktree remove $Flag $($script:Target)"
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike '* Standalone worktree: STANDALONE_WORKTREE_COMMAND_NOT_PLAIN: *'
+            Should -Invoke Invoke-StandaloneWorktreeGitExe -Times 0 -Exactly
+        }
+
+        It 'appends the planner suffix before the standalone suffix' {
+            Mock Get-PlannerWorktreeCheckpointText {
+                if ($RelativePath -ceq 'artifacts/orchestration/epic-planner-state.json') {
+                    [pscustomobject]@{ Root = '/synthetic-worktrees/main'; Text = '{"planner_worktrees":[{"branch":"feature/standalone-a","purpose":"preparation","preparation_status":"prepared"}]}' }
+                }
+            }
+            Mock Invoke-PlannerWorktreeGitExe {
+                param([string[]] $GitArgs)
+                if ($GitArgs[2] -eq 'worktree') { return [pscustomobject]@{ ExitCode = 0; Output = $script:Listing } }
+                [pscustomobject]@{ ExitCode = 0; Output = @('?? notes.txt') }
+            }
+            Use-GateStandaloneScenario -Listing (@($script:Listing[0..4]) + @('locked', ''))
+            $reason = (Invoke-StandaloneGateRow).permissionDecisionReason
+            $expected = $script:DenyText.Replace('<TARGET>', $script:Target) +
+            " Planner worktree: PLANNER_WORKTREE_DIRTY: branch 'feature/standalone-a' has uncommitted or untracked changes." +
+            ' Standalone worktree: STANDALONE_WORKTREE_LOCKED: the worktree is locked.'
+            $reason | Should -BeExactly $expected
+        }
+    }
+
+    Context 'branch order' {
+        It 'parallel item allow precedes the recorded-branch decision' {
+            Mock Get-EpicWorktreeGateParallelCheckpointContent { '{"route_id":"parallel","items":[{"worktree_path":"/synthetic-worktrees/standalone-a","merge_status":"merged"}]}' }
+            Mock Get-WorktreeRemovalRecordedBranchDecision { throw 'the recorded-branch decision must not run' }
+            (Invoke-StandaloneGateRow).permissionDecision | Should -BeExactly 'allow'
+            Should -Invoke Get-WorktreeRemovalRecordedBranchDecision -Times 0 -Exactly
+        }
+
+        It 'epic feature allow precedes the recorded-branch decision' {
+            Mock Get-EpicWorktreeGateCheckpointContent { '{"route_id":"epic","features":[{"worktree_path":"/synthetic-worktrees/standalone-a","merge_status":"merged"}]}' }
+            Mock Get-WorktreeRemovalRecordedBranchDecision { throw 'the recorded-branch decision must not run' }
+            (Invoke-StandaloneGateRow).permissionDecision | Should -BeExactly 'allow'
+            Should -Invoke Get-WorktreeRemovalRecordedBranchDecision -Times 0 -Exactly
+        }
+
+        It 'recorded-branch decision precedes the manifest for <Case>' -ForEach @(
+            @{ Case = 'an allow'; HeadExit = 0; Expected = 'allow'; ManifestCalls = 0 }
+            @{ Case = 'a refusal'; HeadExit = 1; Expected = 'deny'; ManifestCalls = 1 }
+        ) {
+            Use-GateStandaloneScenario -Git @{ head = @{ ExitCode = $HeadExit; Output = @() } }
+            Mock Test-CleanupWorktreeManifestAuthorizesRemoval { $false }
+            (Invoke-StandaloneGateRow).permissionDecision | Should -BeExactly $Expected
+            Should -Invoke Test-CleanupWorktreeManifestAuthorizesRemoval -Times $ManifestCalls -Exactly
+        }
+
+        It 'manifest allow survives a standalone refusal' {
+            Use-GateStandaloneScenario -Git @{ head = @{ ExitCode = 1; Output = @() } }
+            Mock Test-CleanupWorktreeManifestAuthorizesRemoval { $true }
+            (Invoke-StandaloneGateRow).permissionDecision | Should -BeExactly 'allow'
+            Should -Invoke Invoke-StandaloneWorktreeGitExe -Times 4 -Exactly
+        }
+
+        It 'ambiguous run target denies before any recorded-branch allow' {
+            Mock Resolve-EpicWorktreeGateRunTarget { [pscustomobject]@{ Status = 'Ambiguous'; WorktreeRoot = $null; ReasonCode = 'TARGET_WORKTREE_AMBIGUOUS'; Detail = 'two live worktrees record it' } }
+            Mock Get-WorktreeRemovalRecordedBranchDecision { [pscustomobject]@{ Outcome = 'Allow'; Suffix = '' } }
+            $output = Invoke-StandaloneGateRow
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike '*TARGET_WORKTREE_AMBIGUOUS: two live worktrees record it'
+            Should -Invoke Get-WorktreeRemovalRecordedBranchDecision -Times 0 -Exactly
+        }
+    }
+
+    Context 'deny text of unmatched targets' {
+        It 'keeps the deny text for an unrecorded target with <Command>' -ForEach @(
+            @{ Command = 'git worktree remove /synthetic-worktrees/unrecorded' }
+            @{ Command = 'git worktree remove --force /synthetic-worktrees/unrecorded' }
+        ) {
+            Use-GateStandaloneScenario -Checkpoint $null
+            (Invoke-StandaloneGateRow -Command $Command).permissionDecisionReason | Should -BeExactly $script:DenyText.Replace('<TARGET>', '/synthetic-worktrees/unrecorded')
+        }
+
+        It 'keeps the deny text for a <Case> checkpoint' -ForEach @(
+            @{ Case = 'epic-child, plain'; Marker = '"epic_mode":true'; Flag = '' }
+            @{ Case = 'epic-child, forced'; Marker = '"epic_mode":true'; Flag = '--force ' }
+            @{ Case = 'parallel-child, plain'; Marker = '"parallel_mode":true'; Flag = '' }
+            @{ Case = 'parallel-child, forced'; Marker = '"parallel_mode":true'; Flag = '--force ' }
+        ) {
+            Use-GateStandaloneScenario -Checkpoint $script:Standalone.Replace('"step9_status":"passed"', $Marker)
+            (Invoke-StandaloneGateRow -Command "git worktree remove $Flag$($script:Target)").permissionDecisionReason | Should -BeExactly $script:DenyText.Replace('<TARGET>', $script:Target)
+        }
+    }
+
+    Context 'wiring' {
+        It 'passes the unmodified command text' {
+            $script:RawCommand = 'git  worktree   remove "/synthetic-worktrees/standalone-a"'
+            Mock Get-WorktreeRemovalRecordedBranchDecision { [pscustomobject]@{ Outcome = 'Allow'; Suffix = '' } }
+            (Invoke-StandaloneGateRow -Command $script:RawCommand).permissionDecision | Should -BeExactly 'allow'
+            Should -Invoke Get-WorktreeRemovalRecordedBranchDecision -Times 1 -Exactly
+            Should -Invoke Get-WorktreeRemovalRecordedBranchDecision -Times 1 -Exactly -ParameterFilter { $CommandText -ceq $script:RawCommand -and $WorktreePath -ceq '/synthetic-worktrees/standalone-a' }
+        }
+
+        It 'fails closed when <File> does not load' -ForEach @(
+            @{ File = 'hook-planner-worktree-removal-parallel.ps1' }
+            @{ File = 'hook-standalone-worktree-removal.ps1' }
+            @{ File = 'enforce-worktree-removal-gate-standalone.ps1' }
+        ) {
+            Mock Import-Module { }
+            $failedFile = $File
+            $originalJoinPath = Get-Command Join-Path -CommandType Cmdlet
+            Mock Join-Path {
+                # Only the selected dependency fails; other path joins keep their native result.
+                if ($ChildPath -eq $failedFile) { throw "simulated load failure: $failedFile"; return }
+                & $originalJoinPath @PesterBoundParameters
+            }
+            try {
+                . "$($script:RepoRoot)/.claude/hooks/enforce-epic-worktree-removal-gate.ps1"
+                $output = Invoke-StandaloneGateRow
+            } finally { $script:HookDependencyFailures = [System.Collections.Generic.List[object]]::new() }
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike "*'$File' failed to load*"
+        }
+
+        It 'keeps the forced allow of the <Branch> branch' -ForEach @(
+            @{ Branch = 'parallel item' }
+            @{ Branch = 'epic feature' }
+            @{ Branch = 'epic planner' }
+            @{ Branch = 'manifest' }
+        ) {
+            Use-GateStandaloneScenario -Checkpoint $null
+            switch ($Branch) {
+                'parallel item' { Mock Get-EpicWorktreeGateParallelCheckpointContent { '{"route_id":"parallel","items":[{"worktree_path":"/synthetic-worktrees/standalone-a","merge_status":"merged"}]}' } }
+                'epic feature' { Mock Get-EpicWorktreeGateCheckpointContent { '{"route_id":"epic","features":[{"worktree_path":"/synthetic-worktrees/standalone-a","merge_status":"merged"}]}' } }
+                'manifest' { Mock Test-CleanupWorktreeManifestAuthorizesRemoval { $true } }
+                'epic planner' {
+                    Mock Get-PlannerWorktreeCheckpointText {
+                        if ($RelativePath -ceq 'artifacts/orchestration/epic-planner-state.json') {
+                            [pscustomobject]@{ Root = '/synthetic-worktrees/main'; Text = '{"planner_worktrees":[{"branch":"feature/standalone-a","purpose":"preparation","preparation_status":"prepared"}]}' }
+                        }
+                    }
+                    Mock Invoke-PlannerWorktreeGitExe {
+                        param([string[]] $GitArgs)
+                        $lines = switch ($GitArgs[2]) { 'worktree' { $script:Listing } 'rev-parse' { 'abc1234' } default { @() } }
+                        [pscustomobject]@{ ExitCode = 0; Output = $lines }
+                    }
+                }
+            }
+            $output = Invoke-StandaloneGateRow -Command "git worktree remove --force $($script:Target)"
+            $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+        }
     }
 }

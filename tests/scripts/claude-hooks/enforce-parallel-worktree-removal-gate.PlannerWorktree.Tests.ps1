@@ -161,5 +161,22 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
             $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
         }
+        It 'denies an unrecorded parallel planning worktree with the unchanged text' {
+            $script:ParallelText = $script:ParallelNamed.Replace('replan/item-a', 'replan/item-b').Replace('agent-alpha', 'agent-beta')
+            $script:ParallelListing = $script:NamedListing
+            (Invoke-ParallelPlannerRow).hookSpecificOutput.permissionDecisionReason | Should -BeExactly $script:DenySource.Replace('$worktreePath', $script:Target)
+        }
+        It 'denies <Flag> for a <Kind> parallel record' -ForEach @(
+            @{ Flag = '--force'; Kind = 'named'; Label = "branch 'replan/item-a'" }
+            @{ Flag = '-f'; Kind = 'named'; Label = "branch 'replan/item-a'" }
+            @{ Flag = '--force'; Kind = 'detached'; Label = "detached worktree '.claude/worktrees/agent-alpha'" }
+            @{ Flag = '-f'; Kind = 'detached'; Label = "detached worktree '.claude/worktrees/agent-alpha'" }
+        ) {
+            $script:ParallelText = if ($Kind -eq 'named') { $script:ParallelNamed } else { $script:ParallelDetached }
+            $script:ParallelListing = if ($Kind -eq 'named') { $script:NamedListing } else { $script:DetachedListing }
+            $output = (Invoke-ParallelPlannerRow -Command "git worktree remove $Flag $($script:Target)").hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenySource.Replace('$worktreePath', $script:Target) + " Planner worktree: PLANNER_WORKTREE_COMMAND_NOT_PLAIN: $Label is removed only by a plain git worktree remove command.")
+        }
     }
 }
