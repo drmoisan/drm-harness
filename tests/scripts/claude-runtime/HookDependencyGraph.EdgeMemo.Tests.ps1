@@ -84,9 +84,9 @@ Describe 'Get-HookScopedImportFailureHandler early return (issue #1307)' {
         $script:HookScriptEdgeMemo.Count | Should -Be $memoCount
     }
 
-    It 'HANDLER-NO-TOKEN still finds a handler whose variable is written as <Name>' -ForEach @(
-        @{ Name = '$script:SampleImportFailure' }
-        @{ Name = '$Script:sampleimportfailure' }
+    It 'HANDLER-NO-TOKEN still finds a handler whose variable is written in <Case>' -ForEach @(
+        @{ Case = 'the declared case'; Name = '$script:SampleImportFailure' }
+        @{ Case = 'another case'; Name = '$Script:sampleimportfailure' }
     ) {
         # Arrange
         $text = "try { Import-Module (Join-Path `$PSScriptRoot 'sample.psm1') } catch { $Name = 'sample.psm1' }`n"
