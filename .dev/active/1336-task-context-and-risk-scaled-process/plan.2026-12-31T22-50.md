@@ -98,7 +98,7 @@
 
 ### Phase 3 — Hooks
 
-- [ ] [P3-T1] Extend `Test-BatchBudgetLargePathRoute` in `.claude/hooks/enforce-batch-budget-route.ps1` with the small-route exemption of section 2.6, in all four copies, and correct the deny text of both batch-budget hooks
+- [x] [P3-T1] Extend `Test-BatchBudgetLargePathRoute` in `.claude/hooks/enforce-batch-budget-route.ps1` with the small-route exemption of section 2.6, in all four copies, and correct the deny text of both batch-budget hooks
   - Context:
     - Edit: `.claude/hooks/enforce-batch-budget-route.ps1` | `Test-BatchBudgetLargePathRoute`
     - Edit: `.claude/hooks/enforce-python-batch-budget.ps1` | `Invoke-PythonBatchBudgetDecision`
