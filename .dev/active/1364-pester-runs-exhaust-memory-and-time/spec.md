@@ -189,7 +189,7 @@ Measured targets on 8 processors and 24 GB (a missed target is reported with its
 - [x] AC-26: Wall time and peak memory of the same typical five-file selection are reported before and after the change.
 
 Delivery
-- [ ] AC-27: CI is green on the pull request head.
+- [x] AC-27: CI is green on the pull request head.
 - [x] AC-28: The branch does not change `.claude/settings.json`.
 
 ## Risks & Mitigations
