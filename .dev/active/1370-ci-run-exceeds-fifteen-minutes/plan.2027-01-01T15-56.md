@@ -83,7 +83,7 @@ The executor commits and pushes, then ends its run. The orchestrator reads the C
   - Each further change is committed and pushed, and the executor stops again (**stop point 2**, repeated until the normal-suite probe is green). When nothing changes, the first run is the evidence and no push is made.
   - The evidence compares the accepted run with run 53187705660: discovered and executed tests, and the Linux test count, with tests added by this change listed; covered and missed lines; per-file line coverage; time per job; coverage preparation time; the slowest file; and the run link.
   - Acceptance: the normal-suite probe is green, every listed figure has a value from a run artifact or log, and each count or coverage difference has a stated cause.
-- [ ] [P3-T3] Run the failure probe with the temporary test `tests/scripts/workflows/CiTimeProbeFailure.Tests.ps1`, record it, and remove both temporary files
+- [x] [P3-T3] Run the failure probe with the temporary test `tests/scripts/workflows/CiTimeProbeFailure.Tests.ps1`, record it, and remove both temporary files
   - The test fails with a unique message. It is committed and pushed, and the executor stops (**stop point 3**). It can share a run with a worker probe only when the orchestrator states that the timing of that run stays valid.
   - On resumption, `<FEATURE>/evidence/regression-testing/ci-failure-probe.<timestamp>.md` records the run link and that exactly the shard with the test failed, its step printed the unique message from the child log, the log artifact was uploaded, and the merge check failed.
   - Then the workflow and the test are removed in one commit.

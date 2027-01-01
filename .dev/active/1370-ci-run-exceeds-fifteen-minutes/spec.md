@@ -121,7 +121,7 @@ If a target is missed, the measurement is reported and the criterion stays open.
 - [ ] AC12 (CI-dependent): Merged PowerShell line coverage is not below the merge-base run (97.3%), and no changed PowerShell production file is below 85%.
 - [ ] AC13 (CI-dependent): At least two full CI runs on the pull request each end within 15 minutes of the start of their first job. Queue time is reported separately.
 - [ ] AC14 (CI-dependent): Each PowerShell job takes about 8 minutes or less on a normal runner.
-- [ ] AC15 (CI-dependent): The failure probe shows that a shard with a failing test fails, prints the log of the failed child, and uploads it. The run link is recorded under `evidence/`.
+- [x] AC15 (CI-dependent): The failure probe shows that a shard with a failing test fails, prints the log of the failed child, and uploads it. The run link is recorded under `evidence/`.
 
 ## Risks & Mitigations
 - Tests may collide or exceed their own time limits under load. Repair the test; do not exclude it.
