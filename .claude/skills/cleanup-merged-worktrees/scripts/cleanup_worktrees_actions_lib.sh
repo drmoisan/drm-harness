@@ -188,7 +188,7 @@ cleanup_consolidation_on_abort() {
 	if ((prc != 0)); then
 		printf 'ACTION|worktree-remove||FAILED\n'
 	else
-		cleanup_wt_git worktree remove "$path" >/dev/null || wrc=$?
+		cleanup_wt_git -c core.longpaths=true worktree remove "$path" >/dev/null || wrc=$?
 		if ((wrc == 0)); then
 			printf 'ACTION|worktree-remove|%s|OK\n' "$path"
 		else
@@ -289,7 +289,7 @@ remove_worktree_safe() {
 	# Returns 0 on successful removal or no-worktree; 1 when a dirty worktree blocks it.
 	local path="$1" rc=0 line sout srrc=0
 	[[ -z $path ]] && return 0
-	cleanup_wt_git worktree remove "$path" >/dev/null || rc=$?
+	cleanup_wt_git -c core.longpaths=true worktree remove "$path" >/dev/null || rc=$?
 	if ((rc == 0)); then
 		printf 'ACTION|worktree-remove|%s|OK\n' "$path"
 		return 0
