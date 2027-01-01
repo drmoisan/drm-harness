@@ -82,7 +82,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 
 ### Phase 1 — Regression Tests and Fix
 
-- [ ] [P1-T1] [expect-fail] Edit the reader tests in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1`
+- [x] [P1-T1] [expect-fail] Edit the reader tests in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1`
   - Change `LC-08`, `LC-09`, `LC-14`, `LC-15`, and `LC-16`, add `LC-19`, and update the file help to the new R3. The other IDs stay as committed.
   - Load `hook-command-invocation.ps1` from `.claude/hooks` and `.codex/hooks`. Call `ConvertTo-CommandLineNormalizedText` for text and `Read-CommandLineInvocationSegment` for records. Run rows cover one to four backslashes with LF and with CRLF where the ID concerns runs.
   - `LC-01` joins an odd unquoted run and keeps the other backslashes.

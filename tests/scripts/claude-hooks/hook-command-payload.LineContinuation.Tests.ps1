@@ -2,7 +2,7 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 <#
 .SYNOPSIS
-    Line-continuation reading of the shared command reader (issue #1367, rows LC-01 to LC-18).
+    Line-continuation reading of the shared command reader (issue #1367, rows LC-01 to LC-19).
 
 .DESCRIPTION
     Drives ConvertTo-CommandLineNormalizedText and Read-CommandLineInvocationSegment from
@@ -11,8 +11,9 @@
 
     - R1: an odd run joins the lines with one space, and an even run leaves the text unchanged;
     - R2: a closed single-quoted span is copied unchanged;
-    - R3: '<<' or a word-start '#' anywhere, or an unclosed quote up to the end of the text,
-      applies R1 inside single quotes as well.
+    - R3: text that holds '<<' keeps the join that the reader had before issue #1367, for every
+      run length and quoting. In other text, a word-start '#' anywhere, or an unclosed quote up
+      to the end of the text, applies R1 inside single quotes as well.
 
     Every row runs against the Claude and the Codex copy. Each line break is composed as an
     escape sequence, so checkout line endings cannot change a case. Pure string cases: no
@@ -71,11 +72,8 @@ BeforeDiscovery {
     )
 
     # Each trigger text selects the fallback and ends before the command that holds the run.
+    # No fallback row holds '<<', because that text follows its own rule.
     $triggers = @(
-        @{ Name = 'heredoc with a quoted delimiter'; Text = "cat <<'EOF'`nit's`nEOF`n" }
-        @{ Name = 'heredoc with an unquoted delimiter'; Text = "cat <<EOF`nbody`nEOF`n" }
-        @{ Name = 'here-string'; Text = "cat <<< word`n" }
-        @{ Name = 'less-than pair in quotes'; Text = "echo `"a << b`"`n" }
         @{ Name = 'hash at the text start'; Text = "# note`n" }
         @{ Name = 'hash after a space'; Text = "echo a # note`n" }
         @{ Name = 'hash after a tab'; Text = "echo a`t# note`n" }
@@ -92,10 +90,32 @@ BeforeDiscovery {
             @{ Name = "$($trigger.Name), outside quotes"; Before = $trigger.Text + 'echo a'; After = 'b' }
             @{ Name = "$($trigger.Name), inside single quotes"; Before = $trigger.Text + 'echo ''a'; After = 'b''' }
         }
-        @{ Name = 'body of a heredoc with a quoted delimiter'; Before = "cat <<'EOF'`nit's"; After = "more`nEOF" }
-        @{ Name = 'body of a heredoc with an unquoted delimiter'; Before = "cat <<EOF`nit's"; After = "more`nEOF" }
         @{ Name = 'end of a comment'; Before = 'echo a # it''s'; After = 'echo b' }
         @{ Name = 'single quotes before the trigger'; Before = 'echo ''a'; After = "b' # note" }
+    )
+
+    # Text that holds '<<': each run length is joined, outside and inside single quotes.
+    $heredocQuoted = "cat <<'EOF'`nit's`nEOF`n"
+    $heredocUnquoted = "cat <<EOF`nbody`nEOF`n"
+    $operatorTexts = @(
+        @{ Name = 'heredoc with a quoted delimiter'; Text = $heredocQuoted }
+        @{ Name = 'heredoc with a quoted delimiter and a hash'; Text = $heredocQuoted + "# note`n" }
+        @{ Name = 'heredoc with an unquoted delimiter'; Text = $heredocUnquoted }
+        @{ Name = 'heredoc with an unquoted delimiter and a hash'; Text = $heredocUnquoted + "# note`n" }
+        @{ Name = 'here-string'; Text = "cat <<< word`n" }
+        @{ Name = 'less-than pair in double quotes'; Text = "echo `"a << b`"`n" }
+        @{ Name = 'shift'; Text = "echo `$((1 << 2))`n" }
+    )
+    $operator = @(
+        foreach ($entry in $operatorTexts) {
+            @{ Name = "$($entry.Name), outside quotes"; Before = $entry.Text + 'echo a'; After = 'b' }
+            @{ Name = "$($entry.Name), inside single quotes"; Before = $entry.Text + 'echo ''a'; After = 'b''' }
+        }
+        @{ Name = 'body of a heredoc with a quoted delimiter'; Before = "cat <<'EOF'`nit's"; After = "more`nEOF" }
+        @{ Name = 'body of a heredoc with an unquoted delimiter'; Before = "cat <<EOF`nit's"; After = "more`nEOF" }
+        @{ Name = 'directly after a quoted delimiter word'; Before = "cat <<'EOF'"; After = "body`nEOF" }
+        @{ Name = 'directly after an unquoted delimiter word'; Before = 'cat <<EOF'; After = "body`nEOF" }
+        @{ Name = 'before the operator'; Before = 'echo a'; After = "cat <<EOF`nbody`nEOF" }
     )
 
     $script:OddUnquoted = @(& $newRow @unquoted -Count 1, 3 -Joined $true)
@@ -110,10 +130,11 @@ BeforeDiscovery {
     $script:OddUnclosed = @(foreach ($context in $unclosed) { & $newRow @context -Count 1, 3 -Joined $true })
     $script:EvenUnclosed = @(foreach ($context in $unclosed) { & $newRow @context -Count 2, 4 -Joined $false })
     $script:ClosedFirst = @(foreach ($context in $closedFirst) { & $newRow @context -Count 1, 2, 3, 4 -Joined $false })
+    $script:OperatorRows = @(foreach ($context in $operator) { & $newRow @context -Count 1, 2, 3, 4 -Joined $true })
     $script:AllRows = @(
         $script:OddUnquoted + $script:EvenUnquoted + $script:OddDoubleQuoted + $script:EvenDoubleQuoted + $script:SingleQuoted +
         $script:NotOpened + $script:OddFallback + $script:EvenFallback + $script:HashInsideWord + $script:OddUnclosed +
-        $script:EvenUnclosed + $script:ClosedFirst
+        $script:EvenUnclosed + $script:ClosedFirst + $script:OperatorRows
     )
 
     $script:SecondCommand = @(& $newRow -Name 'next command' -Before 'echo a' -After 'git status' -Count 2, 4 -Joined $false)
@@ -130,6 +151,7 @@ BeforeDiscovery {
         @{ Case = 'placeholder words'; Text = 'xargs -I {} echo {}'; Expected = "xargs -I '{}' echo '{}'" }
         @{ Case = 'placeholder directly before a continuation'; Text = "echo {}\`nb"; Expected = "echo '{}' b" }
         @{ Case = 'placeholder one blank before a continuation'; Text = "echo {} \`nb"; Expected = "echo '{}'  b" }
+        @{ Case = 'placeholder one blank before a two-backslash run in heredoc text'; Text = "echo {} \\`nb <<E"; Expected = "echo '{}' \ b <<E" }
     )
 }
 
@@ -183,7 +205,7 @@ Describe 'hook-command-payload line continuation, <Runtime> copy (issue #1367)' 
         }
     }
 
-    Context 'R3 fallback to parity' {
+    Context 'R3 heredoc text and fallback to parity' {
         It 'LC-08 joins an odd run under a fallback trigger: <Case>' -ForEach $script:OddFallback {
             ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
         }
@@ -200,11 +222,16 @@ Describe 'hook-command-payload line continuation, <Runtime> copy (issue #1367)' 
             ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
         }
 
-        It 'LC-16 reads a quoted-delimiter heredoc that ends in an escaped backslash as terminated' {
+        It 'LC-16 reads a quoted-delimiter heredoc that ends in an escaped backslash as one unbalanced record' {
             $records = @(Read-CommandLineInvocationSegment -CommandText "cat <<'EOF'`nbody \\`nEOF`ngit status")
 
-            @($records | Where-Object { $_.Unbalanced }).Count | Should -Be 0
-            $records[-1].Tokens -join '|' | Should -BeExactly 'git|status'
+            $records.Count | Should -Be 1
+            $records[0].CommandWord | Should -BeExactly 'cat'
+            $records[0].Unbalanced | Should -BeTrue
+        }
+
+        It 'LC-19 joins every run in text that holds a heredoc operator or a shift: <Case>' -ForEach $script:OperatorRows {
+            ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
         }
     }
 
