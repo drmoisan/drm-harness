@@ -93,7 +93,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
   - The planner exception sentence of the spec follows the unchanged "only when the epic checkpoint records" sentence. The fast-mode entry of `## Contract Tests That Pin Mirrored Files` also names the planner parity suite and the fan-in wording suite.
   - Update the first and fourth execution-environment `Current` fences of 0017, and add the wording suite to its `## Files Changed` and revert steps.
   - Acceptance: the four brief copies are byte-identical; `-Check` reports no drift; the brief rows, `test_execution_environment_brief_contracts.py`, `HarnessGeneration.RepoGate.Tests.ps1`, the brief-reading Pester suites, and the ledger and chain suites pass.
-- [ ] [P3-T4] [phase-gate] Run the phase gate inline, record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`, and commit any remaining change of the phase under the commit rule.
+- [x] [P3-T4] [phase-gate] Run the phase gate inline, record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`, and commit any remaining change of the phase under the commit rule.
   - Acceptance: every stage passes, including the Jest selection that reads the brief and both `core.json` files, and the commit of [P3-T3] holds the brief and 0017 changes together and carries `reduction: 0017`.
 
 ### Phase 4 — Final QA
