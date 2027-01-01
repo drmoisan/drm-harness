@@ -93,7 +93,7 @@ No test asserts a count of the agent's tools.
 
 ### Phase 2 — Skill and Agent Text
 
-- [ ] [P2-T1] Edit `.claude/agents/parallel-orchestrator.md` and copy it byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/agents/parallel-orchestrator.md`.
+- [x] [P2-T1] Edit `.claude/agents/parallel-orchestrator.md` and copy it byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/agents/parallel-orchestrator.md`.
   - Add `"Bash(sleep *)"` after the other Bash entries and before the MCP entries. This comes first, because the permission contract test needs the grant before the skill names the command.
   - Startup step 4: replace the watcher clause with "re-arm the run timer" under the timer's conditions, and sweep each stopped item again as the skill states.
   - Replace the ten bullets of `### Event Loop` with a short paragraph that points to the skill's loop and states only the timer, the stopped-item rule, both end values, and the phrases that T2, T10, and T11 pin.
