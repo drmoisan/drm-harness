@@ -1,0 +1,89 @@
+{
+  "issue-num": "1230",
+  "stage_timing": [
+    {
+      "stage": "promotion",
+      "attempt": 1,
+      "started_at": "2026-12-30T23:59:54Z",
+      "ended_at": "2026-12-30T23:59:54Z"
+    },
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-30T23:59:54Z",
+      "ended_at": "2026-12-31T00:05:25Z"
+    },
+    {
+      "stage": "spec",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:05:25Z",
+      "ended_at": "2026-12-31T00:06:58Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:06:58Z",
+      "ended_at": "2026-12-31T00:11:34Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:11:34Z",
+      "ended_at": "2026-12-31T00:14:06Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 2,
+      "started_at": "2026-12-31T19:55:42Z",
+      "ended_at": "2026-12-31T19:57:35Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 2,
+      "started_at": "2026-12-31T19:57:35Z",
+      "ended_at": "2026-12-31T20:01:24Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 3,
+      "started_at": "2026-12-31T20:01:24Z",
+      "ended_at": "2026-12-31T20:02:48Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 3,
+      "started_at": "2026-12-31T20:02:48Z",
+      "ended_at": "2026-12-31T20:05:35Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T20:22:34Z",
+      "ended_at": "2026-12-31T22:36:45Z"
+    },
+    {
+      "stage": "pr",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:36:45Z",
+      "ended_at": "2026-12-31T22:38:31Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:38:31Z",
+      "ended_at": "2026-12-31T22:42:58Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:42:58Z",
+      "ended_at": "2026-12-31T23:19:14Z"
+    },
+    {
+      "stage": "review_records",
+      "attempt": 1,
+      "started_at": "2026-12-31T23:19:14Z",
+      "ended_at": null
+    }
+  ]
+}
