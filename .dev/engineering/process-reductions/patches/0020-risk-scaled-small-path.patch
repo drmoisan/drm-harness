@@ -6618,10 +6618,10 @@ index 000000000..591dd40b6
 +}
 diff --git a/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1 b/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1
 new file mode 100644
-index 000000000..ad1e65438
+index 000000000..b1f6fe5c7
 --- /dev/null
 +++ b/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,136 @@
 +#Requires -Version 7.0
 +#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 +
@@ -6725,6 +6725,14 @@ index 000000000..ad1e65438
 +        @{ Id = 'BUD-NAME-CASE signals'; Edit = { $signals = $_.route_decision.signals; $_.route_decision.Remove('signals'); $_.route_decision['Signals'] = $signals } }
 +    ) {
 +        (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
++    }
++
++    It 'BUD-READ-FAILURE keeps the cap when reading the route fails' {
++        Mock -CommandName Get-BatchBudgetSelectedRoute -MockWith { throw 'route read failed' }
++
++        Test-BatchBudgetLargePathRoute -CheckpointText (Get-SmallCheckpoint) | Should -BeFalse
++
++        Should -Invoke -CommandName Get-BatchBudgetSelectedRoute -Times 1 -Exactly
 +    }
 +
 +    It 'BUD-DIRECT-MODE keeps the cap without a checkpoint' {
@@ -7215,10 +7223,10 @@ index 000000000..027716cee
 +}
 diff --git a/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1 b/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1
 new file mode 100644
-index 000000000..fd11fe923
+index 000000000..f0f051a11
 --- /dev/null
 +++ b/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1
-@@ -0,0 +1,128 @@
+@@ -0,0 +1,136 @@
 +#Requires -Version 7.0
 +#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 +
@@ -7322,6 +7330,14 @@ index 000000000..fd11fe923
 +        @{ Id = 'BUD-NAME-CASE signals'; Edit = { $signals = $_.route_decision.signals; $_.route_decision.Remove('signals'); $_.route_decision['Signals'] = $signals } }
 +    ) {
 +        (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
++    }
++
++    It 'BUD-READ-FAILURE keeps the cap when reading the route fails' {
++        Mock -CommandName Get-BatchBudgetSelectedRoute -MockWith { throw 'route read failed' }
++
++        Test-BatchBudgetLargePathRoute -CheckpointText (Get-SmallCheckpoint) | Should -BeFalse
++
++        Should -Invoke -CommandName Get-BatchBudgetSelectedRoute -Times 1 -Exactly
 +    }
 +
 +    It 'BUD-DIRECT-MODE keeps the cap without a checkpoint' {

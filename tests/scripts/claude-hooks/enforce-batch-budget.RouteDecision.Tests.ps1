@@ -103,6 +103,14 @@ Describe 'Claude <Kind> batch budget under route_decision (issue #1336)' -ForEac
         (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
     }
 
+    It 'BUD-READ-FAILURE keeps the cap when reading the route fails' {
+        Mock -CommandName Get-BatchBudgetSelectedRoute -MockWith { throw 'route read failed' }
+
+        Test-BatchBudgetLargePathRoute -CheckpointText (Get-SmallCheckpoint) | Should -BeFalse
+
+        Should -Invoke -CommandName Get-BatchBudgetSelectedRoute -Times 1 -Exactly
+    }
+
     It 'BUD-DIRECT-MODE keeps the cap without a checkpoint' {
         (Invoke-FourthFile -CheckpointText '').permissionDecision | Should -BeExactly 'deny'
     }
