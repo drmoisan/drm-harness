@@ -4,7 +4,7 @@
   "development_docs_root": ".dev",
   "routes": {
     "small": {
-      "description": "Minor-audit path for work inside the applicable language budget.",
+      "description": "Minor-audit path for small work, as selected by the risk rule on Claude Code or by the language budget on Codex.",
       "codex_topology_requirement": {
         "receipt_key": "codex_topology_receipts",
         "required_execution_context": "standalone",
@@ -33,7 +33,7 @@
       ]
     },
     "large": {
-      "description": "Full feature or bug path for work outside small-path budget.",
+      "description": "Full feature or bug path for work outside the small path, as selected by the risk rule on Claude Code or by the language budget on Codex.",
       "requires_pr_gate": true,
       "required_agents": [
         "task-researcher",

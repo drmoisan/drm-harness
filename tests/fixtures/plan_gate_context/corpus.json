@@ -1,0 +1,803 @@
+{
+  "description": "Shared corpus of plan-gate rule G15 (issue #1336). Python and TypeScript join `plan_lines` with a line feed and must return exactly `findings`.",
+  "cases": [
+    {
+      "id": "one-row",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "three-kinds",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Test: `tests/test_rule.py` | `test_rule`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "six-rows",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Test: `tests/test_rule.py` | `test_rule`",
+        "    - Test: `tests/test_rule.py` | `test_rule`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "no-test-row",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | `base(text)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "header-trailing-blank",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context: \t",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "header-wrong-indent",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "   - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "- Context:",
+        "  - context:",
+        "  - Context: rows"
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "block-ends-blank",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "",
+        "    - not a row"
+      ],
+      "findings": []
+    },
+    {
+      "id": "block-ends-whitespace-only",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "      ",
+        "    - not a row"
+      ],
+      "findings": []
+    },
+    {
+      "id": "block-ends-fence",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    ```",
+        "    - fenced",
+        "    ```",
+        "    - not a row"
+      ],
+      "findings": []
+    },
+    {
+      "id": "block-ends-indent",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "  - Behavior: it reports.",
+        "    - not a row"
+      ],
+      "findings": []
+    },
+    {
+      "id": "row-no-backticks",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: src/base.py | base"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "kind-case-variant",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - edit: `src/rule.py` | `run`"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 4: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "path-space",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/my base.py` | `base`"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "path-nbsp",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/my base.py` | `base`"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "symbol-bar",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(value: str | None)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "symbol-non-ascii",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `größe_prüfen`",
+        "    - Test: `tests/test_rule.py` | `名前`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "path-blank",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `` | `base`",
+        "    - Match: ` ` | `base`"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 6: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "symbol-whitespace-only",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | ` \t `",
+        "    - Match: `src/base.py` | ` `"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 6: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "placeholder-each",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `TBD`",
+        "    - Edit: `src/rule.py` | `TODO`",
+        "    - Edit: `src/rule.py` | `N/A`",
+        "    - Edit: `src/rule.py` | `none`",
+        "    - Edit: `src/rule.py` | `-`",
+        "    - Edit: `src/rule.py` | `<symbol>`",
+        "- [ ] [P1-T2] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `TBD` | `run`",
+        "    - Edit: `TODO` | `run`",
+        "    - Edit: `N/A` | `run`",
+        "    - Edit: `none` | `run`",
+        "    - Edit: `-` | `run`",
+        "    - Edit: `<symbol>` | `run`"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 4: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 6: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 7: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 8: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 9: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 11: `Context:` block of task `P1-T2` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 12: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 13: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 14: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 15: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 16: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 17: `Context:` row of task `P1-T2` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "placeholder-case-variant",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | `tbd`",
+        "    - Match: `src/base.py` | `Todo`",
+        "    - Match: `src/base.py` | `n/a`",
+        "    - Match: `src/base.py` | `NONE`"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 6: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 7: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 8: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "placeholder-padded",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | ` TBD `"
+      ],
+      "findings": [
+        "Line 5: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "window-next-task",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Behavior: it reports.",
+        "- [ ] [P1-T2] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "window-heading",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "#### Notes",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "window-fenced",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  ```text",
+        "- [ ] [P1-T2] Add the rule in `src/rule.py`; it reports a defect.",
+        "## Heading",
+        "  ```",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "exempt-phase-0",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 0 — Baselines",
+        "- [ ] [P0-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "exempt-highest-2",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "### Phase 2 — Final",
+        "- [ ] [P2-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "highest-1-checked",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "exempt-phase-gate",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] [phase-gate] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "exempt-second-tag",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] [expect-fail] [phase-gate] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "expect-fail-checked",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] [expect-fail] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "exempt-verb-each",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Read `src/rule.py`.",
+        "- [ ] [P1-T2] Verify `src/rule.py`.",
+        "- [ ] [P1-T3] Confirm `src/rule.py`.",
+        "- [ ] [P1-T4] Inspect `src/rule.py`.",
+        "- [ ] [P1-T5] Review `src/rule.py`.",
+        "- [ ] [P1-T6] Baseline `src/rule.py`.",
+        "- [ ] [P1-T7] Run `src/rule.py`.",
+        "- [ ] [P1-T8] Execute `src/rule.py`.",
+        "- [ ] [P1-T9] [expect-fail] Run `src/rule.py`."
+      ],
+      "findings": []
+    },
+    {
+      "id": "verb-case-variant",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] run `src/rule.py`.",
+        "- [ ] [P1-T2] VERIFY `src/rule.py`."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 3: code task `P1-T2` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "verb-prefix-word",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Reads `src/rule.py`.",
+        "- [ ] [P1-T2] Reviewer `src/rule.py`."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 3: code task `P1-T2` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "suffix-each",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Change `src/rule.py`.",
+        "- [ ] [P1-T2] Change `src/rule.ps1`.",
+        "- [ ] [P1-T3] Change `src/rule.psm1`.",
+        "- [ ] [P1-T4] Change `src/rule.psd1`.",
+        "- [ ] [P1-T5] Change `src/rule.ts`.",
+        "- [ ] [P1-T6] Change `src/rule.tsx`.",
+        "- [ ] [P1-T7] Change `src/rule.js`.",
+        "- [ ] [P1-T8] Change `src/rule.cjs`.",
+        "- [ ] [P1-T9] Change `src/rule.mjs`.",
+        "- [ ] [P1-T10] Change `src/rule.cs`.",
+        "- [ ] [P1-T11] Change `src/rule.sh`."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 3: code task `P1-T2` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 4: code task `P1-T3` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 5: code task `P1-T4` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 6: code task `P1-T5` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 7: code task `P1-T6` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 8: code task `P1-T7` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 9: code task `P1-T8` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 10: code task `P1-T9` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 11: code task `P1-T10` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 12: code task `P1-T11` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "suffix-upper",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [x] [P1-T1] Change `src/RULE.PSM1`."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "span-with-space",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Change the call `python src/rule.py` and `a b.py`."
+      ],
+      "findings": []
+    },
+    {
+      "id": "suffix-markdown",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Change `docs/rule.md` and `src/rule.pyi`, not src/rule.py."
+      ],
+      "findings": []
+    },
+    {
+      "id": "path-in-sub-bullet",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Change the rule.",
+        "  - Files: `src/rule.py`"
+      ],
+      "findings": []
+    },
+    {
+      "id": "test-writing-task",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Write the tests in `tests/test_rule.py`."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "non-code-malformed",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Change `docs/rule.md`.",
+        "  - Context:",
+        "    - not a row",
+        "  - Context:"
+      ],
+      "findings": []
+    },
+    {
+      "id": "missing-block",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Acceptance: it passes."
+      ],
+      "findings": [
+        "Line 3: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "seven-rows",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Test: `tests/test_rule.py` | `test_rule`",
+        "    - Test: `tests/test_rule.py` | `test_rule`",
+        "    - Test: `tests/test_rule.py` | `test_rule`"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has 7 rows, above the limit of 6; keep only the rows the task needs."
+      ]
+    },
+    {
+      "id": "no-edit-row",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Test: `tests/test_rule.py` | `test_rule`"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes."
+      ]
+    },
+    {
+      "id": "empty-block",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "  - Acceptance: it passes."
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes."
+      ]
+    },
+    {
+      "id": "two-malformed-rows",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - not a row",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "      - Edit: `src/rule.py` | `run`"
+      ],
+      "findings": [
+        "Line 4: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 6: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol."
+      ]
+    },
+    {
+      "id": "repeated-header-twice",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "  - Context:"
+      ],
+      "findings": [
+        "Line 5: code task `P1-T1` repeats the `Context:` block; keep one block per task.",
+        "Line 7: code task `P1-T1` repeats the `Context:` block; keep one block per task."
+      ]
+    },
+    {
+      "id": "second-block-malformed",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Edit: `src/rule.py` | `run(text)`",
+        "  - Behavior: it reports.",
+        "  - Context:",
+        "    - not a row"
+      ],
+      "findings": [
+        "Line 6: code task `P1-T1` repeats the `Context:` block; keep one block per task."
+      ]
+    },
+    {
+      "id": "combined-order",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - first",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - Match: `src/base.py` | `base(text)`",
+        "    - last",
+        "  - Context:"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has 7 rows, above the limit of 6; keep only the rows the task needs.",
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 4: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 10: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 11: code task `P1-T1` repeats the `Context:` block; keep one block per task."
+      ]
+    },
+    {
+      "id": "two-tasks-order",
+      "plan_path": "plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - not a row",
+        "- [ ] [P1-T2] Add the rule in `src/rule.py`; it reports a defect.",
+        "### Phase 1 — More",
+        "- [ ] [P1-T3] Add the rule in `src/rule.py`; it reports a defect.",
+        "  - Context:",
+        "    - Match: `src/base.py` | `base(text)`",
+        "  - Context:"
+      ],
+      "findings": [
+        "Line 3: `Context:` block of task `P1-T1` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 4: `Context:` row of task `P1-T1` is not well formed; write `- Edit:`, `- Match:`, or `- Test:` indented four spaces, then a backticked path, a vertical bar, and a backticked symbol.",
+        "Line 5: code task `P1-T2` carries no `Context:` block; add one with at least one `Edit` row under the task line.",
+        "Line 8: `Context:` block of task `P1-T3` has no well-formed `Edit` row; name at least one symbol the task creates or changes.",
+        "Line 10: code task `P1-T3` repeats the `Context:` block; keep one block per task."
+      ]
+    },
+    {
+      "id": "ny-before",
+      "plan_path": "plan.2027-01-01T23-59.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "ny-at",
+      "plan_path": "docs/plan.2027-01-02T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "ny-after",
+      "plan_path": "plan.2027-01-02T00-01.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "utc-before",
+      "plan_path": "remediation-plan.2027-01-02T04-59.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "utc-at",
+      "plan_path": "remediation/2027-01-02T05-00/remediation-plan.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "utc-after",
+      "plan_path": "plan.remediation-cycle-1.2027-01-02T05-01.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": [
+        "Line 2: code task `P1-T1` carries no `Context:` block; add one with at least one `Edit` row under the task line."
+      ]
+    },
+    {
+      "id": "no-path",
+      "plan_path": null,
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    },
+    {
+      "id": "unrecognized-name",
+      "plan_path": "plan-2027-01-03T00-00.md",
+      "plan_lines": [
+        "### Phase 1 — Work",
+        "- [ ] [P1-T1] Add the rule in `src/rule.py`; it reports a defect."
+      ],
+      "findings": []
+    }
+  ]
+}

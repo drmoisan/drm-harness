@@ -1,7 +1,7 @@
 """Discriminate falsifiable from non-discriminating atomic-plan acceptance gates.
 
 Purpose:
-    Evaluate the plan acceptance-gate rule set G1 through G14 against an
+    Evaluate the plan acceptance-gate rule set G1 through G15 against an
     atomic plan, and report each finding on the Blocking or Warning channel
     the specification assigns to its rule. The module re-exports `PlanCommand`
     and `extract_plan_commands` so the specification's public surface is a
@@ -16,8 +16,9 @@ Purpose:
     here only under `TYPE_CHECKING`, so the runtime import graph is acyclic.
     The document-level G10 rule lives in `scripts.dev_tools.plan_gate_scratch`,
     the document-level G11, G12, and G13 rules live in
-    `scripts.dev_tools.plan_gate_document`, and the document-level G14 rule
-    lives in `scripts.dev_tools.plan_gate_inventory`.
+    `scripts.dev_tools.plan_gate_document`, the document-level G14 rule lives
+    in `scripts.dev_tools.plan_gate_inventory`, and the document-level G15 rule
+    lives in `scripts.dev_tools.plan_gate_context`.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ from scripts.dev_tools.plan_gate_commands import (
     normalize_plan_whitespace,
     split_plan_lines,
 )
+from scripts.dev_tools.plan_gate_context import evaluate_context_gates
 from scripts.dev_tools.plan_gate_coverage import (
     cov_values,
     evaluate_cov_value,
@@ -370,17 +372,17 @@ def evaluate_plan_gates(
     context: PlanGateContext | None = None,
     plan_path: str | None = None,
 ) -> PlanGateReport:
-    """Evaluate the plan acceptance-gate rule set G1 through G14 against plan text.
+    """Evaluate the plan acceptance-gate rule set G1 through G15 against plan text.
 
     Args:
         text (str): Full plan document text.
         context (PlanGateContext | None): Repository seam. When `None` only the
-            context-free rules G1, G4, G7, G8, G8b, and G10 to G14 run. G10 to
-            G14 are document-level and can add Blocking findings without a
+            context-free rules G1, G4, G7, G8, G8b, and G10 to G15 run. G10 to
+            G15 are document-level and can add Blocking findings without a
             context.
-        plan_path (str | None): Plan-file path, passed to G13 by its own
-            parameter so the stamp selects the guideline with or without a
-            context.
+        plan_path (str | None): Plan-file path, passed to G13 and G15 by its
+            own parameter so the stamp selects the guideline, and whether G15
+            applies, with or without a context.
 
     Returns:
         PlanGateReport: Blocking and Warning findings in source order.
@@ -412,9 +414,10 @@ def evaluate_plan_gates(
     if context is not None:
         _evaluate_literal_rules(report, text, commands, context)
 
-    # G10 to G14 are document-level and context-free, so they run on every
-    # invocation: G10, then G11 to G13, then G14.
+    # G10 to G15 are document-level and context-free, so they run on every
+    # invocation: G10, then G11 to G13, then G14, then G15.
     evaluate_scratch_gate(report, text)
     evaluate_document_gates(report, text, plan_path=plan_path)
     evaluate_inventory_gates(report, text)
+    evaluate_context_gates(report, text, plan_path=plan_path)
     return report

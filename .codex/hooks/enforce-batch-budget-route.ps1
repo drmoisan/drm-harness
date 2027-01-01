@@ -4,8 +4,8 @@
 
 .DESCRIPTION
     Defines the functions that read the selected route from orchestrator checkpoint
-    text and decide whether that checkpoint selects the uncapped orchestrated large
-    path. The file is dot-sourced by the PowerShell and Python batch-budget hooks and
+    text and decide whether that checkpoint selects an orchestrated path without a
+    production-file cap. The file is dot-sourced by the PowerShell and Python batch-budget hooks and
     has no entry point. The Claude and Codex runtime copies of this file are
     byte-identical, and a parity test holds them identical. None of the functions
     reads a file or an environment variable; the checkpoint text is supplied by the
@@ -94,12 +94,16 @@ function Get-BatchBudgetSelectedRoute {
 function Test-BatchBudgetLargePathRoute {
     <#
     .SYNOPSIS
-        Reports whether an orchestrator checkpoint selects the uncapped large path.
+        Reports whether an orchestrator checkpoint selects a path without a file cap.
     .DESCRIPTION
-        Returns $true only when the checkpoint parses to an object, its selected route
-        is large, remediation, or preparation (case-sensitive), next_step is not
-        complete, and completed_steps does not contain S12_complete. No input causes
-        an exception; any failure returns $false.
+        Returns $true only when the checkpoint parses to an object, next_step is not
+        complete, completed_steps does not contain S12_complete, and the selected route
+        is large, remediation, or preparation (case-sensitive), or is small with a valid
+        small decision (issue #1336): route_decision.signals holds exactly the known
+        risk signals, each false, route_decision.route is small, and
+        route_decision.escalated_from is absent or null. The small decision is compared
+        ordinally, because -ceq ignores zero-width characters. No input causes an
+        exception; any failure returns $false.
     .PARAMETER CheckpointText
         Raw text of the orchestrator checkpoint file.
     #>
@@ -119,7 +123,29 @@ function Test-BatchBudgetLargePathRoute {
 
         $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
         if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
-            return $false
+            $ordinal = [System.StringComparison]::Ordinal
+            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
+            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
+                return $false
+            }
+
+            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
+            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
+                return $false
+            }
+
+            # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
+            $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
+            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
+            if ($signals.Count -ne $riskSignals.Count) {
+                return $false
+            }
+            foreach ($name in $riskSignals) {
+                if ($signals[$name] -isnot [bool] -or $signals[$name]) { return $false }
+            }
         }
 
         $propertyNames = @($checkpoint.PSObject.Properties.Name)

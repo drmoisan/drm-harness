@@ -19,9 +19,11 @@
 
     An epic or parallel parent checks each running child through Get-OwnerDirectiveRunningChildGap;
     an item checkpoint must hold every entry selected for it from its ledger and its parent. A gap
-    blocks with OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_RELAY_MISSING:, and a ledger line that
-    fails B2-B8 blocks with OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_LEDGER_INVALID:; both are
-    repairable. The clock is read once, after at least one candidate entry exists.
+    blocks with OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_RELAY_MISSING:, which is repairable. A
+    ledger line that fails B2-B8 or is not a JSON object is never selected and does not block
+    (issue #1291): the append-only ledger allows no repair of it, so it is reported as the
+    non-blocking stderr warning OWNER_DIRECTIVE_LEDGER_INVALID: and the check continues. The
+    clock is read once, after at least one candidate entry exists.
 
 .NOTES
     PowerShell 7+. File reads go through Get-CheckpointFileContent, the stop hook's file seam,
@@ -200,7 +202,7 @@ function New-OrchestratorOutputOwnerPassDownBlock {
     .SYNOPSIS
         The repairable block decision for a sub-code and detail list.
     .PARAMETER Code
-        OWNER_DIRECTIVE_RELAY_MISSING or OWNER_DIRECTIVE_LEDGER_INVALID.
+        OWNER_DIRECTIVE_RELAY_MISSING.
     .PARAMETER Detail
         The detail strings.
     #>
@@ -224,6 +226,21 @@ function Get-OrchestratorOutputOwnerPassDownLedgerError {
     param([Parameter(Mandatory = $true)] [object] $Selection)
 
     return [string[]] @($Selection.Errors | Where-Object { $_ -like '*-ledger: *' })
+}
+
+function Write-OrchestratorOutputOwnerPassDownWarning {
+    <#
+    .SYNOPSIS
+        Warning seam: write one non-blocking line to the error stream (issue #1291).
+    .PARAMETER Message
+        The warning line.
+    .PARAMETER Writer
+        The text writer; defaults to [Console]::Error.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)] [string] $Message, [System.IO.TextWriter] $Writer = [Console]::Error)
+
+    $Writer.WriteLine($Message)
 }
 
 function Get-OrchestratorOutputOwnerPassDownParentDecision {
@@ -266,7 +283,9 @@ function Get-OrchestratorOutputOwnerPassDownParentDecision {
         $parentBranch = $integrationBranch
     }
     $ledgerErrors = @(Get-OrchestratorOutputOwnerPassDownLedgerError -Selection (Select-OwnerDirectivePassDown -Source $sources -ItemIssue 0 -Now $now))
-    if ($ledgerErrors.Count -gt 0) { return (New-OrchestratorOutputOwnerPassDownBlock -Code 'OWNER_DIRECTIVE_LEDGER_INVALID' -Detail $ledgerErrors) }
+    if ($ledgerErrors.Count -gt 0) {
+        Write-OrchestratorOutputOwnerPassDownWarning -Message ('OWNER_DIRECTIVE_LEDGER_INVALID: {0}; the listed ledger lines are never selected and are ignored.' -f ($ledgerErrors -join '; '))
+    }
     $childKey = if ($isEpic) { 'features' } else { 'items' }
     $details = [System.Collections.Generic.List[string]]::new()
     foreach ($child in @(Get-OrchestratorOutputOwnerPassDownValue -InputObject $Checkpoint -Name $childKey)) {
@@ -362,7 +381,9 @@ function Get-OrchestratorOutputOwnerPassDownItemDecision {
     $branch = Get-OrchestratorOutputOwnerPassDownItemBranch -WorktreeRoot $WorktreeRoot -SessionRoot $SessionRoot
     $selection = Select-OwnerDirectivePassDown -Source $sources.ToArray() -ItemIssue ([long] $issue) -ItemBranch $branch -ItemStep ([string] (Get-OrchestratorOutputOwnerPassDownValue -InputObject $Checkpoint -Name 'next_step')) -ParentIssue $parentIssue -ParentBranch $parentBranch -Now $now
     $ledgerErrors = @(Get-OrchestratorOutputOwnerPassDownLedgerError -Selection $selection)
-    if ($ledgerErrors.Count -gt 0) { return (New-OrchestratorOutputOwnerPassDownBlock -Code 'OWNER_DIRECTIVE_LEDGER_INVALID' -Detail $ledgerErrors) }
+    if ($ledgerErrors.Count -gt 0) {
+        Write-OrchestratorOutputOwnerPassDownWarning -Message ('OWNER_DIRECTIVE_LEDGER_INVALID: {0}; the listed ledger lines are never selected and are ignored.' -f ($ledgerErrors -join '; '))
+    }
     $held = @()
     $blockText = $sources[0].Text
     if ($null -ne $blockText) { $held = @((Get-OrchestratorStateOwnerDirectiveValidEntry -Text $blockText).Entries) }

@@ -39,6 +39,8 @@ try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-d
 # Parallel records leg (issue #1182): the pr-author receipt Write at a closed parallel coordinator root.
 try { . (Join-Path $PSScriptRoot 'hook-parallel-records-context.ps1') } catch { Add-HookDependencyFailure -Name 'hook-parallel-records-context.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-parallel-records.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-parallel-records.ps1' -ErrorRecord $_ }
+# Task trial leg (issue #1337): work in the worktree of an active parallel task trial, which holds no checkpoint.
+try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-task-trial.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-task-trial.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-release.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-release.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-release-receipt.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-release-receipt.ps1' -ErrorRecord $_ }
 
@@ -155,7 +157,7 @@ function Test-ImplementationCommand {
     }
 
     $implementationCommandPatterns = @(
-        '(^|\s)git\s+(add|commit)\b',
+        '(^|\s)git\s+(add|commit)(?![\w-])',
         '(^|\s)(poetry\s+run\s+)?(black|ruff|pyright|pytest)\b',
         '(^|\s)npm\s+.*\s+(prettier|lint|typecheck|test:unit)\b',
         '(^|\s)npx\s+(prettier|eslint|tsc|jest)\b',
@@ -170,8 +172,8 @@ function Test-ImplementationCommand {
         if (-not ($structural -or $supplementalIndex -contains $index -or ($scanText | Where-Object { $_ -match $implementationCommandPatterns[$index] }))) { continue }
         # Stage 2 (issue #1160): a regex-only hit is dropped when every governed word is a mention-host operand.
         if (-not $structural -and -not (Test-OrchestrationGateInvocationConfirmed -CommandText $normalizedCommand -PatternIndex $index)) { continue }
-        # Allow-side only (issue #539). Index 0 is the git staging trigger, whose pattern
-        # text is unchanged. It is the sole leg the orchestration-bookkeeping exemption may
+        # Allow-side only (issue #539). Index 0 is the git staging trigger, which skips
+        # commit-tree and commit-graph (issue #1292). It is the sole leg the orchestration-bookkeeping exemption may
         # clear, and only when no other implementation pattern matches the same line: the
         # loop continues rather than returning, so a chained line carrying any non-git
         # implementation segment still classifies as implementation.
@@ -372,6 +374,7 @@ function Invoke-OrchestrationPreimplementationGateDecision {
     if (-not $requiresReadyCheckpoint) {
         return Get-OrchestrationPreimplementationGateAllowDecision
     }
+    if ($command -and (Test-OrchestrationGateForeignRepositoryCommand -Command $command)) { return Get-OrchestrationPreimplementationGateAllowDecision } # Foreign-repository exit (issue #1292).
 
     # A prompt-declared checkpoint path is a cross-check operand only and never
     # selects a source: a delegation that named its own readiness file would choose
@@ -441,9 +444,10 @@ function Invoke-OrchestrationPreimplementationGateDecision {
     if (($records = Get-OrchestrationRecordsOnlyResult -ToolInput $toolInput -FilePath $filePath -Command $command -CheckpointPath $checkpointPath).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Records-only leg (issue #1296).
     if (($docs = Get-OrchestrationDocsEstateContextResult -FilePath $filePath -Command $command).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Docs-estate leg (issue #1169).
     if (($parallel = Get-OrchestrationParallelRecordsResult -ToolInput $toolInput -FilePath $filePath).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Parallel records leg (issue #1182).
+    if (($trial = Get-OrchestrationTaskTrialResult -FilePath $filePath -Command $command -CheckpointPath $checkpointPath).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Task trial leg (issue #1337).
     if (($receipt = Get-OrchestrationReleaseReceiptResult -FilePath $filePath -CheckpointPath $checkpointPath).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Release receipt leg (issue #1231).
     if (($release = Get-OrchestrationReleaseAllowanceResult -Command $command -CheckpointPath $checkpointPath).Allowed) { return Get-OrchestrationPreimplementationGateAllowDecision } # Release-commit allowance leg (issue #1201).
-    return Get-OrchestrationPreimplementationGateBlockDecision -Reason ('PREIMPLEMENTATION_GATE_BLOCKED: Implementation operations require artifacts/orchestration/orchestrator-state.json to contain issue number, feature folder, route metadata, lifecycle readiness, and checkpoint state before implementation begins.' + $cleanup.DenySuffix + $bookkeeping.DenySuffix + $records.DenySuffix + $docs.DenySuffix + $parallel.DenySuffix + $receipt.DenySuffix + $release.DenySuffix)
+    return Get-OrchestrationPreimplementationGateBlockDecision -Reason ('PREIMPLEMENTATION_GATE_BLOCKED: Implementation operations require artifacts/orchestration/orchestrator-state.json to contain issue number, feature folder, route metadata, lifecycle readiness, and checkpoint state before implementation begins.' + $cleanup.DenySuffix + $bookkeeping.DenySuffix + $records.DenySuffix + $docs.DenySuffix + $parallel.DenySuffix + $trial.DenySuffix + $receipt.DenySuffix + $release.DenySuffix)
 }
 
 function Invoke-OrchestrationPreimplementationGateEntryPoint {

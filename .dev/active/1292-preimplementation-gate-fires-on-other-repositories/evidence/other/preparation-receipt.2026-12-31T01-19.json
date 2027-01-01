@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "research_path": ".dev/active/1292-preimplementation-gate-fires-on-other-repositories/research/research.2026-12-31T00-35.md",
+  "spec_path": ".dev/active/1292-preimplementation-gate-fires-on-other-repositories/spec.md",
+  "plan_path": ".dev/active/1292-preimplementation-gate-fires-on-other-repositories/plan.2026-12-30T19-34.md",
+  "plan_hash": "2c633b1e6a976c3c594f24964c25dac7bc721865",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2026-12-31T01:19:00Z"
+}

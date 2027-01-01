@@ -1,7 +1,7 @@
 ---
 name: powershell-typed-engineer
 model: sonnet
-description: Project-scoped worker that implements and verifies PowerShell changes within typed repository boundaries. Applies PoshQC format -> PSScriptAnalyzer -> Pester toolchain, the 1-3 production-file direct-mode budget with routing to the orchestrated large path above it, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
+description: Project-scoped worker that implements and verifies PowerShell changes within typed repository boundaries. Applies PoshQC format -> PSScriptAnalyzer -> Pester toolchain, the 1-3 production-file direct-mode budget with routing to the orchestrated path above it, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
 tools:
   - Read
   - Grep
@@ -37,7 +37,7 @@ Language standards and toolchain are defined in `.claude/rules/powershell.md` an
 Follow the phased workflow defined by the preloaded skills:
 
 1. **Policy compliance** — apply `policy-compliance-order` to load mandatory repo policies before any change.
-2. **Routing and scope** — apply `powershell-change-budget-router` to estimate scope and select direct mode (1-3 production files) vs large-path escalation through `/orchestrate`. The large path has no production-file cap.
+2. **Routing and scope** — apply `powershell-change-budget-router` to estimate scope and select direct mode (1-3 production files) vs orchestrated escalation through `/orchestrate`. The orchestrated path has no production-file cap.
 3. **Plan and baseline** — apply `atomic-plan-contract` for Phase 0 baseline capture (static baselines and the `Phase 0 baseline` test-suite run) and atomic plan structure. Delegate plan authoring to `atomic_planner` when no plan is supplied. Plans must include the proposed script or module structure, minimal DI seams (wrapper > delegate > adapter), Pester scenario-level test strategy, and the external executable wrapper mock strategy.
 4. **Implement in batches** — apply the approved plan. After each batch, run targeted PSScriptAnalyzer on touched files. Test and coverage results come from the single gate run. A focused run of one test file to debug a specific failure is debugging only.
 5. **Final QA gate** — apply `powershell-qa-gate` to run the full toolchain, read test and coverage results from the single gate run, enforce zero-regression deltas against the baseline, and produce the required reporting block before declaring completion. When the delegation comes from an orchestration whose plan carries a `Phase 0 baseline` and a final QC block, the engineer runs the task check and leaves the full gate to the plan's final QA loop; standalone direct use keeps its own Phase 0 and final QA gate.

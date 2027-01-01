@@ -37,7 +37,7 @@ const TASKS_RE = /^P[0-9]+-T[0-9]+(?:, ?P[0-9]+-T[0-9]+)*$/;
 const TASK_ID_RE = /P[0-9]+-T[0-9]+/g;
 const TASK_LINE_RE = new RegExp(G13_TASK_PATTERN);
 /** A blank value, a placeholder word, or one angle-bracket token. */
-const PLACEHOLDER_RE = /^(?:|TBD|TODO|N\/A|none|-|<[^<>]*>)$/i;
+export const PLACEHOLDER_RE = /^(?:|TBD|TODO|N\/A|none|-|<[^<>]*>)$/i;
 
 /** The checked fields of one well-formed inventory row. */
 interface InventoryRow {

@@ -166,6 +166,29 @@ Describe 'validate-orchestrator-output.ps1 $ArtifactType dispatch' {
             Should -Invoke -CommandName Test-OrchestratorStateCompletionReadiness -Times 0 -Exactly
         }
 
+        It 'accepts a parallel checkpoint with <Case>' -ForEach @(
+            @{ Case = 'next_step await_admission_or_close'; NextStep = 'await_admission_or_close'; Step = 'item_444_merged'; ItemState = 'merged'; MergeStatus = 'merged' }
+            @{ Case = 'next_step await_owner_decision'; NextStep = 'await_owner_decision'; Step = 'item_444_blocked'; ItemState = 'blocked'; MergeStatus = 'blocked_ci_loop_limit' }
+            @{ Case = 'a stopped item in flight'; NextStep = 'await_owner_decision'; Step = 'item_444_stopped: no_progress'; ItemState = 'in_flight'; MergeStatus = 'pr_open' }
+        ) {
+            # Arrange: one in-memory checkpoint behind both read seams (issue #1356).
+            $script:EventLoopCheckpointText = [ordered]@{
+                objective = 'deliver the run'; route_id = 'parallel'; parallel_slug = 'demo'; mode = 'open'; max_concurrency = 4
+                completed_steps = @('manifest_parsed', $Step); next_step = $NextStep; last_updated = '2027-01-01T00-00'
+                items = @(@{ issue_num = 444; feature_folder = 'demo-444'; state = $ItemState; merge_status = $MergeStatus })
+            } | ConvertTo-Json -Depth 5
+            Mock -CommandName Get-CheckpointFileContent -MockWith { @{ Exists = $true; Content = $script:EventLoopCheckpointText } }
+            Mock -CommandName Get-OrchestratorStateCheckpoint -MockWith { @{ Ok = $true; State = ($script:EventLoopCheckpointText | ConvertFrom-Json); Error = '' } }
+
+            # Act
+            $routing = Invoke-RoutingContractValidation -CheckpointPath 'any/parallel.json' -ArtifactType 'parallel-orchestrator-state'
+            $stop = Invoke-OrchestratorOutputValidation -InputText '{"last_assistant_message":"Run report."}' -ArtifactType 'parallel-orchestrator-state'
+
+            # Assert
+            $routing.HasErrors | Should -BeFalse -Because $routing.ErrorText
+            $stop.Ok | Should -BeTrue -Because $stop.Message
+        }
+
         It 'does not run the model-routing gate for an epic checkpoint with no routing receipts' {
             # The epic/parallel legs must not emit model_routing_receipts or
             # complexity_assessments text, because those keys belong to the standard

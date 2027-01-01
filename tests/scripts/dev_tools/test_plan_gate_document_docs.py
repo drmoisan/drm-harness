@@ -1,6 +1,6 @@
-"""Documentation tests for the G11 to G14 plan-gate rules (issues #964 and #1332).
+"""Documentation tests for the G11 to G15 plan-gate rules (#964, #1332, #1336).
 
-These tests pin the rule-file text that describes G11 to G14, the corpus
+These tests pin the rule-file text that describes G11 to G15, the corpus
 measurement note, the bundled rule copy, and the design-level contract section
 of every copy of the `atomic-plan-contract` skill (Claude, Codex `.agents`,
 and their bundled copies; issue #1032 retired the Copilot copies).
@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from scripts.dev_tools.plan_gate_context import PLAN_CONTEXT_CUTOFF
 from scripts.dev_tools.plan_gate_document import PLAN_GUIDELINE_CUTOFF
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -54,6 +55,7 @@ _G13_HEADING = (
     "### G13 — ships as Blocking because its exoneration is author-controlled"
 )
 _G14_HEADING = "### G14 — ships as Blocking because its section is author-controlled"
+_G15_HEADING = "### G15 — ships as Blocking because its block is author-controlled"
 _G14_LIMIT = (
     "G14 cannot detect an omitted requirement, a wrong `NO-TEST:` reason, or an "
     "inventory that preflight did not derive independently."
@@ -64,9 +66,11 @@ _RULE_TOKENS = (
     "| **G12** |",
     "| **G13** |",
     "| **G14** |",
-    "G1 through G14 are the complete shipped set.",
+    "| **G15** |",
+    "G1 through G15 are the complete shipped set.",
     "`scripts/dev_tools/plan_gate_document.py` evaluates G11, G12, and G13",
     "`scripts/dev_tools/plan_gate_inventory.py` evaluates G14",
+    "`scripts/dev_tools/plan_gate_context.py` evaluates G15",
     "`PLAN_TASK_GUIDELINE` (20)",
     "`PLAN_LINE_GUIDELINE` (250)",
     "`LEGACY_PLAN_TASK_GUIDELINE` (40)",
@@ -84,6 +88,7 @@ _TS_DOCUMENT_MODULE = (
     / "validate"
     / "plan-gate-document.ts"
 )
+_TS_CONTEXT_MODULE = _TS_DOCUMENT_MODULE.with_name("plan-gate-context.ts")
 _RULE_CUTOFF_RE = re.compile(
     r"`PLAN_GUIDELINE_CUTOFF` \(America/New_York `([^`]+)`, UTC `([^`]+)`\)"
 )
@@ -91,12 +96,26 @@ _TS_CUTOFF_RE = re.compile(
     r"export const PLAN_GUIDELINE_CUTOFF[^{]*\{"
     r'\s*"America/New_York": "([^"]+)",\s*"?UTC"?: "([^"]+)"'
 )
+_RULE_CONTEXT_CUTOFF_RE = re.compile(
+    r"`PLAN_CONTEXT_CUTOFF` is one instant written once per zone "
+    r"\(America/New_York `([^`]+)`, UTC `([^`]+)`\)"
+)
+_TS_CONTEXT_CUTOFF_RE = re.compile(
+    r"export const PLAN_CONTEXT_CUTOFF[^{]*\{"
+    r'\s*"America/New_York": "([^"]+)",\s*"?UTC"?: "([^"]+)"'
+)
+_G15_TOKENS = (
+    "**Code task.**",
+    "`[phase-gate]`",
+    "G15 cannot detect a wrong symbol, an incomplete list, or a code task whose "
+    "task line names no code path.",
+)
 _CORPUS_NOTE = (
     "The corpus measurement informed the false-positive class list and did not "
     "decide the channel."
 )
 _DESIGN_HEADING = "## Design-Level Plan Contract (Mandatory)"
-_SHIPPED_SET = "The complete shipped set is therefore G1 through G14."
+_SHIPPED_SET = "The complete shipped set is therefore G1 through G15."
 _ANCHOR_RULE = "**Anchors are symbols, headings, or test names.**"
 _CITATION_FORMAT = (
     "`CITATION: <repository-relative path> | <symbol, heading, or test name>`"
@@ -109,7 +128,7 @@ _STALE_LOCATORS = (
 
 
 def test_rule_file_states_g11_to_g14_sections() -> None:
-    """The rule file carries the G11 to G14 rows and severity sections in order."""
+    """The rule file carries the G11 to G15 rows and severity sections in order."""
 
     # Arrange
     text = _RULE_FILE.read_text(encoding="utf-8")
@@ -128,6 +147,7 @@ def test_rule_file_states_g11_to_g14_sections() -> None:
             _G12_HEADING,
             _G13_HEADING,
             _G14_HEADING,
+            _G15_HEADING,
             _FALSE_POSITIVE_HEADING,
         )
     ]
@@ -147,6 +167,20 @@ def test_rule_file_states_g14_undetectable_omissions() -> None:
 
     # Assert
     assert _G14_LIMIT in section, "G14 section lacks the undetectable omissions"
+
+
+def test_rule_file_states_g15_section() -> None:
+    """The G15 severity section states the code-task rule and its limits."""
+
+    # Arrange
+    text = _RULE_FILE.read_text(encoding="utf-8")
+
+    # Act
+    section = text.partition(_G15_HEADING)[2].partition("\n### ")[0]
+    missing = [token for token in _G15_TOKENS if token not in section]
+
+    # Assert
+    assert missing == [], f"G15 section lacks {missing}"
 
 
 def test_rule_file_records_corpus_measurement_note() -> None:
@@ -205,8 +239,27 @@ def test_cutoff_value_is_identical_in_rule_file_and_both_validators() -> None:
     assert new_york.strftime("%Y-%m-%dT%H-%M") == python_pair[0], python_pair
 
 
+def test_context_cutoff_is_identical_in_rule_file_and_both_validators() -> None:
+    """The G15 cutoff pair is stated identically in the rule and both validators."""
+
+    # Arrange
+    python_pair = (PLAN_CONTEXT_CUTOFF["America/New_York"], PLAN_CONTEXT_CUTOFF["UTC"])
+
+    # Act
+    rule_match = _RULE_CONTEXT_CUTOFF_RE.search(_RULE_FILE.read_text(encoding="utf-8"))
+    ts_match = _TS_CONTEXT_CUTOFF_RE.search(
+        _TS_CONTEXT_MODULE.read_text(encoding="utf-8")
+    )
+
+    # Assert
+    assert rule_match is not None, "rule file lacks the G15 cutoff token"
+    assert ts_match is not None, "plan-gate-context.ts lacks the cutoff literal"
+    assert rule_match.groups() == python_pair, f"rule file pair {rule_match.groups()}"
+    assert ts_match.groups() == python_pair, f"TypeScript pair {ts_match.groups()}"
+
+
 def test_plan_contract_copies_carry_design_level_section() -> None:
-    """Every atomic-plan-contract copy has the design-level section and G1-G14."""
+    """Every atomic-plan-contract copy has the design-level section and G1-G15."""
 
     # Arrange / Act
     lacking = [

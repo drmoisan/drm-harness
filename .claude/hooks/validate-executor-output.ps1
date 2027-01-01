@@ -18,7 +18,8 @@
       - non-preflight runs may not stop in a blocked state, except a canonical preflight
         block with a plan delta and no checked task (combined proportionate run); only the
         uppercase BLOCKED token counts as a blocked claim, and lowercase prose does not,
-      - non-preflight plans contain checkboxes and all are checked,
+      - non-preflight plans contain checkboxes and all are checked, except a stop with one valid
+        ROUTE-ESCALATION line on a minor-audit item (issue #1336),
       - non-preflight output includes `AC Status Summary`,
       - non-preflight output includes command/status reporting,
       - for each language referenced by explicit file paths in the plan, the
@@ -45,6 +46,9 @@ try { . (Join-Path $PSScriptRoot 'subagentstop-envelope.ps1') } catch { Add-Hook
 try { . (Join-Path $PSScriptRoot 'subagentstop-target-worktree.ps1') } catch { Add-HookDependencyFailure -Name 'subagentstop-target-worktree.ps1' -ErrorRecord $_ }
 # Development-docs root module (issue #1035): a preflight-fix record may lie under either known root.
 try { Import-Module (Join-Path $PSScriptRoot '../lib/development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'DevelopmentDocsRoot.psm1' -ErrorRecord $_ }
+# Route escalation (issue #1336): the known risk signals and the work-mode marker rule.
+try { Import-Module (Join-Path $PSScriptRoot '../lib/orchestrator-state/OrchestratorStateRouteDecision.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'OrchestratorStateRouteDecision.psm1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'feature-folder-resolution.ps1') } catch { Add-HookDependencyFailure -Name 'feature-folder-resolution.ps1' -ErrorRecord $_ }
 $ErrorActionPreference = 'Stop'
 $script:SubagentStopReportAndHaltLine = 'This condition is not repairable by the subagent. Report it to the operator and halt.'
 
@@ -262,6 +266,36 @@ function Test-HasCanonicalBlockedText {
     return $true
 }
 
+function Test-ExecutorRouteEscalation {
+    <#
+    .SYNOPSIS
+        Reports whether the output stops a small-path run with a valid route escalation (issue #1336).
+    .DESCRIPTION
+        Returns $true when the output has exactly one ROUTE-ESCALATION line in its exact form, the
+        signal is a known risk signal, the plan has exactly one task line with the named ID and that
+        task is unchecked, and issue.md beside the plan carries the minor-audit work mode.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory = $true)] [string] $AgentOutput,
+        [Parameter(Mandatory = $true)] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $PlanLines,
+        [Parameter(Mandatory = $true)] [string] $PlanPath
+    )
+
+    $escalations = @($AgentOutput -split '\r?\n' | Where-Object { $_ -cmatch '^[ \t]*ROUTE-ESCALATION:' })
+    if ($escalations.Count -ne 1) { return $false }
+    $escalation = [regex]::Match($escalations[0], '^[ \t]*ROUTE-ESCALATION: ([a-z_]+) at \[(P[0-9]+-T[0-9]+)\][ \t]*$')
+    if (-not $escalation.Success -or @(Get-OrchestratorRouteRiskSignal) -cnotcontains $escalation.Groups[1].Value) { return $false }
+
+    $taskPattern = '^\s*-\s\[(\s|[xX])\]\s\[' + $escalation.Groups[2].Value + '\]'
+    $tasks = @($PlanLines | Where-Object { $_ -cmatch $taskPattern })
+    if ($tasks.Count -ne 1 -or $tasks[0] -notmatch '^\s*-\s\[\s\]') { return $false }
+
+    $issue = Get-PlanFileContent -Path (Join-Path (Split-Path -Path $PlanPath -Parent) 'issue.md')
+    return (Resolve-FeatureFolderWorkMode -IssueContent ($issue.Lines -join "`n") -UnresolvedMode '') -eq 'minor-audit'
+}
+
 function Invoke-ExecutorOutputValidation {
     <#
     .SYNOPSIS
@@ -381,6 +415,10 @@ function Get-ExecutorOutputBlockDecision {
     }
 
     if ($uncheckedLineNumbers.Count -gt 0) {
+        # A small-path run may stop at a task boundary when a risk signal turns out to be true.
+        if (Test-ExecutorRouteEscalation -AgentOutput $agentOutput -PlanLines $file.Lines -PlanPath $probePath) {
+            return @{ Ok = $true; Message = $null }
+        }
         $reported = $uncheckedLineNumbers
         $suffix = ''
         if ($uncheckedLineNumbers.Count -gt 5) {
