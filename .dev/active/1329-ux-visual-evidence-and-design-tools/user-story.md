@@ -53,7 +53,7 @@ templates that do not add dependencies to the harness (D7).
   2. It runs `Invoke-UxEvidenceCapture.ps1` per alternative. Viewports come from an explicit list, else
      the profile field `evidence_viewports`, else the defaults `desktop` 1440x900 and `narrow` 390x844.
   3. Chrome is resolved from `UX_CHROME_PATH`, `CHROME_PATH`, PATH, or platform defaults.
-  4. Each PNG is validated by signature and IHDR dimensions and hashed; entries are returned.
+  4. Each PNG is validated by signature, IHDR dimensions, and IEND chunk and hashed; entries are returned.
   5. One viewport produces no output; the tool reports `UX_CAPTURE_NO_OUTPUT` for that viewport, emits
      no entry for it, and the gate stays pending until a valid capture exists.
   6. The owner reviews the PNGs and approves through the wave-0 and receipt mechanisms.
