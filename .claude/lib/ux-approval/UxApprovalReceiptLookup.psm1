@@ -431,10 +431,13 @@ function Get-UxApprovalReceiptLookup {
     $bound = @{ RepositoryRoot = $RepositoryRoot; Repository = $Repository; WorkflowSlug = $WorkflowSlug; ByteReader = $ByteReader }
     if ($PSBoundParameters.ContainsKey('StoreRoot')) { $bound.StoreRoot = $StoreRoot }
     if ($PSBoundParameters.ContainsKey('ProfileResolver')) { $bound.ProfileResolver = $ProfileResolver }
-    $byHash = Get-Command -Name Get-UxApprovalReceiptByHash -CommandType Function
+    # A closure does not resolve the commands of this module by name when the module is not imported
+    # into the global scope, so the closure carries the function body and defines it under its own name.
+    $byHash = ${function:Get-UxApprovalReceiptByHash}
     return {
         param($ReceiptSha256, $Session)
-        & $byHash -ReceiptSha256 ([string] $ReceiptSha256) -Session ([string] $Session) @bound
+        ${function:Get-UxApprovalReceiptByHash} = $byHash
+        Get-UxApprovalReceiptByHash -ReceiptSha256 ([string] $ReceiptSha256) -Session ([string] $Session) @bound
     }.GetNewClosure()
 }
 
