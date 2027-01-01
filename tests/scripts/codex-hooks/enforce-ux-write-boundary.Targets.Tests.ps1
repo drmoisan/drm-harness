@@ -234,6 +234,18 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Outcome = 'denies'; Command = 'sed with a suffix after a cluster that ends in the in-place letter'; PathKind = 'production'; Text = 'sed -rni.bak s/fixture-a/fixture-b/ src/main/fixture.ts' }
         @{ Outcome = 'gives no output for'; Command = 'cp from a production path into an other folder by option'; PathKind = 'other'; Text = 'cp -t docs src/main/fixture.ts' }
         @{ Outcome = 'gives no output for'; Command = 'cp with a suffix value that holds the letter t'; PathKind = 'other'; Text = 'cp -Stmp src/main/fixture.ts docs/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'touch in a quoted substitution value'; PathKind = 'production'; Text = 'FIXTURE="$(touch src/main/fixture.ts)"' }
+        @{ Outcome = 'denies'; Command = 'mkdir before cd in a quoted substitution'; PathKind = 'production'; Text = 'FIXTURE="$(mkdir -p src/main/fixture-folder && cd src/main/fixture-folder && pwd)"' }
+        @{ Outcome = 'denies'; Command = 'rm in a quoted argument'; PathKind = 'production'; Text = 'echo "fixture $(rm src/main/fixture.ts) text"' }
+        @{ Outcome = 'denies'; Command = 'tee in a quoted backtick body'; PathKind = 'production'; Text = 'echo "`echo fixture | tee src/main/fixture.ts`"' }
+        @{ Outcome = 'denies'; Command = 'a redirection in a nested quoted substitution'; PathKind = 'production'; Text = 'echo "$(echo $(echo fixture > src/main/fixture.ts))"' }
+        @{ Outcome = 'denies'; Command = 'touch in an expanded heredoc body'; PathKind = 'production'; Text = "cat <<FIXTURE`nfixture `$(touch src/main/fixture.ts) text`nFIXTURE" }
+        @{ Outcome = 'denies'; Command = 'rm after a comment that holds an apostrophe'; PathKind = 'production'; Text = "true # fixture's note`nrm src/main/fixture.ts" }
+        @{ Outcome = 'gives no output for'; Command = 'touch in a quoted substitution'; PathKind = 'other'; Text = 'FIXTURE="$(touch docs/fixture.md)"' }
+        @{ Outcome = 'gives no output for'; Command = 'cat in a quoted substitution'; PathKind = 'production'; Text = 'FIXTURE="$(cat src/main/fixture.ts)"' }
+        @{ Outcome = 'gives no output for'; Command = 'a message heredoc that names rm'; PathKind = 'production'; Text = "git commit -m `"`$(cat <<'FIXTURE'`nrm src/main/fixture.ts`nFIXTURE`n)`"" }
+        @{ Outcome = 'gives no output for'; Command = 'single-quoted text that holds a substitution'; PathKind = 'production'; Text = 'echo ''$(rm src/main/fixture.ts)''' }
+        @{ Outcome = 'gives no output for'; Command = 'a comment that names rm'; PathKind = 'production'; Text = 'true # rm src/main/fixture.ts' }
     ) {
         foreach ($tool in 'Bash', 'shell_command') {
             $envelope = Get-FixtureBashEnvelope -Command $Text
@@ -250,6 +262,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Form = 'a heredoc operator after the operand'; Text = "cat >src/main/fixture.ts<<FIXTURE`nfixture text`nFIXTURE" }
         @{ Form = 'an attached input redirection'; Text = 'cat >src/main/fixture.ts<fixture-in.txt' }
         @{ Form = 'an attached here-string beside tee'; Text = 'tee src/main/fixture.ts<<<fixture' }
+        @{ Form = 'rm with an escaped space in the file name'; Text = 'rm src/main/fixture\ file.ts' }
     ) {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'preview' -ProductionPattern @('src/main/*.ts'))
 
@@ -267,6 +280,9 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Kind = 'a relative operand behind env with the directory option'; Text = 'env -C src rm fixture.ts' }
         @{ Kind = 'a variable operand after the reserved word then'; Text = 'if true; then rm $FIXTURE_DIR/fixture.ts; fi' }
         @{ Kind = 'a variable after the descriptor-join operator'; Text = 'echo fixture >&$FIXTURE_FD' }
+        @{ Kind = 'the descriptor-join operator before a substitution'; Text = 'echo fixture >&$(echo fixture-name)' }
+        @{ Kind = 'a relative operand after a cd inside a quoted substitution'; Text = 'FIXTURE="$(cd src && rm fixture.ts)"' }
+        @{ Kind = 'rm on the line after an arithmetic shift'; Text = "echo `$((1<<2))`nrm src/main/fixture.ts" }
     ) {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'production')
 
@@ -332,6 +348,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): receipt store, reason codes, an
         @{ Tool = 'Bash with an attached redirection'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture>~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with rm after a reserved word'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'if true; then rm -rf ~/.drm-harness/ux-approval; fi' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with the descriptor-join operator'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture >&~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
+        @{ Tool = 'Bash with rm in a quoted substitution'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'FIXTURE="$(rm -rf ~/.drm-harness/ux-approval)"' }; cwd = '/synthetic-worktrees/fixture-app' } }
     ) {
         $harness = if ($NoRun) { Get-FixtureHarness -NoRun } else { Get-FixtureHarness -Scope 'production' }
 
