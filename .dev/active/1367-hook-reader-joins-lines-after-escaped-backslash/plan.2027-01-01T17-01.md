@@ -92,20 +92,20 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - Move the CRLF rows of `LC-01` to `LC-13` and `LC-18` into `LC-20` with today's output as the expected value. Those IDs keep their LF rows. Add `LC-21` and `GC-13`, include `LC-20` and `LC-21` in the idempotency rows of `LC-14`, and keep the CRLF row without a backslash in `LC-15`. Update the file help.
   - The expected value of each row is composed as in `LC-19`: no reader call and no regular expression computes it.
   - Acceptance: each context of `LC-20` has rows for one to four backslashes, and both files have at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T2] [expect-fail] Create the Claude merge gate tests `tests/scripts/claude-hooks/enforce-epic-merge-gate.MultipleMerge.Tests.ps1` and update the contradicting rows
+- [x] [P1-T2] [expect-fail] Create the Claude merge gate tests `tests/scripts/claude-hooks/enforce-epic-merge-gate.MultipleMerge.Tests.ps1` and update the contradicting rows
   - Write `MM-01` to `MM-09` against `Invoke-EpicMergeGateDecision`, with the mocks of `enforce-epic-merge-gate.ReviewGuard.Tests.ps1`.
   - Six rows of `Get-EpicMergeGateReviewShapeRow` in `tests/scripts/claude-hooks/EpicMergeGateReview.Cases.Helpers.ps1` assert that two merges are admitted without the review key: `nokey-chain-semicolon`, `nokey-chain-and`, `nokey-chain-or`, `nokey-chain-background`, `nokey-chain-newline`, and `nokey-chain-second-bare`. Change only their expected value, to `EPIC_MERGE_GATE_MULTIPLE_ACTIONS`. The Claude and Codex review suites both run them.
   - `RG-GATE-TOKEN-LEADS-EVERY-DENY` in `tests/scripts/claude-hooks/enforce-epic-merge-gate.ReviewGuard.Tests.ps1` asserts a `REVIEW_GATE_` reason for every denied row. Change only its row selection, to rows whose expected code starts with `REVIEW_GATE_`, so that it covers the same rows as today.
   - Acceptance: every ID has its rows, the six rows and the selection are the only edits to existing tests, and the new file has at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T3] [expect-fail] Create the Codex merge gate tests `tests/scripts/codex-hooks/enforce-epic-merge-gate-multiple-merge.Tests.ps1`
+- [x] [P1-T3] [expect-fail] Create the Codex merge gate tests `tests/scripts/codex-hooks/enforce-epic-merge-gate-multiple-merge.Tests.ps1`
   - Write `MM-01` to `MM-09` against `Invoke-CodexEpicMergeDecision`, with the mocks of `tests/scripts/codex-hooks/enforce-epic-merge-gate-review.Tests.ps1`. An allow is `$null`.
   - Acceptance: the texts equal those of P1-T2 for each ID, and the file has at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T4] [expect-fail] Create the direct leg tests `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MultipleTarget.Tests.ps1`
+- [x] [P1-T4] [expect-fail] Create the direct leg tests `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MultipleTarget.Tests.ps1`
   - Write `DM-01` to `DM-03` with one `Describe` for each runtime copy, and the seams of the `enforce-epic-merge-gate-direct.Tests.ps1` file of that runtime. The mocked listing holds a worktree on a feature branch and one on a fast-mode integration branch.
   - All full-gate rows are in this file, not in the `MM-` files. Each `Describe` dot-sources the `enforce-epic-merge-gate.ps1` of its runtime, which loads the leg, and calls `Invoke-EpicMergeGateDecision` or `Invoke-CodexEpicMergeDecision`.
   - The listing of the `DM-01` collision row holds `/a/b/c` and `/a/b/int` on feature branches and `/int` on the integration branch, so the first merge alone is not denied and the second alone is.
   - Acceptance: every ID has its rows for both copies, the collision row has a leg row and a full-gate row for each copy, and the file has at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T5] [expect-fail] Create the author gate tests `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1`
+- [x] [P1-T5] [expect-fail] Create the author gate tests `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1`
   - Write `PA-01` to `PA-03` against `Invoke-PrAuthorSkillDecision`, with the mocks of the `allowed commands` context of `enforce-pr-author-skill.Tests.ps1`, so that the first command of each pair is admitted alone.
   - Acceptance: every ID has its rows, and the file has at most 500 lines and no formatter change or analyzer finding.
 - [ ] [P1-T6] Record the failing run in `FEATURE/evidence/regression-testing/fail-before-gate-rules.<timestamp>.md`
