@@ -69,7 +69,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 - [x] [P2-T3] Create the fixture `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, the cases helper `EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, and both helper suites, with every row that the inventory assigns to [P2-T3].
   - Each row drives `Get-EpicMergeGateDirectMergeDecision` and asserts the exact reason, the ordered git arguments with their root, zero `gh` calls, and the planner-reader call count.
   - Acceptance: every inventory row id assigned to this task exists in the fixture and passes in both suites, a data-integrity test fails on a duplicate id or an unused entry, and the isolation suites pass.
-- [ ] [P2-T4] Create `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Seam.Tests.ps1` to prove that `diff-tree -z` output survives the real seam.
+- [x] [P2-T4] Create `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Seam.Tests.ps1` to prove that `diff-tree -z` output survives the real seam.
   - The test calls the real `Invoke-DocsOnlyGitExe` with a `-GitInvoker` that calls `Invoke-DocsOnlyBoundedNative` with a fake `-ProcessStarter`, for both runtime copies, and passes the output to the helper's record parser. `hook-docs-only-diff.ps1` is not changed.
   - Acceptance: the tests `keeps NUL separators and a non-ASCII path` and `keeps a path that contains a line feed as one record` pass for both copies.
 - [ ] [P2-T5] Extend `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1` with the wiring rows that the inventory assigns to [P2-T5].
