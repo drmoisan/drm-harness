@@ -308,6 +308,31 @@ def test_invariant_7_accepts_non_terminal_merge_status(merge_status: str) -> Non
     assert validate(state) == []
 
 
+@pytest.mark.parametrize(
+    "next_step", ["await_admission_or_close", "await_owner_decision"]
+)
+def test_next_step_accepts_event_loop_end_values(next_step: str) -> None:
+    """Both values the event loop records when it ends its turn are accepted."""
+
+    state = build_valid_parallel_state()
+    state["next_step"] = next_step
+
+    assert validate(state) == []
+
+
+@pytest.mark.parametrize("merge_status", ["worktree_created", "pr_open", "ci_green"])
+def test_stopped_item_keeps_in_flight_state(merge_status: str) -> None:
+    """A stopped item stays in flight, with its reason in completed_steps."""
+
+    state = build_valid_parallel_state()
+    state["next_step"] = "await_owner_decision"
+    state["completed_steps"] = ["manifest_parsed", "item_444_stopped: no_progress"]
+    item_at(state, 0)["state"] = "in_flight"
+    item_at(state, 0)["merge_status"] = merge_status
+
+    assert validate(state) == []
+
+
 def test_invariant_7_rejects_unknown_merge_status() -> None:
     """A merge_status outside the eight-value enum is rejected."""
 
