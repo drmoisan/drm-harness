@@ -380,6 +380,7 @@ function Resolve-UxPenpotResume {
         only a read-only probe. The next call of that session evaluates the probe observation: a
         found marker confirms the write, and a missing one releases the single re-dispatch. When
         plugin data is unavailable, the board contents are compared with the payload instead. A
+        probe of another file, page, or board is refused, because it says nothing about this write. A
         block returns no outcome record, so the write stays open until the owner decides.
     .PARAMETER Journal
         Records of Read-UxPenpotJournal.
@@ -413,6 +414,10 @@ function Resolve-UxPenpotResume {
     if ($null -eq $ProbeObservation -or $open.state -cne 'unknown' -or $open.session_id -cne $SessionId) { return New-UxPenpotStep -OperationId $id -Record $record -Action 'probe' }
 
     $seen = ConvertTo-UxPenpotClassification -Observation $ProbeObservation
+    if ($seen.Ok) {
+        $scope = Test-UxPenpotScope -Observation $ProbeObservation -Target $open.target
+        if (-not $scope.Ok) { return New-UxPenpotStep -OperationId $id -Code $scope.Code -Message $scope.Message }
+    }
     $outcome = 'unreadable'
     if ($seen.Ok -and $isFallback) {
         $outcome = Compare-UxPenpotReadBack -ReadBack (Get-UxField -InputObject $ProbeObservation -Name 'read_back') -Payload $open.payload -Kind $open.kind

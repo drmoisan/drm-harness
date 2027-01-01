@@ -378,9 +378,40 @@ Describe 'UxPenpotJournal' {
             $step.Record | Should -BeNullOrEmpty
             (Get-Next 'A').Action | Should -BeExactly 'probe'
         }
+
+        It 'refuses a probe with <Field> "<Value>" and accepts the correct probe afterwards' -ForEach @(
+            @{ Field = 'file_id'; Value = 'fixture-file-0002' }
+            @{ Field = 'page_id'; Value = 'fixture-page-0002' }
+            @{ Field = 'board_id'; Value = 'fixture-board-0002' }
+            @{ Field = 'board_id'; Value = $null }
+        ) {
+            $null = Get-Resume 'A'
+            $step = Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker' @{ $Field = $Value })
+            $step.Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $step.Action | Should -BeNullOrEmpty
+            $step.Record | Should -BeNullOrEmpty
+            (Get-Next 'A').Action | Should -BeExactly 'probe'
+            (Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker')).Action | Should -BeExactly 'dispatch'
+        }
+
+        It 'does not confirm a write from a marker on another board' {
+            $null = Get-Resume 'A'
+            $step = Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-with-marker' @{ board_id = 'fixture-board-0002' })
+            $step.Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            Get-State | Should -BeExactly 'scope_verified dispatched unknown'
+        }
     }
 
     Context 'resume without plugin data' {
+        It 'refuses the read-back of another board for the fixture <_> and accepts the correct one afterwards' -ForEach 'fallback-full-match', 'fallback-no-match' {
+            Import-FixtureJournal (Get-PenpotFixture $_)
+            $null = Get-Resume 'B'
+            $step = Get-Resume 'B' (Get-PenpotFixture $_ @{ board_id = 'fixture-board-0002' })
+            $step.Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $step.Record | Should -BeNullOrEmpty
+            (Get-Resume 'B' (Get-PenpotFixture $_)).Code | Should -BeNullOrEmpty
+        }
+
         It 'gives <Expected> for the fixture <Name>' -ForEach @(
             @{ Name = 'fallback-full-match'; Expected = 'confirmed' }
             @{ Name = 'fallback-no-match'; Expected = 'dispatch' }

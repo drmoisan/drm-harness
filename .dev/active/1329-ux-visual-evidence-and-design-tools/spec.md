@@ -183,6 +183,10 @@ advances the journal.
     with no re-dispatch in between uses up no attempt.
   - A marker probe that carries an error, no session, or no `marker_op_ids` is not an absent marker. It gives
     `PENPOT_RESUME_BLOCKED` and releases no re-dispatch.
+  - A probe proves something only for the file, page, and board that it names. A successful marker probe or
+    read-back whose identifiers differ from the target of the open write, or are absent, gives
+    `PENPOT_SCOPE_MISMATCH` and no record. The write stays open, and a later `resume` with a probe of the
+    correct board continues it.
   - `PENPOT_RESUME_BLOCKED` appends no terminal record. The operation stays open until the owner's
     decision is recorded as `confirmed` or `failed` by the session that holds the lock. Another session
     runs `resume` first.
