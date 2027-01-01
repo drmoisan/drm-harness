@@ -141,7 +141,7 @@
   - Behavior: in both contracts add one context-block bullet beside the inventory bullet, replace the shipped-set sentence of the validator section, and add a G15 finding to the trivial-defect list of `### Single-Pass Preflight`. In the rule source add a table row and a severity section, and replace each statement of the set G1 through G14.
   - Existing tests: both doc tests are updated because the shipped set grows. `planning-contract-wording.Tests.ps1` stays unchanged, because its G14 sentences stay true.
   - Acceptance: the named source rows pass, and no source states G1 through G14 as the complete set.
-- [ ] [P4-T2] Replace the three small-path sections of `.claude/skills/atomic-plan-contract/SKILL.md` with one section that keeps the heading `## Short-Path Minimal Plan Contract`, and restate OB-4 and OB-5 of `.agents/skills/atomic-plan-contract/references/standard.md`
+- [x] [P4-T2] Replace the three small-path sections of `.claude/skills/atomic-plan-contract/SKILL.md` with one section that keeps the heading `## Short-Path Minimal Plan Contract`, and restate OB-4 and OB-5 of `.agents/skills/atomic-plan-contract/references/standard.md`
   - Context:
     - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `## Short-Path Minimal Plan Contract`
     - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `### Single-Pass Preflight`

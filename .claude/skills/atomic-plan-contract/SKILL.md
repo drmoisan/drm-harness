@@ -55,58 +55,17 @@ This section takes precedence over the literal-quoting rules of `## Wrap-Toleran
 
 ## Short-Path Minimal Plan Contract
 
-When orchestration selects short path, a minimal plan is still mandatory and must include these blocks:
+The small path uses a minimal plan. The planning prompt carries `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`.
 
-1) Baseline capture block
-- baseline capture for each language that has explicit baseline command tasks in the plan: static baselines (format, lint, type check, and analyzer findings) and, for each language with mandatory coverage policy, one `Phase 0 baseline` run of its test gate (one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, one Jest coverage run).
-- required artifacts:
-	- one baseline artifact per baseline command step (no aggregate-only baseline artifact)
-	- each baseline step artifact MUST include: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:`
-	- baseline test-step artifacts for languages with mandatory coverage policy MUST include the pass and fail counts and numeric coverage headline values in `Output Summary:` (repo-wide percent and the percent of each in-scope file), read from the one parallel gate run.
-
-2) Delegated implementation block
-- explicit handoff task to the small-path implementation engineer,
-- acceptance criteria for implementation completion.
-
-3) Final QC block
-- full language-appropriate QA loop (format → lint → type-check when applicable → test),
-- rerun behavior when any step changes files or fails.
-- one final-QC static artifact per language records the format, lint, and type-check steps of that language, and each test gate keeps its own final-QC artifact (no aggregate-only final-QC artifact across languages or gates)
-- the static artifact and each test-gate artifact MUST include: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:`; the static artifact records each step's command, exit code, and finding count
-- final-QC test commands for languages with mandatory coverage policy MUST run in coverage mode and record numeric post-change coverage values from the single gate run in `Output Summary:`, compared with the `Phase 0 baseline` run of the same gate.
-- final-QC command tasks that are present in the approved plan MUST execute their stated commands; `SKIPPED` is invalid unless the task text itself explicitly authorizes a skip condition.
-
-4) Reduced audit block
-- explicit post-implementation small-audit handoff,
-- reduced artifact checks required by short-path policy.
+- **Inputs.** `${feature-folder}/issue.md` is the sole requirements source, and its `## Acceptance Criteria` section, which must exist, is the only acceptance-criteria source. The plan does not require `spec.md`, `user-story.md`, or `research.md`.
+- **Plan.** The plan has exactly three phases. Phase 0 captures the baselines of `## Phase 0 Requirements`, one artifact per baseline step. Phase 1 holds the real atomic tasks, each code task with its `Context:` block and its acceptance criteria. Phase 2 is the loop of `## Final QA Loop (Required for Code/Test Changes)`; its command tasks are unconditional, and `SKIPPED` is invalid unless the task text authorizes a skip.
+- **Planner return.** The planner returns `plan-path` and the `PREFLIGHT:` signal that ends its internal review record. That signal is not executor clearance.
+- **Combined run.** One `atomic-executor` delegation does single-pass preflight and then executes the plan. Its prompt does not carry `DIRECTIVE: PREFLIGHT VALIDATION ONLY`, and the executor gives `PREFLIGHT: ALL CLEAR` before `[P0-T1]`.
+- **Substantive defect.** The run stops with `BLOCKED at preflight (before [P0-T1])`, a plan delta, and no checked task. One planner revision follows, then a second combined delegation. A second such stop halts the run with `blocked_reason: "validator_failed"`.
+- **Manual bootstrap.** Only when the initial user request asks for it, the plan holds Phase 0 only, the run stops when that phase is complete, and a resume adds the remaining phases to the same file.
+- **Kept controls.** Task checks, the phase gate, the final QA loop, an independent `feature-review` after implementation, the pull request, and CI stay required.
 
 Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
-
-## Minimal-Audit Directive Contract (Small Path)
-
-For short-path planning handoffs, orchestrators MUST include:
-- `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`
-
-Required planner outputs for this directive:
-- plan MUST use `${feature-folder}/issue.md` as sole requirements source,
-- plan MUST require `${feature-folder}/issue.md` to contain an explicit `## Acceptance Criteria` section and MUST treat only that section as the minor-audit AC source,
-- plan MUST NOT require `spec.md`/`user-story.md`/`research.md`,
-- plan MUST include exactly 3 phases:
-	- Phase 0 baseline capture,
-	- Phase 1 placeholder for constrained small-path implementation,
-	- Phase 2 final QC loop,
-- final-QC command tasks in the generated plan MUST be unconditional when present; no IN_SCOPE/OUT_OF_SCOPE branches and no SKIPPED completion path unless the task text explicitly authorizes a skip branch,
-- planner MUST return `plan-path` and final preflight signal.
-
-## Phase-0-Only Execution Contract (Small Path)
-
-After preflight all-clear on the minimal-audit plan:
-- orchestrator MUST delegate to executor to run Phase 0 only,
-- orchestrator MUST checkpoint Phase 0 evidence before branching.
-
-Branching after Phase 0:
-- `manual bootstrap` → save state and stop for manual resume,
-- otherwise continue with constrained small-path development, then executor validation, then reduced audit/remediation loop.
 
 ## Phase 0 Requirements
 
@@ -281,7 +240,7 @@ Output format. After the `PREFLIGHT:` signal and the `CONVERGENCE:` line, the pr
 
 `PREFLIGHT: ALL CLEAR` carries no `PREFLIGHT-DEFECT:` line, and `PREFLIGHT: REVISIONS REQUIRED` carries at least one. The executor SubagentStop hook blocks, repairably, a preflight return with zero or several `PREFLIGHT:` signals, a signal that disagrees with its defect lines, or a `PREFLIGHT-FIX:` line without an existing `preflight-fix-record:` path under `docs/features/` or `.dev/`.
 
-At most one return. A plan returns to the planner at most once. On `PREFLIGHT: REVISIONS REQUIRED`, the orchestrator delegates one planner revision carrying the full `PREFLIGHT-DEFECT:` list, then runs one more preflight. If that second preflight still reports a substantive defect, the orchestrator halts with `blocked_reason: "validator_failed"` during planning, or records `final_status: "blocked_preflight_iteration_limit"` in a remediation cycle. In a proportionate remediation cycle, where preflight and execution run in one executor delegation, a substantive defect stops the run with `BLOCKED at preflight (before [P0-T1])` before any task is checked.
+At most one return. A plan returns to the planner at most once. On `PREFLIGHT: REVISIONS REQUIRED`, the orchestrator delegates one planner revision carrying the full `PREFLIGHT-DEFECT:` list, then runs one more preflight. If that second preflight still reports a substantive defect, the orchestrator halts with `blocked_reason: "validator_failed"` during planning, or records `final_status: "blocked_preflight_iteration_limit"` in a remediation cycle. On the small path and in a proportionate remediation cycle, where preflight and execution run in one executor delegation, a substantive defect stops the run with `BLOCKED at preflight (before [P0-T1])` before any task is checked.
 
 Light cycles. A remediation cycle recorded with `Remediation-Mode: light` has no remediation plan and no preflight; its executor runs the inputs file directly. When that executor stops with `BLOCKED at preflight (before [P0-T1])` before the first task, the cycle converts to the design chain, and the remediation plan it then receives follows this section.
 

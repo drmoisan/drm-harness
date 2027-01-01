@@ -1,0 +1,79 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    The instruction text of the risk-scaled route, the small path, and the escalation (issue #1336).
+
+.DESCRIPTION
+    Each row reads one file in place, optionally one section of it, collapses whitespace runs, and
+    checks required and forbidden sentences. A .claude or .agents path is read in its bundle copy
+    too, and a generation source is read beside its output. The suite writes nothing.
+#>
+
+Set-StrictMode -Version Latest
+
+BeforeDiscovery {
+    $claudeBundle = 'extensions/drm-harness/resources/claude-customizations'
+    $codexBundle = 'extensions/drm-harness/resources/codex-and-agents-customizations'
+    $sources = 'scripts/harness-generation/sources'
+
+    # Build one row per file copy for one statement.
+    function New-RsrRow {
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Builds test rows in memory; it changes no state.')]
+        param([string] $Id, [string[]] $Path, [string] $Section = '', [string[]] $Required = @(), [string[]] $Forbidden = @())
+
+        $copies = foreach ($file in $Path) {
+            $file
+            if ($file -like '.claude/*') { "$claudeBundle/$file" }
+            if ($file -like '.agents/*') { "$codexBundle/$file" }
+        }
+        foreach ($copy in $copies) { @{ Id = $Id; Copy = $copy; Section = $Section; Required = $Required; Forbidden = $Forbidden } }
+    }
+
+    $script:TextRow = @(
+        New-RsrRow -Id 'RSR-SMALL-ONE-SECTION' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Required '## Short-Path Minimal Plan Contract' -Forbidden '## Minimal-Audit Directive Contract', '## Phase-0-Only Execution Contract'
+        New-RsrRow -Id 'RSR-SMALL-DIRECTIVE' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required '`DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`'
+        New-RsrRow -Id 'RSR-SMALL-INPUTS' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required '`${feature-folder}/issue.md` is the sole requirements source', 'its `## Acceptance Criteria` section, which must exist, is the only acceptance-criteria source', 'The plan does not require `spec.md`, `user-story.md`, or `research.md`'
+        New-RsrRow -Id 'RSR-SMALL-THREE-PHASES' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required 'Phase 0 captures the baselines', 'Phase 1 holds the real atomic tasks, each code task with its `Context:` block', 'Phase 2 is the loop of `## Final QA Loop'
+        New-RsrRow -Id 'RSR-SMALL-COMBINED' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required 'One `atomic-executor` delegation does single-pass preflight and then executes the plan. Its prompt does not carry `DIRECTIVE: PREFLIGHT VALIDATION ONLY`'
+        New-RsrRow -Id 'RSR-SMALL-CONTROLS' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required 'Task checks, the phase gate, the final QA loop, an independent `feature-review` after implementation, the pull request, and CI stay required'
+        New-RsrRow -Id 'RSR-SMALL-ONE-REVISION' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required '`BLOCKED at preflight (before [P0-T1])`, a plan delta, and no checked task', 'One planner revision follows, then a second combined delegation', 'halts the run with `blocked_reason: "validator_failed"`'
+        New-RsrRow -Id 'RSR-BOOTSTRAP' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required 'the plan holds Phase 0 only, the run stops when that phase is complete, and a resume adds the remaining phases to the same file'
+        New-RsrRow -Id 'RSR-NO-PHASE0-ONLY' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Forbidden 'Execute plan Phase 0 only', 'execute Phase 0 only', 'run Phase 0 only,'
+        New-RsrRow -Id 'RSR-STANDARD-SMALL-PATH' -Path '.agents/skills/atomic-plan-contract/references/standard.md' -Required 'either an explicit handoff task to the small-path implementation engineer or the atomic tasks that the plan executor runs, with acceptance criteria in both forms', 'either a placeholder for constrained small-path implementation or the atomic tasks that the plan executor runs', 'a manual-bootstrap plan may hold only Phase 0 until the run resumes'
+    )
+}
+
+Describe 'risk-scaled route instruction text (issue #1336)' {
+    BeforeAll {
+        $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path
+
+        # Return one file, or its first section with the given heading, with whitespace collapsed.
+        # A substitution file gives its replacement texts, which are the generated Claude text.
+        function Get-RsrText {
+            param([Parameter(Mandatory)][string] $Path, [string] $Section = '')
+
+            $text = Get-Content -LiteralPath (Join-Path $script:RepoRoot $Path) -Raw
+            if ($Path.EndsWith('.substitutions.json')) { $text = @(($text | ConvertFrom-Json).substitutions.replace) -join "`n" }
+            if ($Section) {
+                $level = ($Section -split ' ')[0].Length
+                $match = [regex]::Match($text, "(?ms)^$([regex]::Escape($Section))[ \t]*\r?$.*?(?=^#{1,$level} |\z)")
+                $text = $match.Value
+            }
+            return ($text -replace '\s+', ' ')
+        }
+    }
+
+    It '<Id> <Copy>' -ForEach $script:TextRow {
+        # Act
+        $text = Get-RsrText -Path $Copy -Section $Section
+        $missing = @($Required | Where-Object { -not $text.Contains($_) })
+        $stale = @($Forbidden | Where-Object { $text.Contains($_) })
+
+        # Assert
+        $text | Should -Not -BeNullOrEmpty -Because "$Copy must keep '$Section'"
+        $missing | Should -BeNullOrEmpty -Because "$Copy must state each sentence"
+        $stale | Should -BeNullOrEmpty -Because "$Copy must not keep a superseded statement"
+    }
+}
