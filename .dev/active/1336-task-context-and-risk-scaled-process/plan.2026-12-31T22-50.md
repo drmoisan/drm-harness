@@ -38,7 +38,7 @@
     - Test: `tests/scripts/dev_tools/test_plan_gate_context.py` | `test_context_corpus_case`
   - Behavior: reuse `G13_TASK_PATTERN`, `unfenced_lines`, `BLOCKING_CHANNEL`, and the placeholder pattern of the G14 module; do not extend `plan_gate_document.py`. Each corpus case holds an ID, plan text, a plan path or null, and the exact ordered findings.
   - Acceptance: every corpus case gives exactly its findings; the module has no `repr`-style formatting.
-- [ ] [P1-T2] Call the G15 evaluator after G14 from `evaluate_plan_gates` in `scripts/dev_tools/plan_gate_discrimination.py` and state the set G1 through G15 in its docstrings
+- [x] [P1-T2] Call the G15 evaluator after G14 from `evaluate_plan_gates` in `scripts/dev_tools/plan_gate_discrimination.py` and state the set G1 through G15 in its docstrings
   - Context:
     - Edit: `scripts/dev_tools/plan_gate_discrimination.py` | `evaluate_plan_gates`
     - Edit: `tests/scripts/dev_tools/test_plan_gate_scratch_docs.py` | `test_discrimination_docstrings_name_g10`

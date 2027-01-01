@@ -145,7 +145,7 @@ def test_rule_frontmatter_paths_reach_scratch_gate_modules() -> None:
 
 
 def test_discrimination_docstrings_name_g10() -> None:
-    """The discrimination docstrings name G10 through G14 and drop the stale claim."""
+    """The discrimination docstrings name G10 through G15 and drop the stale claim."""
 
     # Arrange
     module_doc = plan_gate_discrimination.__doc__
@@ -154,8 +154,8 @@ def test_discrimination_docstrings_name_g10() -> None:
     # Act / Assert
     assert module_doc is not None
     assert entry_doc is not None
-    assert "G1 through G14" in module_doc
-    assert "G1 through G14" in entry_doc
+    assert "G1 through G15" in module_doc
+    assert "G1 through G15" in entry_doc
     assert "G1 through G10 against" not in module_doc
     assert "G10" in entry_doc
     assert "pre-change output" not in entry_doc
