@@ -226,7 +226,7 @@
   - Acceptance: zero failures; line coverage for the repository and each changed file; the five evidence fields; `PATH` includes the worktree's `.venv/bin`.
 - [x] [P5-T4] Run the full `jest` and `jest-extension` gates once each with coverage and record one artifact per suite in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: zero failures and no threshold error; line and branch coverage for the repository and each changed file; the five evidence fields.
-- [ ] [P5-T5] Compare coverage with the baselines in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
+- [x] [P5-T5] Compare coverage with the baselines in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
   - Acceptance: each changed or new file meets 85 percent line coverage and, except PowerShell, 75 percent branch coverage. The Jest suites show no drop against P0-T3. For `pytest` and `pester` a CI baseline is marked for the S9 comparison, and a local baseline is compared here.
 - [ ] [P5-T6] Collect the gate timing in `<FEATURE>/evidence/other/phase-gate-timings.<timestamp>.md`
   - Acceptance: one row per gate of Phases 1 to 4 with duration, overlapped seconds, and inline equivalent, and the total seconds saved; the Phase 4 row shows zero overlap.
