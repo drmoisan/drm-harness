@@ -112,7 +112,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - Run the two extended files, the four new files, and the two review suites before any production edit of this plan. Record `ExpectedExitCode:` equal to the non-zero launcher exit code.
   - List the failing titles for each ID. List as named controls every row that already passes, including each pair that today's code denies.
   - Acceptance: for G1, G2, G3, and G4, and for the even runs of `LC-20`, `LC-21`, and for `GC-13`, at least one row fails, and every failure is on an assertion. All four `DM-01` collision rows fail. `MM-08`, `MM-09`, `DM-02`, `DM-03`, and `PA-02` pass in full. A control that fails on its assertion stops execution and is reported.
-- [ ] [P1-T7] Apply the CRLF rule to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
+- [x] [P1-T7] Apply the CRLF rule to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
   - Edit as `## Design` states, format, then copy the file byte for byte to the other three paths in `## Write Set`.
   - Acceptance: the four files have one hash and at most 500 lines, the help states R1 to R3, every `LC-` and `GC-` test passes, and the task check over both selections fails only for named rows of `MM-`, `DM-`, `PA-`, and the six rows of P1-T2.
 - [ ] [P1-T8] Apply G1 and G2 in `.claude/hooks/enforce-epic-merge-gate-command.ps1` and its three copies, and in `.claude/hooks/enforce-epic-merge-gate.ps1`, `.codex/hooks/enforce-epic-merge-gate.ps1`, and their bundle copies
