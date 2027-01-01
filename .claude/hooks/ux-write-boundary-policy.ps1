@@ -280,7 +280,15 @@ function Get-UxWriteBoundaryPathClass {
     if ($store.Length -gt 0 -and $absolute.Length -gt 0) {
         if ([string]::Equals($absolute, $store, [System.StringComparison]::Ordinal) -or $absolute.StartsWith($store + '/', [System.StringComparison]::Ordinal)) { return 'receipt-store' }
     }
-    if ($OutsideRoot -or [string]::IsNullOrEmpty($Path)) { return 'other' }
+    if ($OutsideRoot) { return 'other' }
+    if ([string]::IsNullOrEmpty($Path)) {
+        # The worktree root itself as a directory candidate is above every pattern.
+        if ($DirectoryCandidate -and $absolute.Length -gt 0) {
+            if (@($ProductionPattern).Count -gt 0) { return 'production' }
+            if (@($PreviewPattern).Count -gt 0) { return 'preview' }
+        }
+        return 'other'
+    }
     $relative = $Path.Replace('\', '/')
     foreach ($class in 'production', 'preview') {
         $patternList = if ($class -ceq 'production') { $ProductionPattern } else { $PreviewPattern }
@@ -424,4 +432,31 @@ function Get-UxWriteBoundaryDecision {
     $list = @($denied | ForEach-Object { "$($_.Path) ($($_.Code))" }) -join '; '
     $reason = "$($script:UxWriteBoundaryDenyPrefix) $($firstCode): $explanation Denied: $list"
     return [pscustomobject]@{ Decision = 'deny'; Reason = $reason; Denied = $denied.ToArray() }
+}
+
+function Join-UxWriteBoundaryDecision {
+    <#
+    .SYNOPSIS
+        Merge the decisions of one call, given in call order, into one decision.
+    .DESCRIPTION
+        A call can name targets in several worktrees, each with its own gate state. The entry file
+        asks for one decision per target and merges them here: the merged reason keeps the prefix,
+        the code, and the explanation of the first denied target and lists every denied path.
+    .PARAMETER Decision
+        The results of Get-UxWriteBoundaryDecision, in call order.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([AllowNull()] [AllowEmptyCollection()] [object[]] $Decision = @())
+
+    $denied = [System.Collections.Generic.List[object]]::new()
+    $head = $null
+    foreach ($item in @($Decision)) {
+        if ($null -eq $item -or $item.Decision -cne 'deny') { continue }
+        if ($null -eq $head) { $head = $item.Reason.Substring(0, $item.Reason.IndexOf(' Denied: ', [System.StringComparison]::Ordinal)) }
+        foreach ($entry in @($item.Denied)) { $denied.Add($entry) }
+    }
+    if ($denied.Count -eq 0) { return [pscustomobject]@{ Decision = 'none'; Reason = $null; Denied = @() } }
+    $list = @($denied | ForEach-Object { "$($_.Path) ($($_.Code))" }) -join '; '
+    return [pscustomobject]@{ Decision = 'deny'; Reason = "$head Denied: $list"; Denied = $denied.ToArray() }
 }

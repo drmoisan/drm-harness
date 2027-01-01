@@ -309,6 +309,37 @@ Describe 'ux-write-boundary-policy.ps1 in <Copy>' -ForEach @(
         }
     }
 
+    Context 'merged decision' {
+        It 'merges the decisions of several fixture worktrees in call order' {
+            $first = Get-FixtureDecision -Target @(Get-FixtureTarget -RelativePath $script:ClassPath.preview) -State 'G4 approved'
+            $second = Get-FixtureDecision -Target @(Get-FixtureTarget -RelativePath $script:ClassPath.production) -State 'G3 approved with G4 not approved'
+            $third = Get-FixtureDecision -Target @(Get-FixtureTarget -RelativePath $script:ClassPath.preview) -State 'state invalid'
+
+            $merged = Join-UxWriteBoundaryDecision -Decision @($first, $second, $null, $third)
+
+            $merged.Decision | Should -BeExactly 'deny'
+            @($merged.Denied.Code) | Should -Be @('UX_BOUNDARY_PRODUCTION_BEFORE_G4', 'UX_BOUNDARY_STATE_UNREADABLE')
+            $merged.Reason.StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4:', [System.StringComparison]::Ordinal) | Should -BeTrue
+            $merged.Reason.Contains("$($script:ClassPath.production) (UX_BOUNDARY_PRODUCTION_BEFORE_G4); $($script:ClassPath.preview) (UX_BOUNDARY_STATE_UNREADABLE)") | Should -BeTrue
+        }
+
+        It 'merges decisions with no denial into no decision' {
+            $none = Get-FixtureDecision -Target @(Get-FixtureTarget -RelativePath $script:ClassPath.other) -State 'G4 approved'
+
+            (Join-UxWriteBoundaryDecision -Decision @($none, $none)).Decision | Should -BeExactly 'none'
+            (Join-UxWriteBoundaryDecision).Decision | Should -BeExactly 'none'
+        }
+
+        It 'classifies the fixture worktree root as a directory candidate above every pattern' {
+            $argument = @{ Path = ''; AbsolutePath = $script:FixtureRoot; DirectoryCandidate = $true }
+
+            Get-UxWriteBoundaryPathClass @argument -ProductionPattern $script:FixtureProduction -PreviewPattern $script:FixturePreview | Should -BeExactly 'production'
+            Get-UxWriteBoundaryPathClass @argument -PreviewPattern $script:FixturePreview | Should -BeExactly 'preview'
+            Get-UxWriteBoundaryPathClass @argument | Should -BeExactly 'other'
+            Get-UxWriteBoundaryPathClass -Path '' -AbsolutePath $script:FixtureRoot -ProductionPattern $script:FixtureProduction | Should -BeExactly 'other' -Because 'a file-tool target is no directory candidate'
+        }
+    }
+
     Context 'purity' {
         It 'imports nothing and performs no I/O' {
             $code = Get-FixtureCode
