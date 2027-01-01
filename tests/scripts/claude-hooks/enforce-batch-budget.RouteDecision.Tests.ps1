@@ -96,6 +96,9 @@ Describe 'Claude <Kind> batch budget under route_decision (issue #1336)' -ForEac
         @{ Id = 'BUD-VALUE-ZERO-WIDTH selected'; Edit = { $_.route_id = "small$script:ZeroWidth" } }
         @{ Id = 'BUD-VALUE-ZERO-WIDTH route'; Edit = { $_.route_decision.route = "small$script:ZeroWidth" } }
         @{ Id = 'BUD-VALUE-ZERO-WIDTH escalated'; Edit = { $_.route_decision.escalated_from = "small$script:ZeroWidth" } }
+        @{ Id = 'BUD-NAME-CASE record'; Edit = { $record = $_.route_decision; $_.Remove('route_decision'); $_['Route_Decision'] = $record } }
+        @{ Id = 'BUD-NAME-CASE route'; Edit = { $_.route_decision.Remove('route'); $_.route_decision['Route'] = 'small' } }
+        @{ Id = 'BUD-NAME-CASE signals'; Edit = { $signals = $_.route_decision.signals; $_.route_decision.Remove('signals'); $_.route_decision['Signals'] = $signals } }
     ) {
         (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
     }

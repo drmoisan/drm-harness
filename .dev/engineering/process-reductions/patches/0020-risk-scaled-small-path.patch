@@ -248,7 +248,7 @@ index 9a71e09c9..d1fc4c816 100644
  4. **Implement in batches** — apply the approved plan. After each batch, run targeted Ruff and Pyright on touched files. Test and coverage results come from the single gate run. A focused run of one test file to debug a specific failure is debugging only.
  5. **Final QA gate** — apply `python-qa-gate` to run the full toolchain, read test and coverage results from the single gate run, enforce zero-regression deltas against the baseline, and produce the required reporting block before declaring completion. When the delegation comes from an orchestration whose plan carries a `Phase 0 baseline` and a final QC block, the engineer runs the task check and leaves the full gate to the plan's final QA loop; standalone direct use keeps its own Phase 0 and final QA gate.
 diff --git a/.claude/hooks/enforce-batch-budget-route.ps1 b/.claude/hooks/enforce-batch-budget-route.ps1
-index 174afe99e..dd9e92d5b 100644
+index 174afe99e..410f27970 100644
 --- a/.claude/hooks/enforce-batch-budget-route.ps1
 +++ b/.claude/hooks/enforce-batch-budget-route.ps1
 @@ -4,8 +4,8 @@
@@ -284,20 +284,19 @@ index 174afe99e..dd9e92d5b 100644
      .PARAMETER CheckpointText
          Raw text of the orchestrator checkpoint file.
      #>
-@@ -119,7 +123,30 @@ function Test-BatchBudgetLargePathRoute {
+@@ -119,7 +123,29 @@ function Test-BatchBudgetLargePathRoute {
  
          $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
          if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
 -            return $false
 +            $ordinal = [System.StringComparison]::Ordinal
-+            $ordinalNames = [System.StringComparer]::Ordinal
-+            $members = [System.Collections.Hashtable]::new($ordinalNames)
++            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
 +            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
 +            }
 +
-+            $decision = [System.Collections.Hashtable]::new($ordinalNames)
++            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
 +            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
@@ -305,7 +304,7 @@ index 174afe99e..dd9e92d5b 100644
 +
 +            # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
 +            $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-+            $signals = [System.Collections.Hashtable]::new($ordinalNames)
++            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
 +            if ($signals.Count -ne $riskSignals.Count) {
 +                return $false
@@ -1276,7 +1275,7 @@ index 95a671b80..94c7b9ad5 100644
  
  Direct invocation of `python-typed-engineer` remains implementation-focused and does not replace orchestrator lifecycle steps.
 diff --git a/.codex/hooks/enforce-batch-budget-route.ps1 b/.codex/hooks/enforce-batch-budget-route.ps1
-index 174afe99e..dd9e92d5b 100644
+index 174afe99e..410f27970 100644
 --- a/.codex/hooks/enforce-batch-budget-route.ps1
 +++ b/.codex/hooks/enforce-batch-budget-route.ps1
 @@ -4,8 +4,8 @@
@@ -1312,20 +1311,19 @@ index 174afe99e..dd9e92d5b 100644
      .PARAMETER CheckpointText
          Raw text of the orchestrator checkpoint file.
      #>
-@@ -119,7 +123,30 @@ function Test-BatchBudgetLargePathRoute {
+@@ -119,7 +123,29 @@ function Test-BatchBudgetLargePathRoute {
  
          $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
          if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
 -            return $false
 +            $ordinal = [System.StringComparison]::Ordinal
-+            $ordinalNames = [System.StringComparer]::Ordinal
-+            $members = [System.Collections.Hashtable]::new($ordinalNames)
++            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
 +            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
 +            }
 +
-+            $decision = [System.Collections.Hashtable]::new($ordinalNames)
++            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
 +            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
@@ -1333,7 +1331,7 @@ index 174afe99e..dd9e92d5b 100644
 +
 +            # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
 +            $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-+            $signals = [System.Collections.Hashtable]::new($ordinalNames)
++            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
 +            if ($signals.Count -ne $riskSignals.Count) {
 +                return $false
@@ -1719,7 +1717,7 @@ index 9a71e09c9..d1fc4c816 100644
  4. **Implement in batches** — apply the approved plan. After each batch, run targeted Ruff and Pyright on touched files. Test and coverage results come from the single gate run. A focused run of one test file to debug a specific failure is debugging only.
  5. **Final QA gate** — apply `python-qa-gate` to run the full toolchain, read test and coverage results from the single gate run, enforce zero-regression deltas against the baseline, and produce the required reporting block before declaring completion. When the delegation comes from an orchestration whose plan carries a `Phase 0 baseline` and a final QC block, the engineer runs the task check and leaves the full gate to the plan's final QA loop; standalone direct use keeps its own Phase 0 and final QA gate.
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-batch-budget-route.ps1 b/extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-batch-budget-route.ps1
-index 174afe99e..dd9e92d5b 100644
+index 174afe99e..410f27970 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-batch-budget-route.ps1
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-batch-budget-route.ps1
 @@ -4,8 +4,8 @@
@@ -1755,20 +1753,19 @@ index 174afe99e..dd9e92d5b 100644
      .PARAMETER CheckpointText
          Raw text of the orchestrator checkpoint file.
      #>
-@@ -119,7 +123,30 @@ function Test-BatchBudgetLargePathRoute {
+@@ -119,7 +123,29 @@ function Test-BatchBudgetLargePathRoute {
  
          $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
          if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
 -            return $false
 +            $ordinal = [System.StringComparison]::Ordinal
-+            $ordinalNames = [System.StringComparer]::Ordinal
-+            $members = [System.Collections.Hashtable]::new($ordinalNames)
++            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
 +            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
 +            }
 +
-+            $decision = [System.Collections.Hashtable]::new($ordinalNames)
++            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
 +            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
@@ -1776,7 +1773,7 @@ index 174afe99e..dd9e92d5b 100644
 +
 +            # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
 +            $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-+            $signals = [System.Collections.Hashtable]::new($ordinalNames)
++            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
 +            if ($signals.Count -ne $riskSignals.Count) {
 +                return $false
@@ -2909,7 +2906,7 @@ index 31f898073..d3a153535 100644
  - **OB-3** Orchestrated Small-Path Requirements: Promotion and folder lifecycle steps run through the repository automation tools, and when the required tool is unavailable the skill stops before promotion begins.
  - **OB-4** Documentation Expectations: The response or logs record the estimated production file count, the chosen path (`small` or `large`), and a rationale summary of one to three bullets.
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1 b/extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1
-index 174afe99e..dd9e92d5b 100644
+index 174afe99e..410f27970 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1
 +++ b/extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1
 @@ -4,8 +4,8 @@
@@ -2945,20 +2942,19 @@ index 174afe99e..dd9e92d5b 100644
      .PARAMETER CheckpointText
          Raw text of the orchestrator checkpoint file.
      #>
-@@ -119,7 +123,30 @@ function Test-BatchBudgetLargePathRoute {
+@@ -119,7 +123,29 @@ function Test-BatchBudgetLargePathRoute {
  
          $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
          if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
 -            return $false
 +            $ordinal = [System.StringComparison]::Ordinal
-+            $ordinalNames = [System.StringComparer]::Ordinal
-+            $members = [System.Collections.Hashtable]::new($ordinalNames)
++            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
 +            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
 +            }
 +
-+            $decision = [System.Collections.Hashtable]::new($ordinalNames)
++            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
 +            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
 +                return $false
@@ -2966,7 +2962,7 @@ index 174afe99e..dd9e92d5b 100644
 +
 +            # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
 +            $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-+            $signals = [System.Collections.Hashtable]::new($ordinalNames)
++            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 +            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
 +            if ($signals.Count -ne $riskSignals.Count) {
 +                return $false
@@ -6622,10 +6618,10 @@ index 000000000..591dd40b6
 +}
 diff --git a/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1 b/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1
 new file mode 100644
-index 000000000..f957e8bf4
+index 000000000..ad1e65438
 --- /dev/null
 +++ b/tests/scripts/claude-hooks/enforce-batch-budget.RouteDecision.Tests.ps1
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,128 @@
 +#Requires -Version 7.0
 +#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 +
@@ -6724,6 +6720,9 @@ index 000000000..f957e8bf4
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH selected'; Edit = { $_.route_id = "small$script:ZeroWidth" } }
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH route'; Edit = { $_.route_decision.route = "small$script:ZeroWidth" } }
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH escalated'; Edit = { $_.route_decision.escalated_from = "small$script:ZeroWidth" } }
++        @{ Id = 'BUD-NAME-CASE record'; Edit = { $record = $_.route_decision; $_.Remove('route_decision'); $_['Route_Decision'] = $record } }
++        @{ Id = 'BUD-NAME-CASE route'; Edit = { $_.route_decision.Remove('route'); $_.route_decision['Route'] = 'small' } }
++        @{ Id = 'BUD-NAME-CASE signals'; Edit = { $signals = $_.route_decision.signals; $_.route_decision.Remove('signals'); $_.route_decision['Signals'] = $signals } }
 +    ) {
 +        (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
 +    }
@@ -7216,10 +7215,10 @@ index 000000000..027716cee
 +}
 diff --git a/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1 b/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1
 new file mode 100644
-index 000000000..6ec560815
+index 000000000..fd11fe923
 --- /dev/null
 +++ b/tests/scripts/codex-hooks/codex-batch-budget.RouteDecision.Tests.ps1
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,128 @@
 +#Requires -Version 7.0
 +#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 +
@@ -7318,6 +7317,9 @@ index 000000000..6ec560815
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH selected'; Edit = { $_.route_id = "small$script:ZeroWidth" } }
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH route'; Edit = { $_.route_decision.route = "small$script:ZeroWidth" } }
 +        @{ Id = 'BUD-VALUE-ZERO-WIDTH escalated'; Edit = { $_.route_decision.escalated_from = "small$script:ZeroWidth" } }
++        @{ Id = 'BUD-NAME-CASE record'; Edit = { $record = $_.route_decision; $_.Remove('route_decision'); $_['Route_Decision'] = $record } }
++        @{ Id = 'BUD-NAME-CASE route'; Edit = { $_.route_decision.Remove('route'); $_.route_decision['Route'] = 'small' } }
++        @{ Id = 'BUD-NAME-CASE signals'; Edit = { $signals = $_.route_decision.signals; $_.route_decision.Remove('signals'); $_.route_decision['Signals'] = $signals } }
 +    ) {
 +        (Invoke-FourthFile -CheckpointText (Get-SmallCheckpoint -Edit $Edit)).permissionDecision | Should -BeExactly 'deny'
 +    }

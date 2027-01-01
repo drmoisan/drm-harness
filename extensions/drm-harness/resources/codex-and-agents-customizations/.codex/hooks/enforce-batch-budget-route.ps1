@@ -124,14 +124,13 @@ function Test-BatchBudgetLargePathRoute {
         $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
         if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
             $ordinal = [System.StringComparison]::Ordinal
-            $ordinalNames = [System.StringComparer]::Ordinal
-            $members = [System.Collections.Hashtable]::new($ordinalNames)
+            $members = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
             foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
             if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
                 return $false
             }
 
-            $decision = [System.Collections.Hashtable]::new($ordinalNames)
+            $decision = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
             foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
             if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
                 return $false
@@ -139,7 +138,7 @@ function Test-BatchBudgetLargePathRoute {
 
             # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
             $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-            $signals = [System.Collections.Hashtable]::new($ordinalNames)
+            $signals = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
             foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
             if ($signals.Count -ne $riskSignals.Count) {
                 return $false
