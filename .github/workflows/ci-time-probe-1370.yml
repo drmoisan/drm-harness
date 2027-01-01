@@ -20,3 +20,37 @@ jobs:
     uses: ./.github/workflows/_poshqc.yml
     with:
       run-heavy: true
+
+  # Measures the Linux hook suites with fewer workers than the 4 of poshqc-linux-hooks.
+  linux-workers:
+    name: Linux hook suites with ${{ matrix.workers }} workers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_TieredPGO: '0'
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [2, 3]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install PoshQC tooling
+        shell: pwsh
+        run: |
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          Install-PoshQCTools
+
+      - name: Print the runner size
+        run: |
+          nproc
+          free -m
+
+      - name: Test PowerShell hook suites
+        shell: pwsh
+        run: |
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount ${{ matrix.workers }} -DurationLimitMinutes 18
+          exit $result.ExitCode

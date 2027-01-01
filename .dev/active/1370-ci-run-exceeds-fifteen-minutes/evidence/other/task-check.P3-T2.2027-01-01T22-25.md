@@ -17,3 +17,5 @@ Added tests (8): TR01 to TR06, OS09, and OS10.
 An earlier run of the same selection had 4 failed tests, all in the new test file: its helper returned null in place of an empty text. The helper was corrected and the selection was run again.
 
 Not shown locally: the registry behavior on Windows. The next probe run shows it.
+
+Addition, 2027-01-01T22-33: `_poshqc.yml` sets `DOTNET_TieredPGO: '0'` for all its jobs (new test WF10), and the temporary probe measures the Linux hook suites with 2 and 3 workers. `run-test-suite.sh pester -TestPath tests/scripts/workflows`: EXIT_CODE 0, 190 passed, 0 failed, after one queue timeout (exit 75). Formatter: no change pending. Analyzer: 0 findings in `PoshQcWorkflow.Tests.ps1`. The effect on the CI time is not shown locally.

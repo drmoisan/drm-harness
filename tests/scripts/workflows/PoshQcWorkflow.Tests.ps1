@@ -304,4 +304,10 @@ Describe '_poshqc.yml workflow invariants' {
         $pattern | Should -Not -BeNullOrEmpty
         $Name | Should -Not -BeLike $pattern -Because 'the merge job must not read the logs as shard results'
     }
+
+    It 'WF10-TIERED-PGO-OFF sets DOTNET_TieredPGO to 0 at the workflow level and no job or step sets it again (issue #1370)' {
+        $text = $workflowLines -join "`n"
+        $text | Should -Match "(?m)^env:[ \t]*\n(?: {2}\S.*\n)*? {2}DOTNET_TieredPGO:[ \t]*'0'[ \t]*$" -Because 'a workflow-level value applies to all jobs'
+        @([regex]::Matches($text, 'DOTNET_TieredPGO')).Count | Should -Be 1 -Because 'a job or step value would replace the workflow-level value'
+    }
 }
