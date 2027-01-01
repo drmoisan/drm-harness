@@ -90,7 +90,7 @@
   - `does not route <Source> errors to the ledger warning`, for `item-checkpoint` and `parent-checkpoint`.
   - `adds no Import-Module command to the hook sibling`.
   Acceptance (AC-11, fail-before part): `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md` records the command, exit code 1, `ExpectedExitCode: 1`, and every test result; each expected failure fails, each guard test passes, and the repro test fails because the decision message begins `OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_LEDGER_INVALID:`.
-- [ ] [P1-T2] [phase-gate] Run the phase gate per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill. It has expected failures, so it runs inline. The Pester union is `NEW-TESTS`; pytest records "no selected tests". Acceptance: the only failures are the expected failures of [P1-T1], and `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md` lists them by name with the union and the rule that produced it.
+- [x] [P1-T2] [phase-gate] Run the phase gate per `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill. It has expected failures, so it runs inline. The Pester union is `NEW-TESTS`; pytest records "no selected tests". Acceptance: the only failures are the expected failures of [P1-T1], and `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md` lists them by name with the union and the rule that produced it.
 
 ### Phase 2 — Minimal Fix
 
