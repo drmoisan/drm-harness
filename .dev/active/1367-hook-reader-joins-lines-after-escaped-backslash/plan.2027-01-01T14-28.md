@@ -121,7 +121,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - `GC-10` keeps recognizing `pwsh -NoProfile -Command "poetry BS LF install"` at the Poetry gate.
   - `GC-11` (control) denies the two Poetry texts of the heredoc control table, and `GC-12` (control) denies its promotion text.
   - Acceptance: every gate and runtime in both tables has its rows, and the file has at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T3] Record a new failing run of the two edited test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
+- [x] [P1-T3] Record a new failing run of the two edited test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
   - Run only the two files, before any production edit. Record the failing and passing titles from the shard results and `ExpectedExitCode:` equal to the non-zero launcher exit code. The earlier record stays as history and is not the evidence for this task.
   - Acceptance: every row of every `[expect-fail]` ID fails on an assertion, not on a load or mock error, and every unmarked ID passes. An `[expect-fail]` row that passes is corrected in the tests and the run is repeated. A control that fails on its assertion stops execution and is reported.
 - [ ] [P1-T4] Apply the fix to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
