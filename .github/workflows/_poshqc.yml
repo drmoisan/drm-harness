@@ -21,6 +21,7 @@ jobs:
     name: PowerShell QC static
     if: ${{ inputs.run-heavy }}
     runs-on: windows-latest
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository
@@ -58,10 +59,13 @@ jobs:
 
   # Issue #953 (FR-09, CR-10, CR-11): the Pester suite runs in size-balanced shards. The matrix below is the
   # only place the shard count is written; the poshqc job verifies shard completeness and merges coverage.
+  # Issue #1370: each shard runs its files in concurrent child processes of Invoke-PoshQCParallelTest. Its duration
+  # limit is below the job limit, so that a slow run ends with the child logs.
   poshqc-shard:
     name: PowerShell QC shard ${{ matrix.shard }}
     if: ${{ inputs.run-heavy }}
     runs-on: windows-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +85,15 @@ jobs:
         shell: pwsh
         run: |
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
-          Invoke-PoshQCTest -Root "${{ github.workspace }}" -ShardIndex ${{ matrix.shard }} -ShardCount ${{ strategy.job-total }} -ShardFileListPath artifacts/pester/shard-files.json -DisableKoverageCopy
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -ShardIndex ${{ matrix.shard }} -ShardCount ${{ strategy.job-total }} -ShardFileListPath artifacts/pester/shard-files.json -WorkerCount 4 -DurationLimitMinutes 12
+          # Issue #1370: print both logs of each child that did not exit 0. A stopped child has no exit code.
+          foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {
+            foreach ($log in $child.LogPath, "$($child.LogPath).err") {
+              Write-Output "--- $log"
+              if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -ErrorAction Continue }
+            }
+          }
+          exit $result.ExitCode
 
       - name: Upload PowerShell shard test artifacts
         if: always()
@@ -94,9 +106,20 @@ jobs:
             artifacts/pester/shard-files.json
           if-no-files-found: ignore
 
+      - name: Upload PowerShell shard child logs
+        if: ${{ !success() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: poshqc-shard-logs-${{ matrix.shard }}
+          path: |
+            artifacts/pester/parallel/shard-*/shard.log
+            artifacts/pester/parallel/shard-*/shard.log.err
+          if-no-files-found: ignore
+
   poshqc:
     name: PowerShell QC
     runs-on: windows-latest
+    timeout-minutes: 15
     needs: [poshqc-static, poshqc-shard]
     if: always()
 
@@ -180,6 +203,7 @@ jobs:
     name: PowerShell hook suites (Linux)
     if: ${{ inputs.run-heavy }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
 
@@ -196,16 +220,20 @@ jobs:
       - name: Test PowerShell hook suites
         shell: pwsh
         run: |
-          Import-Module Pester -MinimumVersion 6.2.0 -MaximumVersion 6.99.99
-          New-Item -ItemType Directory -Force -Path artifacts/pester | Out-Null
-          $config = New-PesterConfiguration
-          $config.Run.Path = @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks')
-          $config.Run.Exit = $true
-          $config.CodeCoverage.Enabled = $false
-          $config.TestResult.Enabled = $true
-          $config.TestResult.OutputFormat = 'JUnitXml'
-          $config.TestResult.OutputPath = 'artifacts/pester/pester-junit-linux-hooks.xml'
-          Invoke-Pester -Configuration $config
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount 4 -DurationLimitMinutes 12
+          # Issue #1370: print both logs of each child that did not exit 0. A stopped child has no exit code.
+          foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {
+            foreach ($log in $child.LogPath, "$($child.LogPath).err") {
+              Write-Output "--- $log"
+              if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -ErrorAction Continue }
+            }
+          }
+          # The merged report is absent after a failure.
+          if (Test-Path -LiteralPath 'artifacts/pester/pester-junit.xml') {
+            Copy-Item -LiteralPath 'artifacts/pester/pester-junit.xml' -Destination 'artifacts/pester/pester-junit-linux-hooks.xml'
+          }
+          exit $result.ExitCode
 
       - name: Upload PowerShell hook-suite test results
         if: always()
@@ -213,4 +241,14 @@ jobs:
         with:
           name: poshqc-linux-hook-test-results
           path: artifacts/pester/pester-junit-linux-hooks.xml
+          if-no-files-found: ignore
+
+      - name: Upload PowerShell hook-suite child logs
+        if: ${{ !success() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: poshqc-linux-hook-logs
+          path: |
+            artifacts/pester/parallel/shard-*/shard.log
+            artifacts/pester/parallel/shard-*/shard.log.err
           if-no-files-found: ignore

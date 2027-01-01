@@ -41,7 +41,7 @@ Conventions:
 
 ### Phase 2 — Workflows, Weights, and Documents
 
-- [ ] [P2-T1] Run the shard job and the Linux hook-suite job of `.github/workflows/_poshqc.yml` through `Invoke-PoshQCParallelTest`, and update the workflow tests
+- [x] [P2-T1] Run the shard job and the Linux hook-suite job of `.github/workflows/_poshqc.yml` through `Invoke-PoshQCParallelTest`, and update the workflow tests
   - Shard step `Test PowerShell`: the outer shard from `matrix.shard` and `strategy.job-total`, `-ShardFileListPath artifacts/pester/shard-files.json`, `-WorkerCount 4`, and `-DurationLimitMinutes 12`. The progress limit stays at its default of 10 minutes. The slowest file (`enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1`) took 333, 395, 632, and 655 seconds in the four runs of P2-T3, but its tests write to the log; at most about 380 seconds of that time are outside its tests. The limits are starting values that P3-T2 confirms or corrects.
   - Linux step: one call with `-TestPath` for `tests/scripts/claude-hooks` and `tests/scripts/codex-hooks`, `-WorkerCount 4`, `-DurationLimitMinutes 12`, and no `-Coverage`. It copies the merged JUnit file to `artifacts/pester/pester-junit-linux-hooks.xml` only when that file exists.
   - Both steps print `shard.log` and `shard.log.err` of each entry in `Shards` whose `ExitCode` is not 0 (a stopped child has no exit code and is included). A missing log file does not end the step early. The last statement is `exit $result.ExitCode`. The form is repeated in both steps; no script file is added.
