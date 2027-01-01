@@ -1,0 +1,60 @@
+{
+  "name": "accept-stage-complete",
+  "artifact_type": "ux-state",
+  "checkpoint": {
+    "schema_version": 1,
+    "artifact_type": "ux-state",
+    "workflow_slug": "fixture-checkout",
+    "repository": "fixture-owner/fixture-app",
+    "profile_id": null,
+    "record_root": ".dev/ux/fixture-checkout/",
+    "stage": "complete",
+    "gates": {
+      "G1": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/fixture-checkout/approvals/G1-1.json",
+        "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "depends_on": []
+      },
+      "G2": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/fixture-checkout/approvals/G2-1.json",
+        "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "depends_on": [
+          "gate:G1"
+        ]
+      },
+      "G3": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/fixture-checkout/approvals/G3-1.json",
+        "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "depends_on": [
+          "gate:G2"
+        ]
+      },
+      "G4": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/fixture-checkout/approvals/G4-1.json",
+        "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "depends_on": [
+          "gate:G3"
+        ]
+      }
+    },
+    "pending_decision": null,
+    "blocked_reason": "none",
+    "blocker_detail": null,
+    "remaining_questions": [
+      "Which widths are in scope?"
+    ],
+    "target_refs": [
+      "src/checkout"
+    ],
+    "blocking_findings": [],
+    "next_action": "Interview the owner for the brief.",
+    "last_updated": "2026-12-31T00:00:00Z",
+    "fixture": true
+  },
+  "expected_errors": [],
+  "fixture": true
+}
