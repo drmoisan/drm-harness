@@ -132,6 +132,8 @@ for `failed`, because a `failed` record releases the next dispatch without a pro
 | I2: the SVG text can be stored unchanged | Compare the stored hash with the plugin digest | The adapter reports `PENPOT_EXPORT_DIGEST_MISMATCH`; export again |
 | I3: plugin data and a digest inside the plugin are available | Set and read `ux-op-id` in step 5, and compute a digest in step 7 | Use the fallback below |
 
+Observed on 2027-01-01 in Claude Code: I1 does not hold. The PNG export is saved as a file, so the agent can store it. This check keeps the SVG route of section 7. Codex was not observed.
+
 ### Fallback for I3
 
 When plugin data is unavailable, add `"tagging": "unavailable"` to the observation and pass it to
