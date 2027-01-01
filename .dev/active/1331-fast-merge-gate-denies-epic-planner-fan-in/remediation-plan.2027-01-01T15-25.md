@@ -28,7 +28,7 @@ Order 3 of `Get-EpicMergeGateDirectPlannerDetail` starts with one check, before 
 `Get-EpicMergeGateDirectPlannerOperand` requires exactly one `-C` with an absolute value: it starts with one `/` that no second `/` follows, or with an ASCII letter, a colon, and `/`. The words are:
 
 - Bare word: the first character is an ASCII letter, a digit, `_`, `.`, or `/`; later characters may also be `:`, `@`, `%`, `+`, `=`, or `-`. This refuses `--%` and every other leading dash, `@name`, and a leading `=`. A comma is refused everywhere, because PowerShell reads it as an array operator.
-- Quoted word, single or double: at least one character; no control character, no character from U+2018 to U+201E, no backslash, and no double quote inside. A double-quoted word also holds no `$`, backtick, or `!`.
+- Quoted word, single or double: at least one character; no control character, no character from U+2018 to U+201E, no backslash, no U+FFFD, and no double quote inside; and the word is not `--%`, which PowerShell also drops when it is quoted. A double-quoted word also holds no `$`, backtick, or `!`.
 
 New K3 text: `stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.`
 
@@ -49,8 +49,8 @@ Remaining differences between POSIX shells and PowerShell for accepted character
 
 ### D3. Checkpoint readers (F3, F4, A2)
 
-- The epic and planner readers return `''` when the file exists and its content is `$null`, and `$null` only when the file is absent. Order 3 already maps `''` to T, and order 4 maps it to K1. The leg maps both values to no checkpoint, so its decisions do not change.
-- `CLAUDE-GATE`: both readers stay on the one `$direct = Get-EpicMergeGateDirectMergeDecision` line. Each assigns `$p`, calls `Get-EpicOrchestratorCheckpointContent -Path $p`, and returns `''` when the result is `$null` and `Test-Path -LiteralPath $p -PathType Leaf` is true. The epic `$p` stays `Get-WorktreeRunCheckpointPath -Kind epic`; the planner `$p` is the string `"$Root/artifacts/orchestration/epic-planner-state.json"`. The file stays at 500 lines.
+- The epic and planner readers return `''` when the path exists and its content is `$null`, and `$null` only when nothing exists at the path. A directory at the path therefore also reads as `''`. Order 3 already maps `''` to T, and order 4 maps it to K1. The leg maps both values to no checkpoint, so its decisions do not change.
+- `CLAUDE-GATE`: both readers stay on the one `$direct = Get-EpicMergeGateDirectMergeDecision` line. Each assigns `$p`, calls `Get-EpicOrchestratorCheckpointContent -Path $p`, and returns `''` when the result is `$null` and `Test-Path -LiteralPath $p` is true. The epic `$p` stays `Get-WorktreeRunCheckpointPath -Kind epic`; the planner `$p` is the string `"$Root/artifacts/orchestration/epic-planner-state.json"`. The file stays at 500 lines.
 - `CODEX-GATE`: `$readEpic` and `$readPlanner` compose `$p` as such a string and differ only in name and file name, which the test `passes the planner reader from the Codex entry point` requires. `$readChild` does not change.
 - `Join-Path` is not used for these paths: it fails for a drive that the host does not have, and on Windows it changes the separator.
 
@@ -74,9 +74,9 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 
 ### Phase 0 — Reset and Static Baseline
 
-- [ ] [P0-T1] In `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md`, clear the boxes of AC-1, AC-3, AC-4, AC-7, AC-15, AC-20, and AC-27.
+- [x] [P0-T1] In `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md`, clear the boxes of AC-1, AC-3, AC-4, AC-7, AC-15, AC-20, and AC-27.
   - Acceptance: exactly these seven boxes change to unchecked, and no acceptance-criteria text changes.
-- [ ] [P0-T2] Record the PowerShell static baseline (format check and analyzer, run directly over the changed-file set of this plan because the local PoshQC run skips dot-folders) in `<FEATURE>/evidence/baseline/remediation-static-baseline.<timestamp>.md`.
+- [x] [P0-T2] Record the PowerShell static baseline (format check and analyzer, run directly over the changed-file set of this plan because the local PoshQC run skips dot-folders) in `<FEATURE>/evidence/baseline/remediation-static-baseline.<timestamp>.md`.
   - Acceptance: both results have exit code 0, and the file cites `<FEATURE>/evidence/baseline/ci-baseline.pester.2027-01-01T11-18.md` and `ci-baseline.pytest.2027-01-01T11-18.md` as the existing `Phase 0 baseline`. No test suite runs in this phase.
 
 ### Phase 1 — Corrections
@@ -101,6 +101,8 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
     | `K3-QUOTE-IN-QUOTE` | `-m 'a" origin/unlisted "b' <sha>` | K3 |
     | `K3-MESSAGE-BACKSLASH` | `-m 'note\' <sha>` | K3 |
     | `K3-MESSAGE-EMPTY`, `K3-MESSAGE-TAB` | `-m ''`; a tab inside single quotes | K3 |
+    | `K3-STOP-PARSING-QUOTED`, `K3-STOP-PARSING-DOUBLE` | `-m '--%' <sha>`; the same with double quotes | K3 |
+    | `K3-C-REPLACEMENT` | quoted `-C` with U+FFFD that equals a listed path | K3 |
     | `ADMIT-C-ACCENTED` | quoted `-C` with U+00E9 that equals the listed path by code unit | ADMIT |
 
   - Acceptance: both helper suites run. Every new T and K3 row fails because the decision is admitted, and `ADMIT-C-ACCENTED` passes; the result per row and runtime is in `<FEATURE>/evidence/regression-testing/remediation-fail-before.<timestamp>.md`. If a row is already denied, the evidence names its reason and its correction to a form that the current helper admits; the row is not counted as fail-before until then. `ADMIT-MESSAGE`, `ADMIT-MESSAGE-QUOTED`, and `ADMIT-FILE` are unchanged and pass.
@@ -108,15 +110,17 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
   - `GATE-EMPTY-PLANNER`: the planner checkpoint file exists and its content is `$null`; expect the K1 text.
   - `GATE-EMPTY-EPIC`: an epic checkpoint file exists with `$null` content beside a valid planner checkpoint; expect the stage T text.
   - `GATE-DRIVE-ROOT`: all roots are `D:/synthetic-worktrees/...`; expect admission, and expect that the epic and planner readers receive exactly `D:/synthetic-worktrees/<name>/artifacts/orchestration/<file>` for each live root, compared without separator normalization.
+  - `GATE-DIRECTORY-PLANNER` and `GATE-DIRECTORY-EPIC`: the same as the two empty rows, with a directory at the checkpoint path.
   - Claude rows mock `Get-EpicOrchestratorCheckpointContent` and `Test-Path`. Codex rows take the scriptblocks assigned to `$readEpic` and `$readPlanner` from the AST of `.codex/hooks/enforce-epic-merge-gate.ps1`, mock `Test-Path` and `Get-Content` for the synthetic paths, and pass both to `Invoke-CodexEpicMergeDecision`.
-  - Acceptance: the three new rows fail in both runtimes for the stated reason, and the result is added to the evidence file of [P1-T1]. The existing rows pass; none is skipped, changed, or limited to one operating system.
+  - Acceptance: the five new rows fail in both runtimes for the stated reason, and the result is added to the evidence file of [P1-T1]. The existing rows pass; none is skipped, changed, or limited to one operating system.
+  - Selection: both gate suites and the seven `enforce-gate-suites.EpicStateIsolation*.Tests.ps1` suites, which read every gate suite.
 - [ ] [P1-T3] Correct the four `HELPER` copies, starting with `.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, per D1, D2, and D4, and set `reasons.K3` in `FIXTURE` to the new text.
   - Change: the identity check in order 3; the grammar and the K3 text; and the header's order list, shape check, comparison rule, and residual risks. The test `states each residual risk in the helper header` in `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1` lists the six risks and asserts that the two removed risks are absent.
   - Selection: both helper suites, the `Parity` and `Seam` suites, both `enforce-epic-merge-gate-direct.Tests.ps1` suites, and `enforce-epic-merge-gate-direct.Parity.Tests.ps1`.
   - Acceptance: every row of [P1-T1] passes in both runtimes; the four copies are identical; the existing leg suites pass without an edit; the result is in `<FEATURE>/evidence/regression-testing/remediation-pass-after.<timestamp>.md`.
 - [ ] [P1-T4] Correct the epic and planner readers in `.claude/hooks/enforce-epic-merge-gate.ps1` and `.codex/hooks/enforce-epic-merge-gate.ps1` with both bundle copies per D3, and update the two `Current` fences of D5 in `.dev/engineering/process-reductions/0017-epic-fast-mode.md` in the same commit.
-  - Selection: both gate suites, both `Parity` suites, `session-root-reads-850.Constraints.Tests.ps1`, `legacy-codex-hook-contracts.Tests.ps1`, `hook-dependency-guard-completeness.Tests.ps1`, and the `ProcessReductionChain` and `ProcessReductionLedger` suites under `tests/scripts/dev-tools/`.
-  - Acceptance: the three rows of [P1-T2] pass in both runtimes and are added to the pass-after evidence of [P1-T3]; the existing gate rows pass; each gate equals its bundle copy; the commit subject carries `reduction: 0017`.
+  - Selection: every `enforce-epic-merge-gate*.Tests.ps1` suite of both hook folders, which name or load the gates and supply their line coverage, `session-root-reads-850.Constraints.Tests.ps1`, `legacy-codex-hook-contracts.Tests.ps1`, `hook-dependency-guard-completeness.Tests.ps1`, and the `ProcessReductionChain` and `ProcessReductionLedger` suites under `tests/scripts/dev-tools/`.
+  - Acceptance: the five rows of [P1-T2] pass in both runtimes and are added to the pass-after evidence of [P1-T3]; the existing gate rows pass; each gate equals its bundle copy; the commit subject carries `reduction: 0017`.
 - [ ] [P1-T5] Update the technical text of `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` to D1 to D4.
   - Change: the order 3 and order 8 rows; `**Comparison rules.**`, `**JSON rule.**`, and `**Operand and shape (order 8).**`; the reader descriptions for both gates; and the residual risks in `## Risks & Mitigations`.
   - Acceptance: the file states the new K3 form and the six risks; the old K3 form and the two removed risks no longer occur as current behavior; no acceptance-criteria text changes. Selection: the `Parity` suite of the helper.
@@ -130,7 +134,7 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 - [ ] [P2-T1] Set the boxes of AC-3, AC-4, AC-7, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T3], [P1-T4], and [P1-T6], and record the status of all seven criteria in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
   - Acceptance: each of the four boxes is checked only with a named passing test in the evidence. AC-1, AC-20, and AC-27 stay unchecked and are listed as pending-CI, with Windows CI on the corrected head as the required evidence.
 - [ ] [P2-T2] Compare the files changed in this cycle with `## Write Set` and record the result in `<FEATURE>/evidence/qa-gates/remediation-scope-diff.<timestamp>.md`.
-  - Acceptance: no changed file lies outside the write set, apart from evidence, review, and agent-memory files; the leg, its suites and decision table, settings, validators, and the orchestrator-state rule are unchanged in this cycle.
+  - Acceptance: no changed file lies outside the write set, apart from evidence, review, agent-memory, and this plan file; the leg, its suites and decision table, settings, validators, and the orchestrator-state rule are unchanged in this cycle.
 - [ ] [P2-T3] Perform the self-review of the whole branch diff against the merge base of `origin/main` and `HEAD`, and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
   - Method: load the checklists with `resolve_policy_audit_template_asset` and the selectors `template`, `code-review-template`, and `feature-audit-template`. Include the rows named in the Pre-Mortem bullet `Review checklists`.
   - Acceptance: every row is PASS or N/A with a reason. A FAIL row is fixed, [P1-T6] is run again, and the row is reviewed again.
@@ -156,6 +160,10 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 - R-017 | A1: the decisions of the execution-time leg do not change | P1-T3, P1-T6 | TEST: both `enforce-epic-merge-gate-direct.Tests.ps1` suites, without an edit
 - R-018 | A2: a drive root is admitted with exact reader paths on every host | P1-T2, P1-T4 | TEST: `GATE-DRIVE-ROOT` in both gate suites
 - R-019 | The git calls of a route do not increase | P1-T3 | TEST: `uses the git calls of the spec table for every row` in both helper suites
+- PF-001 | F2: a quoted stop-parsing token is refused, because PowerShell drops it too | P1-T1, P1-T3 | TEST: `K3-STOP-PARSING-QUOTED` and `K3-STOP-PARSING-DOUBLE` in both helper suites
+- PF-002 | F1: a -C value with the replacement character names no decodable path and is refused | P1-T1, P1-T3 | TEST: `K3-C-REPLACEMENT` in both helper suites
+- PF-003 | F3: a directory at a checkpoint path is not an absent checkpoint | P1-T2, P1-T4 | TEST: `GATE-DIRECTORY-PLANNER` and `GATE-DIRECTORY-EPIC` in both gate suites
+- PF-004 | F3: the gate files stay within their 500-line contract | P1-T4 | TEST: `session-root-reads-850.Constraints.Tests.ps1` and `legacy-codex-hook-contracts.Tests.ps1`
 
 ## Write Set
 
