@@ -57,16 +57,29 @@ function Invoke-UxApproveTypedInvocationDecision {
 
     try {
         $envelope = ConvertFrom-Json -InputObject ([string] $PayloadRaw) -AsHashtable -DateKind String -ErrorAction Stop
-        if ($envelope -isnot [System.Collections.IDictionary]) { return $null }
-        if ($envelope['tool_name'] -isnot [string] -or $envelope['tool_name'] -cne 'Skill') { return $null }
+        if ($envelope -isnot [System.Collections.IDictionary]) {
+            return $null
+        }
+        if ($envelope['tool_name'] -isnot [string] -or $envelope['tool_name'] -cne 'Skill') {
+            return $null
+        }
         $toolInput = $envelope['tool_input']
-        if ($toolInput -isnot [System.Collections.IDictionary] -or $toolInput['skill'] -isnot [string]) { return $null }
+        if ($toolInput -isnot [System.Collections.IDictionary] -or $toolInput['skill'] -isnot [string]) {
+            return $null
+        }
 
+        # DD-13 order: surrounding whitespace, then one leading slash, then the plugin qualifier.
         $name = $toolInput['skill'].Trim()
-        if ($name.StartsWith('/', [System.StringComparison]::Ordinal)) { $name = $name.Substring(1) }
+        if ($name.StartsWith('/', [System.StringComparison]::Ordinal)) {
+            $name = $name.Substring(1)
+        }
         $qualifierEnd = $name.LastIndexOf(':')
-        if ($qualifierEnd -ge 0) { $name = $name.Substring($qualifierEnd + 1) }
-        if (-not [string]::Equals($name, 'ux-approve', [System.StringComparison]::OrdinalIgnoreCase)) { return $null }
+        if ($qualifierEnd -ge 0) {
+            $name = $name.Substring($qualifierEnd + 1)
+        }
+        if (-not [string]::Equals($name, 'ux-approve', [System.StringComparison]::OrdinalIgnoreCase)) {
+            return $null
+        }
     } catch {
         # A run-time error after a clean load gives no output (DD-13).
         return $null
@@ -94,9 +107,15 @@ function Invoke-UxApproveTypedInvocationHook {
     )
 
     $raw = $null
-    try { $raw = [string] (& $ReadPayload) } catch { return [pscustomobject]@{ ExitCode = 0; Output = $null } }
+    try {
+        $raw = [string] (& $ReadPayload)
+    } catch {
+        return [pscustomobject]@{ ExitCode = 0; Output = $null }
+    }
     $output = Invoke-UxApproveTypedInvocationDecision -PayloadRaw $raw
-    if ($null -eq $output) { return [pscustomobject]@{ ExitCode = 0; Output = $null } }
+    if ($null -eq $output) {
+        return [pscustomobject]@{ ExitCode = 0; Output = $null }
+    }
     return [pscustomobject]@{ ExitCode = 0; Output = ($output | ConvertTo-Json -Compress -Depth 5) }
 }
 
@@ -108,6 +127,4 @@ if ($script:HookDependencyGuardLoadFailed) { [Console]::Error.WriteLine('UX_APPR
 $dependencyDecision = Get-HookDependencyFailureDecision -HookEvent PreToolUse -ReasonPrefix 'UX_APPROVE_MODEL_INVOCATION_BLOCKED:'
 if ($null -ne $dependencyDecision) { $dependencyDecision | ConvertTo-Json -Compress -Depth 5 | Write-Output; exit 0 }
 
-$uxApproveTypedInvocationResult = Invoke-UxApproveTypedInvocationHook
-if ($uxApproveTypedInvocationResult.Output) { $uxApproveTypedInvocationResult.Output | Write-Output }
-exit ([int] $uxApproveTypedInvocationResult.ExitCode)
+$uxApproveTypedInvocationResult = Invoke-UxApproveTypedInvocationHook; if ($uxApproveTypedInvocationResult.Output) { $uxApproveTypedInvocationResult.Output | Write-Output }; exit ([int] $uxApproveTypedInvocationResult.ExitCode)
