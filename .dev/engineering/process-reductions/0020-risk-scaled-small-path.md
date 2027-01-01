@@ -26,7 +26,7 @@ Task checks, the phase gate, the final QA loop, independent `feature-review`, th
 
 ## Files Changed
 
-Derivation: the difference from commit `49c91879d`, the merge base of `origin/main` and this branch, without this ledger folder, the issue's feature folder, and the promotion records.
+Derivation: the difference from commit `b89bb1b70`, the merge base of `origin/main` and this branch, without this ledger folder, the issue's feature folder, and the promotion records.
 
 - `.agents/skills/atomic-plan-contract/SKILL.md`, source
 - `.agents/skills/atomic-plan-contract/references/standard.md`, source

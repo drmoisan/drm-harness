@@ -1185,10 +1185,10 @@ index 339970fbc..d52adf7e0 100644
  The two canonical, tested reference implementations express the formulas the orchestrator applies by judgment:
  
 diff --git a/.claude/skills/parallel-orchestrate/SKILL.md b/.claude/skills/parallel-orchestrate/SKILL.md
-index a1498b24a..ea75e25d0 100644
+index 66cb1c954..f9e526d45 100644
 --- a/.claude/skills/parallel-orchestrate/SKILL.md
 +++ b/.claude/skills/parallel-orchestrate/SKILL.md
-@@ -469,7 +469,7 @@ because `preferred_overlay.agents` does not include `orchestrator`. The parent p
+@@ -499,7 +499,7 @@ because `preferred_overlay.agents` does not include `orchestrator`. The parent p
  spawning without `model` when the admitted item has no `complexity_band` on the orchestrator
  checkpoint.
  
@@ -2602,10 +2602,10 @@ index 339970fbc..d52adf7e0 100644
  The two canonical, tested reference implementations express the formulas the orchestrator applies by judgment:
  
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md b/extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md
-index a1498b24a..ea75e25d0 100644
+index 66cb1c954..f9e526d45 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md
-@@ -469,7 +469,7 @@ because `preferred_overlay.agents` does not include `orchestrator`. The parent p
+@@ -499,7 +499,7 @@ because `preferred_overlay.agents` does not include `orchestrator`. The parent p
  spawning without `model` when the admitted item has no `complexity_band` on the orchestrator
  checkpoint.
  
