@@ -1,0 +1,21 @@
+# Epic Status: ux-gated-workflow
+
+Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
+
+- Epic issue: #1325
+- Integration branch: epic/ux-gated-workflow-integration
+- Current wave: 0
+- Fast mode: true (manifest); child CI: integration_only
+- Next step: wave_0_await_1326
+- Blocked reason: none
+- Last updated: 2027-01-01T09:02:39Z
+
+| feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
+|---|---|---|---|---|---|---|---|---|---|
+| .dev/active/1326-ux-run-state-and-approval-manifest | 1326 | 0 | merged | none (fast mode direct merge) | af1e6df5abdd4a43040098be6b26aef64ac394a9 | 2027-01-01T03:52:33Z | - | 2027-01-01T09:02:39Z | - |
+| .dev/active/1327-ux-approval-capture-and-write-boundaries | 1327 | 1 | not_started | - | - | - | - | - | - |
+| .dev/active/1329-ux-visual-evidence-and-design-tools | 1329 | 1 | not_started | - | - | - | - | - | - |
+| .dev/active/1328-ux-skills-and-agents | 1328 | 2 | not_started | - | - | - | - | - | - |
+| .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | not_started | - | - | - | - | - | - |
+
+- Integration PR into main: - (merge commit: -)
