@@ -59,7 +59,7 @@
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture the static baseline: formatter check without rewrite and PSScriptAnalyzer for `HOOK`, `HOOK-BUNDLE`, and `PASS-DOWN-TESTS`, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1` in `-Check` mode. Python is unchanged, so its static baseline records `N/A - no Python file in the change`. Acceptance: `FEATURE/evidence/baseline/static-baseline.<timestamp>.md` records each command, exit code, finding count per file, and the drift count with any drifted path.
+- [x] [P0-T1] Capture the static baseline: formatter check without rewrite and PSScriptAnalyzer for `HOOK`, `HOOK-BUNDLE`, and `PASS-DOWN-TESTS`, and `scripts/harness-generation/Invoke-HarnessGeneration.ps1` in `-Check` mode. Python is unchanged, so its static baseline records `N/A - no Python file in the change`. Acceptance: `FEATURE/evidence/baseline/static-baseline.<timestamp>.md` records each command, exit code, finding count per file, and the drift count with any drifted path.
 - [ ] [P0-T2] Record the `Phase 0 baseline` of the `pester` and `pytest` suites with the `baseline` command of `.claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1`, in evidence format. Both branches below are approved, and each suite takes the branch the command reports for it:
   - `ci-merge-base`: that evidence is the baseline of the suite; no local full run is made.
   - `local-fallback` (exit 3): run the suite once locally as a full run with coverage, and record the reason code the command printed (for example `BASELINE_NO_GREEN_RUN` or `CI_BASELINE_UNAVAILABLE`).
