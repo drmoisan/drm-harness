@@ -9,7 +9,7 @@
         },
         {
           "key": "description",
-          "value": " Acceptance-gate rules G1 through G13 for atomic plans. G1 through G9 judge the shell commands a plan states as acceptance conditions; the document-level rules G10 through G13 report a SCRATCH definition that is not namespaced by issue number, a line-number citation, a commit-SHA citation, and a plan above the size guideline without a size justification."
+          "value": " Acceptance-gate rules G1 through G14 for atomic plans. G1 through G9 judge the shell commands a plan states as acceptance conditions; the document-level rules G10 through G14 report a SCRATCH definition that is not namespaced by issue number, a line-number citation, a commit-SHA citation, a plan above the size guideline without a size justification, and an invalid requirement test inventory."
         }
       ],
       "kind": "claude",
