@@ -162,6 +162,18 @@ Describe 'UxApprovalRecord binding' {
     }
 
     Context 'reuse' {
+        BeforeAll {
+            # Add the reused record and its manifest under another path and point the entry at it.
+            # The original paths stay, because the in-memory table ignores key case.
+            function Copy-UxReusedRecord {
+                param([string] $Path)
+
+                $script:Run.File[$Path] = $script:Foundation.Record.G3
+                $script:Run.File[($Path -creplace '\.json\z', '.manifest.json')] = $script:Foundation.File[$script:Foundation.ManifestPath.G3]
+                $script:Entry.approval_record_path = $Path
+            }
+        }
+
         BeforeEach {
             # A second workflow, fixture-foundation, holds the approved G3 record that is reused.
             $script:Run = Get-UxFixtureRun -Approved G3
@@ -192,6 +204,22 @@ Describe 'UxApprovalRecord binding' {
             $result.Valid | Should -BeTrue -Because $result.Detail
         }
 
+        It 'reused-approved-one-second-before-expiry-valid' {
+            # The expiry is compared with approved_at, so a reuse check never reads the clock.
+            $script:Foundation.Record.G3.approved_at = '2026-12-31T00:29:59Z'
+            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3 -Override @{ Clock = { throw 'the clock was read' } }
+            $result.Valid | Should -BeTrue -Because $result.Detail
+        }
+
+        It '<Id>' -ForEach @(
+            @{ Id = 'reused-file-name-two-digit-sequence-valid'; Path = '.dev/ux/fixture-foundation/approvals/G3-10.json' }
+            @{ Id = 'reused-file-name-backslash-path-valid'; Path = '.dev\ux\fixture-foundation\approvals\G3-1.json' }
+        ) {
+            Copy-UxReusedRecord -Path $Path
+            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3
+            $result.Valid | Should -BeTrue -Because $result.Detail
+        }
+
         It '<Id>' -ForEach @(
             @{ Id = 'entry-hash-differs-from-record'; Arrange = { $script:Entry.manifest_sha256 = 'd' * 64 }; Match = 'another manifest hash' }
             @{ Id = 'manifest-bytes-changed'; Arrange = { $script:Run.File[$script:Foundation.ManifestPath.G3] = 'changed' }; Match = 'unreadable or changed' }
@@ -209,6 +237,18 @@ Describe 'UxApprovalRecord binding' {
             @{ Id = 'reused-receipt-null'; Arrange = { $script:Foundation.Record.G3.receipt = $null }; Match = 'no receipt reference' }
             @{ Id = 'reused-evidence-changed'; Arrange = { $script:Run.File['.dev/ux/fixture-foundation/evidence/fixture-G3.md'] = 'changed' }; Match = 'unreadable or changed: ENTRY_HASH_MISMATCH .*fixture-G3\.md' }
             @{ Id = 'reused-evidence-deleted'; Arrange = { $script:Run.File.Remove('.dev/ux/fixture-foundation/evidence/fixture-G3.md') }; Match = 'unreadable or changed: ENTRY_MISSING .*fixture-G3\.md' }
+            # The receipt of the reused record expires at 00:30:00Z.
+            @{ Id = 'reused-approved-at-expiry'; Arrange = { $script:Foundation.Record.G3.approved_at = '2026-12-31T00:30:00Z' }; Match = 'approved_at is not earlier than receipt\.expires_at' }
+            @{ Id = 'reused-approved-after-expiry'; Arrange = { $script:Foundation.Record.G3.approved_at = '2026-12-31T00:30:01Z' }; Match = 'approved_at is not earlier than receipt\.expires_at' }
+            @{ Id = 'reused-file-name-other-gate'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G1-1.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-sequence-zero'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G3-0.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-without-sequence'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G3.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-case-variant'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/g3-1.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-leading-zero'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G3-01.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-with-prefix'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/fixture-G3-1.json' }; Match = 'file name' }
+            @{ Id = 'reused-file-name-with-suffix'; Arrange = { Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G3-1.json.json' }; Match = 'file name' }
+            # Breaks both rules; the earlier receipt check decides.
+            @{ Id = 'reused-receipt-absent-before-file-name'; Arrange = { $script:Foundation.Record.G3.Remove('receipt'); Copy-UxReusedRecord -Path '.dev/ux/fixture-foundation/approvals/G1-1.json' }; Match = 'no receipt reference' }
         ) {
             # Arrange
             & $Arrange

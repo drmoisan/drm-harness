@@ -80,7 +80,7 @@ Tool routes and restrictions follow the `execution-environment` skill. A launche
 
 This phase has no `[phase-gate]` task: a remediation cycle ends with one remediation gate, which is P2-T1.
 
-- [ ] [P1-T1] [expect-fail] Add the F9 tests to the `reuse` context of `tests/scripts/claude-lib/ux-workflow/UxApprovalRecord.Binding.Tests.ps1` and record the fail-before run.
+- [x] [P1-T1] [expect-fail] Add the F9 tests to the `reuse` context of `tests/scripts/claude-lib/ux-workflow/UxApprovalRecord.Binding.Tests.ps1` and record the fail-before run.
   - Rejection rows in the existing table, each asserting `REUSE_INVALID` and a `Match` on its defect text. These nine fail before the fix:
     - `reused-approved-at-expiry`: `approved_at` equals `receipt.expires_at`.
     - `reused-approved-after-expiry`: `approved_at` is one second later than `receipt.expires_at`.
@@ -160,7 +160,7 @@ The orchestrator runs the full Pester suite after execution, so this phase has n
 - Review checklists: P2-T3 walks the three templates, and the table in `## Design` states which S3 checks a reused record gets, so a reviewer can compare it with the code.
 - Coverage: each new branch has at least one rejection test, and P2-T1 reads the per-file figure from the green gate run and compares it with the pre-cycle percentage.
 - Mirror parity: P1-T2 updates both byte copies in the same task; `UxWorkflow.Manifest.Tests.ps1` and `test_ux_workflow_resources_match_claude_lib_sources` compare them. No fact of the execution-environment brief changes, so no brief update is needed.
-- File size: the module has about 200 lines and the test file about 260, and each grows by fewer than 40, so both stay below the guidance tier.
+- File size: the module has about 200 lines and the test file about 260, and each grows by fewer than 50, so both stay below the guidance tier.
 - Test isolation: tests use in-memory files and fixed times. Each gate pass has one `Invoke-PoshQCParallelTest` run over S-PES and one `pytest -n auto` run over S-PY, each run again only after a fix; Jest has no selected tests, and its normal parallel workers are not started.
 - CI-only behavior: the file-name rule splits on both separators and is case-sensitive by operator, so it does not depend on the file system. Tests use forward-slash relative paths and no drive letters.
 - Evidence: all artifacts are under the `evidence/` directories of FEATURE with a clock-read UTC stamp. The fail-before artifact declares `ExpectedExitCode: 1`, and no artifact records an absolute path.
