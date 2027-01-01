@@ -1,0 +1,22 @@
+# Temporary workflow of issue #1370. It runs the PowerShell jobs on a push to the item branch, so that their time, test
+# count, and coverage are measured before the pull request. It is removed before the pull request.
+name: CI time probe 1370
+
+on:
+  push:
+    branches:
+      - bug/ci-run-exceeds-fifteen-minutes-1370
+
+permissions:
+  contents: read
+
+# A newer push replaces an older probe.
+concurrency:
+  group: ci-time-probe-1370
+  cancel-in-progress: true
+
+jobs:
+  poshqc:
+    uses: ./.github/workflows/_poshqc.yml
+    with:
+      run-heavy: true
