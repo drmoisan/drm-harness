@@ -182,4 +182,4 @@ Bundle copies are under `extensions/drm-harness/resources/claude-customizations/
 - [x] AC-10: Each edited skill file is byte-identical to its bundle copy.
 - [x] AC-11: The branch diff from the merge base contains no change to the `feature-review` or `feature-reviewer` agents, `scripts/harness-generation/sources/agents/feature-review.json`, the `feature-review-workflow` skills, the templates under `extensions/drm-harness/resources/templates/policy_audit/`, or the `*feature-review-coverage*` hooks, in any runtime or bundle copy.
 - [x] AC-12: The final local QA loop passes for PowerShell and Python, and the new PowerShell files meet the line coverage threshold.
-- [ ] AC-13 (CI-dependent): All required CI checks pass on the PR head.
+- [x] AC-13 (CI-dependent): All required CI checks pass on the PR head.
