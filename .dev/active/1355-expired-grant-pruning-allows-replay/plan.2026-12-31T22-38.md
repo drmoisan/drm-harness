@@ -153,7 +153,7 @@ Existing tests and their disposition:
 
 - [x] [P2-T1] Run Prettier, ESLint, and the type check on `extensions/drm-harness/` and record `<FEATURE>/evidence/qa-gates/static-typescript.<timestamp>.md`
   - Acceptance: each step exits 0 with zero findings, and Prettier in check mode reports no file to rewrite. A failure or a rewrite restarts Phase 2 from this task.
-- [ ] [P2-T2] Run the full `jest-extension` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/jest-extension.<timestamp>.md`
+- [x] [P2-T2] Run the full `jest-extension` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/jest-extension.<timestamp>.md`
   - Acceptance: zero failing tests; the artifact records the same figures as the baseline, `Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files:`, and `Duration seconds:`. A failure is fixed and Phase 2 restarts from P2-T1.
 - [ ] [P2-T3] Compare coverage with the baseline in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
   - Acceptance: for both source files and repo-wide, the artifact lists baseline and final line and branch coverage. Both files meet their configured thresholds, no figure is below the baseline, and every added executable statement is covered.
