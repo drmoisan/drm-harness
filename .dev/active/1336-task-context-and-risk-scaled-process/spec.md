@@ -270,4 +270,4 @@ The change removes the Claude Phase-0-only run and the separate small-path prefl
 - [x] `evidence/other/net-size.<timestamp>.md` reports the measured lines and bytes as section 5 defines.
 - [x] The ledger entry of section 8 exists with its index row, and the process-reduction ledger tests pass.
 - [x] Mirrors, bundles, and generated files match their sources, and the final QA loop passes for Python, TypeScript, and PowerShell with the coverage thresholds met.
-- [ ] CI is green on the PR head. (CI-dependent)
+- [x] CI is green on the PR head. (CI-dependent)

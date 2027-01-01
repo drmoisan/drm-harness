@@ -33,7 +33,7 @@ In the #1294 run, about 22 of 75 working minutes went to finding and reading cod
 - [x] A low-risk item of more than three production files can complete on the shorter path, which keeps task tests, the final QA loop, independent review, and CI.
 - [x] An item can move from the shorter path to the full path during execution without losing finished tasks, and cannot complete on the shorter path afterwards.
 - [x] The measured change in instruction text size is reported, and process-reduction ledger entry 0020 (or the next free number) records the reduction and how to revert it.
-- [ ] CI is green on the PR head. (CI-dependent)
+- [x] CI is green on the PR head. (CI-dependent)
 
 ## Non-Goals
 
