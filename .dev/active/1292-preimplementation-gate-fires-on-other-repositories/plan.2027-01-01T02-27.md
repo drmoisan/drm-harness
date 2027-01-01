@@ -81,7 +81,7 @@
 
   Acceptance: the task check confirms that exactly six rows fail (G1, G2, G3, G13, and both C1 rows) and every other row passes.
 - [x] [P2-T2] [expect-fail] Create `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-foreign-repository.Tests.ps1`, the Codex twin of [P2-T1] with the same row names, G1 to G18, C1, and C2, mapped tool input, and the epic-scope seams that `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-epic-scope.Tests.ps1` uses. Acceptance: the task check confirms that exactly six rows fail (G1, G2, G3, G13, and both C1 rows) and every other row passes.
-- [ ] [P2-T3] [phase-gate] Run the Phase 2 gate inline, because it has expected failures, over the two new files. Acceptance: the only failures are the twelve named rows of [P2-T1] and [P2-T2]; `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` lists them by name; and `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` records `Timestamp:`, `Command:`, `EXIT_CODE:`, `ExpectedExitCode:`, and the observed decision or classification of each failing row.
+- [x] [P2-T3] [phase-gate] Run the Phase 2 gate inline, because it has expected failures, over the two new files. Acceptance: the only failures are the twelve named rows of [P2-T1] and [P2-T2]; `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` lists them by name; and `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` records `Timestamp:`, `Command:`, `EXIT_CODE:`, `ExpectedExitCode:`, and the observed decision or classification of each failing row.
 
 ### Phase 3 — Fix and Brief
 
