@@ -12,13 +12,15 @@
     followed by a $null Mock of Get-WorktreeRunCheckpointText in module scope
     WorktreeRunResolution.
 
-    Every function is pure except Get-EpicStateIsolationSuiteFinding, which reads one
+    Every function is pure, apart from the block-context memo that Get-EpicStateIsolationFinding
+    reads, except Get-EpicStateIsolationSuiteFinding, which reads one
     committed suite file located from the supplied repository root. No function creates a
     file, runs a process, or reads gitignored state.
 
     The hook-reference functions (hook-literal and root-variable identification and the
     dot-source selector) live in the dot-sourced EpicStateIsolation.HookReference.Helpers.ps1
-    (issue #935).
+    (issue #935). The block context that every requirement of one suite shares lives in the dot-sourced
+    EpicStateIsolation.BlockContext.Helpers.ps1 (issue #1307).
 
     The shape-B residual limit (issue #935, #737): a suite that loads its hook only inside It
     bodies is outside this BeforeAll model. Its module seams stay covered by the baseline mocks,
@@ -29,6 +31,7 @@
     the last helper dot-source, and the presence rules still apply.
 #>
 . (Join-Path $PSScriptRoot 'EpicStateIsolation.HookReference.Helpers.ps1')
+. (Join-Path $PSScriptRoot 'EpicStateIsolation.BlockContext.Helpers.ps1')
 
 function Get-EpicStateIsolationCommandDepth {
     # Pure: the number of CommandAst ancestors of an AST node.
@@ -364,9 +367,10 @@ function Get-EpicStateIsolationOutermostBlock {
 
 function Get-EpicStateIsolationFinding {
     <#
-        Pure: the epic-state isolation findings for one parsed suite, empty when the
+        Deterministic: the epic-state isolation findings for one parsed suite, empty when the
         suite's outermost BeforeAll dot-sources the hook, then carries both the
-        EpicScopeResolution pair and the WorktreeRunResolution pair (issue #690).
+        EpicScopeResolution pair and the WorktreeRunResolution pair (issue #690). The facts that do
+        not depend on a requirement come from the memoized block context (issue #1307).
     #>
     [OutputType([string])]
     param(
@@ -374,26 +378,17 @@ function Get-EpicStateIsolationFinding {
         [hashtable[]] $Requirement = (Get-EpicStateIsolationDefaultRequirement)
     )
 
-    $blocks = @(Get-EpicStateIsolationOutermostBlock -Ast $Ast)
+    $blocks = (Get-EpicStateIsolationBlockContext -Ast $Ast).Block
     if ($blocks.Count -eq 0) {
         'no outermost BeforeAll'
         return
     }
 
     foreach ($block in $blocks) {
-        $commands = @(Get-EpicStateIsolationDirectCommand -Block $block | Sort-Object -Property { $_.Extent.StartOffset })
-        $dotSources = @($commands | Where-Object { $_.InvocationOperator -eq [System.Management.Automation.Language.TokenKind]::Dot })
-        $dotSource = Get-EpicStateIsolationHookDotSource -DotSource $dotSources -SuiteAst $Ast
-        # R2 (issue #935): a block whose dot-sources are all test-helper loads is anchored at the last one.
-        $helperOnly = $dotSources.Count -gt 0 -and $null -eq $dotSource -and
-        @($dotSources | Where-Object { -not (Test-EpicStateIsolationHelperDotSource -Command $_ -SuiteAst $Ast) }).Count -eq 0
-        if ($dotSources.Count -gt 0 -and $null -eq $dotSource -and -not $helperOnly) { 'no dot-source loads the hook' }
-        $anchor = if ($helperOnly) { $dotSources[-1] } else { $dotSource }
-
-        $helperSeam = @(Get-EpicStateIsolationHelperSeam -Commands $commands -DotSource $anchor -SuiteAst $Ast)
+        if ($block.LoadMissing) { 'no dot-source loads the hook' }
         foreach ($item in $Requirement) {
-            if ($helperSeam -contains $item.Seam) { continue }
-            Get-EpicStateIsolationPairFinding -Commands $commands -DotSource $anchor -MockCommand $item.Seam -ModuleName $item.ModuleName -ModuleFile $item.ModuleFile
+            if ($block.HelperSeam -contains $item.Seam) { continue }
+            Get-EpicStateIsolationPairFinding -Commands $block.Command -DotSource $block.Anchor -MockCommand $item.Seam -ModuleName $item.ModuleName -ModuleFile $item.ModuleFile
         }
     }
 }

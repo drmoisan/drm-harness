@@ -14,7 +14,14 @@
     or $null out), so fixtures run over in-memory text. No function creates a file, runs a
     process, or reads gitignored state. This file is not mirrored under
     extensions/drm-harness/resources/.
+
+    $script:EpicStateSuiteStateCache is a deliberate memo exception to the no-mutable-state rule
+    (issue #1307), as in EpicStateIsolation.Discovery.Helpers.ps1: it is deterministic and keyed by
+    reader instance and suite path, so the compliance, probe-seam, and probe rows of one suite share one
+    suite state. Dot-sourcing this file replaces it with an empty one. Callers do not modify a state.
 #>
+
+$script:EpicStateSuiteStateCache = [System.Collections.Generic.Dictionary[object, object]]::new()
 
 function Test-EpicStateSeamUnderTestForm {
     # Pure: form F2. True when every direct call to the seam passes a /synthetic-worktrees/ literal
@@ -96,24 +103,40 @@ function Get-EpicStateSeamRequirement {
 }
 
 function Get-EpicStateSuiteState {
-    # Pure over the reader: the AST and requirements of one suite, or an error finding.
+    # Deterministic over the reader: the AST and requirements of one suite, or an error finding.
+    # Memoized per reader instance and path; the key also states whether the reader is the repository
+    # reader, because only that call adds the library directories (issue #1307).
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory)] [string] $RepoRoot,
         [Parameter(Mandatory)] [string] $RelativePath,
         [scriptblock] $ReadSource
     )
-    $reader = $ReadSource
-    $library = @()
-    if ($null -eq $reader) {
-        $reader = Get-EpicStateSourceReader -RepoRoot $RepoRoot
-        $library = @(Get-EpicStateLibraryDirectory -RepoRoot $RepoRoot)
-    }
-    $text = & $reader $RelativePath
+    $isRepositoryReader = $null -eq $ReadSource
+    $reader = if ($isRepositoryReader) { Get-EpicStateSourceReader -RepoRoot $RepoRoot } else { $ReadSource }
+    $key = [System.Tuple[object, string]]::new($reader, "$isRepositoryReader" + [char]0 + $RelativePath)
+    $known = $null
+    if ($script:EpicStateSuiteStateCache.TryGetValue($key, [ref] $known)) { return $known }
+    $library = @(if ($isRepositoryReader) { Get-EpicStateLibraryDirectory -RepoRoot $RepoRoot })
+    $state = New-EpicStateSuiteState -RelativePath $RelativePath -ReadSource $reader -LibraryDirectory $library
+    $script:EpicStateSuiteStateCache[$key] = $state
+    return $state
+}
+
+function New-EpicStateSuiteState {
+    # Pure over the reader: compute one suite state without the memo of Get-EpicStateSuiteState.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Builds one in-memory object and changes no system state.')]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [string] $RelativePath,
+        [Parameter(Mandatory)] [scriptblock] $ReadSource,
+        [string[]] $LibraryDirectory = @()
+    )
+    $text = & $ReadSource $RelativePath
     if ($null -eq $text) { return [pscustomobject]@{ Error = "${RelativePath}: suite file not found"; Ast = $null; Requirement = @() } }
     $parsed = Get-EpicStateParsedSource -Text $text
     if ($parsed.ErrorCount -gt 0) { return [pscustomobject]@{ Error = "${RelativePath}: parse error: $($parsed.FirstError)"; Ast = $null; Requirement = @() } }
-    $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $reader -LibraryDirectory $library)
+    $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory)
     $requirement = @(Get-EpicStateSeamRequirement -Census @(Get-EpicStateSeamCensus -ClosureFile $closure))
     return [pscustomobject]@{ Error = $null; Ast = $parsed.Ast; Requirement = $requirement }
 }

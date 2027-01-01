@@ -59,7 +59,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
   - Acceptance: one row per affected unit file with all five measures, labeled "without coverage", and no estimate. Each file of the outlier file set also has its CI figure from the baseline run and its slowest figure from the evidence tables. `codex-pretooluse-integration.Tests.ps1` and the R7 lane blocks are listed as CI-only.
 
 ### Phase 1 — Epic-State Guard
-- [ ] [P1-T1] Remove the repeated work of the epic-state guard (R8) in `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` (new) and the three guard files of the context block, so that each suite is analyzed once and the guard's selection passes.
+- [x] [P1-T1] Remove the repeated work of the epic-state guard (R8) in `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` (new) and the three guard files of the context block, so that each suite is analyzed once and the guard's selection passes.
   - Context:
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` | `Get-EpicStateIsolationBlockContext`
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` | `Get-EpicStateIsolationFinding`
