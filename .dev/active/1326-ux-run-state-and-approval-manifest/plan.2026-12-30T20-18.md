@@ -31,7 +31,7 @@
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture static baselines for Python (Black check, Ruff, Pyright), TypeScript in `extensions/drm-harness` (Prettier check, ESLint, `tsc --noEmit`), and PowerShell (PoshQC format check and `Invoke-ScriptAnalyzer` with `scripts/powershell/PoshQC/settings/pssa.settings.psd1`), one artifact per command step.
+- [x] [P0-T1] Capture static baselines for Python (Black check, Ruff, Pyright), TypeScript in `extensions/drm-harness` (Prettier check, ESLint, `tsc --noEmit`), and PowerShell (PoshQC format check and `Invoke-ScriptAnalyzer` with `scripts/powershell/PoshQC/settings/pssa.settings.psd1`), one artifact per command step.
   - Acceptance: `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`, `static-typescript.<timestamp>.md`, and `static-powershell.<timestamp>.md` exist, each step with `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:` holding the finding count; pre-existing findings are recorded, not fixed.
 - [ ] [P0-T2] Run the `Phase 0 baseline` of the Pester gate: one full `pester` launcher run (`Invoke-PoshQCParallelTest`) recorded in `<FEATURE>/evidence/baseline/pester-baseline.<timestamp>.md`.
   - Acceptance: the artifact records pass and fail counts from `artifacts/pester/pester-junit.xml`, repo-wide line coverage, and per-file line coverage from `artifacts/pester/powershell-coverage.xml` for the two measured `enforce-orchestration-preimplementation-gate.ps1` copies (`.claude/hooks/` and `.codex/hooks/`; bundle copies are outside the roots of `config/poshqc-coverage.json`); a launcher exit 75 is re-run and recorded as a queue timeout.
