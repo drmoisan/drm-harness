@@ -33,6 +33,7 @@ Describe 'UxWorkflow' {
             @{ Id = 'UxManifest'; Function = @('Get-UxApprovalManifestHash', 'Get-UxReceiptHash', 'New-UxApprovalManifest', 'Test-UxApprovalManifestCurrent') }
             @{ Id = 'UxApprovalRecord'; Function = @('Test-UxApprovalRecord') }
             @{ Id = 'UxProfile'; Function = @('Get-UxApplicationProfile') }
+            @{ Id = 'UxGateState'; Function = @('Get-UxGateState', 'Read-UxGateState', 'Get-UxInvalidatedGates', 'Test-UxGateReadiness') }
         ) {
             @($Function | Where-Object { $script:Module.ExportedFunctions.Keys -cnotcontains $_ }) | Should -BeNullOrEmpty
         }
@@ -46,6 +47,10 @@ Describe 'UxWorkflow' {
             @{ Id = 'Test-UxApprovalManifestCurrent'; Mandatory = 'ByteReader ExpectedSha256 ManifestPath'; Optional = '' }
             @{ Id = 'Test-UxApprovalRecord'; Mandatory = 'ByteReader Clock ExpectedGate ExpectedOption ExpectedRepository ExpectedWorkflowSlug ManifestPath ReceiptLookup Record'; Optional = 'AllowFixture AtRecordTime' }
             @{ Id = 'Get-UxApplicationProfile'; Mandatory = 'ByteReader ProfileRoot SelectionPath'; Optional = '' }
+            @{ Id = 'Get-UxGateState'; Mandatory = 'State'; Optional = 'Gate' }
+            @{ Id = 'Read-UxGateState'; Mandatory = 'ByteReader StatePath'; Optional = 'Gate' }
+            @{ Id = 'Get-UxInvalidatedGates'; Mandatory = 'ApprovalRecords ByteReader ChangedInputTags ChangedPaths State'; Optional = '' }
+            @{ Id = 'Test-UxGateReadiness'; Mandatory = 'ByteReader Gate ManifestPath State'; Optional = 'Profile' }
         ) {
             # Arrange
             $common = [System.Management.Automation.PSCmdlet]::CommonParameters
@@ -68,6 +73,10 @@ Describe 'UxWorkflow' {
             @{ Id = 'Test-UxApprovalManifestCurrent'; Property = 'ChangedPaths Current MissingPaths ReasonCodes'; Call = { Test-UxApprovalManifestCurrent -ManifestPath 'fixture-a' -ExpectedSha256 '' -ByteReader { $null } } }
             @{ Id = 'Test-UxApprovalRecord'; Property = 'Detail ReasonCode Valid'; Call = { Invoke-UxFixtureRecordCheck -Run (Get-UxFixtureRun) } }
             @{ Id = 'Get-UxApplicationProfile'; Property = 'Found NextAction Profile ReasonCode'; Call = { Get-UxApplicationProfile -SelectionPath 'fixture-a' -ProfileRoot 'fixture-b' -ByteReader { $null } } }
+            @{ Id = 'Get-UxGateState'; Property = 'Gates PermittedScope'; Call = { Get-UxGateState -State (Get-UxFixtureState) } }
+            @{ Id = 'Read-UxGateState'; Property = 'Found Gates NextAction PermittedScope ReasonCode'; Call = { Read-UxGateState -StatePath 'fixture-a' -ByteReader { $null } } }
+            @{ Id = 'Get-UxInvalidatedGates'; Property = 'Corrections ReopenedGates StaleApprovals'; Call = { Get-UxInvalidatedGates -State (Get-UxFixtureState) -ApprovalRecords @() -ChangedInputTags @() -ChangedPaths @() -ByteReader { $null } } }
+            @{ Id = 'Test-UxGateReadiness'; Property = 'NextAction Ready ReasonCodes'; Call = { Test-UxGateReadiness -State (Get-UxFixtureState) -Gate G1 -ManifestPath 'fixture-a' -ByteReader { $null } } }
         ) {
             $result = & $Call
             @($result.PSObject.Properties.Name | Sort-Object) -join ' ' | Should -BeExactly $Property
