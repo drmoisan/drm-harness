@@ -1,0 +1,274 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Tests of the pure Bash write-target extraction of the UX write boundary, over both copies (issue #1327).
+
+.DESCRIPTION
+    Every command, working directory, and profile path is a synthetic fixture. Each command text is
+    scanned by the command scanner of the same hook folder and passed to the function under test,
+    which is pure: no command is run, and no file is created or read apart from the file under
+    test, which is parsed for the two text checks.
+#>
+
+Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
+    @{ Copy = '.claude/hooks' }
+    @{ Copy = '.codex/hooks' }
+) {
+    BeforeAll {
+        $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
+        $script:CommandPath = Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1"
+        . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
+        . $script:CommandPath
+
+        $script:FixtureCwd = '/synthetic-worktrees/fixture-app'
+        $script:FixtureProfile = '/synthetic-profiles/fixture-user'
+
+        function Get-FixtureWriteTarget {
+            <# .SYNOPSIS Scan a fixture command text and return the result of the function under test. #>
+            param([string] $Command, [string] $Cwd = $script:FixtureCwd, [string] $ProfilePath = $script:FixtureProfile)
+            return Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText $Command) -Cwd $Cwd -ProfilePath $ProfilePath
+        }
+
+        function Get-FixtureCode {
+            <# .SYNOPSIS Return the comment-stripped token text of the file under test. #>
+            $token = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($script:CommandPath, [ref] $token, [ref] $null)
+            return (@($token | Where-Object { $_.Kind -ne [System.Management.Automation.Language.TokenKind]::Comment }) | ForEach-Object { $_.Text }) -join ' '
+        }
+    }
+
+    Context 'modelled write commands' {
+        It 'returns the literal target of <Command>' -ForEach @(
+            @{ Command = 'the > redirection'; Text = 'echo fixture > out/fixture.txt'; Expected = @('out/fixture.txt') }
+            @{ Command = 'the >> redirection'; Text = 'echo fixture >> out/fixture.log'; Expected = @('out/fixture.log') }
+            @{ Command = 'cp'; Text = 'cp fixture-a.txt out/fixture-b.txt'; Expected = @('out/fixture-b.txt') }
+            @{ Command = 'mv'; Text = 'mv fixture-a.txt out/fixture-b.txt'; Expected = @('fixture-a.txt', 'out/fixture-b.txt') }
+            @{ Command = 'tee'; Text = 'echo fixture | tee -a out/fixture.log'; Expected = @('out/fixture.log') }
+            @{ Command = 'sed -i'; Text = 'sed -i s/fixture-a/fixture-b/ src/fixture.ts'; Expected = @('src/fixture.ts') }
+            @{ Command = 'touch'; Text = 'touch src/fixture.ts'; Expected = @('src/fixture.ts') }
+            @{ Command = 'mkdir'; Text = 'mkdir -p src/fixture-folder'; Expected = @('src/fixture-folder') }
+            @{ Command = 'rm'; Text = 'rm -rf src/fixture-folder'; Expected = @('src/fixture-folder') }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target.Path) | Should -Be @($Expected | ForEach-Object { "$($script:FixtureCwd)/$_" })
+            @($result.Target.Operand) | Should -Be $Expected
+            @($result.Unresolvable).Count | Should -Be 0
+            @($result.Uncovered).Count | Should -Be 0
+        }
+
+        It 'returns the destination of cp and not its source' {
+            $result = Get-FixtureWriteTarget -Command 'cp -r fixture-source-a fixture-source-b out/fixture-destination'
+            $byOption = Get-FixtureWriteTarget -Command 'cp -t out/fixture-destination fixture-source-a'
+
+            @($result.Target.Operand) | Should -Be @('out/fixture-destination')
+            @($byOption.Target.Operand) | Should -Be @('out/fixture-destination')
+            @((Get-FixtureWriteTarget -Command 'cp fixture-source-a').Target).Count | Should -Be 0 -Because 'a cp with one operand names no destination'
+        }
+
+        It 'returns both operands of mv' {
+            $result = Get-FixtureWriteTarget -Command 'mv src/fixture-a.ts previews/fixture-a.ts'
+
+            @($result.Target.Operand) | Should -Be @('src/fixture-a.ts', 'previews/fixture-a.ts')
+            @($result.Target.Command | Sort-Object -Unique) | Should -Be @('mv')
+        }
+
+        It 'returns two operands of one command in call order' {
+            $result = Get-FixtureWriteTarget -Command 'touch src/fixture-b.ts src/fixture-a.ts && rm out/fixture-c.txt > out/fixture.log'
+
+            @($result.Target.Operand) | Should -Be @('src/fixture-b.ts', 'src/fixture-a.ts', 'out/fixture.log', 'out/fixture-c.txt')
+        }
+
+        It 'returns no target for <Command>' -ForEach @(
+            @{ Command = 'sed without -i'; Text = 'sed s/fixture-a/fixture-b/ src/fixture.ts' }
+            @{ Command = 'cat of a governed path'; Text = 'cat src/fixture-app/fixture.ts' }
+            @{ Command = 'grep with a file operand'; Text = 'grep -n fixture src/fixture-app/fixture.ts' }
+            @{ Command = 'a file descriptor duplication'; Text = 'echo fixture 2>&1' }
+            @{ Command = 'an input redirection'; Text = 'sort < src/fixture.txt' }
+            @{ Command = 'an empty command'; Text = '' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable).Count | Should -Be 0
+            @($result.Uncovered).Count | Should -Be 0
+        }
+
+        It 'reads the sed script from an option and every operand as a file' {
+            $result = Get-FixtureWriteTarget -Command 'sed -i.bak -e s/fixture-a/fixture-b/ src/fixture-a.ts src/fixture-b.ts'
+            $cluster = Get-FixtureWriteTarget -Command 'sed -ni s/fixture-a/fixture-b/p src/fixture-c.ts'
+
+            @($result.Target.Operand) | Should -Be @('src/fixture-a.ts', 'src/fixture-b.ts')
+            @($cluster.Target.Operand) | Should -Be @('src/fixture-c.ts')
+        }
+
+        It 'skips option values and honors the end-of-options marker' {
+            @((Get-FixtureWriteTarget -Command 'touch -r fixture-reference.txt src/fixture.ts').Target.Operand) | Should -Be @('src/fixture.ts')
+            @((Get-FixtureWriteTarget -Command 'mkdir -m 755 src/fixture-folder').Target.Operand) | Should -Be @('src/fixture-folder')
+            @((Get-FixtureWriteTarget -Command 'rm -- -fixture-file').Target.Operand) | Should -Be @('-fixture-file')
+        }
+
+        It 'reads a command behind a prefix word, an assignment, or a path' {
+            foreach ($text in 'sudo rm src/fixture.ts', 'FIXTURE=1 rm src/fixture.ts', 'env FIXTURE=1 rm src/fixture.ts', '/bin/rm src/fixture.ts') {
+                @((Get-FixtureWriteTarget -Command $text).Target.Operand) | Should -Be @('src/fixture.ts') -Because "'$text' runs rm"
+            }
+        }
+
+        It 'reads a redirection with a file descriptor, an attached operand, and a quoted operand' {
+            @((Get-FixtureWriteTarget -Command 'echo fixture 2> out/fixture-err.log').Target.Operand) | Should -Be @('out/fixture-err.log')
+            @((Get-FixtureWriteTarget -Command 'echo fixture >out/fixture.txt').Target.Operand) | Should -Be @('out/fixture.txt')
+            @((Get-FixtureWriteTarget -Command 'echo fixture > "out/fixture file.txt"').Target.Operand) | Should -Be @('out/fixture file.txt')
+            @((Get-FixtureWriteTarget -Command 'echo "fixture > text" > out/fixture.txt').Target.Operand) | Should -Be @('out/fixture.txt')
+        }
+    }
+
+    Context 'operand resolution' {
+        It 'resolves a relative operand against the fixture cwd' {
+            $result = Get-FixtureWriteTarget -Command 'touch src/fixture.ts' -Cwd '/synthetic-worktrees/fixture-app/packages/fixture-web/'
+
+            @($result.Target.Path) | Should -Be @('/synthetic-worktrees/fixture-app/packages/fixture-web/src/fixture.ts')
+        }
+
+        It 'keeps an absolute operand' {
+            $result = Get-FixtureWriteTarget -Command 'touch /synthetic-elsewhere/fixture.ts'
+
+            @($result.Target.Path) | Should -Be @('/synthetic-elsewhere/fixture.ts')
+            @($result.Target.Operand) | Should -Be @('/synthetic-elsewhere/fixture.ts')
+        }
+
+        It 'marks <Kind> as unresolvable' -ForEach @(
+            @{ Kind = 'a variable'; Text = 'rm $FIXTURE_DIR/fixture.ts'; Expected = 'variable'; Operand = '$FIXTURE_DIR/fixture.ts' }
+            @{ Kind = 'a command substitution'; Text = 'rm $(cat fixture-list.txt)'; Expected = 'substitution'; Operand = '' }
+            @{ Kind = 'a glob'; Text = 'rm src/*.ts'; Expected = 'glob'; Operand = 'src/*.ts' }
+            @{ Kind = 'a relative operand after a cd in the same command'; Text = 'cd src && rm fixture.ts'; Expected = 'relative-after-cd'; Operand = 'fixture.ts' }
+            @{ Kind = 'a redirection to a variable'; Text = 'echo fixture > $FIXTURE_OUT'; Expected = 'variable'; Operand = '$FIXTURE_OUT' }
+            @{ Kind = 'a backtick substitution in a quoted operand'; Text = 'touch "fixture-`date`.txt"'; Expected = 'substitution'; Operand = '' }
+            @{ Kind = 'a brace expansion'; Text = 'rm src/{fixture-a,fixture-b}.ts'; Expected = 'substitution'; Operand = '' }
+            @{ Kind = 'another user''s home directory'; Text = 'touch ~fixture-user/fixture.txt'; Expected = 'variable'; Operand = '~fixture-user/fixture.txt' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable).Count | Should -BeGreaterThan 0
+            $result.Unresolvable[0].Kind | Should -BeExactly $Expected
+            $result.Unresolvable[0].Operand | Should -BeExactly $Operand
+        }
+
+        It 'resolves an absolute operand after cd' {
+            $result = Get-FixtureWriteTarget -Command 'cd src && rm /synthetic-worktrees/fixture-app/src/fixture.ts'
+
+            @($result.Target.Path) | Should -Be @('/synthetic-worktrees/fixture-app/src/fixture.ts')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'expands a tilde operand through the fixture profile path' {
+            $result = Get-FixtureWriteTarget -Command 'touch ~/.drm-harness/ux-approval/fixture.json && rm -r ~'
+
+            @($result.Target.Path) | Should -Be @('/synthetic-profiles/fixture-user/.drm-harness/ux-approval/fixture.json', '/synthetic-profiles/fixture-user')
+        }
+
+        It 'marks an operand as unresolvable when its base is unknown' {
+            $tilde = Get-FixtureWriteTarget -Command 'touch ~/fixture.txt' -ProfilePath ''
+            $relative = Get-FixtureWriteTarget -Command 'touch fixture.txt' -Cwd ''
+
+            $tilde.Unresolvable[0].Kind | Should -BeExactly 'unknown-base'
+            $relative.Unresolvable[0].Kind | Should -BeExactly 'unknown-base'
+            @($tilde.Target).Count + @($relative.Target).Count | Should -Be 0
+        }
+
+        It 'marks the targets of mkdir, rm, cp, and mv as directory candidates' {
+            foreach ($text in 'mkdir src/fixture-folder', 'rm -r src/fixture-folder', 'cp -r fixture-a src/fixture-folder', 'mv src/fixture-folder out/fixture-folder') {
+                $result = Get-FixtureWriteTarget -Command $text
+
+                @($result.Target).Count | Should -BeGreaterThan 0
+                @($result.Target.DirectoryCandidate | Sort-Object -Unique) | Should -Be @($true) -Because "'$text' can act on a folder"
+            }
+            foreach ($text in 'echo fixture > src/fixture.txt', 'touch src/fixture.txt', 'echo fixture | tee src/fixture.txt', 'sed -i s/a/b/ src/fixture.txt') {
+                @((Get-FixtureWriteTarget -Command $text).Target.DirectoryCandidate) | Should -Be @($false) -Because "'$text' writes a file"
+            }
+        }
+    }
+
+    Context 'uncovered forms' {
+        It 'returns an uncovered-form record for <Form>' -ForEach @(
+            @{ Form = 'a script file run by a shell or an interpreter'; Text = 'bash scripts/fixture-build.sh'; Expected = 'script-file' }
+            @{ Form = 'an interpreter with an inline program'; Text = 'python3 -c "open(''src/fixture.ts'', ''w'')"'; Expected = 'inline-program' }
+            @{ Form = 'xargs'; Text = 'cat fixture-list.txt | xargs rm'; Expected = 'xargs' }
+            @{ Form = 'find -exec'; Text = 'find src -name fixture.ts -exec rm {} ;'; Expected = 'find-exec' }
+            @{ Form = 'git checkout'; Text = 'git checkout -- src/fixture.ts'; Expected = 'git-checkout' }
+            @{ Form = 'git apply'; Text = 'git -C /synthetic-worktrees/fixture-app apply fixture.patch'; Expected = 'git-apply' }
+            @{ Form = 'a package script'; Text = 'npm run fixture-build'; Expected = 'package-script' }
+            @{ Form = 'a formatter with a write option'; Text = 'prettier --write src/fixture.ts'; Expected = 'formatter-write' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Uncovered.Form) | Should -Contain $Expected
+            @($result.Target).Count | Should -Be 0
+            $result.Uncovered[0].Text | Should -Not -BeNullOrEmpty
+        }
+
+        It 'recognizes further spellings of the uncovered forms' {
+            $expected = [ordered]@{
+                'source scripts/fixture-env.sh'       = 'script-file'
+                './scripts/fixture-build.sh'          = 'script-file'
+                'node scripts/fixture-build.js'       = 'script-file'
+                'pwsh -Command "Set-Content fixture"' = 'inline-program'
+                'node -e "fixture()"'                 = 'inline-program'
+                'find src -execdir rm {} ;'           = 'find-exec'
+                'yarn test'                           = 'package-script'
+                'npx fixture-tool'                    = 'package-script'
+                'make fixture-target'                 = 'package-script'
+                'eslint --fix src'                    = 'formatter-write'
+                'black src'                           = 'formatter-write'
+                'ruff format src'                     = 'formatter-write'
+                'ruff check --fix src'                = 'formatter-write'
+                'gofmt -w fixture.go'                 = 'formatter-write'
+            }
+            foreach ($text in $expected.Keys) {
+                @((Get-FixtureWriteTarget -Command $text).Uncovered.Form) | Should -Contain $expected[$text] -Because "'$text' is an uncovered form"
+            }
+        }
+
+        It 'returns no uncovered-form record for a read-only spelling' {
+            foreach ($text in 'git status', 'git -C /synthetic-worktrees/fixture-app log', 'git --no-pager', 'npm install', 'prettier --check src', 'black --check src', 'ruff check src', 'ruff format --diff src', 'find src -name fixture.ts', 'node --version', 'eslint src') {
+                $result = Get-FixtureWriteTarget -Command $text
+
+                @($result.Uncovered).Count | Should -Be 0 -Because "'$text' is not a recognized uncovered form"
+                @($result.Target).Count | Should -Be 0
+            }
+        }
+    }
+
+    Context 'purity' {
+        It 'tolerates a null segment list and a null record' {
+            $result = Get-UxWriteBoundaryCommandTarget -Segment @($null) -Cwd $script:FixtureCwd -ProfilePath $script:FixtureProfile
+
+            @($result.Target).Count + @($result.Unresolvable).Count + @($result.Uncovered).Count | Should -Be 0
+            @((Get-UxWriteBoundaryCommandTarget -Cwd $script:FixtureCwd).Target).Count | Should -Be 0
+        }
+
+        It 'imports nothing and performs no I/O' {
+            $code = Get-FixtureCode
+            foreach ($forbidden in 'Set-Content', 'Add-Content', 'Out-File', 'New-Item', 'WriteAllText', 'WriteAllBytes', 'Import-Module', 'Get-Content', 'ReadAllText') {
+                $code.Contains($forbidden) | Should -BeFalse -Because "the command file must not use $forbidden"
+            }
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile($script:CommandPath, [ref] $null, [ref] $null)
+            $dotSource = @($ast.FindAll({
+                        param($node)
+                        $node -is [System.Management.Automation.Language.CommandAst] -and $node.InvocationOperator -eq [System.Management.Automation.Language.TokenKind]::Dot
+                    }, $true))
+
+            $dotSource.Count | Should -Be 0 -Because 'the command file dot-sources nothing'
+        }
+
+        It 'reads no environment variable for the store location' {
+            $code = Get-FixtureCode
+
+            foreach ($forbidden in '$env:', 'Env:', 'GetEnvironmentVariable') {
+                $code.Contains($forbidden) | Should -BeFalse -Because "the command file must not read the environment ($forbidden)"
+            }
+        }
+    }
+}
