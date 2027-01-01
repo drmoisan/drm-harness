@@ -59,7 +59,10 @@ const DISCOVERY_ROOT_GRANT_SKIPPED = "DISCOVERY_ROOT_GRANT_SKIPPED";
 
 interface OptionalRootGrant {
   readonly grant: ConsumedRootGrant | null;
-  /** Undecodable neighbours in `root-grants/`, whether or not a grant admits. */
+  /**
+   * Undecodable neighbours in `root-grants/`, whether or not a grant admits,
+   * then the invalid grant bound to the call itself, if one refused it.
+   */
   readonly skipped: readonly RootGrantSkip[];
 }
 
@@ -69,7 +72,8 @@ interface OptionalRootGrant {
  * The grant is null when the call carries no raw input (an extension command,
  * which no host gate observed) or when no usable grant exists; doctor treats
  * null as `context-missing`, prepare refuses. The skipped files are returned
- * on both paths; a call without raw input touches no store entry.
+ * on both paths, and a refused call adds its own invalid grant, which refuses
+ * it until the file is removed; a call without raw input touches no store entry.
  */
 function consumeOptionalRootGrant(
   authority: DiscoveryAuthorityProvider,
@@ -110,11 +114,15 @@ function consumeOptionalRootGrant(
   // A refusal carries no result object, so the skipped files are scanned again.
   // When the list cannot be computed the doctor still answers context-missing.
   const skipped = attempt(
-    () =>
-      scanRootGrants({
+    (): readonly RootGrantSkip[] => {
+      const scan = scanRootGrants({
         ...scope(),
         digest: computeInputDigest(tool, operation, toolInputs),
-      }).skipped,
+      });
+      return scan.selectedInvalid === null
+        ? scan.skipped
+        : [...scan.skipped, scan.selectedInvalid];
+    },
     () => [],
   );
   return { grant: null, skipped };
@@ -177,7 +185,8 @@ export function discoveryCapabilitySentinelOperation(
  * The host and session come from the root grant the native gate issued for
  * this doctor call; without a grant doctor answers `context-missing` before
  * any protected path is resolved, so doctor stays diagnostic everywhere. Each
- * undecodable file beside the grants adds one skip warning on both paths.
+ * undecodable file beside the grants adds one skip warning on both paths, and
+ * an invalid grant bound to this call adds one on the refused path.
  */
 export function projectDoctorCapability(
   authority: DiscoveryAuthorityProvider,

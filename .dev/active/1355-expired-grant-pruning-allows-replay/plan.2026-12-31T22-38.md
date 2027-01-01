@@ -139,7 +139,7 @@ Existing tests and their disposition:
   - Update the function comment: a refusal by the confirmation writes a latch and removes it, every other refusal writes none. Add a comment at the confirmation that states the ordering reason. State in the comment of `pruneExpiredRootGrants` that the single-use guarantee depends on its removal order; its code does not change.
   - Update the one assertion of `discovery-root-grant.scan.test.ts` that `## Test Plan` names.
   - Acceptance: T1 to T14, `discovery-root-grant.scan.test.ts`, and `discovery-root-grant.test.ts` pass; the passing run is recorded in `<FEATURE>/evidence/regression-testing/pass-after-interleaving.<timestamp>.md`.
-- [ ] [P1-T4] Implement item 3 of `## Design` in `consumeOptionalRootGrant` of `extensions/drm-harness/src/repo-automation-service-discovery-agent.ts`
+- [x] [P1-T4] Implement item 3 of `## Design` in `consumeOptionalRootGrant` of `extensions/drm-harness/src/repo-automation-service-discovery-agent.ts`
   - Update the comment of `OptionalRootGrant.skipped` and of the function to name the invalid grant of the call itself.
   - Acceptance: T15, T16, and every existing case of the doctor suite pass.
 - [ ] [P1-T5] Describe the confirmation in item 1 of `## Host-principal path` in `.dev/engineering/legacy-discovery-and-parity/enforcement.md`
