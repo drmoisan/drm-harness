@@ -11,7 +11,11 @@
     module scope; every other seam, and every seam on the Codex surface, is mocked at script scope.
     When the seam list contains Get-CheckpointContent and the gate's worktree-list wrapper
     Get-OrchestrationGateWorktreeList is loaded, the wrapper is also mocked at script scope with
-    a listing that names only the session root (issue #1010).
+    a listing that names only the session root (issue #1010). When the wrapper is loaded and no call
+    since this file was dot-sourced has requested Get-CheckpointContent, the wrapper is mocked with an
+    empty listing instead, and whenever Get-OrchestrationGateRepositoryCommonDir is loaded it is
+    mocked to $null (issue #1292). The foreign-repository exit of the gate then reads no worktree
+    listing and no common directory, and every command keeps its decision, unless a suite mocks both.
 
     Invoke-EpicStateInterceptionProbe proves that a suite's baseline mock intercepts the read. It
     registers hostile in-memory payloads for the lower seams, calls the exported resolver by name,
@@ -34,6 +38,8 @@ $script:EpicStateBaselineModuleSeam = @{
 }
 $script:EpicStateProbeHostileJson = '{"route_id":"epic","integration_branch":"epic/hostile-integration","epic_feature_folder":"hostile-epic","features":[]}'
 $script:EpicStateProbeSessionRoot = '/synthetic-worktrees/local-checkout'
+# True once a call has requested the Get-CheckpointContent seam (issue #1292); loading this file resets it.
+$script:EpicStateBaselineCheckpointSeamRequested = $false
 $script:EpicStateProbeSeamOrder = @('Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText', 'Get-EpicScopeCheckpointText')
 
 function Register-EpicStateBaselineMock {
@@ -67,9 +73,21 @@ function Register-EpicStateBaselineMock {
     # script-scope mock of the listing wrapper (a gate function on both surfaces) naming
     # only the session root, so no git process runs and an absolute target outside the
     # session root keeps the session-root fallback.
+    if ($Seam -contains 'Get-CheckpointContent') { $script:EpicStateBaselineCheckpointSeamRequested = $true }
     if ($Seam -contains 'Get-CheckpointContent' -and (Get-Command -Name 'Get-OrchestrationGateWorktreeList' -ErrorAction SilentlyContinue)) {
         $listing = 'worktree ' + ((Get-Location).Path -replace '\\', '/')
         Mock -CommandName 'Get-OrchestrationGateWorktreeList' -MockWith { $listing }.GetNewClosure()
+    }
+    # Issue #1292: the foreign-repository exit reads the listing and then the common git directory of
+    # each target. A suite that never requests the Get-CheckpointContent baseline gets an empty
+    # listing, and every suite gets a null common directory, so the exit starts no git process and
+    # fails closed. The flag keeps the session-root listing for a suite that requests the seam in an
+    # earlier call and other seams in a later one.
+    if (-not $script:EpicStateBaselineCheckpointSeamRequested -and (Get-Command -Name 'Get-OrchestrationGateWorktreeList' -ErrorAction SilentlyContinue)) {
+        Mock -CommandName 'Get-OrchestrationGateWorktreeList' -MockWith { '' }
+    }
+    if (Get-Command -Name 'Get-OrchestrationGateRepositoryCommonDir' -ErrorAction SilentlyContinue) {
+        Mock -CommandName 'Get-OrchestrationGateRepositoryCommonDir' -MockWith { $null }
     }
     # Issue #1026: the cleanup legs read a temporary root and a staged index. A suite that
     # requests the Get-CheckpointContent baseline also gets null-shaped mocks of both gate
