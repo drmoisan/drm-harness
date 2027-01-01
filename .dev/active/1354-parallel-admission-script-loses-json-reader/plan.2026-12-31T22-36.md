@@ -52,7 +52,7 @@
 
 ### Phase 1 — Regression Test and Fix
 
-- [ ] [P1-T1] [expect-fail] Create `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.FreshStart.Tests.ps1` with two tests that run in a fresh runspace from `[powershell]::Create()`, disposed in `finally` (precedent: `tests/scripts/claude-hooks/hook-dependency-failure.SpecialCases.Tests.ps1`)
+- [x] [P1-T1] [expect-fail] Create `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.FreshStart.Tests.ps1` with two tests that run in a fresh runspace from `[powershell]::Create()`, disposed in `finally` (precedent: `tests/scripts/claude-hooks/hook-dependency-failure.SpecialCases.Tests.ps1`)
   - Test 1: dot-source the script, redefine `Read-ParallelAdmissionJsonText` (in-memory checkpoint of an open run) and `Get-ParallelAdmissionUtcNow` (fixed time), call `Invoke-ParallelAdmissionCli` for `guard-run` with `ManifestMode` `open`, and expect `ExitCode` 0 and `result` `open`.
   - Test 2: parse the script AST, collect the Verb-Noun command names it invokes (native commands such as `git` excluded), expect the list to be non-empty, and expect every name to resolve in the runspace after the dot-source; the failure message lists the unresolved names.
   - The file's `.DESCRIPTION` states the blind spot: why dot-sourcing in a Pester session does not reproduce a script start.
