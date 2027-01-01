@@ -401,4 +401,26 @@ Describe 'hook output and defaults' {
         (& $store.ReadText (Join-Path $script:RepoRoot 'tests/fixtures/does-not-exist/x.json')) | Should -BeNullOrEmpty
         Get-DiscoveryAuthorizationNonce | Should -Match '^[0-9a-f]{20}$'
     }
+
+    It 'delegates the default WriteText to Write-DiscoveryStoreFileAtomic with a staging path' {
+        Mock -ModuleName DiscoveryAuthorization -CommandName Write-DiscoveryStoreFileAtomic -MockWith {
+            [pscustomobject]@{ Path = $Path; Text = $Text; StagingPath = $StagingPath }
+        }
+        $store = Get-DiscoveryDefaultStore
+        $calls = @(1..2 | ForEach-Object { & $store.WriteText '/store/root-grants/grant-x.json' "text`n" })
+        $calls.Count | Should -Be 2
+        foreach ($call in $calls) {
+            $call.Path | Should -BeExactly '/store/root-grants/grant-x.json'
+            $call.Text | Should -BeExactly "text`n"
+            $call.StagingPath | Should -MatchExactly '^/store/root-grants/grant-x\.json\.staging-[0-9a-f]{20}$'
+            $call.StagingPath | Should -Not -BeLike '*.json'
+        }
+        $calls[1].StagingPath | Should -Not -BeExactly $calls[0].StagingPath
+    }
+
+    It 'propagates an atomic write failure out of the default WriteText' {
+        Mock -ModuleName DiscoveryAuthorization -CommandName Write-DiscoveryStoreFileAtomic -MockWith { throw 'publish refused' }
+        $store = Get-DiscoveryDefaultStore
+        { & $store.WriteText '/store/root-grants/grant-x.json' 'text' } | Should -Throw 'publish refused'
+    }
 }

@@ -156,9 +156,10 @@ function Get-DiscoveryDefaultStore {
     .SYNOPSIS
         Returns the real-filesystem store seams (ReadText, ListEntries, WriteText, ReplaceText, EnsureDirectory).
     .DESCRIPTION
-        WriteText creates the file exclusively, so a second writer for the same
-        authorization reference fails instead of replacing a record; ReplaceText is
-        the explicit in-place rewrite that only the session capability attestation uses.
+        WriteText stages then publishes without replacement, so a reader never sees a
+        partially written record and a second writer for the same authorization
+        reference fails instead of replacing one; ReplaceText is the explicit in-place
+        rewrite that only the session capability attestation uses.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -177,11 +178,7 @@ function Get-DiscoveryDefaultStore {
         }
         WriteText       = {
             param([string]$Path, [string]$Text)
-            $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
-            try {
-                $bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
-                $stream.Write($bytes, 0, $bytes.Length)
-            } finally { $stream.Dispose() }
+            Write-DiscoveryStoreFileAtomic -Path $Path -Text $Text -StagingPath "$Path.staging-$(Get-DiscoveryAuthorizationNonce)"
         }
         ReplaceText     = {
             param([string]$Path, [string]$Text)
