@@ -1,0 +1,113 @@
+{
+  "issue-num": "1329",
+  "stage_timing": [
+    {
+      "stage": "S3_promotion",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:18:37Z",
+      "ended_at": "2026-12-31T01:19:10Z"
+    },
+    {
+      "stage": "S3_research",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:19:10Z",
+      "ended_at": "2026-12-31T01:28:14Z"
+    },
+    {
+      "stage": "S3_feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:28:14Z",
+      "ended_at": "2026-12-31T01:32:26Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:32:26Z",
+      "ended_at": "2026-12-31T01:39:41Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:39:41Z",
+      "ended_at": "2026-12-31T01:44:17Z"
+    },
+    {
+      "stage": "S4_planner_revision",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:44:17Z",
+      "ended_at": "2026-12-31T01:50:13Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 2,
+      "started_at": "2026-12-31T01:50:13Z",
+      "ended_at": "2026-12-31T01:52:32Z"
+    },
+    {
+      "stage": "S4_repeat_preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:05:32Z",
+      "ended_at": "2027-01-01T09:14:14Z"
+    },
+    {
+      "stage": "S4_planner_revision",
+      "attempt": 2,
+      "started_at": "2027-01-01T09:19:23Z",
+      "ended_at": "2027-01-01T09:25:40Z"
+    },
+    {
+      "stage": "S4_confirming_preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:25:40Z",
+      "ended_at": "2027-01-01T09:29:59Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:29:59Z",
+      "ended_at": "2027-01-01T12:15:09Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T12:15:09Z",
+      "ended_at": "2027-01-01T12:25:44Z"
+    },
+    {
+      "stage": "R3_light_remediation",
+      "attempt": 1,
+      "started_at": "2027-01-01T12:25:44Z",
+      "ended_at": "2027-01-01T13:08:51Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 2,
+      "started_at": "2027-01-01T13:08:51Z",
+      "ended_at": "2027-01-01T13:14:10Z"
+    },
+    {
+      "stage": "R1_remediation_plan",
+      "attempt": 1,
+      "started_at": "2027-01-01T13:14:10Z",
+      "ended_at": "2027-01-01T13:18:29Z"
+    },
+    {
+      "stage": "R3_full_remediation",
+      "attempt": 1,
+      "started_at": "2027-01-01T13:18:29Z",
+      "ended_at": "2027-01-01T15:06:49Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 3,
+      "started_at": "2027-01-01T15:06:49Z",
+      "ended_at": "2027-01-01T15:11:48Z"
+    },
+    {
+      "stage": "S9_local_qc",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:11:48Z",
+      "ended_at": "2027-01-01T15:30:11Z"
+    }
+  ]
+}
