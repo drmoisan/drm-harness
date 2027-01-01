@@ -99,13 +99,18 @@ inferred from request JSON.
    `DISCOVERY_HOST_BINDING_REQUIRED`, a consumed or revoked grant is
    `AUTHORIZATION_CONSUMED`, one outside its window is `AUTHORIZATION_EXPIRED` and several
    current grants are `AUTHORIZATION_AMBIGUOUS`; the one current grant is latched
-   (`.consumed`) and its host, session and parent become the identity of the call. Only the
+   (`.consumed`) and its host, session and parent become the identity of the call. After the
+   latch is created, the grant file is read again. When the file is absent, another call
+   removed the expired grant in the meantime; the call removes its latch and is refused as
+   `AUTHORIZATION_EXPIRED`. When that read fails, the call fails and the latch stays. Only the
    files bound to the call decide it: a malformed grant whose tool, operation and digest
    equal the call is `AUTHORIZATION_RECORD_INVALID`, while any other file that cannot be read
    or decoded is skipped and named in the refusal message or, for the doctor, in one
-   `DISCOVERY_ROOT_GRANT_SKIPPED` warning per file. The root call that scans an expired grant
-   removes it together with its `.consumed` latch, whether the call is admitted or refused, so
-   a later identical call finds no candidate and is `DISCOVERY_HOST_BINDING_REQUIRED`. The
+   `DISCOVERY_ROOT_GRANT_SKIPPED` warning per file. The doctor also names an invalid grant that
+   is bound to its own call, with the same warning, and still answers `context-missing`. The
+   root call that scans an expired grant removes it and then its `.consumed` latch, whether the
+   call is admitted or refused, so a later identical call finds no candidate and is
+   `DISCOVERY_HOST_BINDING_REQUIRED`. The
    gateway client then runs the
    Python `prepare-agent` operation as `local-user` in `structural` mode. The engine pins the
    current configured capture, checks every `expected_outputs` row (unique path, a grant that
