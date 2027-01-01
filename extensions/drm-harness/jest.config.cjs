@@ -174,6 +174,11 @@ module.exports = {
       lines: 85,
       branches: 75,
     },
+    // Issue #1336: the risk rule and its completion checks.
+    "./src/lib/validate/orchestrator-state-route-decision.ts": {
+      lines: 85,
+      branches: 75,
+    },
     "./src/lib/validate/orchestration-artifacts.ts": {
       lines: 85,
       branches: 75,
@@ -456,6 +461,10 @@ module.exports = {
       branches: 75,
     },
     "./src/lib/validate/plan-gate-inventory.ts": {
+      lines: 85,
+      branches: 75,
+    },
+    "./src/lib/validate/plan-gate-context.ts": {
       lines: 85,
       branches: 75,
     },

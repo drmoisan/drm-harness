@@ -229,6 +229,7 @@ def test_brief_batch_budget_section_states_cap_codes_and_exemptions() -> None:
             "`POWERSHELL_LARGE_PATH_REQUIRED`",
             "`PYTHON_LARGE_PATH_REQUIRED`",
             "`large`, `remediation`, or `preparation`",
+            "the `small` route with a valid `small` `route_decision`",
             "Bundle mirror copies",
             "count against the cap",
             "resolves inside the worktree root",

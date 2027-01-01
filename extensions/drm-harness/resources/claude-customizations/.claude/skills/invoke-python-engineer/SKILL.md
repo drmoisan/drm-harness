@@ -1,6 +1,6 @@
 ---
 name: invoke-python-engineer
-description: Invoke the python-typed-engineer worker to design, implement, and verify Python changes within typed repository boundaries. Applies Black -> Ruff -> Pyright -> Pytest toolchain, the 1-3 production-file direct-mode budget with routing to the orchestrated large path above it, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
+description: Invoke the python-typed-engineer worker to design, implement, and verify Python changes within typed repository boundaries. Applies Black -> Ruff -> Pyright -> Pytest toolchain, the 1-3 production-file direct-mode budget with routing to the orchestrated path above it, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
 ---
 
 # Implement Python Skill
@@ -12,10 +12,10 @@ This direct-use wrapper delegates Python implementation work to the `python-type
 Use this skill when:
 
 - The user requests a Python code change, bug fix, refactor, or test addition.
-- Estimated scope fits the small path (1-3 production files plus corresponding tests).
+- Estimated scope fits the direct-mode path (1-3 production files plus corresponding tests).
 - The toolchain (Black, Ruff, Pyright, Pytest) can be run in the current environment, or the user has explicitly authorized an unverified plan-only response.
 
-If the estimated scope is more than 3 production files, this skill defers to the orchestrated large path (`/orchestrate`) via `python-change-budget-router` instead of proceeding directly. The large path has no production-file cap, and test files are not counted toward the routing threshold.
+If the estimated scope is more than 3 production files, this skill defers to the orchestrated path (`/orchestrate`) via `python-change-budget-router` instead of proceeding directly. The orchestrated path has no production-file cap, and test files are not counted toward the routing threshold.
 
 ## Inputs
 

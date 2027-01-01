@@ -45,7 +45,8 @@ BeforeAll {
         '.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1',
         '.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveSelection.psm1',
         '.claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveDecision.psm1',
-        '.claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1'
+        '.claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1',
+        '.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1'
     )
 }
 

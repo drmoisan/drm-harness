@@ -40,6 +40,7 @@
         "epic-child-ci-opt-out-issue-1233",
         "issue-adoption-scope-and-backward-compatibility",
         "invariants-issue-adoption-object",
+        "invariants-route-decision-object",
         "concurrent-review-scope-and-backward-compatibility",
         "owner-directive-scope-and-backward-compatibility",
         "regeneration-path-scope-and-backward-compatibility",
