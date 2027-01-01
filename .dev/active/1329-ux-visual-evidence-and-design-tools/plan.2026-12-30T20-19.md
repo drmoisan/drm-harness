@@ -140,7 +140,7 @@ Recorded in spec `## Contract Changes`; every task uses these forms.
 
 ### Phase 3 — Final QA and Close-Out
 
-- [ ] [P3-T1] Record the live Penpot check in `<FEATURE>/evidence/other/penpot-live-check.<timestamp>.md` from `Invoke-UxPenpotAdapter.ps1 -Action live-status` for slug `issue-1329-live-check` (no journal present). No Penpot tool is called.
+- [x] [P3-T1] Record the live Penpot check in `<FEATURE>/evidence/other/penpot-live-check.<timestamp>.md` from `Invoke-UxPenpotAdapter.ps1 -Action live-status` for slug `issue-1329-live-check` (no journal present). No Penpot tool is called.
   - Acceptance: the artifact holds `Status: unverified` and `Missing prerequisite: owner_authentication`, cites D6 and D10, names `UX workflow test` as the only file permitted for the later check, and claims no live result. An optional host-Chrome smoke capture may be recorded as non-gate evidence in `<FEATURE>/evidence/other/chrome-smoke.<timestamp>.md` with outputs under SCRATCH.
 - [ ] [P3-T2] Run the final PowerShell static steps (format, PSScriptAnalyzer, `Invoke-PoshQCLeakScan`), `scripts.dev_tools.check_quality_tiers`, and the file-size check, and write `<FEATURE>/evidence/qa-gates/final-qc-static-powershell.<timestamp>.md`.
   - Acceptance: each step's command, exit code, and finding count; the format step changed no file (`git status --porcelain` identical directly before and after it); zero analyzer findings in `UXE` files; zero leak-scan findings with no new `config/poshqc-leak-allowlist.json` entry; the tier check exits 0; physical line count of every new production and test file, none above 800 and each PowerShell production file above 500 carrying a split assessment. On any failure or rewrite, refresh bundle copies and restart from this task.
