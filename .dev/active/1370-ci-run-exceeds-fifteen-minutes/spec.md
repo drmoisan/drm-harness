@@ -84,7 +84,7 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 
 ## Assumptions, Constraints, Dependencies
 - Assumption, not verified: the runner works on Windows. The probe must show it.
-- The slowest single file takes 333 to 395 seconds. It is the lower bound for its shard until #1307 reduces it. The progress limit of the runner must stay above this time.
+- The slowest single file took 333, 395, 632, and 655 seconds in the four runs of section 4. It is the lower bound for its shard until #1307 reduces it. The progress limit of the runner must stay above this time.
 - A changed file under `scripts/powershell/PoshQC/` and its bundle copy change in the same commit.
 - Overlap with #1307: `_poshqc.yml`, its workflow test, the workflows README, and the execution-environment brief.
 - Overlap with #1368: the PoshQC tool install and possibly the install steps in `_poshqc.yml`.
