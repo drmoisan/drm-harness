@@ -87,21 +87,21 @@ templates that do not add dependencies to the harness (D7).
 
 ## Acceptance Criteria
 
-- [ ] UX-03 (evidence side): as the owner, I receive one PNG per HTML source and viewport for each alternative, each recorded as a `png-capture` manifest entry with a lowercase hexadecimal SHA-256 of the stored bytes, plus an `html-source` entry per source.
-- [ ] UX-03 (evidence side): capture viewports come from an explicit list, else the profile field `evidence_viewports`, else the documented defaults (`desktop` 1440x900 scale 1; `narrow` 390x844 scale 1).
-- [ ] As the owner, I see a specific failure code (`UX_CAPTURE_NO_OUTPUT`, `UX_CAPTURE_NOT_PNG`, `UX_CAPTURE_SIZE_MISMATCH`, `UX_CHROME_NOT_FOUND`, `UX_CAPTURE_SOURCE_MISSING`, `UX_CAPTURE_REMOTE_REFERENCE`, or `UX_CAPTURE_INVALID_VIEWPORT`) for any capture that fails, no manifest entry is emitted for it, and the gate stays pending.
-- [ ] Prose is never accepted as evidence: no failure, unknown result, or prose description becomes a manifest entry.
-- [ ] Chrome is resolved portably on Windows, macOS, and Linux through an explicit path, `UX_CHROME_PATH`, `CHROME_PATH`, PATH lookup, or platform defaults, and `--no-sandbox` is used only on explicit opt-in recorded in the run output.
-- [ ] Unit tests launch no browser, create no temporary files, and set no environment variables; the browser and file reads sit behind mocked seams.
-- [ ] UX-11: without Penpot configured, the adapter reports `PENPOT_NOT_CONFIGURED`, and evidence capture and the other stages work without it.
-- [ ] UX-12: a disconnect (`PENPOT_DISCONNECTED`), a missing export (`PENPOT_EXPORT_MISSING`), a scope mismatch (`PENPOT_SCOPE_MISMATCH`), a locked write (`PENPOT_WRITE_LOCKED`), an unsupported or destructive operation (`PENPOT_UNSUPPORTED_OPERATION`), and an unrecognized error (`PENPOT_UNKNOWN_ERROR`, raw text preserved) are each reported specifically against labeled fixtures.
-- [ ] UX-12: writes require explicit file, page, and board targets verified before release, are serialized per Penpot file, and resume after interruption confirms or re-dispatches once without duplicate or destructive changes; a repeated unknown result yields `PENPOT_RESUME_BLOCKED`.
-- [ ] UX-12: a valid Penpot SVG export is hashed from the stored file and recorded as `penpot-export` and `penpot-target` entries with its Penpot IDs.
-- [ ] Every simulated Penpot response is labeled as a fixture, and the live-check status is `verified` only from live records; fixture success is never reported as a live result.
-- [ ] The live-check runbook exists, and the live check is reported as `unverified`, naming owner authentication as the missing prerequisite, until the owner runs it (D6, D10).
-- [ ] No credential is committed and no user configuration (`~/.claude.json`, `~/.codex/config.toml`) or project `.mcp.json` is edited.
-- [ ] UX-13: Storybook CSF3, MSW HTTP handler, IPC mock-adapter, and sidecar mock-adapter templates plus preview guidance exist, handle HTTP and IPC boundaries, and each carries the disclaimer that preview evidence is not native Electron validation.
-- [ ] No npm dependency is added to the root `package.json` or `extensions/drm-harness/package.json`.
+- [x] UX-03 (evidence side): as the owner, I receive one PNG per HTML source and viewport for each alternative, each recorded as a `png-capture` manifest entry with a lowercase hexadecimal SHA-256 of the stored bytes, plus an `html-source` entry per source.
+- [x] UX-03 (evidence side): capture viewports come from an explicit list, else the profile field `evidence_viewports`, else the documented defaults (`desktop` 1440x900 scale 1; `narrow` 390x844 scale 1).
+- [x] As the owner, I see a specific failure code (`UX_CAPTURE_NO_OUTPUT`, `UX_CAPTURE_NOT_PNG`, `UX_CAPTURE_SIZE_MISMATCH`, `UX_CHROME_NOT_FOUND`, `UX_CAPTURE_SOURCE_MISSING`, `UX_CAPTURE_REMOTE_REFERENCE`, or `UX_CAPTURE_INVALID_VIEWPORT`) for any capture that fails, no manifest entry is emitted for it, and the gate stays pending.
+- [x] Prose is never accepted as evidence: no failure, unknown result, or prose description becomes a manifest entry.
+- [x] Chrome is resolved portably on Windows, macOS, and Linux through an explicit path, `UX_CHROME_PATH`, `CHROME_PATH`, PATH lookup, or platform defaults, and `--no-sandbox` is used only on explicit opt-in recorded in the run output.
+- [x] Unit tests launch no browser, create no temporary files, and set no environment variables; the browser and file reads sit behind mocked seams.
+- [x] UX-11: without Penpot configured, the adapter reports `PENPOT_NOT_CONFIGURED`, and evidence capture and the other stages work without it.
+- [x] UX-12: a disconnect (`PENPOT_DISCONNECTED`), a missing export (`PENPOT_EXPORT_MISSING`), a scope mismatch (`PENPOT_SCOPE_MISMATCH`), a locked write (`PENPOT_WRITE_LOCKED`), an unsupported or destructive operation (`PENPOT_UNSUPPORTED_OPERATION`), and an unrecognized error (`PENPOT_UNKNOWN_ERROR`, raw text preserved) are each reported specifically against labeled fixtures.
+- [x] UX-12: writes require explicit file, page, and board targets verified before release, are serialized per Penpot file, and resume after interruption confirms or re-dispatches once without duplicate or destructive changes; a repeated unknown result yields `PENPOT_RESUME_BLOCKED`.
+- [x] UX-12: a valid Penpot SVG export is hashed from the stored file and recorded as `penpot-export` and `penpot-target` entries with its Penpot IDs.
+- [x] Every simulated Penpot response is labeled as a fixture, and the live-check status is `verified` only from live records; fixture success is never reported as a live result.
+- [x] The live-check runbook exists, and the live check is reported as `unverified`, naming owner authentication as the missing prerequisite, until the owner runs it (D6, D10).
+- [x] No credential is committed and no user configuration (`~/.claude.json`, `~/.codex/config.toml`) or project `.mcp.json` is edited.
+- [x] UX-13: Storybook CSF3, MSW HTTP handler, IPC mock-adapter, and sidecar mock-adapter templates plus preview guidance exist, handle HTTP and IPC boundaries, and each carries the disclaimer that preview evidence is not native Electron validation.
+- [x] No npm dependency is added to the root `package.json` or `extensions/drm-harness/package.json`.
 - [ ] Every new `.claude/lib/ux-evidence/` file has a byte-identical bundle copy and a `core.json` entry, and the bundle and pack-manifest contract suites pass (pending integration CI).
 - [ ] New PowerShell production files each reach line coverage >= 85% (no branch gate for PowerShell) (pending integration CI).
 - [ ] All new files stay within the 500/700/800 line tiers, with none above 800 lines (pending integration CI).
