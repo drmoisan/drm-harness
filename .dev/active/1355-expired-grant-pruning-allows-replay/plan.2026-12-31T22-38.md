@@ -123,7 +123,7 @@ Existing tests and their disposition:
 - [x] [P0-T2] Capture the `Phase 0 baseline` of the `jest-extension` suite in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
   - One local run; the cadence has no CI baseline for this suite.
   - Acceptance: the artifact records pass and fail counts, repo-wide line and branch coverage, line and branch coverage of the two source files of the write set, and `Duration seconds:`.
-- [ ] [P0-T3] Record the AC-6 search for other code that removes a root grant or its latch in `<FEATURE>/evidence/other/root-grant-removal-search.<timestamp>.md`
+- [x] [P0-T3] Record the AC-6 search for other code that removes a root grant or its latch in `<FEATURE>/evidence/other/root-grant-removal-search.<timestamp>.md`
   - Scope: `extensions/drm-harness/src/`, `packages/`, `scripts/`, `.claude/hooks/`, `.claude/lib/`, `.codex/hooks/`, and the copies under `extensions/drm-harness/resources/`. Patterns: first `root-grants`, `RootGrant`, `.consumed`, and `drm-copilot/discovery` (the protected root, so that a removal of a parent directory is found); then, in every file that matches, removal and replacement calls (`remove(`, `unlink`, `rename`, `rmSync`, `rmdir`, `rmtree`, `Remove-Item`, `Directory]::Delete`, `File]::Delete`, `File]::Move`, `WriteAllText`).
   - Acceptance: the artifact carries `SearchScope:`, `SearchPatterns:`, and `SearchResult:`, and states for each match which file it removes or replaces. The expected result is that only `pruneExpiredRootGrants` removes a grant or its latch, and that `Write-DiscoveryStoreFileAtomic` removes only its staging file. A contrary match stops execution and is reported.
 
