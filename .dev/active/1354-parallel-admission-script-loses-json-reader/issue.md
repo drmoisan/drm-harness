@@ -43,12 +43,12 @@ Since PR #1350 (issue #1294), `Invoke-ParallelAdmission.ps1` cannot parse JSON w
 
 ## Acceptance Criteria
 
-- [ ] `Invoke-ParallelAdmission.ps1` keeps `ConvertFrom-ParallelAdmissionJson` and `ConvertTo-ParallelAdmissionJson` available after its imports when it starts in the global session state, and a comment beside the imports states why `ParallelAdmissionJson.psm1` is imported after `ParallelSchedulingInput.psm1`.
-- [ ] The bundle copy of the script under `extensions/drm-harness/resources/claude-customizations/` is byte-identical to the repository copy, and the change records whether any generated or Codex counterpart of the script exists.
-- [ ] A regression test reproduces the module state of a fresh script start without a child process or a temporary file, fails on the unfixed script, and passes on the fixed script. The failing run before the fix is recorded as evidence.
-- [ ] A regression test checks that every command that `Invoke-ParallelAdmission.ps1` names resolves after a fresh start, so that the loss of any other imported function also fails the test.
-- [ ] The reason why the existing dot-sourcing tests passed with the defect is recorded in the evidence and stated in the description of the new test.
-- [ ] Every other entry script that imports `ParallelAdmissionJson.psm1` or `ParallelSchedulingInput.psm1` is checked for the same loss, and the result is recorded.
+- [x] `Invoke-ParallelAdmission.ps1` keeps `ConvertFrom-ParallelAdmissionJson` and `ConvertTo-ParallelAdmissionJson` available after its imports when it starts in the global session state, and a comment beside the imports states why `ParallelAdmissionJson.psm1` is imported after `ParallelSchedulingInput.psm1`.
+- [x] The bundle copy of the script under `extensions/drm-harness/resources/claude-customizations/` is byte-identical to the repository copy, and the change records whether any generated or Codex counterpart of the script exists.
+- [x] A regression test reproduces the module state of a fresh script start without a child process or a temporary file, fails on the unfixed script, and passes on the fixed script. The failing run before the fix is recorded as evidence.
+- [x] A regression test checks that every command that `Invoke-ParallelAdmission.ps1` names resolves after a fresh start, so that the loss of any other imported function also fails the test.
+- [x] The reason why the existing dot-sourcing tests passed with the defect is recorded in the evidence and stated in the description of the new test.
+- [x] Every other entry script that imports `ParallelAdmissionJson.psm1` or `ParallelSchedulingInput.psm1` is checked for the same loss, and the result is recorded.
 - [ ] When it is started with `pwsh -File`, `guard-run` exits 0 for the checkpoint of an open run, and `assess` runs for a prepared item branch without an undefined command. Both runs are recorded as evidence, and neither changes any parallel run state.
 
 ## Impact / Severity
