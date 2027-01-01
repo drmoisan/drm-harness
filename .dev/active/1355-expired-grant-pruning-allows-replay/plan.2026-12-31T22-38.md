@@ -145,7 +145,7 @@ Existing tests and their disposition:
 - [x] [P1-T5] Describe the confirmation in item 1 of `## Host-principal path` in `.dev/engineering/legacy-discovery-and-parity/enforcement.md`
   - State that the grant file is read again after the latch, that an absent file gives `AUTHORIZATION_EXPIRED`, and that the doctor also names an invalid grant bound to its own call.
   - Acceptance: the item states these three facts, and the contract test file that reads this document, `tests/scripts/dev_tools/test_discovery_documentation_contracts.py`, passes in the task check.
-- [ ] [P1-T6] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T6] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Stages 1 to 6, with the unit stage over the union of the test selections of P1-T1 to P1-T5.
   - Acceptance: one clean pass with zero failures; the artifact lists the union and the rule that produced it. No expected failure remains.
 
