@@ -187,7 +187,7 @@ Seeded from issue (dispositions):
 - [x] Test isolation: the new and changed tests create no temporary files (ledger and checkpoint text are supplied in memory through the `Get-CheckpointFileContent` mock), never invoke the warning writer unmocked against `[Console]::Error`, and leave no global function or variable behind (`Invoke-PoshQCLeakScan` clean).
 - [ ] Linux compatibility: the changed and new tests pass on the case-sensitive Linux job `poshqc / PowerShell hook suites (Linux)`, using `Join-Path` and the `/synthetic-worktrees/` fixture keys with no drive letters or backslash path literals.
 - [ ] Coverage: per-file line coverage of `.claude/hooks/validate-orchestrator-output-owner-pass-down.ps1` in `artifacts/pester/powershell-coverage.xml` is at or above 85% and does not drop against the Phase 0 baseline recorded under the feature `evidence/baseline/` folder, with the warning function and both changed branches covered.
-- [ ] Full toolchain pass: PowerShell formatting, PSScriptAnalyzer linting, Pester, the pytest contract tests, and `tests/scripts/ci/FileSizePolicy.RepoGate.Tests.ps1` complete in a single clean pass, and no production or test file changed by this fix exceeds the 800-line hard limit.
+- [x] Full toolchain pass: PowerShell formatting, PSScriptAnalyzer linting, Pester, the pytest contract tests, and `tests/scripts/ci/FileSizePolicy.RepoGate.Tests.ps1` complete in a single clean pass, and no production or test file changed by this fix exceeds the 800-line hard limit.
 
 ## Risks & Mitigations
 - Technical or operational risks:
