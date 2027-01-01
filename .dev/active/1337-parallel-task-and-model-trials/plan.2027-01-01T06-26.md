@@ -61,7 +61,7 @@
 
 ### Phase 2 — Settlement, Report, and Command
 
-- [ ] [P2-T1] Create `scripts/dev-tools/TaskTrialRecord.psm1` with the record reader and the settlement rule, with their tests
+- [x] [P2-T1] Create `scripts/dev-tools/TaskTrialRecord.psm1` with the record reader and the settlement rule, with their tests
   - Context:
     - Edit: `scripts/dev-tools/TaskTrialRecord.psm1` | `ConvertFrom-TaskTrialRecord, Get-TaskTrialSettlement`
     - Test: `tests/scripts/dev-tools/TaskTrialRecord.Tests.ps1` | `Describe 'TaskTrialRecord settlement'`
