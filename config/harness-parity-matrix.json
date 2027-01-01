@@ -2223,6 +2223,22 @@
       "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
     },
     {
+      "id": "claude:skill-frontmatter-field:disable-model-invocation",
+      "ecosystem": "claude",
+      "kind": "skill-frontmatter-field",
+      "name": "disable-model-invocation",
+      "source_path": ".claude/skills",
+      "source_pointer": "disable-model-invocation",
+      "disposition": "native",
+      "parity_group": "skill-field:disable-model-invocation",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
+    },
+    {
       "id": "claude:skill-frontmatter-field:name",
       "ecosystem": "claude",
       "kind": "skill-frontmatter-field",
@@ -3852,6 +3868,28 @@
       "generated_from": ".agents/skills/update-status/SKILL.md",
       "generator": "harness-generation/skills",
       "parity_group": "skill:update-status",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-approve",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-approve",
+      "source_path": ".claude/skills/ux-approve/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-approve/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-approve/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-approve",
       "consumers": [
         "claude-code",
         "copilot-vscode",
@@ -7018,6 +7056,22 @@
       "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
     },
     {
+      "id": "codex:skill-frontmatter-field:disable-model-invocation",
+      "ecosystem": "codex",
+      "kind": "skill-frontmatter-field",
+      "name": "disable-model-invocation",
+      "source_path": ".agents/skills",
+      "source_pointer": "disable-model-invocation",
+      "disposition": "native",
+      "parity_group": "skill-field:disable-model-invocation",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
+    },
+    {
       "id": "codex:skill-frontmatter-field:name",
       "ecosystem": "codex",
       "kind": "skill-frontmatter-field",
@@ -8896,6 +8950,26 @@
         ".claude/skills/update-status/SKILL.md"
       ],
       "parity_group": "skill:update-status",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-approve",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-approve",
+      "source_path": ".agents/skills/ux-approve/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-approve/SKILL.md"
+      ],
+      "parity_group": "skill:ux-approve",
       "consumers": [
         "codex",
         "copilot-vscode",
