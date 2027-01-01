@@ -142,7 +142,7 @@ Existing tests and their disposition:
 - [x] [P1-T4] Implement item 3 of `## Design` in `consumeOptionalRootGrant` of `extensions/drm-harness/src/repo-automation-service-discovery-agent.ts`
   - Update the comment of `OptionalRootGrant.skipped` and of the function to name the invalid grant of the call itself.
   - Acceptance: T15, T16, and every existing case of the doctor suite pass.
-- [ ] [P1-T5] Describe the confirmation in item 1 of `## Host-principal path` in `.dev/engineering/legacy-discovery-and-parity/enforcement.md`
+- [x] [P1-T5] Describe the confirmation in item 1 of `## Host-principal path` in `.dev/engineering/legacy-discovery-and-parity/enforcement.md`
   - State that the grant file is read again after the latch, that an absent file gives `AUTHORIZATION_EXPIRED`, and that the doctor also names an invalid grant bound to its own call.
   - Acceptance: the item states these three facts, and the contract test file that reads this document, `tests/scripts/dev_tools/test_discovery_documentation_contracts.py`, passes in the task check.
 - [ ] [P1-T6] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
