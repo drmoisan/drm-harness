@@ -181,7 +181,7 @@
   - Standards: in `references/standard.md` of `python-change-budget-router`, `powershell-change-budget-router`, and `csharp-change-budget-router` under `.agents/skills/`, OB-1, and the objective of the Python file, send work above the direct-mode limit to "the orchestrated path" instead of the large path, without naming an agent or the steps of the large path. The file limits stay. The unchanged Codex routers satisfy this text, because their large path is an orchestrated path.
   - Existing tests: `test_csharp_orchestration_contracts.py` and `test_minor_audit_acceptance_criteria_contracts.py` stay unchanged, because they read `SKILL.md` files under `.agents` and `.github` text, which this task does not edit.
   - Acceptance: the four files parse, every `find` value occurs exactly once in its `.agents` source after the earlier entries are applied, and the `RSR-STANDARD-ROUTING` rows of the three router standards pass for the source.
-- [ ] [P4-T6] Correct the statements that send work above three files only to the large path, in `scripts/harness-generation/sources/rules/powershell.md`, the typed-engineer sources under `scripts/harness-generation/sources/agents/`, and the three `.claude/skills/invoke-*-engineer/SKILL.md` files
+- [x] [P4-T6] Correct the statements that send work above three files only to the large path, in `scripts/harness-generation/sources/rules/powershell.md`, the typed-engineer sources under `scripts/harness-generation/sources/agents/`, and the three `.claude/skills/invoke-*-engineer/SKILL.md` files
   - Context:
     - Edit: `scripts/harness-generation/sources/rules/powershell.md` | `harness-section: change-budget`
     - Edit: `scripts/harness-generation/sources/agents/python-typed-engineer.md` | `harness-section: workflow`
