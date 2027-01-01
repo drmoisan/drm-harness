@@ -273,59 +273,86 @@ rather than an omission.
 
 ### Coordinator Event Loop (issue #1287)
 
-After the first launch batch the coordinator runs one event loop over every in-flight item. It
-never waits on one item while another item, or a queued message, needs action.
+After the first launch batch the coordinator runs one event loop over every in-flight item.
 
-- **Background launch only (R1).** Every `Agent(orchestrator)` call for an item, the first spawn and
-  every re-delegation (turn gap, merge conflict, and merge-group CI failure), uses the spawn
-  parameters of `## Parallel-Mode Kickoff Parameter`, including `run_in_background: true`. The
-  coordinator never issues a foreground Agent call for an item.
-- **Loop until terminal (R2).** The loop runs until every non-withdrawn item is terminal: its
-  `merge_status` is `merged`, `worktree_removed`, `blocked_ci_loop_limit`, or `blocked_drift`. An
-  item whose `state` is `withdrawn` has left the run. Each iteration handles one event and then
-  re-evaluates every in-flight item.
-- **Events (R3).** The loop reacts to four event sources:
-  1. a completion notification from an item's child;
-  2. the end of a background `gh pr checks <PR> --watch` armed for each open item pull request, or
-     of an equivalent bounded background wake source;
-  3. a due merge-confirmation re-read, woken by a bounded background wait (for example
-     `gh run watch` on the merge-group run) or by the next other event;
-  4. an incoming message from the launching agent or the owner.
-- **Per-event sweep (R4).** On every event, regardless of which item produced the event, the
-  coordinator re-reads the pull request and CI of every item whose `merge_status` is `pr_open` or
-  `ci_green` through the step 2 re-read of `## Per-Item Merge to Main (Merge-on-Green)`, and merges
-  each item that satisfies the `ci_green` conditions of that section. An item whose `gh pr merge`
-  was already issued is read through the step 3 confirmation instead, and the merge is not issued
-  again. The coordinator then refills freed slots under the per-edge barrier and `max_concurrency`.
-  The existing gates are unchanged: the head SHA match, the concurrent review join, the
-  CI-dependent check-offs, and the merge gate.
-- **Messages between events (R5).** Every foreground command is kept short, so a queued message is
-  read at the next tool round. The coordinator acts on each message, whether a scheduling
-  instruction, a status request, or an owner directive handled per the `owner-directives` skill,
-  before arming the next wait.
-- **No foreground wait (R6).** No foreground command waits on a single item. The `--watch` form,
-  `gh run watch`, and merge-confirmation waits run only as bounded background Bash commands, at
-  most one per open pull request. The turn-gap check and the step 3 merge confirmation are per-event
-  re-reads, not inline loops.
-- **No early finish (R7).** The coordinator does not finish while any item is non-terminal. While it
-  waits, it keeps at least one wake source armed at all times: a running child or a background
-  watcher.
-- **Waiting state (R8).** While waiting, the coordinator records the one fixed value
-  `next_step: event_loop`. The in-flight set is derivable from `items[]`, so no value that names a
-  single item is ever recorded. Each handled event updates `last_updated` and appends a
-  `completed_steps` entry.
-- **Resume (R9).** On resume with `next_step: event_loop`, the coordinator re-derives state from
-  `git worktree list --porcelain`, `git branch`, and `gh pr view`, then proceeds to re-arm one
-  watcher per open pull request and re-enter the loop. A checkpoint whose `next_step` holds a value
-  written before this change resumes the same way. Notifications are wake signals only: no decision
-  is taken from notification content without the durable re-read.
-- **Merge-confirmation bound (R10).** The 90-minute bound of step 3 of
-  `## Per-Item Merge to Main (Merge-on-Green)` is measured from the enqueue time recorded in a
-  `completed_steps` entry when `gh pr merge` was issued. It is evaluated at each per-event re-read
-  and is not a blocking wait.
+- **Background launch only (R1).** Every `Agent(orchestrator)` call for an item, first spawn or
+  re-delegation, uses the spawn parameters of `## Parallel-Mode Kickoff Parameter`, including
+  `run_in_background: true`. The coordinator never issues a foreground Agent call for an item.
+- **Per-event sweep (R4).** Each wake source (a child's completion notification, the end of the run
+  timer, or an incoming message) starts one sweep, regardless of which item produced the event. For
+  each in-flight item (`worktree_created`, `pr_open`, or `ci_green`) the sweep takes the highest
+  number from `gh pr list --head <branch> --state all --json number,state,url`, reads CI through the
+  step 2 re-read, or the merge-confirmation re-read of step 3 once `gh pr merge` was issued, and
+  applies the event table. It merges each item that meets the `ci_green` conditions, then refills
+  freed slots. The barrier and the merge gates are unchanged.
+- **Messages (R5).** Keep foreground commands short. Act on each queued message, including an owner
+  directive (`owner-directives` skill), before arming the next wait.
+- **Run timer (R6).** No foreground command waits on a single item. The bounded background wait is
+  one background `sleep 1200` for the whole run. Arm it at the end of a sweep only when none is
+  running and an item is in flight and not stopped.
+- **Waiting state (R8).** While waiting, record the one fixed value `next_step: event_loop`. The
+  in-flight set is derivable from `items[]`, so no value names a single item. Each handled event
+  updates `last_updated` and appends a `completed_steps` entry.
+- **Resume (R9).** On `next_step: event_loop`, an end value below, or a value written before this
+  change, re-derive state from `git worktree list --porcelain`, `git branch`, and `gh pr view`,
+  sweep every item, re-arm the run timer, and re-enter the loop. Notifications are wake signals only.
+
+**Event table.** Each event has exactly one reaction. Steps 2 to 4 are those of
+`## Per-Item Merge to Main (Merge-on-Green)`. "Returned" means the child is not running. "Without
+progress" means the same pull request head and gate result as before the re-delegation, or work
+still left over with no follow-up pull request.
+
+| Event | Reaction | Recorded values |
+|---|---|---|
+| Pull request opened | Record it. The CI rows apply from this sweep on. | `pr_number`, `pr_url`, `merge_status: pr_open` |
+| CI green, child returned, all merge conditions met | Merge it (step 3). | `merge_status: ci_green`; enqueue time in `completed_steps` |
+| CI green or failed, child returned, its own CI gate or another merge condition not met | Re-delegate the child once to resume at its CI gate (step 2). | `merge_status: pr_open` |
+| CI pending with the child returned, or an issued merge not confirmed, 90 minutes or less | Read again at the next event; do not merge again. | First-seen time of the head, or enqueue time, in `completed_steps` |
+| CI pending, child returned, more than 90 minutes since the head was first seen | Stopped item: `ci_pending_timeout`. | `merge_status: pr_open` |
+| Merge command issued, confirmation pending, more than 90 minutes | Stopped item: `awaiting_merge_queue`. | `merge_status: ci_green` |
+| Merge command issued, merge confirmed | Record the merge (step 4). | `state: merged`, `merge_status: merged`, `merge_commit_sha`, `merged_at` |
+| Merge conflict, or pull request left the merge queue | Apply the conflict or merge-group procedure, including its limit. | As that procedure states |
+| Merge command refused or failed without a conflict | Stopped item: `merge_command_failed`. | `merge_status: ci_green` |
+| CI result, outside merge, or closure of its pull request while the child is running | Do not merge. Wait for the child to return. | `merge_status: pr_open`; the change in `completed_steps` |
+| Merged by someone else, child returned, no work left over | Confirm by ancestry, then record the merge. | `state: merged`, `merge_status: merged`, `merge_commit_sha`, `merged_at` |
+| Merged by someone else, child returned, work left over | List the work, then re-delegate the child once to open one follow-up pull request. | `merge_status: pr_open`; the list in `completed_steps` |
+| Closed without merge, child returned | Stopped item: `pr_closed`. | `merge_status: pr_open` |
+| Child returned, no pull request exists | Stopped item: `child_halted`. | `merge_status: worktree_created` |
+| Child returned `AGENT_TOOL_UNAVAILABLE:` | Halt the run by the startup rule. | `blocked_reason: spawn_agent_unavailable` |
+| Re-delegated child returned without progress | Stopped item: `no_progress`. Takes precedence over a second re-delegation. | `merge_status` unchanged |
+| Child running, and its branch head, pull request, and checkpoint `last_updated` all unchanged for 3 hours | Report it once as `child_silent`; do not start a second child. | `completed_steps` entry with the time of the last change |
+| Item reached an existing terminal block | Release its slot and report it. | `blocked_ci_loop_limit` or `blocked_drift`, as today |
+| Item waits for a stopped or blocked neighbour | Keep it held and report the neighbour's number. | `merge_status: not_started` |
+| Message from the owner or the launching agent | Act on it before the next wait is armed. | As the message requires |
+| Timer ended, no item changed | Arm the timer again when its conditions hold. | None |
+| Nothing can advance, open run, nothing stopped, blocked, or held | Report and end the turn. | `next_step: await_admission_or_close` |
+| Nothing can advance, stopped, blocked, or held items remain, either mode | Report each item, its reason, and the command that continues it; end the turn. | `next_step: await_owner_decision` |
+| Every non-withdrawn item merged, closed run | Run Closing. | Existing values |
+
+**Outside merge.** After the child returns, list the work left over with `git fetch origin main`,
+`git log --no-merges --format=%h --name-status <merged headRefOid>..<branch> ^origin/main`, and
+`git -C <worktree> status --porcelain`. A failed command is not an empty result. The re-delegation
+carries the outside-merge instruction of kickoff element 1. The one follow-up pull request from the
+same branch passes the normal gates. The records-only route is not used: it refuses `spec.md`, plan
+files, changed evidence, and code, and it is closed while the child works.
+
+**Stopped item.** Keep its `state: in_flight` and `merge_status`, and record the reason in
+`completed_steps`. Release its slot, keep conflicting neighbours held, continue the other lanes, and
+report it. A later change of its pull request state, head, or CI result is a new event. A resume
+through `/parallel-run` or `/parallel-add` sweeps it as a new event and may re-delegate its child
+once when a slot is free. The other exit is `/parallel-remove` with `abandon` or `detach`. Items at
+a terminal block keep their present rules.
+
+**Loop end.** The loop runs until every non-withdrawn item is terminal or stopped. Terminal is
+`merged`, `worktree_removed`, `blocked_ci_loop_limit`, or `blocked_drift`; a `withdrawn` item has
+left the run. The coordinator does not finish while any item is non-terminal and can still advance.
+It ends its turn with a report, without claiming completion, when no child is running, no merge
+confirmation is inside its 90 minutes, no CI result is pending for an open pull request the loop
+still handles, and no item can start. An item at `blocked_ci_loop_limit` or `blocked_drift` counts as
+blocked; `/parallel-remove` rejects it, so the report does not offer that command.
 
 **Item boundary.** The loop covers only items the coordinator launched and recorded in `items[]`.
-Adopting a child that the main session launched is issue #1293 and is outside this procedure.
+Adopting a main-session child is issue #1293.
 
 ### Resuming a Stopped Item (issue #1274)
 

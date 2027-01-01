@@ -98,7 +98,7 @@ No test asserts a count of the agent's tools.
   - Startup step 4: replace the watcher clause with "re-arm the run timer" under the timer's conditions, and sweep each stopped item again as the skill states.
   - Replace the ten bullets of `### Event Loop` with a short paragraph that points to the skill's loop and states only the timer, the stopped-item rule, both end values, and the phrases that T2, T10, and T11 pin.
   - Acceptance: T2 and T25 pass, and the agent has no more bytes than at the merge base.
-- [ ] [P2-T2] Rewrite `### Coordinator Event Loop (issue #1287)` in `.claude/skills/parallel-orchestrate/SKILL.md` and copy the file byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md`.
+- [x] [P2-T2] Rewrite `### Coordinator Event Loop (issue #1287)` in `.claude/skills/parallel-orchestrate/SKILL.md` and copy the file byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md`.
   - Keep R1, R5, R8, the item boundary, and the per-event sweep of R4, extended to `worktree_created` items and the D2 lookup.
   - Replace R2, R3, and R7 with the event table, the definitions of "returned" and "without progress", the stopped-item rule (D4), and the exit rule (D5). Merge R6 into the timer rule (D1), and remove R10, because merge step 3 and the table state it. R9 re-arms the run timer and sweeps stopped items again.
   - The exit rule names the blocked case: an item at `blocked_ci_loop_limit` or `blocked_drift` leads to `await_owner_decision`, and the report does not offer `/parallel-remove` for it.
