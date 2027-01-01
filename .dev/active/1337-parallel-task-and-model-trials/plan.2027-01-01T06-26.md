@@ -86,7 +86,7 @@
 
 ### Phase 3 — Gate Leg, Instructions, and Tolerance
 
-- [ ] [P3-T1] Create `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` and call it from the gate, with the bundle copies, the manifest entry, and the tests
+- [x] [P3-T1] Create `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` and call it from the gate, with the bundle copies, the manifest entry, and the tests
   - Context:
     - Edit: `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Get-OrchestrationTaskTrialResult`
     - Edit: `.claude/hooks/enforce-orchestration-preimplementation-gate.ps1` | `Invoke-OrchestrationPreimplementationGateDecision`
