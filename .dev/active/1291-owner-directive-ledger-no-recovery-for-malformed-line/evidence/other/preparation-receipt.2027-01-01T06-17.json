@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1291",
+  "research_path": ".dev/active/1291-owner-directive-ledger-no-recovery-for-malformed-line/research/research.2026-12-31T00-36.md",
+  "spec_path": ".dev/active/1291-owner-directive-ledger-no-recovery-for-malformed-line/spec.md",
+  "plan_path": ".dev/active/1291-owner-directive-ledger-no-recovery-for-malformed-line/plan.2027-01-01T01-01.md",
+  "plan_hash": "5807c0769ab260e059835a558670370edea02de8",
+  "base_commit": "49c91879da73b0a3426f20b094fc602209864462",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2027-01-01T06:17:01Z"
+}

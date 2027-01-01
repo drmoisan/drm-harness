@@ -1,0 +1,29 @@
+{
+  "issue-num": "1291",
+  "stage_timing": [
+    {
+      "stage": "atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T06:20:03Z",
+      "ended_at": "2027-01-01T08:02:41Z"
+    },
+    {
+      "stage": "create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:02:41Z",
+      "ended_at": "2027-01-01T08:03:47Z"
+    },
+    {
+      "stage": "feature_review_and_ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:03:47Z",
+      "ended_at": "2027-01-01T08:24:06Z"
+    },
+    {
+      "stage": "records_and_final_ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:24:06Z",
+      "ended_at": null
+    }
+  ]
+}
