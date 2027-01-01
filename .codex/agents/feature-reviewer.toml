@@ -40,6 +40,7 @@ Required outputs:
 Review constraints:
 - Do not modify policy documents.
 - Prefer check-only / no-mutation verification commands.
+- When the plan carries `## Requirement Test Inventory`, verify each row: the named test exists and asserts the requirement, or the `NO-TEST:` reason holds. A failing row is a Blocking finding.
 - Do not silently fix code during review.
 - If tooling cannot be run, mark the relevant sections UNVERIFIED or PARTIAL with a concrete reason.
 - Continue until all required review artifacts exist on disk.
