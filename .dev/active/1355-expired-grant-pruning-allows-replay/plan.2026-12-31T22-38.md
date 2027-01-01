@@ -129,7 +129,7 @@ Existing tests and their disposition:
 
 ### Phase 1 — Implementation
 
-- [ ] [P1-T1] [expect-fail] Create `extensions/drm-harness/test/discovery-root-grant.interleaving.test.ts` with T1 to T14 and record its run on the unchanged source
+- [x] [P1-T1] [expect-fail] Create `extensions/drm-harness/test/discovery-root-grant.interleaving.test.ts` with T1 to T14 and record its run on the unchanged source
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before-interleaving.<timestamp>.md`, with `ExpectedExitCode: 1`.
   - Acceptance: the run exits 1; T6 passes; every other test fails on the assertion that the table states, not on a compile or setup error; T1 and T14 fail because two calls are admitted. No file under `src/` has changed.
 - [ ] [P1-T2] [expect-fail] Add T15 and T16 to `extensions/drm-harness/test/repo-automation-service-discovery.doctor.test.ts` and record their run on the unchanged source
