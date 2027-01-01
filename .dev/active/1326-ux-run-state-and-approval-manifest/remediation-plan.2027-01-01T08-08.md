@@ -97,7 +97,7 @@ This phase has no `[phase-gate]` task: a remediation cycle ends with one remedia
   - Each file-name row adds the same record and manifest content under the new paths and points the entry at the new record path. It does not remove the original paths, because the in-memory table ignores key case. The entry and manifest are otherwise valid, so the file name is the only defect.
   - Evidence: `FEATURE/evidence/regression-testing/fail-before.remediation-F9.<timestamp>.md` with `ExpectedExitCode: 1`, and `FEATURE/evidence/other/task-check.remediation-F9.P1-T1.<timestamp>.md`.
   - Acceptance: format and analyzer checks of the test file report 0 findings; the S-PES run fails for exactly the nine named rows, each because the record was reported valid; every other test passes, including all existing rows.
-- [ ] [P1-T2] Add the two checks of `## Design` to `Get-UxReuseBindingDefect` in `.claude/lib/ux-workflow/UxApprovalRecord.psm1`, copy the module to both stored locations, and record the pass-after run.
+- [x] [P1-T2] Add the two checks of `## Design` to `Get-UxReuseBindingDefect` in `.claude/lib/ux-workflow/UxApprovalRecord.psm1`, copy the module to both stored locations, and record the pass-after run.
   - Byte copies: `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-workflow/UxApprovalRecord.psm1` and `extensions/drm-harness/resources/lib/ux-workflow/UxApprovalRecord.psm1`.
   - The help of `Get-UxReuseBindingDefect` states both checks and keeps the statement that the referenced receipt is not looked up.
   - Existing tests: unchanged, as listed in `### Existing tests and fixtures`.

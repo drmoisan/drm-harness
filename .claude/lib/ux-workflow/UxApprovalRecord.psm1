@@ -56,8 +56,10 @@ function Get-UxReuseBindingDefect {
         Reads the referenced record, and compares its gate, workflow, and manifest hash with the
         entry. The record must then be well formed, must not be a fixture unless AllowFixture is
         set, and must have the source owner_receipt and a receipt reference; the referenced receipt
-        itself is not looked up. Last, the manifest and every file it lists must be current. The
-        manifest path is the record path with .json replaced by .manifest.json.
+        itself is not looked up. The record file name must be <gate>-<positive integer>.json, and
+        approved_at must be earlier than receipt.expires_at; the clock is not read. Last, the
+        manifest and every file it lists must be current. The manifest path is the record path with
+        .json replaced by .manifest.json.
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -77,6 +79,10 @@ function Get-UxReuseBindingDefect {
     if ($record['fixture'] -and -not $AllowFixture) { return "the reused record $recordPath is a test fixture" }
     if ($record['source'] -cne 'owner_receipt') { return "the reused record $recordPath has the source '$($record['source'])', not owner_receipt" }
     if ($null -eq $record['receipt']) { return "the reused record $recordPath has no receipt reference" }
+    $fileName = ($recordPath -split '[/\\]')[-1]
+    if ($fileName -cnotmatch "^$($record['gate'])-[1-9][0-9]*\.json\z") { return "the file name of the reused record $recordPath is not $($record['gate'])-<positive integer>.json" }
+    $expires = ConvertTo-UxInstant -Value (Get-UxField -InputObject $record['receipt'] -Name 'expires_at')
+    if ((ConvertTo-UxInstant -Value $record['approved_at']) -ge $expires) { return "the reused record $recordPath is invalid: approved_at is not earlier than receipt.expires_at" }
     $manifestPath = ConvertTo-UxManifestPath -RecordPath $recordPath
     $current = Test-UxApprovalManifestCurrent -ManifestPath $manifestPath -ExpectedSha256 $sha256 -ByteReader $ByteReader
     if (-not $current.Current) { return "the reused manifest of $recordPath is unreadable or changed: $($current.ReasonCodes -join ', ') $(@($current.MissingPaths) + @($current.ChangedPaths) -join ', ')".TrimEnd() }
