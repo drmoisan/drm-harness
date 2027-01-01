@@ -256,18 +256,18 @@ The change removes the Claude Phase-0-only run and the separate small-path prefl
 
 ## Acceptance Criteria
 
-- [ ] G15 reports each finding of section 1.3 for a new plan, with byte-identical findings in Python and TypeScript from one corpus.
-- [ ] G15 exempts each non-code task of section 1.2, and a well-formed block on a code task gives no finding.
-- [ ] A plan stamped before the cutoff, with an unrecognized name, or validated without a path gives no G15 finding; a plan stamped exactly at the cutoff is checked, in both zones.
-- [ ] The risk rule returns the route and reason of section 2.2 for each signal alone, no signal, and each invalid form, with equal results in Python, TypeScript, and PowerShell from one corpus.
-- [ ] Each completion check of section 2.4 gives its exact message in Python, TypeScript, and PowerShell, and a checkpoint without `route_decision` gives no new error.
-- [ ] The batch-budget hooks allow a fourth production file under a valid `small` decision, and deny it in direct mode, without a valid decision, and after a signal becomes `true` while the route is still `small`.
-- [ ] The small-path text requires task checks, the phase gate, the final QA loop, independent `feature-review`, and CI; the `small` route still requires `feature-review` and `ci_gate`.
-- [ ] The Claude small-path text states one combined preflight-and-execute delegation, one planner revision, a halt on a second substantive stop, and the manual bootstrap clause, and no longer states a routine Phase-0-only run.
-- [ ] The executor stop hook allows a valid escalation line with unchecked tasks, and refuses it when any one condition of section 4.2 is not met.
-- [ ] The completion checks reject an escalated item that ends on `small` and accept the record of an escalated item on `large`; the monotonic hook allows `S2_research` inserted in order; and the orchestrator text states the steps of section 4.3.
-- [ ] The gaps of sections 2.4 and 7 are stated in the instruction text or the ledger entry, and the search hits of section 5 each have a recorded disposition.
-- [ ] `evidence/other/net-size.<timestamp>.md` reports the measured lines and bytes as section 5 defines.
-- [ ] The ledger entry of section 8 exists with its index row, and the process-reduction ledger tests pass.
+- [x] G15 reports each finding of section 1.3 for a new plan, with byte-identical findings in Python and TypeScript from one corpus.
+- [x] G15 exempts each non-code task of section 1.2, and a well-formed block on a code task gives no finding.
+- [x] A plan stamped before the cutoff, with an unrecognized name, or validated without a path gives no G15 finding; a plan stamped exactly at the cutoff is checked, in both zones.
+- [x] The risk rule returns the route and reason of section 2.2 for each signal alone, no signal, and each invalid form, with equal results in Python, TypeScript, and PowerShell from one corpus.
+- [x] Each completion check of section 2.4 gives its exact message in Python, TypeScript, and PowerShell, and a checkpoint without `route_decision` gives no new error.
+- [x] The batch-budget hooks allow a fourth production file under a valid `small` decision, and deny it in direct mode, without a valid decision, and after a signal becomes `true` while the route is still `small`.
+- [x] The small-path text requires task checks, the phase gate, the final QA loop, independent `feature-review`, and CI; the `small` route still requires `feature-review` and `ci_gate`.
+- [x] The Claude small-path text states one combined preflight-and-execute delegation, one planner revision, a halt on a second substantive stop, and the manual bootstrap clause, and no longer states a routine Phase-0-only run.
+- [x] The executor stop hook allows a valid escalation line with unchecked tasks, and refuses it when any one condition of section 4.2 is not met.
+- [x] The completion checks reject an escalated item that ends on `small` and accept the record of an escalated item on `large`; the monotonic hook allows `S2_research` inserted in order; and the orchestrator text states the steps of section 4.3.
+- [x] The gaps of sections 2.4 and 7 are stated in the instruction text or the ledger entry, and the search hits of section 5 each have a recorded disposition.
+- [x] `evidence/other/net-size.<timestamp>.md` reports the measured lines and bytes as section 5 defines.
+- [x] The ledger entry of section 8 exists with its index row, and the process-reduction ledger tests pass.
 - [ ] Mirrors, bundles, and generated files match their sources, and the final QA loop passes for Python, TypeScript, and PowerShell with the coverage thresholds met.
 - [ ] CI is green on the PR head. (CI-dependent)

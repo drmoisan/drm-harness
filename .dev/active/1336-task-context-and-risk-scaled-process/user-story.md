@@ -27,12 +27,12 @@ In the #1294 run, about 22 of 75 working minutes went to finding and reading cod
 
 ## Acceptance Criteria
 
-- [ ] A new plan is rejected when a code task has no valid context block, and accepted when every code task has one.
-- [ ] Existing plans without the block and existing checkpoints without a route decision remain valid.
-- [ ] The same recorded risk signals always select the same path, and any true, missing, unknown, or non-boolean signal selects the full path.
-- [ ] A low-risk item of more than three production files can complete on the shorter path, which keeps task tests, the final QA loop, independent review, and CI.
-- [ ] An item can move from the shorter path to the full path during execution without losing finished tasks, and cannot complete on the shorter path afterwards.
-- [ ] The measured change in instruction text size is reported, and process-reduction ledger entry 0020 (or the next free number) records the reduction and how to revert it.
+- [x] A new plan is rejected when a code task has no valid context block, and accepted when every code task has one.
+- [x] Existing plans without the block and existing checkpoints without a route decision remain valid.
+- [x] The same recorded risk signals always select the same path, and any true, missing, unknown, or non-boolean signal selects the full path.
+- [x] A low-risk item of more than three production files can complete on the shorter path, which keeps task tests, the final QA loop, independent review, and CI.
+- [x] An item can move from the shorter path to the full path during execution without losing finished tasks, and cannot complete on the shorter path afterwards.
+- [x] The measured change in instruction text size is reported, and process-reduction ledger entry 0020 (or the next free number) records the reduction and how to revert it.
 - [ ] CI is green on the PR head. (CI-dependent)
 
 ## Non-Goals
