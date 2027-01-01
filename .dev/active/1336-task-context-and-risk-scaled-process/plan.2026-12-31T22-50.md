@@ -82,7 +82,7 @@
     - Test: `extensions/drm-harness/test/lib/validate/orchestrator-state-route-decision.test.ts` | `route corpus case`
   - Existing tests: `orchestrator-state-fast-mode.test.ts` stays unchanged, because its fixtures lack the key.
   - Acceptance: the Jest suite reads the same corpus and every case passes; the threshold entry equals the entry of `orchestrator-state-fast-mode.ts`.
-- [ ] [P2-T3] Create `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1`, call it from the PowerShell completion gate, and add the module to the pack manifest and bundle
+- [x] [P2-T3] Create `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1`, call it from the PowerShell completion gate, and add the module to the pack manifest and bundle
   - Context:
     - Edit: `.claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1` | `Resolve-OrchestratorRouteDecision, Get-OrchestratorStateRouteDecisionError, Get-OrchestratorRouteRiskSignal`
     - Edit: `.claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1` | `Test-OrchestratorStateCompletionReadiness`
