@@ -359,6 +359,18 @@ A lifecycle record moved to `docs/features/potential/promoted/` satisfies the `p
 
 Fail-closed behavior: any adoption error waives nothing, so each missing receipt is still reported as `Checkpoint missing successful MCP receipt: <tool>.`. Adoption errors are placed after the receipt-loop errors and before the `local_execution_overrides` errors. Rule 10 and rule 11 errors follow the rule 9 errors in the adoption error list, so a checkpoint that waives `new_active_feature_folder` without a valid record reports the missing-receipt line for each unreceipted required tool first, in `required_mcp_tools` order, and the rule 10 or rule 11 error after them. The waiver affects only receipt presence: the declared `required_mcp_tools` equality check with the routing matrix is unchanged, so a checkpoint must still declare every route tool it waives.
 
+## Invariants (route_decision object)
+
+`route_decision` (issue #1336) is an optional top-level key: `{ signals, route, reason, escalated_from }`, defined in `## Route Decision and Small Path` of the `orchestrate` skill. An absent key is valid. When the key is present, the completion gate recomputes `{route}` and `{reason}` from `signals` and reports these errors in order, each after `Checkpoint completion validation failed: `:
+
+1. `route_decision must be an object.` No other check runs.
+2. `route_decision.signals must record every known risk signal, and no other, as true or false.` Checks 3 and 4 are skipped.
+3. `route_decision.route must be {route}.`
+4. `route_decision.reason must be {reason}.`
+5. `route_decision requires route large, but the selected route is small.`
+6. `route_decision.escalated_from must be absent, null, or small.`
+7. `route_decision.escalated_from small requires route large.`
+
 ## Concurrent-Review Scope and Backward Compatibility
 
 These rules apply only when a checkpoint contains the top-level key `review_mode` with the exact string `concurrent`, compared ordinally. An absent key, `null`, `sequential`, a case variant, a number, and every other value mean sequential, and a checkpoint without the key validates exactly as before: no `gh` call, no new denial, and no readiness relaxation. The key is tolerated and is not a member of `REQUIRED_STATE_KEYS`. `.claude/skills/orchestrate/SKILL.md` (`## Concurrent Review and CI (review_mode)`) defines the run sequence.

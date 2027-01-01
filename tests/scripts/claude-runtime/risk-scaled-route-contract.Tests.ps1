@@ -112,4 +112,21 @@ Describe 'risk-scaled route instruction text (issue #1336)' {
         $routes.small.required_agents | Should -Contain 'feature-review'
         $routes.large.requires_pr_gate | Should -BeTrue
     }
+
+    It 'RSR-NO-REMOVED-HEADING leaves no Claude instruction file that names a removed heading' {
+        # Arrange
+        $roots = @('.claude/skills', '.claude/agents', '.claude/rules') | ForEach-Object { Join-Path $script:RepoRoot $_ }
+
+        # Act
+        $files = @(Get-ChildItem -LiteralPath $roots -Filter '*.md' -File -Recurse | Where-Object {
+                (Get-Content -LiteralPath $_.FullName -Raw) -match 'Minimal-Audit Directive Contract|Phase-0-Only Execution Contract'
+            })
+
+        # Assert
+        $files.Name | Should -BeNullOrEmpty
+    }
+
+    It 'RSR-CODEX-UNCHANGED keeps the separate Phase 0 run in <_>' -ForEach @('python-change-budget-router', 'powershell-change-budget-router', 'csharp-change-budget-router', 'feature-promotion-lifecycle') {
+        Get-RsrText -Path ".agents/skills/$_/SKILL.md" | Should -Match '(?i)execute (plan )?Phase 0 only'
+    }
 }

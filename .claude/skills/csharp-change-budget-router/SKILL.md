@@ -1,11 +1,11 @@
 ---
 name: csharp-change-budget-router
-description: Budget-first routing contract for C# work: estimate production-file scope, choose small vs large path, enforce orchestration-first routing for larger changes, and use the VS Code extension command surface for promotion lifecycle steps when available.
+description: Budget-first routing contract for C# work: estimate production-file scope, choose direct mode or the orchestrated path, enforce orchestration-first routing for larger changes, and use the VS Code extension command surface for promotion lifecycle steps when available.
 ---
 
 # C# Change Budget Router
 
-Canonical guidance for deciding whether work should stay on the small path or escalate to the full C# orchestration workflow.
+Canonical guidance for deciding whether work should stay in direct mode (`csharp-typed-engineer`) or escalate to the orchestrated path.
 
 ## When to Use This Skill
 
@@ -18,8 +18,8 @@ Use this skill when:
 
 1) Estimate rough change budget first based on likely **production C# files** touched.
 2) Route:
-- `1-3` production files (+ corresponding tests) → **small path** (`csharp-typed-engineer` direct mode).
-- `>3` production files or `>3` test files → **large path** (orchestration workflow with promotion/research/spec/planning/execution/review).
+- `1-3` production files (+ corresponding tests) → `csharp-typed-engineer` direct mode.
+- `>3` production files or `>3` test files → the orchestrated path. On the orchestrated path, the risk rule of `## Route Decision and Small Path` in the `orchestrate` skill selects the small or large path.
 
 ## Orchestrated Small-Path Requirements
 
@@ -28,8 +28,7 @@ When routed through `csharp-orchestrator`, small path still requires lifecycle s
 - promote potential item to GitHub issue with `--work-mode minor-audit`,
 - create active feature folder with `--work-mode minor-audit`,
 - delegate minimal-audit plan creation to `atomic_planner` with `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`,
-- require single-pass `atomic_executor` preflight ending in `PREFLIGHT: ALL CLEAR` (at most one return to the planner),
-- execute Phase 0 only via atomic_executor before branching,
+- run preflight and execution in one combined `atomic_executor` delegation, per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill,
 - run reduced small-audit after implementation and QC.
 
 Direct invocation of `csharp-typed-engineer` remains implementation-focused and does not replace orchestrator lifecycle steps.

@@ -94,16 +94,9 @@ When orchestrator routing selects short path, promotion/folder initialization st
 - reuse the earliest existing `plan*.md` in `${feature-folder}` when present
 - otherwise create exactly one canonical plan file path and reuse it for all revisions
 
-6) Require preflight validation via `atomic_executor` until:
-- `PREFLIGHT: ALL CLEAR`
+6) Run preflight and execution in one combined `atomic_executor` delegation, per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill. When the initial request asks for a manual bootstrap, the plan holds Phase 0 only, and the run stops when that phase is complete.
 
-7) Execute plan Phase 0 only via executor and checkpoint evidence.
-
-8) Branch:
-- manual bootstrap: save state and stop,
-- non-bootstrap: continue with constrained small-path development.
-
-9) Validate delivery via executor against `issue.md`, then run reduced audit/remediation loop until ready-to-merge.
+7) Run the reduced audit (`feature-review`) against `issue.md` and the remediation loop until ready-to-merge.
 
 ## Committing Promotion Records
 
