@@ -130,7 +130,7 @@ No test asserts a count of the agent's tools.
 - [x] [P3-T3] Run the full `jest-extension` gate of `extensions/drm-harness` once in coverage mode and compare it with [P0-T3].
   - Evidence: `<FEATURE>/evidence/qa-gates/final-jest-extension.<timestamp>.md` with baseline and final figures side by side.
   - Acceptance: zero failures, all coverage thresholds met, and no repo-wide drop or drop for the validator source. A failure restarts at [P3-T1].
-- [ ] [P3-T4] Record the size report and the scope check in `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/size-and-scope.<timestamp>.md` after the last text commit.
+- [x] [P3-T4] Record the size report and the scope check in `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/size-and-scope.<timestamp>.md` after the last text commit.
   - Size: `git cat-file -s` for the skill and the agent at the merge base of `origin/main` and `HEAD` and at `HEAD`, with the net change of each, and the line counts of the four changed test files.
   - Scope: `git diff --name-only origin/main...HEAD` together with `git status --porcelain`.
   - Acceptance: the agent's net change is 0 bytes or less and the skill's is at most 3,500; every listed path is in `## Write Set`, under `<FEATURE>`, or under `.claude/agent-memory/`; no hook, validator source, schema, rule, settings, `orchestrate`, or `atomic-plan-contract` path is listed.
