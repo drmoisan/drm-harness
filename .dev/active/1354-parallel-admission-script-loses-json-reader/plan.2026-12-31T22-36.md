@@ -44,7 +44,7 @@
 
 - [x] [P0-T1] Record the PowerShell format baseline in `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/baseline/poshqc-format.<timestamp>.md`
   - Acceptance: the artifact carries `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:` with the count of files the formatter changed, taken from `git status --porcelain` before and after the run.
-- [ ] [P0-T2] Record the PSScriptAnalyzer baseline in `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/baseline/poshqc-analyze.<timestamp>.md`
+- [x] [P0-T2] Record the PSScriptAnalyzer baseline in `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/baseline/poshqc-analyze.<timestamp>.md`
   - Acceptance: the artifact carries the four required fields and the finding count from a direct analyzer run with the repository settings; type checking is recorded as not applicable to PowerShell.
 - [ ] [P0-T3] Run the full Pester suite once with coverage through the launcher `pester` suite and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/baseline/pester-baseline.<timestamp>.md`
   - The CI baseline fell back (`evidence/baseline/ci-baseline.pester.*.md`: `local-fallback`, `CI_BASELINE_UNAVAILABLE`, `BASELINE_NO_GREEN_RUN`); the artifact records these codes.
