@@ -236,7 +236,7 @@ Seeded from issue:
 
 Unless a criterion names another kind of test, it is verified by rows of the helper suites in both runtimes. "Denied at" means the exact text of `## Proposed Fix`.
 
-- [ ] AC-1 Incident layout: with the planner checkpoint in the main checkout and the integration branch in a sibling worktree, the canonical fan-in merge of a prepared child is admitted. The regression row fails before the change and passes after it, and both results are recorded under `evidence/`.
+- [x] AC-1 Incident layout: with the planner checkpoint in the main checkout and the integration branch in a sibling worktree, the canonical fan-in merge of a prepared child is admitted. The regression row fails before the change and passes after it, and both results are recorded under `evidence/`.
 - [x] AC-2 An admitted merge is covered for each permitted path class (feature folder, potential folder, agent memory), for both documentation roots, and for an epic whose planner state does not record `fast_mode`.
 - [x] AC-3 Denied with the unchanged stage T text: no planner checkpoint; no planner checkpoint that names the target branch; a `-C` path at another integration worktree that no planner checkpoint names.
 - [x] AC-4 Denied at K1: planner text that is blank, malformed, a scalar, or an array root, including a single-element array that holds a valid object.
@@ -255,14 +255,14 @@ Unless a criterion names another kind of test, it is verified by rows of the hel
 - [x] AC-17 A merge whose target is `main` or another branch outside the integration pattern keeps its present decision, and the planner reader is not called.
 - [x] AC-18 The git calls of an admitted merge match the Git calls table and do not exceed its stated maximum, and a denial at orders 1 to 8 makes no git call beyond the worktree listing.
 - [x] AC-19 The existing direct-leg suites of both runtimes and their decision table pass without modification.
-- [ ] AC-20 Gate-level Pester rows for the Claude gate and for the Codex gate prove one admitted fan-in merge and one K-stage denial, which shows that each gate passes the planner reader.
+- [x] AC-20 Gate-level Pester rows for the Claude gate and for the Codex gate prove one admitted fan-in merge and one K-stage denial, which shows that each gate passes the planner reader.
 - [x] AC-21 Parity tests prove that the helper and the direct leg are byte-identical in every hook folder, that the helper is listed in both pack manifests and dot-sourced through the dependency guard by both gates, and that it meets the seam and size rules; the existing bundle parity and pack-completeness tests pass.
 - [x] AC-22 A wording contract test proves that both `epic-plan` dialects record the `planner_worktrees` entry and the `features[]` fields, including `head_sha`, before the merge, and give the exact canonical command; the existing skill contract tests pass.
 - [x] AC-23 The wording contract test finds the planner exception sentence in the `execution-environment` brief of both dialects, and `Invoke-HarnessGeneration.ps1 -Check` reports no drift.
 - [x] AC-24 Ledger entry 0017 matches the changed regions and lists the helper and its tests, verified by the process-reduction ledger and chain suites.
 - [x] AC-25 The branch diff contains no change to `.claude/settings.json`, the validators, the epic-planner agent files, the orchestrator-state rule, or the parity matrix, verified by a diff check in the final QA evidence.
 - [x] AC-26 The helper header states the residual risks listed in `## Risks & Mitigations`, verified by the parity suite's header check and code review.
-- [ ] AC-27 Line coverage is at least 85% for the helper, the direct leg, and both merge gates, with no regression against the baseline or on changed lines, and the full format, analyze, and test pass completes, verified by the final QA coverage evidence.
+- [x] AC-27 Line coverage is at least 85% for the helper, the direct leg, and both merge gates, with no regression against the baseline or on changed lines, and the full format, analyze, and test pass completes, verified by the final QA coverage evidence.
 
 ## Risks & Mitigations
 - Technical or operational risks (residual, disclosed in the helper header):
