@@ -66,9 +66,12 @@ Derivation: the difference from commit `b89bb1b70`, the merge base of `origin/ma
 - `.codex/hooks/enforce-powershell-batch-budget.ps1`, source
 - `.codex/hooks/enforce-python-batch-budget.ps1`, source
 - `README.md`, source
+- `config/orchestration-routing.json`, source
 - `extensions/drm-harness/jest.config.cjs`, source
 - `extensions/drm-harness/resources/claude-customizations/.claude-variants/csharp-legacy/agents/csharp-typed-engineer.md`, source
 - `extensions/drm-harness/resources/claude-customizations/.claude-variants/csharp-legacy/skills/invoke-csharp-engineer/SKILL.md`, source
+- `extensions/drm-harness/resources/claude-customizations/.claude/agent-memory/orchestrator/MEMORY.md`, source
+- `extensions/drm-harness/resources/claude-customizations/.claude/agent-memory/orchestrator/feedback_small_bug_uses_minor_audit.md`, source
 - `extensions/drm-harness/resources/claude-customizations/.claude/agents/atomic-executor.md`, bundle copy of `.claude/agents/atomic-executor.md`
 - `extensions/drm-harness/resources/claude-customizations/.claude/agents/csharp-typed-engineer.md`, bundle copy of `.claude/agents/csharp-typed-engineer.md`
 - `extensions/drm-harness/resources/claude-customizations/.claude/agents/orchestrator.md`, bundle copy of `.claude/agents/orchestrator.md`
@@ -95,6 +98,7 @@ Derivation: the difference from commit `b89bb1b70`, the merge base of `origin/ma
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md`, bundle copy of `.claude/skills/parallel-orchestrate/SKILL.md`
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/powershell-change-budget-router/SKILL.md`, bundle copy of `.claude/skills/powershell-change-budget-router/SKILL.md`
 - `extensions/drm-harness/resources/claude-customizations/.claude/skills/python-change-budget-router/SKILL.md`, bundle copy of `.claude/skills/python-change-budget-router/SKILL.md`
+- `extensions/drm-harness/resources/claude-customizations/config/orchestration-routing.json`, bundle copy of `config/orchestration-routing.json`
 - `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json`, bundle copy of `pack-manifests/core.json`
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/SKILL.md`, bundle copy of `.agents/skills/atomic-plan-contract/SKILL.md`
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/atomic-plan-contract/references/standard.md`, bundle copy of `.agents/skills/atomic-plan-contract/references/standard.md`
@@ -107,6 +111,7 @@ Derivation: the difference from commit `b89bb1b70`, the merge base of `origin/ma
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-batch-budget-route.ps1`, bundle copy of `.codex/hooks/enforce-batch-budget-route.ps1`
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-powershell-batch-budget.ps1`, bundle copy of `.codex/hooks/enforce-powershell-batch-budget.ps1`
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-python-batch-budget.ps1`, bundle copy of `.codex/hooks/enforce-python-batch-budget.ps1`
+- `extensions/drm-harness/resources/config/orchestration-routing.json`, bundle copy of `config/orchestration-routing.json`
 - `extensions/drm-harness/src/lib/validate/orchestrator-state-core.ts`, source
 - `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts`, created
 - `extensions/drm-harness/src/lib/validate/plan-gate-context.ts`, created
