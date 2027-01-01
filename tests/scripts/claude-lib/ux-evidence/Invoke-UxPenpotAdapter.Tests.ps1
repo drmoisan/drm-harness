@@ -29,10 +29,11 @@ BeforeAll {
     }
 
     function Add-FixtureObservation {
-        # Store the connected fixture, or the fixture -Name, with replaced fields as observation.json.
-        param([hashtable] $Override, [string] $Name = 'connected')
+        # Store the connected fixture, or the fixture -Name, with replaced or removed fields as observation.json.
+        param([hashtable] $Override, [string] $Name = 'connected', [AllowNull()] [string[]] $Without)
         $observation = Get-PenpotFixture $Name $Override
-        $script:Fixture.File['observation.json'] = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $observation))
+        foreach ($field in $Without) { $observation.Remove($field) }
+        $script:Fixture.File['observation.json'] = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $observation -Depth 8))
     }
 
     function Get-FixtureRecord {
@@ -260,6 +261,38 @@ Describe 'Invoke-UxPenpotAdapter' {
             (Invoke-FixtureAdapter 'record' (@{ State = 'failed' } + $Basis)).Json.recorded | Should -BeTrue
         }
 
+        It 'keeps the write open for a failed record from <Name>' -ForEach @(
+            @{ Name = 'an error object with the suspended phrase'; From = 'unknown-error'; Override = @{ error_text = @{ message = 'fixture: the tab appears to be suspended' } }; Code = 'PENPOT_DISCONNECTED' }
+            @{ Name = 'an error with the correct file_id in a list'; From = 'unknown-error'; Override = @{ file_id = @('fixture-file-0001') }; Code = 'PENPOT_SCOPE_MISMATCH' }
+            @{ Name = 'an error with the correct page_id in a list'; From = 'unknown-error'; Override = @{ page_id = @('fixture-page-0001') }; Code = 'PENPOT_SCOPE_MISMATCH' }
+            @{ Name = 'an error with the correct board_id in a list'; From = 'unknown-error'; Override = @{ board_id = @('fixture-board-0001') }; Code = 'PENPOT_SCOPE_MISMATCH' }
+            @{ Name = 'a success with a null board_id'; From = 'connected'; Override = @{ board_id = $null }; Code = 'PENPOT_SCOPE_MISMATCH' }
+            @{ Name = 'a success without a board_id'; From = 'connected'; Override = @{}; Without = 'board_id'; Code = 'PENPOT_SCOPE_MISMATCH' }
+            @{ Name = 'a tool without ok'; From = 'connected'; Override = @{}; Without = 'ok'; Code = 'PENPOT_UNKNOWN_ERROR' }
+            @{ Name = 'a tool with a null ok'; From = 'connected'; Override = @{ ok = $null }; Code = 'PENPOT_UNKNOWN_ERROR' }
+            @{ Name = 'a tool with the text false as ok'; From = 'connected'; Override = @{ ok = 'false' }; Code = 'PENPOT_UNKNOWN_ERROR' }
+            @{ Name = 'a tool with a list as ok'; From = 'connected'; Override = @{ ok = @($false) }; Code = 'PENPOT_UNKNOWN_ERROR' }
+            @{ Name = 'a success with the tagging Unavailable'; From = 'connected'; Override = @{ tagging = 'Unavailable' }; Code = 'PENPOT_UNKNOWN_ERROR' }
+        ) {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            Add-FixtureObservation -Override $Override -Name $From -Without $Without
+            $run = Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = 'observation.json' }
+            $run.Json.code | Should -BeExactly $Code
+            $run.Json.recorded | Should -BeFalse
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 2
+            (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
+        It 'records a failed write from <Name> of the correct target' -ForEach @(
+            @{ Name = 'a successful read'; From = 'connected'; Without = $null }
+            @{ Name = 'an error text without ok'; From = 'unknown-error'; Without = 'ok' }
+        ) {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            Add-FixtureObservation -Override @{} -Name $From -Without $Without
+            (Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = 'observation.json' }).Json.recorded | Should -BeTrue
+        }
+
         It 'records a failed write whose observation names no identifier' {
             $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
             Add-FixtureObservation @{ file_id = $null; page_id = $null; board_id = $null } 'unknown-error'
@@ -293,6 +326,42 @@ Describe 'Invoke-UxPenpotAdapter' {
             "$($second.Json.next_action) $($second.ExitCode)" | Should -BeExactly 'none 0'
             $records = Get-FixtureRecord
             @($records[2, 3] | ForEach-Object { "$($_.state) $($_.session_id)" }) | Should -BeExactly @('unknown B', 'confirmed B')
+        }
+
+        It 'gives the code "<Code>" and <Added> new lines for <Step> with <Name>' -ForEach @(
+            $all = @(
+                @{ Name = 'the whole target'; From = 'interrupted-write-with-marker'; Override = @{}; Seen = $null; Failed = $null }
+                @{ Name = 'another board'; From = 'interrupted-write-with-marker'; Override = @{ board_id = 'fixture-board-0002' }; Seen = 'PENPOT_SCOPE_MISMATCH'; Failed = 'PENPOT_SCOPE_MISMATCH' }
+                @{ Name = 'a missing board'; From = 'interrupted-write-with-marker'; Override = @{ board_id = $null }; Seen = 'PENPOT_SCOPE_MISMATCH'; Failed = 'PENPOT_SCOPE_MISMATCH' }
+                @{ Name = 'no tool call'; From = 'not-configured'; Override = @{}; Seen = 'PENPOT_NOT_CONFIGURED'; Failed = 'PENPOT_NOT_CONFIGURED' }
+                @{ Name = 'a suspended tab'; From = 'tab-suspended'; Override = @{}; Seen = 'PENPOT_DISCONNECTED'; Failed = 'PENPOT_DISCONNECTED' }
+                @{ Name = 'no session'; From = 'disconnected-no-session'; Override = @{}; Seen = 'PENPOT_DISCONNECTED'; Failed = 'PENPOT_DISCONNECTED' }
+                @{ Name = 'an unsupported operation'; From = 'unsupported-operation'; Override = @{}; Seen = 'PENPOT_UNSUPPORTED_OPERATION'; Failed = $null }
+                @{ Name = 'an unknown error of a call'; From = 'unknown-error'; Override = @{}; Seen = 'PENPOT_UNKNOWN_ERROR'; Failed = $null }
+                @{ Name = 'no outcome of a call'; From = 'interrupted-write-with-marker'; Override = @{ ok = $null }; Seen = 'PENPOT_UNKNOWN_ERROR'; Failed = 'PENPOT_UNKNOWN_ERROR' }
+            )
+            foreach ($row in $all) {
+                foreach ($step in 'verify-scope', 'confirmed', 'failed', 'resume', 'export') {
+                    $code = if ($step -eq 'failed') { $row.Failed } elseif ($step -eq 'resume' -and $row.Seen -and $row.Seen -ne 'PENPOT_SCOPE_MISMATCH') { 'PENPOT_RESUME_BLOCKED' } else { $row.Seen }
+                    $row + @{ Step = $step; Code = $code; Added = if ($code) { 0 } else { 1 } }
+                }
+            }
+        ) {
+            # Arrange
+            $null = Invoke-FixtureAdapter 'resume'
+            Add-FixtureObservation $Override $From
+            $argument = @{ ObservationPath = 'observation.json'; ExportPath = 'board.svg' }
+            if ($Step -cin 'confirmed', 'failed') { $argument.State = $Step }
+
+            # Act
+            $run = Invoke-FixtureAdapter $(if ($argument.State) { 'record' } else { $Step }) $argument
+
+            # Assert
+            $run.Json.code | Should -BeExactly $Code
+            $run.Json.recorded | Should -Be ($Added -eq 1)
+            $run.ExitCode | Should -Be (1 - $Added)
+            $script:Fixture.Line.Count | Should -Be (3 + $Added)
+            if (-not $Added) { (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe' }
         }
 
         It 'releases nothing when the returned record cannot be appended' {

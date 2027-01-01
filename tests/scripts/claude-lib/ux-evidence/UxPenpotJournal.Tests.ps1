@@ -395,6 +395,28 @@ Describe 'UxPenpotJournal' {
             (Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker')).Action | Should -BeExactly 'dispatch'
         }
 
+        It 'blocks on <Name> and accepts the correct probe afterwards' -ForEach @(
+            @{ Name = 'a marker list with null'; Override = { @{ marker_op_ids = @($null) } } }
+            @{ Name = 'a marker list with a number'; Override = { @{ marker_op_ids = @(5) } } }
+            @{ Name = 'a marker list with true'; Override = { @{ marker_op_ids = @($true) } } }
+            @{ Name = 'a marker list with an object'; Override = { @{ marker_op_ids = @(@{ op_id = $script:PenpotOpId }) } } }
+            @{ Name = 'a marker list with the prefixed marker'; Override = { @{ marker_op_ids = @("ux-op-id=$($script:PenpotOpId)") } } }
+            @{ Name = 'a marker list with the op_id and null'; Override = { @{ marker_op_ids = @($script:PenpotOpId, $null) } } }
+            @{ Name = 'an empty marker list and the tagging Unavailable'; Override = { @{ tagging = 'Unavailable' } } }
+        ) {
+            $null = Get-Resume 'A'
+            $step = Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker' (& $Override))
+            $step.Code | Should -BeExactly 'PENPOT_RESUME_BLOCKED'
+            $step.Record | Should -BeNullOrEmpty
+            (Get-Next 'A').Action | Should -BeExactly 'probe'
+            (Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker')).Action | Should -BeExactly 'dispatch'
+        }
+
+        It 'releases the re-dispatch when only the marker of another write is found' {
+            $null = Get-Resume 'A'
+            (Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker' @{ marker_op_ids = @('0' * 64) })).Action | Should -BeExactly 'dispatch'
+        }
+
         It 'does not confirm a write from a marker on another board' {
             $null = Get-Resume 'A'
             $step = Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-with-marker' @{ board_id = 'fixture-board-0002' })

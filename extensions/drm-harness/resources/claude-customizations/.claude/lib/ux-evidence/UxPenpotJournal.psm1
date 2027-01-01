@@ -378,8 +378,8 @@ function Resolve-UxPenpotResume {
     .DESCRIPTION
         The first call records unknown for the calling session, which takes the lock, and releases
         only a read-only probe. The next call of that session evaluates the probe observation: a
-        found marker confirms the write, and a missing one releases the single re-dispatch. When
-        plugin data is unavailable, the board contents are compared with the payload instead. A
+        found marker confirms the write, and a missing one releases the single re-dispatch. A marker
+        list with a value that is not an op_id proves neither. When plugin data is unavailable, the board contents are compared with the payload instead. A
         probe of another file, page, or board is refused, because it says nothing about this write. A
         block returns no outcome record, so the write stays open until the owner decides.
     .PARAMETER Journal
@@ -423,7 +423,8 @@ function Resolve-UxPenpotResume {
         $outcome = Compare-UxPenpotReadBack -ReadBack (Get-UxField -InputObject $ProbeObservation -Name 'read_back') -Payload $open.payload -Kind $open.kind
     } elseif ($seen.Ok) {
         $marker = Get-UxField -InputObject $ProbeObservation -Name 'marker_op_ids'
-        if (Test-UxList -Value $marker) { $outcome = if ($marker -ccontains $id) { 'full' } else { 'none' } }
+        $isMarkerList = (Test-UxList -Value $marker) -and @($marker | Where-Object { -not (Test-UxPattern -Value $_ -Form Sha256) }).Count -eq 0
+        if ($isMarkerList) { $outcome = if ($marker -ccontains $id) { 'full' } else { 'none' } }
     }
     if ($outcome -ceq 'none') { return New-UxPenpotStep -OperationId $id -Action 'dispatch' }
     if ($outcome -cne 'full') { return New-UxPenpotStep -OperationId $id -Code 'PENPOT_RESUME_BLOCKED' -Message "The probe is $outcome, so it proves neither a finished nor a missing write; the owner decides." }

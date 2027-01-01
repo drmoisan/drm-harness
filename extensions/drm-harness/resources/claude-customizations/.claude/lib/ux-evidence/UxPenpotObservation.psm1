@@ -28,6 +28,10 @@ function ConvertTo-UxPenpotClassification {
     <#
     .SYNOPSIS
         Classify one observation as a success or as a failure with its code.
+    .DESCRIPTION
+        A value of the wrong type is never read as the documented one: an error_text that is not text is an error and
+        is kept as JSON text, a source counts as live only when it is the text live, and a tagging value other than
+        null and the text unavailable is an unknown error.
     .PARAMETER Observation
         Parsed observation. Null means that no penpot tool was observed.
     .OUTPUTS
@@ -39,7 +43,8 @@ function ConvertTo-UxPenpotClassification {
     param([Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [object] $Observation)
 
     $code = $reason = $null
-    $errorText = [string] (Get-UxField -InputObject $Observation -Name 'error_text')
+    $errorValue = Get-UxField -InputObject $Observation -Name 'error_text'
+    $errorText = if ($null -eq $errorValue) { '' } elseif ($errorValue -is [string]) { $errorValue } else { ConvertTo-Json -InputObject $errorValue -Depth 100 -Compress }
     if ($null -ne $Observation -and -not (Test-UxObject -Value $Observation)) {
         $code = 'PENPOT_UNKNOWN_ERROR'
         $errorText = [string] $Observation
@@ -56,7 +61,9 @@ function ConvertTo-UxPenpotClassification {
     } else {
         # The type is checked, because the text "false" is true in a PowerShell condition.
         $ok = Get-UxField -InputObject $Observation -Name 'ok'
-        if (-not ($ok -is [bool] -and $ok) -or $errorText) { $code = 'PENPOT_UNKNOWN_ERROR' }
+        $tagging = Get-UxField -InputObject $Observation -Name 'tagging'
+        $isTaggingKnown = $null -eq $tagging -or ($tagging -is [string] -and $tagging -ceq 'unavailable')
+        if (-not ($ok -is [bool] -and $ok) -or $errorText -or -not $isTaggingKnown) { $code = 'PENPOT_UNKNOWN_ERROR' }
     }
 
     $isFixture = Test-UxField -InputObject $Observation -Name 'fixture'
@@ -64,7 +71,8 @@ function ConvertTo-UxPenpotClassification {
         $flag = Get-UxField -InputObject $Observation -Name 'fixture'
         $isFixture = -not ($flag -is [bool] -and -not $flag)
     }
-    $source = if (-not $isFixture -and (Get-UxField -InputObject $Observation -Name 'source') -ceq 'live') { 'live' } else { 'fixture' }
+    $source = Get-UxField -InputObject $Observation -Name 'source'
+    $source = if (-not $isFixture -and $source -is [string] -and $source -ceq 'live') { 'live' } else { 'fixture' }
 
     $detail = @{}
     if ($code) { $detail.code = $code }

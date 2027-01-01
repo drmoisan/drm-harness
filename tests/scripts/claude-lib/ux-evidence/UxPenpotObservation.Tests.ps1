@@ -62,6 +62,32 @@ Describe 'ConvertTo-UxPenpotClassification' {
         $result.ErrorText | Should -BeExactly 'The board was created successfully.'
     }
 
+    It 'treats an error_text that is <Name> as an error and keeps it as JSON text' -ForEach @(
+        @{ Name = 'an empty list'; Value = @(); Text = '[]'; Code = 'PENPOT_UNKNOWN_ERROR' }
+        @{ Name = 'a list with null'; Value = @($null); Text = '[null]'; Code = 'PENPOT_UNKNOWN_ERROR' }
+        @{ Name = 'an object'; Value = @{ message = 'fixture: failed' }; Text = '{"message":"fixture: failed"}'; Code = 'PENPOT_UNKNOWN_ERROR' }
+        @{ Name = 'an object with the suspended phrase'; Value = @{ message = 'fixture: the tab appears to be suspended' }; Text = '{"message":"fixture: the tab appears to be suspended"}'; Code = 'PENPOT_DISCONNECTED' }
+        @{ Name = 'a list with the suspended phrase'; Value = @('fixture: the tab appears to be suspended'); Text = '["fixture: the tab appears to be suspended"]'; Code = 'PENPOT_DISCONNECTED' }
+    ) {
+        $result = ConvertTo-UxPenpotClassification -Observation (Get-PenpotFixture 'connected' @{ error_text = $Value })
+        $result.Ok | Should -BeFalse
+        $result.Code | Should -BeExactly $Code
+        $result.ErrorText | Should -BeExactly $Text
+    }
+
+    It 'does not accept a tagging value that is <Name> as a success' -ForEach @(
+        @{ Name = 'a list with unavailable'; Value = @('unavailable') }
+        @{ Name = 'true'; Value = $true }
+        @{ Name = 'an empty list'; Value = @() }
+        @{ Name = 'Unavailable in another letter case'; Value = 'Unavailable' }
+    ) {
+        (ConvertTo-UxPenpotClassification -Observation (Get-PenpotFixture 'connected' @{ tagging = $Value })).Code | Should -BeExactly 'PENPOT_UNKNOWN_ERROR'
+    }
+
+    It 'accepts a null tagging value' {
+        (ConvertTo-UxPenpotClassification -Observation (Get-PenpotFixture 'connected' @{ tagging = $null })).Ok | Should -BeTrue
+    }
+
     It 'copies unavailable tagging into the record detail' {
         (ConvertTo-UxPenpotClassification -Observation (Get-PenpotFixture 'connected' @{ tagging = 'unavailable' })).Detail.tagging | Should -BeExactly 'unavailable'
         (ConvertTo-UxPenpotClassification -Observation (Get-PenpotFixture 'connected')).Detail.Count | Should -Be 0
@@ -77,6 +103,8 @@ Describe 'ConvertTo-UxPenpotClassification' {
         It 'gives <Expected> for <Name>' -ForEach @(
             @{ Name = 'an absent source'; Source = $null; Fixture = $false; Expected = 'fixture' }
             @{ Name = 'the source LIVE'; Source = 'LIVE'; Fixture = $false; Expected = 'fixture' }
+            @{ Name = 'a list with live'; Source = @('live'); Fixture = $false; Expected = 'fixture' }
+            @{ Name = 'the source true'; Source = $true; Fixture = $false; Expected = 'fixture' }
             @{ Name = 'a fixture flag that is text'; Source = 'live'; Fixture = 'true'; Expected = 'fixture' }
             @{ Name = 'an unmarked source live'; Source = 'live'; Fixture = $false; Expected = 'live' }
         ) {

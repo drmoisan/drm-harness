@@ -108,7 +108,7 @@ All other comparisons in the three files use journal records or command-line val
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before.F5.<timestamp>.md` and `pass-after.F5.<timestamp>.md`; task check `<FEATURE>/evidence/other/task-check.remediation-F5.P1-T2.<timestamp>.md`.
   - Acceptance: both new cases fail before the code change, the suite passes after it, and `## Acceptance Criteria` of `spec.md` is unchanged.
 
-- [ ] [P1-T3] Close the cases M1 to M7 of `## Observation Class Analysis` in the three Penpot files, and record the completed class check in `<FEATURE>/evidence/other/observation-class-check.<timestamp>.md`.
+- [x] [P1-T3] Close the cases M1 to M7 of `## Observation Class Analysis` in the three Penpot files, and record the completed class check in `<FEATURE>/evidence/other/observation-class-check.<timestamp>.md`.
   - M1, `ConvertTo-UxPenpotClassification`: a non-null `error_text` that is not text is turned into compact JSON text before the phrase checks, so a phrase in it is found and every such value is an error.
   - M2, same function: the source is `live` only when the value is a text and equals `live`.
   - M3, same function: an observation that is otherwise a success but has a `tagging` value other than null and the exact text `unavailable` is `PENPOT_UNKNOWN_ERROR`. `Resolve-UxPenpotResume` then gives `PENPOT_RESUME_BLOCKED` through its existing path.

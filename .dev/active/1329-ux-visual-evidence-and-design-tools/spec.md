@@ -181,8 +181,10 @@ advances the journal.
   - The re-dispatch limit counts the `dispatched` records of the `op_id` in all sessions: after the second
     one, `resume` records `unknown` and gives `PENPOT_RESUME_BLOCKED` without a probe. A repeated `resume`
     with no re-dispatch in between uses up no attempt.
-  - A marker probe that carries an error, no session, or no `marker_op_ids` is not an absent marker. It gives
-    `PENPOT_RESUME_BLOCKED` and releases no re-dispatch.
+  - A marker probe that carries an error, no session, or no `marker_op_ids` is not an absent marker, and neither
+    is a list with a value that is not an `op_id` (64 lowercase hexadecimal characters). Each gives
+    `PENPOT_RESUME_BLOCKED`, confirms nothing, and releases no re-dispatch. An empty list means that no marker was
+    found.
   - A probe proves something only for the file, page, and board that it names. A successful marker probe or
     read-back whose identifiers differ from the target of the open write, or are absent, gives
     `PENPOT_SCOPE_MISMATCH` and no record. The write stays open, and a later `resume` with a probe of the
@@ -231,7 +233,11 @@ advances the journal.
   maps to `PENPOT_UNSUPPORTED_OPERATION`, and "appears to be suspended" maps to
   `PENPOT_DISCONNECTED` with reason `tab_suspended`. An observation with no session maps to
   `PENPOT_DISCONNECTED` with reason `no_session`. Every unrecognized error maps to
-  `PENPOT_UNKNOWN_ERROR` with the raw text preserved, never to success.
+  `PENPOT_UNKNOWN_ERROR` with the raw text preserved, never to success. A value of the wrong type is never
+  read as the documented one: an `error_text` that is neither null nor text is an error, is kept as compact JSON
+  text, and is searched for the documented phrases; `source` is `live` only when it is exactly that text; and an
+  otherwise successful observation with a `tagging` value other than null and the exact text `unavailable` maps
+  to `PENPOT_UNKNOWN_ERROR`.
 - Fixture guard: every observation and journal record carries `source` (`live` or `fixture`). An
   observation with `fixture: true` is recorded as `source: fixture` regardless of any other field, and so
   is an observation whose `source` is not exactly `live`. A record made without an observation takes the
@@ -444,12 +450,14 @@ appends nothing. `export` takes `-ExportPath`, `-PluginDigest`, and optionally t
 call: an observation that is not a success gives its code and no entry, and with a successful one the action
 appends an `export_verified` record after the export checks pass.
 `confirmed` and `export` with a successful observation need the identifiers of the target in it: when one
-differs or is absent, the action gives `PENPOT_SCOPE_MISMATCH`, appends nothing, and returns no entry. `failed` is
-refused in the same way for an observation that names another file, page, or board; an identifier that is
-null in it is no difference. `failed` with an observation classified as `PENPOT_DISCONNECTED` gives that code
+differs or is absent, the action gives `PENPOT_SCOPE_MISMATCH`, appends nothing, and returns no entry. `failed` with a
+successful observation follows the same rule. `failed` with an error is refused in the same way when the
+observation names another file, page, or board, or holds an identifier that is not text; an identifier that is
+null or absent in an error is no difference. `failed` with an observation classified as `PENPOT_DISCONNECTED` gives that code
 and appends nothing, because the write may have been applied before the disconnect. `PENPOT_NOT_CONFIGURED` is
-refused in the same way, because an observation without a tool call says nothing about the dispatched write. The
-write stays open, and `resume` probes it.
+refused in the same way, because an observation without a tool call says nothing about the dispatched write. So is
+an observation that is not a success and shows no outcome of the call, that is, without an error text and with an `ok`
+other than the boolean `false`; it gives the code of its classification. The write stays open, and `resume` probes it.
 `-SessionId` is required for the actions that read or write the lock: `next`, `record`, and `resume`. When the
 observed identifiers equal the target, `verify-scope` appends the `scope_verified` record to the journal;
 otherwise it appends nothing. `resume` passes the observation of `-ObservationPath`, when given, to
