@@ -243,7 +243,24 @@ and the Claude Code runtime creates and removes them: it removes one immediately
 leaves no changes, and otherwise through its periodic sweep once the commits are pushed and the
 tree is clean. A worktree the planner creates itself is outside every record the removal gates read
 and outside the runtime sweep, so it stays registered after the run closes and only the
-repository-wide cleanup apply mode can remove it.
+repository-wide cleanup apply mode can remove it. The planner records each worktree that the runtime
+created for a planning child, as the next paragraph states.
+
+**Planning worktree records (issue #1298).** After each preparation child, each re-plan child (V1 or
+V2 failure), and each combination re-plan child returns, and before the next planning step, read the
+child's worktree from the completion notification or from `git worktree list --porcelain`, and append
+or update one `planner_worktrees[]` record in `artifacts/orchestration/parallel-planner-state.json`.
+The removal gates read these records, and Run Closing removes the recorded worktrees. Fields:
+
+- `branch`: the branch checked out in the worktree, or JSON `null` when its HEAD is detached.
+- `path`: the worktree path relative to the main checkout root, with forward slashes and no `.` or
+  `..` segment. Required when `branch` is `null`, otherwise optional. Never record an absolute path.
+- `purpose`: exactly `preparation`.
+- `preparation_status`: `prepared` when the child returned and its item branch is pushed,
+  `in_progress` otherwise. Only `prepared` and `fanned_in` records are eligible for removal.
+- `feature_folder`: the item's feature folder.
+- `item_branch`: optional; the item's pushed branch.
+- `recorded_at`: the ISO 8601 UTC time of the record.
 
 Three residual risks are recorded rather than eliminated:
 
