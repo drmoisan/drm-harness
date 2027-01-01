@@ -41,7 +41,7 @@ function Get-EpicMergeGateDirectPlannerTableDefect {
 
     $known = @('id', 'requirement', 'expect', 'planner_reads', 'value', 'command', 'session_root', 'target', 'target_root', 'operand', 'base',
         'no_planner_reader', 'epic_texts', 'planner_texts', 'planner_edits', 'planner_reader_error', 'epic_reader_error',
-        'merge_head', 'refs', 'merge_base', 'diff', 'changes', 'worktree_listing')
+        'head_ref', 'merge_head', 'refs', 'merge_base', 'diff', 'changes', 'worktree_listing')
     $codes = @($Table.reasons.Keys) + @('ADMIT', 'NONE')
     $entries = @($Table.entries)
     return [string[]]@(
@@ -107,6 +107,7 @@ function Initialize-EpicMergeGateDirectPlannerCase {
     $operand = & $pick 'operand'
     $base = & $pick 'base'
     $answers = [ordered]@{
+        head_ref   = if ($entry.Contains('head_ref')) { $entry.head_ref } else { @{ exit = 0; output = "refs/heads/$(& $pick 'target')" } }
         merge_head = if ($entry.Contains('merge_head')) { $entry.merge_head } else { @{ exit = 1; output = '' } }
         refs       = if ($entry.Contains('refs')) { $entry.refs } else { @{ exit = 0; output = $defaults.refs_output } }
         merge_base = if ($entry.Contains('merge_base')) { $entry.merge_base } else { @{ exit = 0; output = $base } }
@@ -117,6 +118,7 @@ function Initialize-EpicMergeGateDirectPlannerCase {
     }
     $root = & $pick 'target_root'
     $stageCalls = @(
+        "$root|symbolic-ref|-q|HEAD"
         "$root|rev-parse|-q|--verify|MERGE_HEAD"
         "$root|for-each-ref|--points-at=$operand|--format=%(refname)|refs/remotes/origin/"
         "$root|merge-base|--all|HEAD|$operand"
@@ -169,6 +171,7 @@ function Register-EpicMergeGateDirectPlannerMock {
         $answers = $script:PlannerCase.Answers
         $answer = switch -CaseSensitive ($GitArgs[0]) {
             'worktree' { @{ exit = 0; output = $script:PlannerCase.Listing } }
+            'symbolic-ref' { $answers.head_ref }
             'rev-parse' { $answers.merge_head }
             'for-each-ref' { $answers.refs }
             'merge-base' { $answers.merge_base }

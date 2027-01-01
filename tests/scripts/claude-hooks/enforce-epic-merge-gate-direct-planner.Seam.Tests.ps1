@@ -74,6 +74,19 @@ Describe '<Runtime> planner record parser behind the real git seam (issue #1331)
         $parsed.Entries.Special | Should -Not -Contain $true
     }
 
+    It 'removes only the final line end of a one-line answer, so that an extra empty line stays visible' {
+        # Arrange
+        $ref = 'refs/heads/epic/demo-integration'
+
+        # Act
+        $single = Invoke-PlannerSeamDiff -Text "$ref`n"
+        $extra = Invoke-PlannerSeamDiff -Text "$ref`n`n"
+
+        # Assert
+        $single.Output | Should -BeExactly $ref
+        $extra.Output | Should -BeExactly "$ref`n"
+    }
+
     It 'keeps a path that contains a line feed as one record' {
         # Arrange
         $path = ".dev/active/101-demo/first`nsrc/app.py"

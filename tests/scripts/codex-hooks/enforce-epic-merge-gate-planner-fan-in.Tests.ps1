@@ -109,8 +109,10 @@ BeforeAll {
     }
     Mock Invoke-DocsOnlyGhExe { throw 'The planning fan-in route makes no gh call.' }
     Mock Invoke-DocsOnlyGitExe {
+        $script:GitCalls.Add((@($WorktreeRoot) + $GitArgs) -join '|')
         $answer = switch -CaseSensitive ($GitArgs[0]) {
             'worktree' { 0, "worktree $($script:MainRoot)`nHEAD $('c' * 40)`nbranch refs/heads/main`n`nworktree $($script:IntegrationRoot)`nHEAD $('c' * 40)`nbranch refs/heads/epic/demo-integration`n" }
+            'symbolic-ref' { 0, $script:HeadRef }
             'rev-parse' { 1, '' }
             'for-each-ref' { 0, 'refs/remotes/origin/feature/demo-101' }
             'merge-base' { 0, ('b' * 40) }
@@ -127,6 +129,8 @@ AfterAll {
 
 Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
     BeforeEach {
+        $script:HeadRef = 'refs/heads/epic/demo-integration'
+        $script:GitCalls = [System.Collections.Generic.List[string]]::new()
         $script:PathTypes = @{}
         $script:ReadPaths = [System.Collections.Generic.List[string]]::new()
         $script:MainRoot = '/synthetic-worktrees/main'
@@ -150,6 +154,20 @@ Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
         # Assert
         $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
         $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + 'stage K2 (planning state): next_step EPIC_EXECUTION_READY does not permit a planning fan-in merge.')
+    }
+
+    It 'GATE-K4-OTHER-BRANCH denies the merge when the target folder has another branch checked out (N1)' {
+        # Arrange
+        $script:HeadRef = 'refs/heads/main'
+
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + 'stage K4 (checked-out branch): epic/demo-integration is not the branch checked out in the target worktree, or this could not be verified.')
+        $calls = @($script:GitCalls | Where-Object { -not $_.EndsWith('|worktree|list|--porcelain', [System.StringComparison]::Ordinal) })
+        ($calls -join "`n") | Should -BeExactly "$($script:IntegrationRoot)|symbolic-ref|-q|HEAD"
     }
 
     It 'GATE-NO-PLANNER-READER keeps the leg enabled and the stage T denial without the planner reader' {

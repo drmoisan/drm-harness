@@ -51,8 +51,8 @@ Describe 'Codex planning fan-in route of the direct-merge leg (issue #1331)' {
         $wrong = @(foreach ($entry in $entries) {
                 $null = Invoke-EpicMergeGateDirectPlannerCase -Id $entry.id 2>$null
                 if (($script:PlannerGitCalls -join "`n") -cne ($script:PlannerCase.GitCalls -join "`n")) { "$($entry.id): git calls" }
-                if ($script:PlannerGitCalls.Count -gt 5) { "$($entry.id): more than five git calls" }
-                if ($entry.expect -ceq 'ADMIT' -and $script:PlannerGitCalls.Count -ne 5) { "$($entry.id): an admitted merge makes five git calls" }
+                if ($script:PlannerGitCalls.Count -gt 6) { "$($entry.id): more than six git calls" }
+                if ($entry.expect -ceq 'ADMIT' -and $script:PlannerGitCalls.Count -ne 6) { "$($entry.id): an admitted merge makes six git calls" }
                 if (@($script:PlannerGitCalls | Where-Object { $_ -match '\|fetch(\||$)' }).Count -gt 0) { "$($entry.id): fetch" }
             })
 
