@@ -27,7 +27,7 @@
         @{
             Key = 'bash-missing-tool-input'; ToolName = 'Bash'; Kind = 'deny'; Environment = @{}
             ToolInput = $null
-            Deny      = @('validate-bash.ps1', 'enforce-promotion-mcp-only.ps1', 'enforce-orchestration-preimplementation-gate.ps1', 'enforce-discovery-artifact-gate.ps1')
+            Deny      = @('validate-bash.ps1', 'enforce-promotion-mcp-only.ps1', 'enforce-orchestration-preimplementation-gate.ps1', 'enforce-discovery-artifact-gate.ps1', 'enforce-ux-write-boundary.ps1')
             Except    = @()
         }
         @{
@@ -69,7 +69,7 @@
                 'enforce-discovery-artifact-gate.ps1', 'check-python-test-purity.ps1', 'enforce-python-batch-budget.ps1',
                 'check-powershell-test-purity.ps1', 'enforce-powershell-batch-budget.ps1', 'enforce-evidence-locations.ps1',
                 'enforce-file-size-limit.ps1', 'enforce-orchestration-preimplementation-gate.ps1', 'enforce-checkpoint-monotonic.ps1',
-                'enforce-completion-consistency.ps1'
+                'enforce-completion-consistency.ps1', 'enforce-ux-write-boundary.ps1'
             )
             Except    = @()
         }
@@ -96,7 +96,19 @@
         @{
             Key = 'mcp-missing-tool-input'; ToolName = 'mcp__drm-harness__run_poshqc_format'; Kind = 'deny'; Environment = @{}
             ToolInput = $null
-            Deny = @('enforce-discovery-artifact-gate.ps1'); Except = @()
+            Deny = @('enforce-discovery-artifact-gate.ps1', 'enforce-ux-write-boundary.ps1'); Except = @()
+        }
+        # Issue #1327: a fixture command that names the receipt store; the boundary hook denies it with
+        # UX_BOUNDARY_RECEIPT_STORE_WRITE. The hook decides from the command text and nothing is run or written.
+        @{
+            Key = 'bash-ux-receipt-store-write'; ToolName = 'Bash'; Kind = 'deny'; Environment = @{}
+            ToolInput = @{ command = 'touch ~/.drm-harness/ux-approval/fixture-corpus/fixture-receipt.json' }
+            Deny = @('enforce-ux-write-boundary.ps1'); Except = @()
+        }
+        @{
+            Key = 'patch-ux-ungoverned'; ToolName = 'apply_patch'; Kind = 'allow'; Environment = @{}
+            ToolInput = @{ command = "*** Begin Patch`n*** Add File: tests/scripts/parity-probe/UxBoundaryFixture.Tests.ps1`n+Describe 'p' { It 'q' { 1 | Should -Be 1 } }`n*** End Patch`n" }
+            Deny = @(); Except = @()
         }
     )
     NoEnvelope = @{
