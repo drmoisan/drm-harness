@@ -57,7 +57,7 @@ index 5cf6aab3b..a772d1c52 100644
  - **OB-3** Direct-Mode Rejection Rule: Stop before implementation.
  - **OB-4** Invocation Mode: The worker runs in direct mode by default, when no handoff directive is present and the strict change-budget limits apply, or in orchestrator handoff mode only when the request contains the exact line `DIRECTIVE: ORCHESTRATOR HANDOFF MODE`, which lifts the overall limits but requires a complete context package of the objective and expected outcome, `${promotion-type}` and `${issue-num}` when available, the `${feature-folder}` path, the issue, spec and user-story paths (or an explicit `NONE` for the user story), the research artifact paths, and the constraints, APIs or invariants to preserve, and it stops to request any missing field before Phase A proceeds.
 diff --git a/.agents/skills/execution-environment/SKILL.md b/.agents/skills/execution-environment/SKILL.md
-index 76967571c..55a2d2d2f 100644
+index 3b22cc266..2c4ed792f 100644
 --- a/.agents/skills/execution-environment/SKILL.md
 +++ b/.agents/skills/execution-environment/SKILL.md
 @@ -65,7 +65,7 @@ Two separate mechanisms restrict Bash command text. They are kept apart here bec
@@ -727,7 +727,7 @@ index 000000000..caa5ef7f0
 +
 +Export-ModuleMember -Function Resolve-OrchestratorRouteDecision, Get-OrchestratorStateRouteDecisionError, Get-OrchestratorRouteRiskSignal
 diff --git a/.claude/rules/orchestrator-state.md b/.claude/rules/orchestrator-state.md
-index 2c1460f75..75646a29b 100644
+index 3827f67c9..ff9ac01bf 100644
 --- a/.claude/rules/orchestrator-state.md
 +++ b/.claude/rules/orchestrator-state.md
 @@ -359,6 +359,18 @@ A lifecycle record moved to `docs/features/potential/promoted/` satisfies the `p
@@ -1020,7 +1020,7 @@ index e05797e28..08cf63ce5 100644
  inherits the parent model and ignores a model override, so model selection applies to agent
  delegations, not to fork-routed skill invocations.
 diff --git a/.claude/skills/execution-environment/SKILL.md b/.claude/skills/execution-environment/SKILL.md
-index 76967571c..55a2d2d2f 100644
+index 3b22cc266..2c4ed792f 100644
 --- a/.claude/skills/execution-environment/SKILL.md
 +++ b/.claude/skills/execution-environment/SKILL.md
 @@ -65,7 +65,7 @@ Two separate mechanisms restrict Bash command text. They are kept apart here bec
@@ -2198,7 +2198,7 @@ index 000000000..caa5ef7f0
 +
 +Export-ModuleMember -Function Resolve-OrchestratorRouteDecision, Get-OrchestratorStateRouteDecisionError, Get-OrchestratorRouteRiskSignal
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/rules/orchestrator-state.md b/extensions/drm-harness/resources/claude-customizations/.claude/rules/orchestrator-state.md
-index 2c1460f75..75646a29b 100644
+index 3827f67c9..ff9ac01bf 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/rules/orchestrator-state.md
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/rules/orchestrator-state.md
 @@ -359,6 +359,18 @@ A lifecycle record moved to `docs/features/potential/promoted/` satisfies the `p
@@ -2491,7 +2491,7 @@ index e05797e28..08cf63ce5 100644
  inherits the parent model and ignores a model override, so model selection applies to agent
  delegations, not to fork-routed skill invocations.
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md b/extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md
-index 76967571c..55a2d2d2f 100644
+index 3b22cc266..2c4ed792f 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md
 @@ -65,7 +65,7 @@ Two separate mechanisms restrict Bash command text. They are kept apart here bec
@@ -2839,7 +2839,7 @@ index 5cf6aab3b..a772d1c52 100644
  - **OB-3** Direct-Mode Rejection Rule: Stop before implementation.
  - **OB-4** Invocation Mode: The worker runs in direct mode by default, when no handoff directive is present and the strict change-budget limits apply, or in orchestrator handoff mode only when the request contains the exact line `DIRECTIVE: ORCHESTRATOR HANDOFF MODE`, which lifts the overall limits but requires a complete context package of the objective and expected outcome, `${promotion-type}` and `${issue-num}` when available, the `${feature-folder}` path, the issue, spec and user-story paths (or an explicit `NONE` for the user story), the research artifact paths, and the constraints, APIs or invariants to preserve, and it stops to request any missing field before Phase A proceeds.
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md
-index 76967571c..55a2d2d2f 100644
+index 3b22cc266..2c4ed792f 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md
 +++ b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md
 @@ -65,7 +65,7 @@ Two separate mechanisms restrict Bash command text. They are kept apart here bec
@@ -4554,7 +4554,7 @@ index 89ef8391c..1ddb9d312 100644
          "owner-directive-scope-and-backward-compatibility",
          "regeneration-path-scope-and-backward-compatibility",
 diff --git a/scripts/harness-generation/sources/rules/orchestrator-state.md b/scripts/harness-generation/sources/rules/orchestrator-state.md
-index e000ea018..acb9ad6f2 100644
+index 96227e781..7bafec8e9 100644
 --- a/scripts/harness-generation/sources/rules/orchestrator-state.md
 +++ b/scripts/harness-generation/sources/rules/orchestrator-state.md
 @@ -361,6 +361,19 @@ A lifecycle record moved to `docs/features/potential/promoted/` satisfies the `p
