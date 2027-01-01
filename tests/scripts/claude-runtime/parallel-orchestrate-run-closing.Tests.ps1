@@ -184,8 +184,8 @@ Describe 'parallel-orchestrate skill Run Closing (<Copy> copy)' -ForEach $script
         $step | Should -Match 'On any other (helper )?result.*removal.*record a deferral naming the path and the code'
     }
 
-    It 'RC9 run closing omits <_>' -ForEach @('--apply', 'Add no hook allow', 'scratch worktree') {
-        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($_))
+    It 'RC9 run closing omits <Token>' -ForEach @(@{ Token = '--apply' }, @{ Token = 'Add no hook allow' }, @{ Token = 'scratch worktree' }) {
+        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($Token))
     }
 
     It 'RC10 substep 5 reports planning worktrees left in place' {
@@ -249,8 +249,8 @@ Describe 'parallel-orchestrator agent Run Closing (<Copy> copy)' -ForEach $scrip
         $step | Should -Match 'On any other (helper )?result.*removal.*record a deferral naming the path and the code'
     }
 
-    It 'RA9 run closing omits <_>' -ForEach @('--apply', 'Add no hook allow', 'scratch worktree') {
-        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($_))
+    It 'RA9 run closing omits <Token>' -ForEach @(@{ Token = '--apply' }, @{ Token = 'Add no hook allow' }, @{ Token = 'scratch worktree' }) {
+        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($Token))
     }
 
     It 'RA10 substep 5 reports planning worktrees left in place' {

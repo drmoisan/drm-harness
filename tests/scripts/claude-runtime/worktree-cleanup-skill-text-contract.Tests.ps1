@@ -128,10 +128,15 @@ Describe 'worktree cleanup text contract (issue #1298)' {
         $paragraph.Contains('reads no parallel-planner checkpoint') | Should -BeFalse
     }
 
-    It 'parallel gate description names the parallel source' {
-        $ast = [System.Management.Automation.Language.Parser]::ParseInput((Get-CleanupFileText -RelativePath '.claude/hooks/enforce-parallel-worktree-removal-gate.ps1'), [ref] $null, [ref] $null)
-        $description = $ast.GetHelpContent().Description
-        $description.Contains('artifacts/orchestration/parallel-planner-state.json') | Should -BeTrue
+    It 'gate descriptions name both planner sources (<Gate>)' -ForEach @(
+        @{ Gate = '.claude/hooks/enforce-parallel-worktree-removal-gate.ps1' }
+        @{ Gate = '.claude/hooks/enforce-epic-worktree-removal-gate.ps1' }
+    ) {
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput((Get-CleanupFileText -RelativePath $Gate), [ref] $null, [ref] $null)
+        $description = [regex]::Replace($ast.GetHelpContent().Description, '\s+', ' ')
+        foreach ($token in 'epic-planner-state.json', 'artifacts/orchestration/parallel-planner-state.json', 'standalone') {
+            $description.Contains($token) | Should -BeTrue -Because "$Gate must name $token"
+        }
         $description.Contains('reads no parallel-planner checkpoint') | Should -BeFalse
     }
 
