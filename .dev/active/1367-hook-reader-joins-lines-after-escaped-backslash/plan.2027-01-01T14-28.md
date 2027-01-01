@@ -23,7 +23,6 @@ Tool routes, launchers, the batch budget, and command-text restrictions are in t
   - `test_push_down_claude_pack_manifest_completeness.py`
   - `test_push_down_codex_and_agents_pack_manifest_completeness.py`
   - `test_push_down_pack_manifest_dependency_closure.py`
-
 - **State at this revision.** The Phase 0 evidence stays valid, because no production file has changed. Both new test files are committed for spec version 0.2. P1-T1 to P1-T3 are open again: the two files are edited, not recreated, and the failing run is repeated.
 
 ## Design
@@ -104,7 +103,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - `LC-16` (control) reads a quoted-delimiter heredoc whose last body line ends in two backslashes as today: for the text with `git status` after the terminator there is exactly one record, it is headed by `cat`, and it is `Unbalanced`.
   - `LC-17` joins a one-backslash continuation in a single-quoted `sh -c` payload when the payload is expanded.
   - `LC-18` `[expect-fail]` reports the line after a two-backslash run in a single-quoted `sh -c` payload as its own record.
-  - `LC-19` (control) returns today's join for text that holds `<<`, for runs of one to four backslashes before LF and before CRLF. The expected value of each row is composed in the row as the text before the run, the run without its last backslash, one space, and the text after the break; no function or regular expression computes it.
+  - `LC-19` (control) returns today's join for text that holds `<<`, for runs of one to four backslashes before LF and before CRLF. The expected value of each row is composed in the row as the text before the run, the run without its last backslash, one space, and the text after the break; the row builder in the file already composes it this way, and no call of the reader and no regular expression computes it.
     - Contexts outside and inside single quotes: after a heredoc with a quoted and with an unquoted delimiter, a here-string, `<<` inside double quotes, and a shift in `$((1 << 2))`; each of the first two also with a word-start `#` in the text.
     - Further contexts: in the body of each heredoc, directly after each delimiter word, and before the `<<`.
   - Acceptance: the file has `LC-01` to `LC-19`, at most 500 lines, and no formatter change or analyzer finding.
@@ -134,7 +133,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - Texts: every text of both case tables of the spec; the three seeded sets and the 34 wrapper forms of `FEATURE/evidence/other/reader-variant-measurement.2027-01-01T20-23.md` with the same seeds; and seeded texts built from the forms that each allow-side consumer admits, with runs of one to four backslashes before LF and CRLF. Each function gets at least 5000 seeded texts per runtime. Record seeds and counts.
   - Owner limit on load: at most 2 probe processes run at a time, each started with `nice -n 15` and lasting about one minute, unless a reliable result needs longer. Split a larger set by seed over successive processes.
   - Probes call decision functions only and never run a governed command, `git`, or `gh`. Probe text lives in files under `SCRATCH`.
-  - List every text that loses a denial, with its function, runtime, kind, and the reason why the denial is incorrect. For a helper function, also state the result of its gate's decision function. Decide whether the governed command runs by reading the text under the dash, bash, and PowerShell rules that the evidence files record as measured.
+  - List every text that loses a denial, with its function, runtime, kind, and the reason why the denial is incorrect. For a helper function, also state the result of its gate's decision function. Decide whether the governed command runs by reading the text under the dash, bash, and PowerShell rules that the evidence files record as measured. A command is governed when its gate denies it on its own in the same state; a command that the gate admits on its own, such as an allowlisted command on the second line, is not.
   - For the spec's "three backslashes" kind, record `env BS BS LF git worktree BS BS BS LF remove /tmp/x` and its cause: the even run on the earlier line makes the later line its own command, whose subcommand then starts with a backslash.
   - Acceptance: every listed function and runtime has recorded counts, and no text whose governed command runs loses its denial. Otherwise execution stops and is reported. A later change to the reader repeats this task.
 - [ ] [P1-T6] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
@@ -172,6 +171,8 @@ A run directly follows the preceding word or delimiter, and the operator of the 
 |---|---|---|---|
 | `enforce-pr-author-command-allowlist.ps1` | Claude | `Get-PrAuthorCommandAllowlistReason` | A reason becomes null |
 | `enforce-epic-merge-gate-review.ps1` | both | `Get-EpicMergeGateReviewBoundPrNumber`, `Test-EpicMergeGateReviewMergeText`, `Test-EpicMergeGateReviewGraphqlReadOnly` | A number appears or differs, merge text becomes false, or read-only becomes true |
+| `enforce-epic-merge-gate-command.ps1`, `enforce-epic-merge-gate-direct.ps1` | both | `Get-EpicMergeGateSelectorPrNumber`, `Get-EpicMergeGateDirectShapeOperand` | A number or an operand appears, disappears, or differs |
+| `enforce-orchestration-preimplementation-gate-operands.ps1` | both | `Get-OrchestrationGateCommandTargetOperand` | An unresolved result becomes resolved, or a path of the governed command itself disappears |
 | `enforce-docs-complete-gate-target.ps1` | Claude | `Test-DocsCompleteGateMergeCandidate`, `Get-DocsCompleteGateMergeTarget` | A candidate becomes false, or an unresolved target becomes resolved or a resolved one differs |
 | `enforce-orchestration-preimplementation-gate-commands.ps1` | both | `Test-OrchestrationGateInvocationConfirmed` for each pattern index | True becomes false |
 | `enforce-orchestration-preimplementation-gate-classify.ps1` | both | `Get-OrchestrationGateSupplementalPatternIndex`, `Get-OrchestrationGateWrappedPatternIndex` | A pattern index disappears |

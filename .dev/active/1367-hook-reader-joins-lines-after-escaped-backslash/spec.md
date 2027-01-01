@@ -91,6 +91,8 @@ The purpose is that an apostrophe in a heredoc body or a comment cannot make the
   | The governed words inside one quoted word that no shell runs, or in a redirection target | The words are data, not a command |
   | The governed words in a comment | A shell does not run a comment |
 
+  For AC-21, a command counts as governed when its gate denies it on its own in the same state. A denial that arises only because the join adds the words of the next line to an admissible command, such as a second target path, is incorrect; without it the text is decided like the same two commands separated by a plain line break.
+
 ### Files/modules to change
 
 The same edit goes into each copy; the copies are byte-identical before and after.
