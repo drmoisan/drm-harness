@@ -33,6 +33,10 @@ Every path the #1246 units change, with mirrors, bundle copies, the pinned hash 
 - `.codex/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
 - `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
+- `.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, source (created)
+- `.codex/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
 - `.claude/hooks/enforce-epic-merge-gate.ps1`, source
 - `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate.ps1`, byte-identical copy
 - `.codex/hooks/enforce-epic-merge-gate.ps1`, source
@@ -91,6 +95,14 @@ Every path the #1246 units change, with mirrors, bundle copies, the pinned hash 
 - `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, source (created)
 - `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, source (created)
 - `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`, source (created, contract test)
+- `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, source (created)
+- `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, source (created)
+- `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Seam.Tests.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`, source (created, contract test)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1`, source (created)
+- `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-without-pr-gate.json`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-missing-feature-review-receipt.json`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-malformed-pr-gate.json`, source (created)
@@ -110,6 +122,7 @@ Every path the #1246 units change, with mirrors, bundle copies, the pinned hash 
 - `tests/scripts/codex-hooks/enforce-completion-helpers.Tests.ps1`, source
 - `tests/scripts/claude-hooks/hook-epic-fan-in.Tests.ps1`, source
 - `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`, source (created, contract test)
+- `tests/scripts/claude-runtime/epic-plan-fan-in-skill-contract.Tests.ps1`, source (created, contract test)
 - `.dev/engineering/process-reductions/README.md`, source
 - `.dev/engineering/process-reductions/0017-epic-fast-mode.md`, source (created)
 
@@ -651,7 +664,7 @@ Honest disclosure: the release pull-request legs are a policy-level control, not
 
 ````Current
 - Child-CI opt-out (#1233): when the child checkpoint records JSON `epic_mode` true, `child_ci` exactly `integration_only`, and an `epic_context.integration_branch` matching `^epic/[A-Za-z0-9][A-Za-z0-9._-]*-integration$`, the same helper runs stages B, R, L1, L2, and L3 in place of stages 2 to 6: one bounded `gh pr view <PR> --json headRefOid,baseRefName` (a live base other than the integration branch, or `main`, falls back to stages 2 to 6), `review_mode: "concurrent"`, a valid `local_qc_gate` bound to the last reviewed head, and one bounded `git cat-file -p <live head>:<evidence_path>` in the directory that `-GitRoot` names (the item worktree on Claude; omitted, it defaults to `-GhRoot`). Every failure denies with `EPIC_CHILD_LOCAL_QC_NOT_VERIFIED` after the token `EPIC_MERGE_GATE_BLOCKED`, without falling through. Both completion-consistency hooks accept `local_qc_gate` in place of `ci_gate` under the same key. It is a policy-level control, not a security control.
-- Fast mode (#1246): `.claude/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical to its `.codex/hooks/` twin, is dot-sourced (guarded) by both `enforce-epic-merge-gate.ps1` gates and runs after the command read and before their command-scope check. `Get-EpicMergeGateDirectMergeDecision` applies only to a `git merge`, `git pull`, or `git push` that lands an epic child branch in its integration branch, and allows it only when the epic checkpoint records `fast_mode` true and `child_ci` `integration_only`, the child checkpoint records the fast-mode child state, the pushed head is the reviewed head, and the committed local final-QC evidence holds at that head; every failure denies with `EPIC_FAST_MERGE_NOT_VERIFIED` after the token `EPIC_MERGE_GATE_BLOCKED`. It makes no `gh` call and is a policy-level control, not a security control.
+- Fast mode (#1246): `.claude/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical to its `.codex/hooks/` twin, is dot-sourced (guarded) by both `enforce-epic-merge-gate.ps1` gates and runs after the command read and before their command-scope check. `Get-EpicMergeGateDirectMergeDecision` applies only to a `git merge`, `git pull`, or `git push` that lands an epic child branch in its integration branch, and allows it only when the epic checkpoint records `fast_mode` true and `child_ci` `integration_only`, the child checkpoint records the fast-mode child state, the pushed head is the reviewed head, and the committed local final-QC evidence holds at that head. One exception applies during planning (#1331): when no epic checkpoint names the integration branch, `enforce-epic-merge-gate-direct-planner.ps1` admits a fan-in merge of a pushed, preflight-cleared preparation commit whose `head_sha` is recorded in `epic-planner-state.json` and whose changes stay inside the child's feature folder, the potential folders, and `.claude/agent-memory/`. Every failure denies with `EPIC_FAST_MERGE_NOT_VERIFIED` after the token `EPIC_MERGE_GATE_BLOCKED`. It makes no `gh` call and is a policy-level control, not a security control.
 - Regeneration merge-gate check (#1156): `.claude/hooks/enforce-epic-merge-gate-regeneration.ps1`, byte-identical to its `.codex/hooks/` twin, is dot-sourced by both `enforce-epic-merge-gate.ps1` gates and runs after the review guard returns no denial. When the last `remediation_loop.review_outcomes` entry carries `review_kind` `regeneration_delta` (ordinal), `Get-EpicMergeGateRegenerationDecision` requires a top-level `regeneration_events` entry with the same `head_sha` that records outcome `regenerated`, `idempotent` and `confined` true, `unit_gate` `pass`, and `delta_check` `pass`; otherwise it denies with `REVIEW_GATE_REGENERATION_UNVERIFIED` after the token `EPIC_MERGE_GATE_BLOCKED`, naming the first failing field. A checkpoint without `review_kind` on its last outcome is never denied. It is a policy-level control, not a security control.
 ````
 
@@ -688,7 +701,7 @@ Honest disclosure: the release pull-request legs are a policy-level control, not
 
 ````Current
 - Child-CI opt-out (#1233): `tests/scripts/claude-runtime/child-ci-opt-out-skill-contract.Tests.ps1`: the labeled child CI opt-out units of issue #1233 in the orchestrate, epic-orchestrate, epic-run, and epic-plan skills, the orchestrator-state rule, and this brief, and the `child_ci` key of the epic manifest template, in every copy.
-- Fast mode (#1246): `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`: the labeled fast-mode units of issue #1246 in the orchestrate, epic-orchestrate, epic-run, and epic-plan skills, the orchestrator-state rule, this brief, and the epic manifest template, in every copy; `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`: byte identity of the four copies of `enforce-epic-merge-gate-direct.ps1`, its `core.json` listings, its guarded dot-source in both merge gates, and its 700-line bound.
+- Fast mode (#1246): `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`: the labeled fast-mode units of issue #1246 in the orchestrate, epic-orchestrate, epic-run, and epic-plan skills, the orchestrator-state rule, this brief, and the epic manifest template, in every copy; `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`: byte identity of the four copies of `enforce-epic-merge-gate-direct.ps1`, its `core.json` listings, its guarded dot-source in both merge gates, and its 700-line bound; `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`: the same properties of `enforce-epic-merge-gate-direct-planner.ps1`, its residual-risk header, and the planner reader of the Codex gate; `tests/scripts/claude-runtime/epic-plan-fan-in-skill-contract.Tests.ps1`: the fan-in procedure of the epic-plan skill and the planner exception of this brief, in every copy (#1331).
 - `tests/scripts/claude-runtime/agent-memory-skill-contract.Tests.ps1`: the agent memory commit-point text of issue #1273 in the orchestrate, epic, parallel, and cleanup skills, the five coordinator agents, the `agent-memory` rule, and this brief, with their mirror and bundle copies.
 - `test_quality_checks_workflow_contracts.py`: workflow step conditions.
 ````
@@ -737,6 +750,7 @@ try { . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1') } catch { Add-HookD
 ````Current
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-release.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct-planner.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct-planner.ps1' -ErrorRecord $_ }
 
 function ConvertFrom-EpicMergeGateJson {
 ````
@@ -752,7 +766,7 @@ function ConvertFrom-EpicMergeGateJson {
 ````Current
     $commandText = Get-ClaudeHookToolInputString -ToolInput $payload.Value -Name 'command'
     if (-not $commandText) { return Get-EpicMergeGateAllowDecision }
-    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) Get-EpicOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root) } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) }
+    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) $p = Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) } -ReadPlannerCheckpointText { param($Root) $p = "$Root/artifacts/orchestration/epic-planner-state.json"; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     if ($direct.Applies) { if ($direct.Allowed) { return Get-EpicMergeGateAllowDecision } else { return Get-EpicMergeGateBlockDecision -Reason $direct.Reason } }
 
     # Scope (issue #952): every gh pr merge invocation except a pure --disable-auto, and every gh api
@@ -772,6 +786,7 @@ function ConvertFrom-EpicMergeGateJson {
 ````Current
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-release.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct-planner.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct-planner.ps1' -ErrorRecord $_ }
 
 # Reason codes for the standalone-merge authorization branch (issue #670), spelled
 ````
@@ -788,7 +803,8 @@ try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch 
         [AllowNull()][AllowEmptyString()][string] $EpicCheckpointRaw,
         [AllowNull()][AllowEmptyString()][string] $RepositoryRoot,
         [AllowNull()][scriptblock] $ReadEpicCheckpointText,
-        [AllowNull()][scriptblock] $ReadChildCheckpointText
+        [AllowNull()][scriptblock] $ReadChildCheckpointText,
+        [AllowNull()][scriptblock] $ReadPlannerCheckpointText
     )
 ````
 
@@ -805,7 +821,7 @@ try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch 
     # Direct-merge leg (issue #1246): runs before the scope filter when the readers are supplied; it decides only when Applies holds.
     if ($null -ne $ReadEpicCheckpointText -and $null -ne $ReadChildCheckpointText) {
         $sessionRoot = $RepositoryRoot
-        $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $command -GetSessionRoot ({ $sessionRoot }.GetNewClosure())-ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText
+        $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $command -GetSessionRoot ({ $sessionRoot }.GetNewClosure())-ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText
         if ($direct.Applies) { if ($direct.Allowed) { return $null } else { return [ordered]@{ hookSpecificOutput = [ordered]@{ hookEventName = 'PreToolUse'; permissionDecision = 'deny'; permissionDecisionReason = $direct.Reason } } } }
     }
     # Scope (issue #952): every gh pr merge invocation except a pure --disable-auto, and every gh api
@@ -820,9 +836,10 @@ try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch 
 
 ````Current
     $epicRaw = if (Test-Path -LiteralPath $epicPath -PathType Leaf) { Get-Content -Raw -LiteralPath $epicPath } else { '' }
-    $readEpic = { param($Root) $p = Join-Path $Root 'artifacts/orchestration/epic-orchestrator-state.json'; if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null } }
+    $readEpic = { param($Root) $p = "$Root/artifacts/orchestration/epic-orchestrator-state.json"; $t = if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null }; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     $readChild = { param($Root) $p = Join-Path $Root 'artifacts/orchestration/orchestrator-state.json'; if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null } }
-    $decision = Invoke-CodexEpicMergeDecision -PayloadRaw $payloadRaw -ChildCheckpointRaw $childRaw -EpicCheckpointRaw $epicRaw -RepositoryRoot $repositoryRoot -ReadEpicCheckpointText $readEpic -ReadChildCheckpointText $readChild
+    $readPlanner = { param($Root) $p = "$Root/artifacts/orchestration/epic-planner-state.json"; $t = if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null }; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
+    $decision = Invoke-CodexEpicMergeDecision -PayloadRaw $payloadRaw -ChildCheckpointRaw $childRaw -EpicCheckpointRaw $epicRaw -RepositoryRoot $repositoryRoot -ReadEpicCheckpointText $readEpic -ReadChildCheckpointText $readChild -ReadPlannerCheckpointText $readPlanner
     if ($null -ne $decision) {
 ````
 
@@ -1146,6 +1163,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateIssueA
 ````Current
     ".claude/hooks/enforce-epic-merge-gate-release.ps1",
     ".claude/hooks/enforce-epic-merge-gate-direct.ps1",
+    ".claude/hooks/enforce-epic-merge-gate-direct-planner.ps1",
     ".claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1",
 ````
 
@@ -1172,6 +1190,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateIssueA
 ````Current
     ".codex/hooks/enforce-epic-merge-gate-release.ps1",
     ".codex/hooks/enforce-epic-merge-gate-direct.ps1",
+    ".codex/hooks/enforce-epic-merge-gate-direct-planner.ps1",
     ".codex/hooks/enforce-epic-planning-only.ps1",
 ````
 
@@ -2176,7 +2195,7 @@ PINNED_FROZEN_SURFACE_HASHES: tuple[tuple[str, str], ...] = (
 2. Re-copy mirrors and bundles: copy each source listed in `## Files Changed` to every byte-identical copy listed with it, including the hook, library, and skill bundle copies and `extensions/drm-harness/resources/feature-templates/epic/epic.md`.
 3. Regenerate Codex variants: run `scripts/harness-generation/Invoke-HarnessGeneration.ps1` (write), which regenerates `.claude/skills/epic-plan/SKILL.md`, `.claude/rules/orchestrator-state.md`, `.claude/skills/execution-environment/SKILL.md`, and their bundle copies, then `Invoke-HarnessGeneration.ps1 -Check` and the Codex generator `--check`; no Codex agent variant changes.
 4. Restore pinned hashes: the block for `tests/scripts/dev_tools/parallel_orchestrator_surface_expectations.py` restores the `.claude/skills/epic-orchestrate/SKILL.md` digest of `PINNED_FROZEN_SURFACE_HASHES` and removes the `RE-BASELINED by issue #1246` paragraph.
-5. Restore contract-test literals: remove `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1` and `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`; the blocks restore the rows added to the existing completion-consistency, fan-in, and manifest suites.
+5. Restore contract-test literals: remove `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`, `tests/scripts/claude-runtime/epic-plan-fan-in-skill-contract.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`, and the planner fan-in suites of issue #1331 (`enforce-epic-merge-gate-direct-planner.*`, `enforce-epic-merge-gate.PlannerFanIn.Tests.ps1`, and `enforce-epic-merge-gate-planner-fan-in.Tests.ps1`) with their cases helper and fixture; the blocks restore the rows added to the existing completion-consistency, fan-in, and manifest suites.
 6. Run the contract tests: run `test_parallel_orchestrator_surface_contracts.py`, `child-ci-opt-out-skill-contract.Tests.ps1`, `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1`, the five ledger tests under `tests/scripts/dev-tools/`, and the push-down resource contract and pack-manifest tests.
 
 ## Revert Signals

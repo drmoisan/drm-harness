@@ -6,8 +6,7 @@
     Invoked by the Claude Code PreToolUse hook on the "Bash" matcher before any Bash
     command runs. Brings every gh pr merge invocation except a pure --disable-auto, and every gh
     api merge or enqueue mutation, into scope from the envelope's tool_input.command and, when
-    matched, allows the action only when one of four
-    checkpoint-only conditions holds:
+    matched, allows the action only when one of four checkpoint-only conditions holds:
 
       1. Child-feature path: artifacts/orchestration/orchestrator-state.json exists,
          epic_mode == true (the JSON boolean only, issue #1001), step9_status == "passed",
@@ -111,6 +110,7 @@ try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-child-ci.ps1') } catch
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-regeneration.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-regeneration.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-release.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-direct-planner.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-epic-merge-gate-direct-planner.ps1' -ErrorRecord $_ }
 
 function ConvertFrom-EpicMergeGateJson {
     <#
@@ -354,7 +354,7 @@ function Invoke-EpicMergeGateDecision {
 
     $commandText = Get-ClaudeHookToolInputString -ToolInput $payload.Value -Name 'command'
     if (-not $commandText) { return Get-EpicMergeGateAllowDecision }
-    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) Get-EpicOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root) } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) }
+    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) $p = Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) } -ReadPlannerCheckpointText { param($Root) $p = "$Root/artifacts/orchestration/epic-planner-state.json"; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     if ($direct.Applies) { if ($direct.Allowed) { return Get-EpicMergeGateAllowDecision } else { return Get-EpicMergeGateBlockDecision -Reason $direct.Reason } }
 
     # Scope (issue #952): every gh pr merge invocation except a pure --disable-auto, and every gh api

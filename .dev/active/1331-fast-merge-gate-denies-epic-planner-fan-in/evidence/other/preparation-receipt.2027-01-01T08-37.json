@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1331",
+  "branch": "bug/fast-merge-gate-denies-epic-planner-fan-in-1331",
+  "research_path": ".dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/research/research.2027-01-01T08-12.md",
+  "spec_path": ".dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md",
+  "plan_path": ".dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/plan.2027-01-01T03-07.md",
+  "plan_hash": "a80cbc47ce8b4f1c9de4a420332f433a6bea07f8",
+  "plan_hash_algorithm": "git blob object id",
+  "base_commit": "7f04459d66987d1e48fb9f80eb36f66c4259aced",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 1,
+  "recorded_at": "2027-01-01T08:37:21Z"
+}
