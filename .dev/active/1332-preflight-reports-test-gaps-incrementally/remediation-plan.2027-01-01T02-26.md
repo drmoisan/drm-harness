@@ -107,7 +107,7 @@ Tool routes, launchers, and command-text restrictions are in the `execution-envi
 
 ### Phase 4 — Final Self-Review
 
-- [ ] [P4-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the whole change of this branch and commit it.
+- [x] [P4-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the whole change of this branch and commit it.
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`. Walk them against the branch diff from the merge base of `origin/main` and `HEAD`, and separate this branch's change from that of #1335 by the difference from `<HEAD_1335>`.
   - Row "Superseded statements": search the repository for the old wording of each rule that this branch changed and for the names changed, including "G1 through G13", "in task text only", and the 0018 entry name. Record each other statement as updated, still correct, or out of scope with a reason. A false statement is a FAIL. Text that is only incomplete, such as the planner summary and the plan templates that `code-review.2026-12-31T21-22.md` reports, is out of scope by the inputs file.
   - Row "Multi-runtime edge values": record the shared row for blank, whitespace-only, case-variant, and non-ASCII text, and the reason that null does not apply. A missing applicable row is added in both parity files.
