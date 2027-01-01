@@ -155,7 +155,7 @@ Existing tests and their disposition:
   - Acceptance: each step exits 0 with zero findings, and Prettier in check mode reports no file to rewrite. A failure or a rewrite restarts Phase 2 from this task.
 - [x] [P2-T2] Run the full `jest-extension` suite in coverage mode and record `<FEATURE>/evidence/qa-gates/jest-extension.<timestamp>.md`
   - Acceptance: zero failing tests; the artifact records the same figures as the baseline, `Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files:`, and `Duration seconds:`. A failure is fixed and Phase 2 restarts from P2-T1.
-- [ ] [P2-T3] Compare coverage with the baseline in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
+- [x] [P2-T3] Compare coverage with the baseline in `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`
   - Acceptance: for both source files and repo-wide, the artifact lists baseline and final line and branch coverage. Both files meet their configured thresholds, no figure is below the baseline, and every added executable statement is covered.
 - [ ] [P2-T4] Check off AC-1 to AC-8 in `.dev/active/1355-expired-grant-pruning-allows-replay/issue.md` and record `<FEATURE>/evidence/qa-gates/acceptance-criteria.<timestamp>.md`
   - Acceptance: the artifact maps each criterion to its tests and evidence, and a criterion is checked only when that evidence passes. It also lists every path changed since the merge base of `origin/main` and `HEAD`, including untracked files; outside `.dev/active/1355-expired-grant-pruning-allows-replay/`, `.dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/` (review records carried by a cherry-picked commit), and the promotion records under `.dev/potential/`, the list equals `## Write Set`.
