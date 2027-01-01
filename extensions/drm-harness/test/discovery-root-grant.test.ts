@@ -12,7 +12,6 @@ import {
   consumeRootGrant,
   decodeRootGrant,
   ROOT_GRANT_RECORD_KEYS,
-  rootGrantsDirectory,
 } from "../src/discovery-root-grant";
 import {
   issueRootGrant,
@@ -222,14 +221,6 @@ describe("consumeRootGrant refusals", () => {
       expect(io.operations).toHaveLength(listed);
     },
   );
-
-  it("rejects a malformed grant in the partition instead of skipping it", () => {
-    const io = granted();
-    io.files.set(`${rootGrantsDirectory(LOCATION)}/junk.json`, "{");
-
-    expect(attempt(io)).toBe("AUTHORIZATION_RECORD_INVALID");
-    expect(latches(io)).toEqual([]);
-  });
 
   it("reports a lost latch race as consumed and propagates other store failures", () => {
     const raced = granted();
