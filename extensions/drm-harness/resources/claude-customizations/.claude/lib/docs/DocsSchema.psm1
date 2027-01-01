@@ -17,7 +17,8 @@
     locate failures behind an inline $ref.
 
     Read-DocsSchemaSet is the only read. Every other function is pure apart from the built-in
-    Test-Json call, and no module keeps a schema or composition cache.
+    Test-Json call and the composition cache of Get-DocsComposedSchemaSet (issue #1307), which is
+    keyed by the names, order and texts of the schema set and starts empty in each module instance.
 
 .NOTES
     Issue #1020. Requires PowerShell 7.4 or later. No external module dependencies.
@@ -35,6 +36,8 @@ Import-Module -Name (Join-Path -Path $PSScriptRoot -ChildPath 'DocsSchemaWalk.ps
 $script:DocsSchemaMinimumPowerShellVersion = [version] '7.4'
 $script:DocsSchemaCommonUrnPrefix = 'urn:drm-copilot:docs:1.0.0:common#/$defs/'
 $script:DocsSchemaLocalDefsPrefix = '#/$defs/'
+# Composed schema sets by the digest of their names, order and texts; a -Force import starts a new one.
+$script:DocsComposedSchemaSetCache = [System.Collections.Generic.Dictionary[string, hashtable]]::new([System.StringComparer]::Ordinal)
 
 function Get-DocsSchemaName {
     <#
@@ -266,20 +269,44 @@ function Join-DocsSchemaText {
     return @{ Text = (ConvertTo-DocsJsonText -Value $schema); Value = $schema; Findings = [object[]]@() }
 }
 
+function Get-DocsSchemaSetDigest {
+    <#
+    .SYNOPSIS
+        Returns the cache key of a schema set (private helper).
+    .DESCRIPTION
+        Each name and each text is preceded by its length, in the order of the set, so two sets
+        share a key only when their names, order and texts are equal.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory = $true)] [System.Collections.IDictionary] $SchemaSet)
+
+    $builder = [System.Text.StringBuilder]::new()
+    foreach ($name in @($SchemaSet.Keys)) {
+        foreach ($part in [string] $name, [string] $SchemaSet[$name]) { [void]$builder.Append($part.Length).Append(':').Append($part) }
+    }
+    return [System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::Unicode.GetBytes($builder.ToString())))
+}
+
 function Get-DocsComposedSchemaSet {
     <#
     .SYNOPSIS
-        Composes every non-common schema of a schema set once.
+        Composes every non-common schema of a schema set once per module instance.
     .DESCRIPTION
         Returns @{ Schemas; Findings }: Schemas is an ordered map of artifact kind to
         @{ Text; Value } and is the ComposedSchemaSet argument of Test-DocsArtifactText.
-        Composition findings make the set unusable (exit 3 at the command boundary).
+        Composition findings make the set unusable (exit 3 at the command boundary). Equal names,
+        order and texts return the same object (issue #1307), so a caller does not modify it. A set
+        without a common schema throws on every call.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([Parameter(Mandatory = $true)] [System.Collections.IDictionary] $SchemaSet)
 
     if (-not $SchemaSet.Contains('common')) { throw 'DOCS_SCHEMA_UNKNOWN_KIND: the schema set has no common schema.' }
+    $digest = Get-DocsSchemaSetDigest -SchemaSet $SchemaSet
+    $known = $null
+    if ($script:DocsComposedSchemaSetCache.TryGetValue($digest, [ref] $known)) { return $known }
     $schemas = [ordered]@{}
     $findings = [System.Collections.Generic.List[object]]::new()
     foreach ($name in @($SchemaSet.Keys)) {
@@ -288,7 +315,9 @@ function Get-DocsComposedSchemaSet {
         foreach ($finding in @($composed.Findings)) { if ($null -ne $finding) { $findings.Add($finding) } }
         $schemas[[string] $name] = @{ Text = $composed.Text; Value = $composed.Value }
     }
-    return @{ Schemas = $schemas; Findings = (Get-DocsOrderedFinding -Finding $findings.ToArray()) }
+    $result = @{ Schemas = $schemas; Findings = (Get-DocsOrderedFinding -Finding $findings.ToArray()) }
+    $script:DocsComposedSchemaSetCache[$digest] = $result
+    return $result
 }
 
 function ConvertFrom-DocsSchemaErrorRecord {

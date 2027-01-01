@@ -164,7 +164,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
     - Test: `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1` | `ENC-SEEDED`
     - Test: `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1` | `NWP-WINDOW`
   - Expected failures: `DSC-SAME-TEXT` and `MPM-SECOND-CALL`. All `ENC-*` and `NWP-*` cases pass now, because they pin output that must not change. Acceptance: `<FEATURE>/evidence/regression-testing/fail-before-caches.<timestamp>.md` lists exactly those two failures and the passing counts.
-- [ ] [P4-T2] Implement DD-4 in `.claude/lib/docs/DocsSchema.psm1` and DD-5 in `.claude/lib/blast-radius/BlastRadiusConflict.psm1`, with their `claude-customizations` copies, so that both expected failures pass and no result changes.
+- [x] [P4-T2] Implement DD-4 in `.claude/lib/docs/DocsSchema.psm1` and DD-5 in `.claude/lib/blast-radius/BlastRadiusConflict.psm1`, with their `claude-customizations` copies, so that both expected failures pass and no result changes.
   - Context:
     - Edit: `.claude/lib/docs/DocsSchema.psm1` | `Get-DocsComposedSchemaSet`
     - Edit: `.claude/lib/blast-radius/BlastRadiusConflict.psm1` | `Test-MergeablePath`
