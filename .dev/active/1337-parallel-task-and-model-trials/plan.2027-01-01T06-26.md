@@ -67,7 +67,7 @@
     - Test: `tests/scripts/dev-tools/TaskTrialRecord.Tests.ps1` | `Describe 'TaskTrialRecord settlement'`
   - Behavior: the settlement takes the last open Trial A group of the record and, for each branch, whether it exists, its status text, changed paths, commit count after the base, and whether its head is an ancestor of the item `HEAD`. It returns `merged`, `merge` in plan order, and `fallback` with `task_id`, `code`, and `detail`. Only the Git facts decide `merged`. With resume set, `merge` is empty and every other task falls back with `TRIAL_INTERRUPTED`. An invalid record, or one without an open group, gives `TRIAL_INPUT_INVALID`.
   - Acceptance: every P2-T1 row of the inventory passes.
-- [ ] [P2-T2] Add the report to `scripts/dev-tools/TaskTrialRecord.psm1`, with its tests
+- [x] [P2-T2] Add the report to `scripts/dev-tools/TaskTrialRecord.psm1`, with its tests
   - Context:
     - Edit: `scripts/dev-tools/TaskTrialRecord.psm1` | `Format-TaskTrialReport`
     - Match: `scripts/dev-tools/StageTiming.psm1` | `Get-StageTimingSummary`
