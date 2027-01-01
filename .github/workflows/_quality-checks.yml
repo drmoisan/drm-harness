@@ -22,6 +22,7 @@ jobs:
   quality-checks7:
     name: Code Quality & Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python-version: ["3.11", "3.12"]
@@ -112,6 +113,7 @@ jobs:
     name: Python 3.13 static
     if: ${{ inputs.run-heavy }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository
@@ -189,6 +191,7 @@ jobs:
     name: Python 3.13 coverage shard ${{ matrix.shard }}
     if: ${{ inputs.run-heavy }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -263,6 +266,7 @@ jobs:
     needs: [python-static-313, python-coverage-shard]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Require the static and shard jobs to succeed
