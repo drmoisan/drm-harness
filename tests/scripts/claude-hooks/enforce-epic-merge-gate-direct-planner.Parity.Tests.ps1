@@ -139,15 +139,14 @@ Describe 'planning fan-in helper parity and seam contracts (#1331)' {
             '3. HEAD, the refs, or the checkpoint can change between the hook and the merge.'
             '4. K8 examines the net change: a commit that adds a file and a later commit that removes it are not listed, although the merged tree is unaffected.'
             '5. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.'
-            '6. If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies the listed branch and git merges in the link target.'
         )
 
         # Act
         $missing = @($risks | Where-Object { -not $header.Contains($_) })
-        $removed = @('A cd in an earlier call', 'zero-length' | Where-Object { $header.Contains($_) })
+        $removed = @('A cd in an earlier call', 'zero-length', 'replaced by a link', 'git merges in the link target' | Where-Object { $header.Contains($_) })
 
         # Assert
         $missing | Should -BeNullOrEmpty
-        $removed | Should -BeNullOrEmpty -Because 'the helper now denies both cases'
+        $removed | Should -BeNullOrEmpty -Because 'the helper now denies these cases'
     }
 }

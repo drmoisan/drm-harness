@@ -15,9 +15,14 @@
     allowlisted (T), 3 exactly one live entry has the target root and the target branch, and no epic
     checkpoint is damaged or names the branch (T), 4 planner texts are JSON objects (K1),
     5 a planner checkpoint names the branch (T), 6 exactly one does (K1), 7 next_step (K2), 8 command
-    shape and operand (K3), 9 no merge in progress (K4), 10 pushed head of one prepared
-    planner_worktrees entry (K5), 11 prepared and cleared features entry (K6), 12 its head_sha (K6),
-    13 one merge base (K7), and 14 changed paths (K8).
+    shape and operand (K3), 9 the target branch is checked out in the target root (K4), 10 no merge in
+    progress (K4), 11 pushed head of one prepared planner_worktrees entry (K5), 12 prepared and cleared
+    features entry (K6), 13 its head_sha (K6), 14 one merge base (K7), and 15 changed paths (K8).
+
+    Checked-out branch: the leg takes the target branch from git's worktree list. In a damaged, oddly
+    named, or relinked folder, git -C can use another worktree than the listed one. Order 9 therefore
+    asks git, in the folder in which it will merge, which branch HEAD names. Every later git call runs
+    in the same folder.
 
     Shape check: in addition to the leg's stage S, the raw command text must match one anchored
     grammar, so that POSIX shells and PowerShell pass git the same words. Exactly one -C is required,
@@ -36,8 +41,9 @@
     with the same normalized root.
 
     Seams: the checkpoint texts arrive through scriptblocks, and every git call goes through
-    Invoke-DocsOnlyGitExe: one rev-parse for K4, one for-each-ref for K5, one merge-base for K7, and
-    one diff-tree for K8. The route makes no gh call and never fetches. Recorded branch names are
+    Invoke-DocsOnlyGitExe: one symbolic-ref and one rev-parse for K4, one for-each-ref for K5, one
+    merge-base for K7, and one diff-tree for K8. With the leg's worktree listing, an admitted merge
+    uses six git calls. The route makes no gh call and never fetches. Recorded branch names are
     compared with git output and never become git arguments. An error, including a reader error that
     is not terminating, reaches the leg's catch and denies.
 
@@ -49,8 +55,6 @@
     4. K8 examines the net change: a commit that adds a file and a later commit that removes it are
        not listed, although the merged tree is unaffected.
     5. branch.<name>.mergeOptions and directory-rename settings can alter the real merge.
-    6. If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies
-       the listed branch and git merges in the link target.
 
     Call-time dependencies loaded by the gate: the direct-merge leg, Invoke-DocsOnlyGitExe, the
     ordinal property and object-id functions of the child CI helper, and the development-docs root
@@ -191,7 +195,7 @@ function ConvertFrom-EpicMergeGateDirectPlannerDiff {
 function Get-EpicMergeGateDirectPlannerPathReason {
     <#
     .SYNOPSIS
-        Order 14: return the path or reason that leaves the fan-in scope, or $null (pure).
+        Order 15: return the path or reason that leaves the fan-in scope, or $null (pure).
     .PARAMETER Diff
         The git result of the diff-tree call, or $null.
     .PARAMETER FeatureFolder
@@ -220,7 +224,7 @@ function Get-EpicMergeGateDirectPlannerPathReason {
 function Get-EpicMergeGateDirectPlannerWorktree {
     <#
     .SYNOPSIS
-        Order 10: return the one prepared planner_worktrees entry whose pushed head is the operand, or $null (pure).
+        Order 11: return the one prepared planner_worktrees entry whose pushed head is the operand, or $null (pure).
     .PARAMETER Checkpoint
         The planner checkpoint.
     .PARAMETER RefResult
@@ -250,7 +254,7 @@ function Get-EpicMergeGateDirectPlannerWorktree {
 function Get-EpicMergeGateDirectPlannerFeatureReason {
     <#
     .SYNOPSIS
-        Orders 11 and 12: return the K6 detail of the matched entry's feature, or $null when it passes (pure).
+        Orders 12 and 13: return the K6 detail of the matched entry's feature, or $null when it passes (pure).
     .DESCRIPTION
         Exactly one features entry may record the feature folder; a second one is ambiguous and fails.
     .PARAMETER Checkpoint
@@ -289,7 +293,7 @@ function Get-EpicMergeGateDirectPlannerDetail {
     .SYNOPSIS
         Decide a merge into an integration branch that no epic checkpoint names: $null admits.
     .DESCRIPTION
-        Evaluates orders 1 to 14 of the file header. ErrorActionPreference is Stop in this function
+        Evaluates orders 1 to 15 of the file header. ErrorActionPreference is Stop in this function
         scope, so a checkpoint file that exists but cannot be read raises an error, which the leg
         turns into a denial, instead of reading as absent.
     .PARAMETER CommandText
@@ -363,18 +367,22 @@ function Get-EpicMergeGateDirectPlannerDetail {
     $operand = Get-EpicMergeGateDirectPlannerOperand -CommandText $CommandText -MergeLike $MergeLike
     if ([string]::IsNullOrEmpty($operand)) { return 'stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> | -F <file>] <head_sha>.' }
 
-    # Orders 9 and 10: git state and the pushed head. Only exit code 1 proves that no merge is in progress.
+    # Order 9: the folder git merges in has the target branch checked out. The seam removes one line end, so any other text differs.
+    $headRef = Invoke-DocsOnlyGitExe -WorktreeRoot $TargetRoot -GitArgs @('symbolic-ref', '-q', 'HEAD')
+    if ($null -eq $headRef -or $headRef.ExitCode -ne 0 -or -not (Test-EpicMergeGateDirectPlannerText -Value $headRef.Output -Expected "refs/heads/$Branch")) { return "stage K4 (checked-out branch): $Branch is not the branch checked out in the target worktree, or this could not be verified." }
+
+    # Orders 10 and 11: no merge in progress, and the pushed head. Only exit code 1 proves that no merge is in progress.
     $mergeHead = Invoke-DocsOnlyGitExe -WorktreeRoot $TargetRoot -GitArgs @('rev-parse', '-q', '--verify', 'MERGE_HEAD')
     if ($null -eq $mergeHead -or $mergeHead.ExitCode -ne 1) { return 'stage K4 (merge state): a merge is in progress or could not be excluded.' }
     $refs = Invoke-DocsOnlyGitExe -WorktreeRoot $TargetRoot -GitArgs @('for-each-ref', "--points-at=$operand", '--format=%(refname)', 'refs/remotes/origin/')
     $worktree = Get-EpicMergeGateDirectPlannerWorktree -Checkpoint $checkpoint -RefResult $refs
     if ($null -eq $worktree) { return "stage K5 (pushed head): $operand is not the pushed head of exactly one prepared planner_worktrees branch." }
 
-    # Orders 11 and 12: the feature is prepared, cleared, and pinned to the operand.
+    # Orders 12 and 13: the feature is prepared, cleared, and pinned to the operand.
     $featureReason = Get-EpicMergeGateDirectPlannerFeatureReason -Checkpoint $checkpoint -Worktree $worktree -Operand $operand
     if (-not [string]::IsNullOrEmpty($featureReason)) { return $featureReason }
 
-    # Orders 13 and 14: one merge base, and a net change inside the planning fan-in scope.
+    # Orders 14 and 15: one merge base, and a net change inside the planning fan-in scope.
     $mergeBase = Invoke-DocsOnlyGitExe -WorktreeRoot $TargetRoot -GitArgs @('merge-base', '--all', 'HEAD', $operand)
     $base = if ($null -ne $mergeBase -and $mergeBase.ExitCode -eq 0) { ([string]$mergeBase.Output).Trim() } else { '' }
     if (-not (Test-EpicMergeGateChildCiObjectId -Value $base)) { return 'stage K7 (merge base): the merge base is missing or not unique.' }
