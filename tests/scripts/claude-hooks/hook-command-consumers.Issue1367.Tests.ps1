@@ -2,13 +2,14 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 <#
 .SYNOPSIS
-    Gate behavior for a command on the line after an escaped backslash (issue #1367, rows GC-01 to GC-10).
+    Gate behavior for a command on the line after an escaped backslash (issue #1367, rows GC-01 to GC-12).
 
 .DESCRIPTION
     A POSIX shell runs the line after 'echo a \\' as its own command. Each gate that reads
     commands through the shared reader must therefore recognize a governed command there. Every
     gate has the faulty text (GC-01, GC-04, GC-05, GC-07), a control with one real continuation
-    (GC-02, GC-06, GC-09, GC-10), and a control without a governed command (GC-03).
+    (GC-02, GC-06, GC-09, GC-10), and a control without a governed command (GC-03). GC-08, GC-11,
+    and GC-12 are heredoc texts that the gates deny before and after the fix.
 
     The spellings are ones that the gates admitted before the fix. Each hook is dot-sourced only
     in the BeforeAll of the Describe that holds its rows, and its mocks follow the dot-source.
@@ -262,6 +263,13 @@ Describe 'worktree Poetry gate, <Runtime> copy (issue #1367)' -ForEach $script:R
     It 'GC-10 recognizes a continued command in a double-quoted PowerShell payload' {
         Get-DenyReason -Command "pwsh -NoProfile -Command `"poetry \`ninstall`"" | Should -Not -BeNullOrEmpty
     }
+
+    It 'GC-11 recognizes the governed command with a run after <Name>' -ForEach @(
+        @{ Name = 'a quoted heredoc delimiter'; Command = "poetry install <<'EOF'\\`nx`nEOF\" }
+        @{ Name = 'an unquoted heredoc delimiter'; Command = "poetry install <<EOF\\`nx`nEOF\" }
+    ) {
+        Get-DenyReason -Command $Command | Should -Not -BeNullOrEmpty
+    }
 }
 
 Describe 'test-execution gate, <Runtime> copy (issue #1367)' -ForEach $script:Runtimes {
@@ -310,5 +318,9 @@ Describe 'promotion gate, <Runtime> copy (issue #1367)' -ForEach $script:Runtime
 
     It 'GC-03 does not recognize an ungoverned command after an escaped backslash' {
         Get-PromotionBypassReason -CommandText "echo a \\`ngit status" | Should -BeNullOrEmpty
+    }
+
+    It 'GC-12 recognizes the governed command with an attached heredoc whose body ends in an escaped backslash' {
+        Get-PromotionBypassReason -CommandText "gh issue create<<-`"EOF`"`nx\\`nEOF" | Should -Not -BeNullOrEmpty
     }
 }

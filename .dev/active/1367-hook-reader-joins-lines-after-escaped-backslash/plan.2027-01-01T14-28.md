@@ -107,7 +107,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
     - Contexts outside and inside single quotes: after a heredoc with a quoted and with an unquoted delimiter, a here-string, `<<` inside double quotes, and a shift in `$((1 << 2))`; each of the first two also with a word-start `#` in the text.
     - Further contexts: in the body of each heredoc, directly after each delimiter word, and before the `<<`.
   - Acceptance: the file has `LC-01` to `LC-19`, at most 500 lines, and no formatter change or analyzer finding.
-- [ ] [P1-T2] [expect-fail] Edit the gate tests in `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
+- [x] [P1-T2] [expect-fail] Edit the gate tests in `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
   - Add `GC-11` and `GC-12` and update the file help. `GC-01` to `GC-10` stay as committed, with one `Describe` per gate in the gate table below.
   - `GC-01` `[expect-fail]` recognizes the governed command after `echo a BS BS LF`, for the first eight gates.
   - `GC-02` recognizes the same command with one continuation inside it, for the first nine gates.
