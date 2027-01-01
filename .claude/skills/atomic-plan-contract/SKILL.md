@@ -39,6 +39,7 @@ Rules:
 - **Tool routes are not restated.** Tool routes, launchers, wrapper scripts, command-text restrictions, the batch budget, hook context, and CI shape are owned by the `execution-environment` skill. A plan references that skill instead of restating its content.
 - **Changed existing behavior names its asserting tests.** A task that changes the observable behavior of an existing function, script, fixture, or test stub (its signature, argv, output, exit status, or the files it writes) names every existing test that asserts that behavior and states each test's disposition: unchanged because it is unaffected, or updated, with the reason for the update. The tests are found by searching the test tree for the symbol, the file name, and the asserted output. A test that asserts the current behavior and is outside the task's file set fails once the change lands, and the plan's own acceptance condition then cannot be met. The planner's adversarial self-review includes this search for every task that changes existing behavior.
 - **Requirement test inventory.** A new plan carries `## Requirement Test Inventory` after its last phase, with one row per testable requirement of the spec (rule, parameter, field, boundary, or error code), taken section by section. Each row is one physical line: `- R-001 | <requirement> | <task IDs> | TEST: <named test>`, or the same row ending in `NO-TEST: <reason and evidence>`. `R-` marks a planner row and `PF-` marks a preflight row. `TEST:` may name an existing test that the plan does not edit. `NO-TEST:` is used only when no unit test can observe the requirement. The inventory governs where task text is shorter: the named task adds the test. Rule G14 checks the rows; it cannot detect an omitted requirement. A plan without the section stays valid.
+- **Task context block.** In a plan stamped at or after `PLAN_CONTEXT_CUTOFF`, every task that changes code, including a test, carries one block directly under its task line: the line `  - Context:`, then one to six rows indented four spaces, each ``- <kind>: `<path>` | `<symbol>` ``. `Edit` (at least one) names a symbol, heading, or signature the task creates or changes, `Match` names an interface the task conforms to and does not edit, and `Test` (required) names the test that proves the task. The task line keeps the primary path, the behavior, and the acceptance condition; other symbols and test names appear only in the block. The executor starts from the block and searches only when an entry does not resolve. A `Match` row in another language adds that language to the executor's required PASS/FAIL lines. Rule G15 checks the form; it cannot detect a wrong symbol, an incomplete list, a missing `Test` row, or a code task whose task line names no code path, so preflight checks these.
 - **Size guideline.** A plan stays within 20 canonical tasks and 250 physical lines. A plan file stamped before `PLAN_GUIDELINE_CUTOFF` (the instant of the G13 commit, compared in the zone of each stamp shape) keeps the legacy pair of 40 canonical tasks and 400 physical lines, and a plan validated without a path uses the new pair. A plan that needs more carries a `## Size Justification` section with at least one line stating why the size is necessary (validator rule G13). Files produced by one generator run count as one generator task. The installed MCP validator applies 40 and 400 until a release carrying the lowered guideline is installed, so the planner's MCP self-check does not report a plan between the two pairs: the planner holds a new plan to 20 tasks and 250 lines itself, and preflight applies the new pair through the Python CLI route of `## Validator Gate`.
 - **Task target.** A plan targets 15 to 20 canonical tasks. The target is authoring guidance that no validator checks; the limit the validator enforces is the one the `Size guideline` bullet states.
 - **Pre-Mortem.** Every plan carries a `## Pre-Mortem` section with one bullet beginning with each of the seven labels `Review checklists`, `Coverage`, `Mirror parity`, `File size`, `Test isolation`, `CI-only behavior`, and `Evidence`. Each bullet states how the plan prevents that failure class, or states "not applicable" followed by the reason. The `Test isolation` bullet names the parallel gates the plan uses: one `Invoke-PoshQCParallelTest` run, one `pytest -n auto` run, and Jest through its normal parallel workers, each re-run only after a fix. The `Mirror parity` bullet also covers the execution-environment brief: a plan that alters a fact the brief states (for example, it adds or renames a CI job, changes a required status context, a tool route, or a batch-budget rule) includes a task that updates the brief in the same change, in all four byte-identical copies, and the bullet names that task. Without that task the brief states a superseded fact once the change lands, which breaks the brief's own maintenance rule. The planner SubagentStop hook blocks a plan without a complete section.
@@ -54,58 +55,17 @@ This section takes precedence over the literal-quoting rules of `## Wrap-Toleran
 
 ## Short-Path Minimal Plan Contract
 
-When orchestration selects short path, a minimal plan is still mandatory and must include these blocks:
+The small path uses a minimal plan. The planning prompt carries `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`.
 
-1) Baseline capture block
-- baseline capture for each language that has explicit baseline command tasks in the plan: static baselines (format, lint, type check, and analyzer findings) and, for each language with mandatory coverage policy, one `Phase 0 baseline` run of its test gate (one `Invoke-PoshQCParallelTest`, one `pytest -n auto` with coverage, one Jest coverage run).
-- required artifacts:
-	- one baseline artifact per baseline command step (no aggregate-only baseline artifact)
-	- each baseline step artifact MUST include: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:`
-	- baseline test-step artifacts for languages with mandatory coverage policy MUST include the pass and fail counts and numeric coverage headline values in `Output Summary:` (repo-wide percent and the percent of each in-scope file), read from the one parallel gate run.
-
-2) Delegated implementation block
-- explicit handoff task to the small-path implementation engineer,
-- acceptance criteria for implementation completion.
-
-3) Final QC block
-- full language-appropriate QA loop (format → lint → type-check when applicable → test),
-- rerun behavior when any step changes files or fails.
-- one final-QC static artifact per language records the format, lint, and type-check steps of that language, and each test gate keeps its own final-QC artifact (no aggregate-only final-QC artifact across languages or gates)
-- the static artifact and each test-gate artifact MUST include: `Timestamp:`, `Command:`, `EXIT_CODE:`, `Output Summary:`; the static artifact records each step's command, exit code, and finding count
-- final-QC test commands for languages with mandatory coverage policy MUST run in coverage mode and record numeric post-change coverage values from the single gate run in `Output Summary:`, compared with the `Phase 0 baseline` run of the same gate.
-- final-QC command tasks that are present in the approved plan MUST execute their stated commands; `SKIPPED` is invalid unless the task text itself explicitly authorizes a skip condition.
-
-4) Reduced audit block
-- explicit post-implementation small-audit handoff,
-- reduced artifact checks required by short-path policy.
+- **Inputs.** `${feature-folder}/issue.md` is the sole requirements source, and its `## Acceptance Criteria` section, which must exist, is the only acceptance-criteria source. The plan does not require `spec.md`, `user-story.md`, or `research.md`.
+- **Plan.** The plan has exactly three phases. Phase 0 captures the baselines of `## Phase 0 Requirements`, one artifact per baseline step. Phase 1 holds the real atomic tasks, each code task with its `Context:` block and its acceptance criteria. Phase 2 is the loop of `## Final QA Loop (Required for Code/Test Changes)`; its command tasks are unconditional, and `SKIPPED` is invalid unless the task text authorizes a skip.
+- **Planner return.** The planner returns `plan-path` and the `PREFLIGHT:` signal that ends its internal review record. That signal is not executor clearance.
+- **Combined run.** One `atomic-executor` delegation does single-pass preflight and then executes the plan. Its prompt does not carry `DIRECTIVE: PREFLIGHT VALIDATION ONLY`, and the executor gives `PREFLIGHT: ALL CLEAR` before `[P0-T1]`.
+- **Substantive defect.** The run stops with `BLOCKED at preflight (before [P0-T1])`, a plan delta, and no checked task. One planner revision follows, then a second combined delegation. A second such stop halts the run with `blocked_reason: "validator_failed"`.
+- **Manual bootstrap.** Only when the initial user request asks for it, the plan holds Phase 0 only, the run stops when that phase is complete, and a resume adds the remaining phases to the same file.
+- **Kept controls.** Task checks, the phase gate, the final QA loop, an independent `feature-review` after implementation, the pull request, and CI stay required.
 
 Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
-
-## Minimal-Audit Directive Contract (Small Path)
-
-For short-path planning handoffs, orchestrators MUST include:
-- `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`
-
-Required planner outputs for this directive:
-- plan MUST use `${feature-folder}/issue.md` as sole requirements source,
-- plan MUST require `${feature-folder}/issue.md` to contain an explicit `## Acceptance Criteria` section and MUST treat only that section as the minor-audit AC source,
-- plan MUST NOT require `spec.md`/`user-story.md`/`research.md`,
-- plan MUST include exactly 3 phases:
-	- Phase 0 baseline capture,
-	- Phase 1 placeholder for constrained small-path implementation,
-	- Phase 2 final QC loop,
-- final-QC command tasks in the generated plan MUST be unconditional when present; no IN_SCOPE/OUT_OF_SCOPE branches and no SKIPPED completion path unless the task text explicitly authorizes a skip branch,
-- planner MUST return `plan-path` and final preflight signal.
-
-## Phase-0-Only Execution Contract (Small Path)
-
-After preflight all-clear on the minimal-audit plan:
-- orchestrator MUST delegate to executor to run Phase 0 only,
-- orchestrator MUST checkpoint Phase 0 evidence before branching.
-
-Branching after Phase 0:
-- `manual bootstrap` → save state and stop for manual resume,
-- otherwise continue with constrained small-path development, then executor validation, then reduced audit/remediation loop.
 
 ## Phase 0 Requirements
 
@@ -258,7 +218,7 @@ Preflight completes in one pass. The preflight executor fixes trivial defects in
 
 - **Review the entire plan in one pass.** Under `DIRECTIVE: PREFLIGHT VALIDATION ONLY`, `atomic-executor` MUST continue checking every remaining phase, task, and prose region after finding an initial defect. Stopping at the first defect is prohibited: the unchecked remainder holds defects that the same pass could have reported, and each one that is left unreported becomes an additional round.
 - **Classify every defect as trivial or substantive.**
-	- **Trivial defects** are a stale or misspelled anchor, symbol, heading, or path whose intent is unambiguous; a citation correction, including removal of a G11 line-number or G12 commit-SHA citation; a typo; a literal-formatting defect that does not change what is asserted (quoting, `-e` for a hyphen-leading search pattern, plain `grep` instead of `git grep` for a file the plan creates, a full repository-relative pathspec); an evidence filename spelling; a validator-blind defect class listed in the `execution-environment` skill whose correction keeps the assertion's meaning; and a missing test or a wrong inventory row, when an existing task can own the test.
+	- **Trivial defects** are a stale or misspelled anchor, symbol, heading, or path whose intent is unambiguous; a citation correction, including removal of a G11 line-number or G12 commit-SHA citation; a G15 context-block finding; a typo; a literal-formatting defect that does not change what is asserted (quoting, `-e` for a hyphen-leading search pattern, plain `grep` instead of `git grep` for a file the plan creates, a full repository-relative pathspec); an evidence filename spelling; a validator-blind defect class listed in the `execution-environment` skill whose correction keeps the assertion's meaning; and a missing test or a wrong inventory row, when an existing task can own the test.
 	- **Substantive defects** are a missing or extra task; a wrong file set or design; an acceptance criterion or other requirement with no implementing task; a test that no existing task can own; an unsatisfiable acceptance condition whose correction changes what is asserted; a task-ordering error; and a scope-boundary violation.
 - **Fix trivial defects in place, in task text and the test inventory only.** The preflight executor edits task text, plan preamble, and test-inventory rows in the same plan file. It never adds, removes, or reorders tasks, so the executor's anti-replanning rules are unchanged. Each fix is recorded in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`, which carries `Timestamp:`, `Plan:`, and one entry per fix.
 - **Return substantive defects only, all of them.** `PREFLIGHT: REVISIONS REQUIRED` is returned only when at least one substantive defect remains, and it lists every substantive defect found in the pass. `PREFLIGHT: ALL CLEAR` may follow in-place fixes.
@@ -280,7 +240,7 @@ Output format. After the `PREFLIGHT:` signal and the `CONVERGENCE:` line, the pr
 
 `PREFLIGHT: ALL CLEAR` carries no `PREFLIGHT-DEFECT:` line, and `PREFLIGHT: REVISIONS REQUIRED` carries at least one. The executor SubagentStop hook blocks, repairably, a preflight return with zero or several `PREFLIGHT:` signals, a signal that disagrees with its defect lines, or a `PREFLIGHT-FIX:` line without an existing `preflight-fix-record:` path under `docs/features/` or `.dev/`.
 
-At most one return. A plan returns to the planner at most once. On `PREFLIGHT: REVISIONS REQUIRED`, the orchestrator delegates one planner revision carrying the full `PREFLIGHT-DEFECT:` list, then runs one more preflight. If that second preflight still reports a substantive defect, the orchestrator halts with `blocked_reason: "validator_failed"` during planning, or records `final_status: "blocked_preflight_iteration_limit"` in a remediation cycle. In a proportionate remediation cycle, where preflight and execution run in one executor delegation, a substantive defect stops the run with `BLOCKED at preflight (before [P0-T1])` before any task is checked.
+At most one return. A plan returns to the planner at most once. On `PREFLIGHT: REVISIONS REQUIRED`, the orchestrator delegates one planner revision carrying the full `PREFLIGHT-DEFECT:` list, then runs one more preflight. If that second preflight still reports a substantive defect, the orchestrator halts with `blocked_reason: "validator_failed"` during planning, or records `final_status: "blocked_preflight_iteration_limit"` in a remediation cycle. On the small path and in a proportionate remediation cycle, where preflight and execution run in one executor delegation, a substantive defect stops the run with `BLOCKED at preflight (before [P0-T1])` before any task is checked.
 
 Light cycles. A remediation cycle recorded with `Remediation-Mode: light` has no remediation plan and no preflight; its executor runs the inputs file directly. When that executor stops with `BLOCKED at preflight (before [P0-T1])` before the first task, the cycle converts to the design chain, and the remediation plan it then receives follows this section.
 
@@ -301,7 +261,7 @@ Before a plan can be treated as approved:
 
 The same validator call also applies the acceptance-gate rules defined in `.claude/rules/plan-acceptance-gates.md`, starting with G1 through G6. Those rules report acceptance conditions that cannot fail — a coverage argument that collects no data, or a search for a literal that returns zero matches whatever the executor does. They run automatically on the existing `plan` route with no additional flag. Blocking findings appear in the validator's error output and fail the gate; Warnings are surfaced without failing it, prefixed with `PLAN GATE WARNING: ` on the CLI and carried on the optional `warnings` field of the MCP result. Read that rule file before authoring acceptance conditions.
 
-The same call additionally applies the rules G7, G8, G8b, and G9, which report a write-mode command observed only by its exit code, an unanchored `git diff`, a name-listing diff with no companion span, and a coverage command that prints no table. All four ship in the Warning channel, so they surface without failing the gate. The same call also applies G10, a document-level rule that reports a SCRATCH definition not namespaced by issue number. G10 ships in the Blocking channel and reports each finding with a `Line N: ` prefix rather than a task identifier, because the definition sits outside any task window. The same call also applies the document-level rules G11, G12, and G13, which report a line-number citation, a commit-SHA citation, and a plan above the size guideline without a non-empty `## Size Justification` section; all three ship in the Blocking channel with the `Line N: ` prefix. The document-level rule G14 also ships in the Blocking channel: G14 reports a `## Requirement Test Inventory` section with no row or with an invalid row. The complete shipped set is therefore G1 through G14. The installed MCP validator applies G14 only after the extension release that carries it is installed. The installed MCP validator applies G11 through G13, and the lowered G13 guideline with its cutoff, only after the extension release that carries them is installed; until then, validate a plan with the repository's Python CLI `scripts/dev_tools/validate_orchestration_artifacts.py` and its `plan` subcommand, as the `execution-environment` skill states.
+The same call additionally applies the rules G7, G8, G8b, and G9, which report a write-mode command observed only by its exit code, an unanchored `git diff`, a name-listing diff with no companion span, and a coverage command that prints no table. All four ship in the Warning channel, so they surface without failing the gate. The same call also applies G10, a document-level rule that reports a SCRATCH definition not namespaced by issue number. G10 ships in the Blocking channel and reports each finding with a `Line N: ` prefix rather than a task identifier, because the definition sits outside any task window. The same call also applies the document-level rules G11, G12, and G13, which report a line-number citation, a commit-SHA citation, and a plan above the size guideline without a non-empty `## Size Justification` section; all three ship in the Blocking channel with the `Line N: ` prefix. The document-level rule G14 also ships in the Blocking channel: G14 reports a `## Requirement Test Inventory` section with no row or with an invalid row. The Blocking document-level rule G15 reports a code task without a valid `Context:` block. The complete shipped set is therefore G1 through G15. The installed MCP validator applies G14 only after the extension release that carries it is installed. The same holds for G15. The installed MCP validator applies G11 through G13, and the lowered G13 guideline with its cutoff, only after the extension release that carries them is installed; until then, validate a plan with the repository's Python CLI `scripts/dev_tools/validate_orchestration_artifacts.py` and its `plan` subcommand, as the `execution-environment` skill states.
 
 ## Wrap-Tolerant Assertion Authoring (Mandatory)
 

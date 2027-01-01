@@ -1,6 +1,6 @@
 ---
 name: invoke-csharp-engineer
-description: Invoke the csharp-typed-engineer worker to design, implement, and verify C# changes within typed repository boundaries. Applies CSharpier -> .NET Analyzers -> Nullable Analysis -> MSTest toolchain, the 1-3 production-file small-path budget, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
+description: Invoke the csharp-typed-engineer worker to design, implement, and verify C# changes within typed repository boundaries. Applies CSharpier -> .NET Analyzers -> Nullable Analysis -> MSTest toolchain, the 1-3 production-file direct-mode budget, and zero-regression quality gates read from the single gate run and compared with the `Phase 0 baseline`.
 ---
 
 # Implement C# Skill
@@ -12,10 +12,10 @@ This direct-use wrapper delegates C# implementation work to the `csharp-typed-en
 Use this skill when:
 
 - The user requests a C# code change, bug fix, refactor, or test addition.
-- Estimated scope fits the small path (1-3 production files plus corresponding tests).
+- Estimated scope fits the direct-mode path (1-3 production files plus corresponding tests).
 - The toolchain (CSharpier, .NET Analyzers, Nullable Analysis, MSTest) can be run in the current environment, or the user has explicitly authorized an unverified plan-only response.
 
-If the estimated scope exceeds the small-path budget, this skill defers to the orchestrated flow via `csharp-change-budget-router` instead of proceeding directly.
+If the estimated scope exceeds the direct-mode budget, this skill defers to the orchestrated flow via `csharp-change-budget-router` instead of proceeding directly.
 
 ## Inputs
 

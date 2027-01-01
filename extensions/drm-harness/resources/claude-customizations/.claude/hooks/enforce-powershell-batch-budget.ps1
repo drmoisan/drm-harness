@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Pre-tool-use hook that routes PowerShell changes of more than three production files to the orchestrated large path.
+    Pre-tool-use hook that routes PowerShell changes of more than three production files to an orchestrated path without a file cap.
 
 .DESCRIPTION
     This script is invoked by the Claude Code PreToolUse hook before any Write or Edit
@@ -31,8 +31,9 @@
     The selected route is the
     route_id value when that key is present, otherwise the path_selected value, and it
     is usable only as a non-blank string. When the selected route is large,
-    remediation, or preparation and the checkpoint is not terminal (next_step is not
-    complete and completed_steps does not contain S12_complete), no path is denied for
+    remediation, preparation, or small with a valid small route_decision, and the
+    checkpoint is not terminal (next_step is not complete and completed_steps does not
+    contain S12_complete), no path is denied for
     count and no state is written. Every other checkpoint outcome, including an absent,
     unreadable, or malformed checkpoint, enforces direct mode.
 
@@ -64,7 +65,7 @@
 
     Known limitations: an 8.3 short-name path, or a path reached through a junction,
     that differs textually from the long path git reports matches no registered
-    worktree and falls back to the session root. A stale non-terminal large-path
+    worktree and falls back to the session root. A stale non-terminal uncapped-path
     checkpoint in a worktree exempts a later direct-mode session editing that worktree;
     orchestrator checkpoint hygiene (issue #673) moves foreign checkpoints aside before
     a new run.
@@ -311,7 +312,7 @@ function Invoke-PowerShellBatchBudgetDecision {
         return [ordered]@{ hookSpecificOutput = [ordered]@{ hookEventName = 'PreToolUse'; permissionDecision = 'allow' }; state = $State; shouldWriteState = $false }
     }
 
-    # The orchestrated large path has no production-file cap, so nothing is counted.
+    # The selected orchestrated path has no production-file cap, so nothing is counted.
     if ($LargePathRoute) {
         return [ordered]@{ hookSpecificOutput = [ordered]@{ hookEventName = 'PreToolUse'; permissionDecision = 'allow' }; state = $State; shouldWriteState = $false }
     }
@@ -332,7 +333,7 @@ function Invoke-PowerShellBatchBudgetDecision {
         Write-Verbose "Denying production PowerShell path '$normalized' in direct mode; counted paths are recorded in '$StateFile'."
         $counted = $countedFiles -join ', '
         $route = if ([string]::IsNullOrWhiteSpace($ObservedRoute)) { 'none' } else { $ObservedRoute }
-        $reason = "POWERSHELL_LARGE_PATH_REQUIRED: this change touches more than $cap production PowerShell files (already counted: $counted; requested: $normalized). A change of this size belongs on the orchestrated large path, which has no production-file cap. Route the change through /orchestrate. Checkpoint route observed: $route."
+        $reason = "POWERSHELL_LARGE_PATH_REQUIRED: this change touches more than $cap production PowerShell files (already counted: $counted; requested: $normalized). A change of this size belongs on an orchestrated path without a production-file cap. Route the change through /orchestrate. Checkpoint route observed: $route."
         return Get-PowerShellBatchBudgetBlockDecision -Reason $reason -State $State
     }
 
@@ -424,7 +425,7 @@ function Invoke-PowerShellBatchBudgetHook {
     $stateLeaf = if ($isSessionRoot) { "powershell-batch-budget.$resolvedSessionId.json" } else { "powershell-batch-budget.$resolvedSessionId.$(Get-HookTargetWorktreeKey -WorktreeRoot $targetRoot).json" }
     $stateFile = Join-Path -Path $stateDir -ChildPath $stateLeaf
 
-    # The checkpoint is read before any state operation, so the large path neither
+    # The checkpoint is read before any state operation, so an uncapped path neither
     # creates the state directory nor reads or writes the state file.
     $checkpointPath = Join-Path -Path $targetRoot -ChildPath 'artifacts/orchestration/orchestrator-state.json'
     $checkpointText = ''

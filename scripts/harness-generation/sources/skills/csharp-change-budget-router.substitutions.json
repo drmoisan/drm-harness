@@ -4,7 +4,7 @@
     {
       "file": "SKILL.md",
       "find": "description: 'Budget-first routing contract for C# work: estimate production-file scope, choose small vs large path, enforce orchestration-first routing for larger changes, and use the VS Code extension command surface for promotion lifecycle steps when available.'\n",
-      "replace": "description: Budget-first routing contract for C# work: estimate production-file scope, choose small vs large path, enforce orchestration-first routing for larger changes, and use the VS Code extension command surface for promotion lifecycle steps when available.\n"
+      "replace": "description: Budget-first routing contract for C# work: estimate production-file scope, choose direct mode or the orchestrated path, enforce orchestration-first routing for larger changes, and use the VS Code extension command surface for promotion lifecycle steps when available.\n"
     },
     {
       "file": "SKILL.md",
@@ -15,6 +15,21 @@
       "file": "SKILL.md",
       "find": "- rationale summary (1-3 bullets).\n",
       "replace": "- rationale summary (1-3 bullets).\n\n"
+    },
+    {
+      "file": "SKILL.md",
+      "find": "should stay on the small path or escalate to the full C# orchestration workflow.",
+      "replace": "should stay in direct mode (`csharp-typed-engineer`) or escalate to the orchestrated path."
+    },
+    {
+      "file": "SKILL.md",
+      "find": "\u2192 **small path** (`csharp-typed-engineer` direct mode).\n- `>3` production files or `>3` test files \u2192 **large path** (orchestration workflow with promotion/research/spec/planning/execution/review).",
+      "replace": "\u2192 `csharp-typed-engineer` direct mode.\n- `>3` production files or `>3` test files \u2192 the orchestrated path. On the orchestrated path, the risk rule of `## Route Decision and Small Path` in the `orchestrate` skill selects the small or large path."
+    },
+    {
+      "file": "SKILL.md",
+      "find": "- require single-pass `atomic_executor` preflight ending in `PREFLIGHT: ALL CLEAR` (at most one return to the planner),\n- execute Phase 0 only via atomic_executor before branching,\n",
+      "replace": "- run preflight and execution in one combined `atomic_executor` delegation, per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill,\n"
     }
   ]
 }

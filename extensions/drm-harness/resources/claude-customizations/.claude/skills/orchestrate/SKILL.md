@@ -155,7 +155,7 @@ When a worker returns, the orchestrator writes the worker's owner-directive deci
 2. Read the worker's decision files under `artifacts/orchestration/owner-directive-decisions/<agent_id>/` and the `OWNER-DIRECTIVE-DECISION:` lines of its final message. A decision file takes precedence over a return line for the same `id`.
 3. Append one `owner_directive_records` entry per decision, with `decided_by` set to the worker's agent type and `decided_at` set to the recorded value, or to the orchestrator's own clock reading when the recorded value is `-`. The optional fields `agent_id` and `decision_source` (`decision_file` or `return_line`) may be added.
 
-Single-pass preflight for S4 planning (and for preparation mode). The directive `DIRECTIVE: PREFLIGHT VALIDATION ONLY` goes in the `atomic-executor` delegation prompt only, never in the plan file. Preflight follows `### Single-Pass Preflight` in the `atomic-plan-contract` skill: the preflight executor fixes trivial defects in place and returns only substantive defects as `PREFLIGHT-DEFECT:` lines. The at-most-one-return rule applies:
+Single-pass preflight for S4 planning on the large path (and for preparation mode). The directive `DIRECTIVE: PREFLIGHT VALIDATION ONLY` goes in the `atomic-executor` delegation prompt only, never in the plan file. Preflight follows `### Single-Pass Preflight` in the `atomic-plan-contract` skill: the preflight executor fixes trivial defects in place and returns only substantive defects as `PREFLIGHT-DEFECT:` lines. The at-most-one-return rule applies:
 
 1. Preflight round one returns `PREFLIGHT: ALL CLEAR` (in-place `PREFLIGHT-FIX:` lines permitted) or `PREFLIGHT: REVISIONS REQUIRED` with every substantive defect listed.
 2. On `PREFLIGHT: REVISIONS REQUIRED`, delegate one `atomic-planner` revision of the same plan file carrying the full `PREFLIGHT-DEFECT:` list, then run preflight round two. A plan returns to the planner at most once.
@@ -166,6 +166,35 @@ Single-pass preflight for S4 planning (and for preparation mode). The directive 
 Before delegating `atomic-planner`, the orchestrator runs Invoke-TestCadence.ps1 refresh and then Invoke-TestCadence.ps1 resolve with `-Suite` naming each launcher suite the item's tests use, `-Runtime claude`, `-ChildCi` from the checkpoint, `-FastMode` for a fast-mode epic child, and `-Format evidence` (both through a `.sh` file under `SCRATCH`, as the `test-execution-policy` skill states). It writes the output to the feature folder's `evidence/baseline/` file whose name starts with test-cadence-tier. and the clock-read timestamp, commits that file, and passes one line Runtime tiers: followed by the suite=cadence pairs in the planner prompt. The tier is binding for that plan, and the executor does not re-resolve it. A resolve exit 2 or 3 gives CURRENT for the affected suites, and the evidence records the reason.
 
 Memory commit point: run the sequence of `## Agent Memory Commit Points` for this commit. The runtime-tier evidence commit carries the memory written during research, spec, plan, and preflight fixes in execution mode.
+
+## Route Decision and Small Path
+
+Before selecting the route of a new standalone run, record `route_decision` in the checkpoint: `signals`, `route`, and `reason`. `signals` holds exactly these names, each `true` or `false`:
+
+| Signal | True when the change touches or the item has |
+|---|---|
+| `gate_or_validator_change` | A hook, validator, CI gate, or permission or merge rule |
+| `cross_module_contract_change` | An interface, schema, or contract used by another module |
+| `security_sensitive_change` | Authentication, tokens, secrets, permissions, or untrusted input |
+| `concurrency_or_ordering` | Parallel execution, locking, or order-dependent behavior |
+| `persistent_data_change` | A stored format, a migration, or a deletion of data |
+| `classifier_or_model_logic` | Classification, scoring, or model-selection logic |
+| `cause_unknown` | No established cause or fix, so research is needed |
+
+Every signal `false` gives `small` with reason `no_floor_signal`; any signal `true` gives `large` with `floor_signal_present`; any other `signals` value gives `large` with `signals_invalid`. File count is not an input. The longer path is always allowed, and an item whose plan would need `## Size Justification` takes `large`.
+
+**Small path.** Promotion with work mode `minor-audit`, a plan per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill, one combined `atomic-executor` delegation for preflight and execution, independent `feature-review`, the pull request, and the S9 CI gate. When the run stops with `BLOCKED at preflight (before [P0-T1])`, one planner revision and a second combined delegation follow; a second such stop halts the run with `blocked_reason: "validator_failed"`.
+
+**Escalation.** When the executor returns `ROUTE-ESCALATION: <signal> at [P#-T#]`, or when the orchestrator finds the risk itself, for example from a review finding:
+
+1. In one checkpoint write, set the signal to `true`, `route` to `large`, `reason` to `floor_signal_present`, and `escalated_from` to `small`; `route_id` and `path_selected` to `large` with the `large` lists of `config/orchestration-routing.json`; `work-mode` to `full-bug` or `full-feature`; `next_step` to `S2_research`; and the status of every step that runs again to `pending`.
+2. Change the `- Work Mode:` marker of `issue.md` to the same value.
+3. Run research, `prd-feature`, and the planner, which revises the same plan file, keeps checked tasks, and replaces unchecked ones.
+4. Run preflight and the rest of the large path. When research completes, insert `S2_research` in `completed_steps` before `S3_promotion`.
+
+Escalation is one-way.
+
+**Gaps.** The validators cannot detect a new `small` run that omits the record; without it the batch-budget cap applies. Codex and Copilot keep their file-count rules. Parallel and epic items use the `preparation` route. The installed MCP validator applies the `route_decision` checks only after an extension release that carries them.
 
 ## Preparation Mode
 
@@ -220,7 +249,7 @@ The stop hook `validate-agent-memory-committed.ps1` blocks a coordinator's compl
 
 ## Model Selection
 
-Model selection is a second axis, strictly separate from `route`. `route` (`small | large | remediation | preparation | epic`) is deterministic — file-count driven for `small`/`large`, marker-driven for `preparation` (the `Preparation mode: true` kickoff line) and `epic`; it governs `required_agents`, `required_skills`, and `required_mcp_tools` only. `route` is NOT an input to model selection anywhere. The sole feature-level input to the delegation model tier is a judgment-based `complexity_band` (`C1 | C2 | C3 | C4`). The authoritative values live in the `model_policy` block of `config/orchestration-routing.json`.
+Model selection is a second axis, strictly separate from `route`. `route` (`small | large | remediation | preparation | epic`) is deterministic — set by `## Route Decision and Small Path` for `small`/`large`, marker-driven for `preparation` (the `Preparation mode: true` kickoff line) and `epic`; it governs `required_agents`, `required_skills`, and `required_mcp_tools` only. `route` is NOT an input to model selection anywhere. The sole feature-level input to the delegation model tier is a judgment-based `complexity_band` (`C1 | C2 | C3 | C4`). The authoritative values live in the `model_policy` block of `config/orchestration-routing.json`.
 
 The two canonical, tested reference implementations express the formulas the orchestrator applies by judgment:
 

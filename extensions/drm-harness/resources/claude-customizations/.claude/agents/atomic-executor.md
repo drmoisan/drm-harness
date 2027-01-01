@@ -124,7 +124,7 @@ A run is a preflight run when its delegation prompt carries the directive `DIREC
 
 ## Blocking Protocol
 
-Blocking is permitted only during preflight validation (before `[P0-T1]`). This includes a combined preflight-and-execute run of a proportionate remediation cycle: the run first performs single-pass preflight, fixes trivial defects in place, and stops before `[P0-T1]` only when a substantive defect remains. A light remediation run has no preflight, and stops the same way before `[P0-T1]` only when a fix task cannot be done at its named location. When preflight-blocked:
+Blocking is permitted only during preflight validation (before `[P0-T1]`). This includes a combined preflight-and-execute run of a proportionate remediation cycle or of a small-path plan: the run first performs single-pass preflight, fixes trivial defects in place, and stops before `[P0-T1]` only when a substantive defect remains. A light remediation run has no preflight, and stops the same way before `[P0-T1]` only when a fix task cannot be done at its named location. When preflight-blocked:
 
 1. State: `BLOCKED at preflight (before [P0-T1])`.
 2. Provide a short, concrete explanation of why.
@@ -133,7 +133,13 @@ Blocking is permitted only during preflight validation (before `[P0-T1]`). This 
 
 Report the blocked state with the uppercase `BLOCKED` token: the SubagentStop hook matches only that token, so lowercase or title-case "blocked" prose is not read as a blocked claim.
 
-After execution begins, do not block. Continue to completion using allowed micro-actions within the current task.
+After execution begins, do not block, with one permitted stop. Continue to completion using allowed micro-actions within the current task, and start each code task from its `Context:` block.
+
+The permitted stop is the small-path escalation, and it takes precedence over `## Persistence Across Turns` and `## Completion Requirements`. When, at a task boundary of a small-path run, a risk signal recorded as `false` in `route_decision` is found to be true:
+
+1. Finish the task in hand, or revert its uncommitted edits when it cannot be completed within the plan.
+2. Commit finished tasks and leave every other task unchecked, including a phase gate that is still running.
+3. Return `plan-path: <path>` and the line `ROUTE-ESCALATION: <signal> at [P#-T#]`, where the task ID names the next task that was not done.
 
 ## Persistence Across Turns
 

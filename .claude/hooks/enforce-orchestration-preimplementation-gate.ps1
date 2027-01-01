@@ -156,7 +156,7 @@ function Test-ImplementationCommand {
     }
 
     $implementationCommandPatterns = @(
-        '(^|\s)git\s+(add|commit)\b',
+        '(^|\s)git\s+(add|commit)(?![\w-])',
         '(^|\s)(poetry\s+run\s+)?(black|ruff|pyright|pytest)\b',
         '(^|\s)npm\s+.*\s+(prettier|lint|typecheck|test:unit)\b',
         '(^|\s)npx\s+(prettier|eslint|tsc|jest)\b',
@@ -171,8 +171,8 @@ function Test-ImplementationCommand {
         if (-not ($structural -or $supplementalIndex -contains $index -or ($scanText | Where-Object { $_ -match $implementationCommandPatterns[$index] }))) { continue }
         # Stage 2 (issue #1160): a regex-only hit is dropped when every governed word is a mention-host operand.
         if (-not $structural -and -not (Test-OrchestrationGateInvocationConfirmed -CommandText $normalizedCommand -PatternIndex $index)) { continue }
-        # Allow-side only (issue #539). Index 0 is the git staging trigger, whose pattern
-        # text is unchanged. It is the sole leg the orchestration-bookkeeping exemption may
+        # Allow-side only (issue #539). Index 0 is the git staging trigger, which skips
+        # commit-tree and commit-graph (issue #1292). It is the sole leg the orchestration-bookkeeping exemption may
         # clear, and only when no other implementation pattern matches the same line: the
         # loop continues rather than returning, so a chained line carrying any non-git
         # implementation segment still classifies as implementation.
@@ -373,6 +373,7 @@ function Invoke-OrchestrationPreimplementationGateDecision {
     if (-not $requiresReadyCheckpoint) {
         return Get-OrchestrationPreimplementationGateAllowDecision
     }
+    if ($command -and (Test-OrchestrationGateForeignRepositoryCommand -Command $command)) { return Get-OrchestrationPreimplementationGateAllowDecision } # Foreign-repository exit (issue #1292).
 
     # A prompt-declared checkpoint path is a cross-check operand only and never
     # selects a source: a delegation that named its own readiness file would choose

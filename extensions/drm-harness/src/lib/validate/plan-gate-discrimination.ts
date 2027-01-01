@@ -1,5 +1,6 @@
 import type { CommandRunner } from "../subprocess-runner";
 import { extractPlanCommands, type PlanCommand } from "./plan-gate-commands";
+import { evaluateContextGates } from "./plan-gate-context";
 import { evaluateDocumentGates } from "./plan-gate-document";
 import { evaluateInventoryGates } from "./plan-gate-inventory";
 import { evaluateObservabilityGates } from "./plan-gate-observability";
@@ -76,6 +77,7 @@ export {
   G13_SEVERITY,
 } from "./plan-gate-document";
 export { evaluateInventoryGates, G14_SEVERITY } from "./plan-gate-inventory";
+export { evaluateContextGates, G15_SEVERITY } from "./plan-gate-context";
 export {
   bareScratchDefinitions,
   evaluateScratchGate,
@@ -261,14 +263,15 @@ function evaluateLiteralRules(
 }
 
 /**
- * Evaluate the plan acceptance-gate rule set G1 through G14 against plan text.
+ * Evaluate the plan acceptance-gate rule set G1 through G15 against plan text.
  *
  * @param text Full plan document text.
  * @param context Repository seam. When omitted only the context-free rules G1,
- *     G4, G7, G8, G8b, and G10 to G14 run. G10 to G14 are document-level and
+ *     G4, G7, G8, G8b, and G10 to G15 run. G10 to G15 are document-level and
  *     can add Blocking findings without a context.
- * @param planPath Plan-file path, passed to G13 by its own parameter so the
- *     stamp selects the guideline with or without a context.
+ * @param planPath Plan-file path, passed to G13 and G15 by its own parameter so
+ *     the stamp selects the guideline, and whether G15 applies, with or without a
+ *     context.
  * @returns Blocking and Warning findings in source order. A failing repository
  *     seam degrades to zero literal findings rather than propagating.
  */
@@ -296,10 +299,11 @@ export function evaluatePlanGates(
     evaluateLiteralRules(report, text, commands, context);
   }
 
-  // G10 to G14 are document-level and context-free, so they run on every
-  // invocation: G10, then G11 to G13, then G14.
+  // G10 to G15 are document-level and context-free, so they run on every
+  // invocation: G10, then G11 to G13, then G14, then G15.
   evaluateScratchGate(report, text);
   evaluateDocumentGates(report, text, planPath);
   evaluateInventoryGates(report, text);
+  evaluateContextGates(report, text, planPath);
   return report;
 }

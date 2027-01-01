@@ -27,6 +27,7 @@ import {
 } from "./orchestrator-state-routing";
 import { validateCompletionGateEvidence } from "./orchestrator-state-child-ci";
 import { validateFastModeChildCi } from "./orchestrator-state-fast-mode";
+import { validateRouteDecision } from "./orchestrator-state-route-decision";
 
 // Re-export the completion-gate constants the core ports historically carried so
 // callers and tests can continue to import them from this module.
@@ -460,6 +461,8 @@ export function validateOrchestratorStateText(
     }
     // Epic fast mode (issue #1246) requires the child CI opt-out.
     errors.push(...validateFastModeChildCi(stateMap));
+    // Recorded risk signals select the route (issue #1336).
+    errors.push(...validateRouteDecision(stateMap));
     errors.push(...validatePhaseCompleteness(stateMap));
     errors.push(...validatePreparationTerminalContract(stateMap));
     errors.push(
