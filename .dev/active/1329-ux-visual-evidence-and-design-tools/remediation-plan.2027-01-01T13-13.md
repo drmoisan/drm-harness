@@ -101,7 +101,7 @@ All other comparisons in the three files use journal records or command-line val
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before.F4.<timestamp>.md` and `pass-after.F4.<timestamp>.md`; task check `<FEATURE>/evidence/other/task-check.remediation-F4.P1-T1.<timestamp>.md`.
   - Acceptance: every listed case fails before the code change, and the three suites pass after it with no failure.
 
-- [ ] [P1-T2] Fix F5 in `Get-UxObservationRefusal` of `UXE/Invoke-UxPenpotAdapter.ps1`: with `-AllowFailure`, `PENPOT_NOT_CONFIGURED` is refused in the same way as `PENPOT_DISCONNECTED`.
+- [x] [P1-T2] Fix F5 in `Get-UxObservationRefusal` of `UXE/Invoke-UxPenpotAdapter.ps1`: with `-AllowFailure`, `PENPOT_NOT_CONFIGURED` is refused in the same way as `PENPOT_DISCONNECTED`.
   - Update the description of the function. In the section for `Invoke-UxPenpotAdapter.ps1` of `<FEATURE>/spec.md`, name the code beside `PENPOT_DISCONNECTED`, with the reason that an observation without a tool call says nothing about the dispatched write.
   - Tests in `UXE-TESTS/Invoke-UxPenpotAdapter.Tests.ps1`, `Context 'write'`: `failed` from the fixture `not-configured` and from an empty JSON object gives the code, `recorded: false`, a non-zero exit, no new line, and `next_action: probe` afterwards.
   - Existing tests: "records a failed write from <Name>", "records a failed write whose observation names no identifier", and "keeps the error text of a failed write and the text of an owner decision" stay unchanged and prove that F5 item 2 stays accepted. P1-T3 adds the missing case of a successful observation.

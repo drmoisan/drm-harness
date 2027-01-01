@@ -238,6 +238,20 @@ Describe 'Invoke-UxPenpotAdapter' {
             (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
         }
 
+        It 'keeps the write open for a failed record from <Name>, which shows no tool call' -ForEach @(
+            @{ Name = 'the fixture not-configured'; Path = 'not-configured.json' }
+            @{ Name = 'an empty object'; Path = 'empty.json' }
+        ) {
+            $script:Fixture.File['empty.json'] = [System.Text.Encoding]::UTF8.GetBytes('{}')
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $run = Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = $Path }
+            $run.Json.code | Should -BeExactly 'PENPOT_NOT_CONFIGURED'
+            $run.Json.recorded | Should -BeFalse
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 2
+            (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
         It 'records a failed write from <Name>' -ForEach @(
             @{ Name = 'an unsupported operation'; Basis = @{ ObservationPath = 'unsupported-operation.json' } }
             @{ Name = 'an owner decision'; Basis = @{ OwnerDecision = 'fixture: the shape is absent' } }

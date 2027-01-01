@@ -97,7 +97,8 @@ function Get-UxObservationRefusal {
     .DESCRIPTION
         An outcome or an export needs a successful observation of the whole target. A failed outcome also accepts an
         error, whose observation may leave identifiers null but may not name another file, page, or board. A disconnect
-        is never accepted, because the write may have been applied before it.
+        is never accepted, because the write may have been applied before it, and neither is an observation without a
+        tool call, because it says nothing about the write.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -105,7 +106,7 @@ function Get-UxObservationRefusal {
 
     $result = ConvertTo-UxPenpotClassification -Observation $Observation
     if ($result.Ok -and -not $AllowFailure) { return Test-UxPenpotScope -Observation $Observation -Target $Target }
-    if (-not $AllowFailure -or $result.Code -ceq 'PENPOT_DISCONNECTED') { return [pscustomobject]@{ Code = $result.Code; Message = $result.ErrorText } }
+    if (-not $AllowFailure -or $result.Code -cin 'PENPOT_DISCONNECTED', 'PENPOT_NOT_CONFIGURED') { return [pscustomobject]@{ Code = $result.Code; Message = $result.ErrorText } }
     $different = @('file_id', 'page_id', 'board_id' | Where-Object { $null -ne $Observation[$_] -and "$($Observation[$_])" -cne $Target[$_] })
     if ($different) { return [pscustomobject]@{ Code = 'PENPOT_SCOPE_MISMATCH'; Message = "The observed $($different -join ', ') differs from the target." } }
     return [pscustomobject]@{ Code = $null; Message = $null }
