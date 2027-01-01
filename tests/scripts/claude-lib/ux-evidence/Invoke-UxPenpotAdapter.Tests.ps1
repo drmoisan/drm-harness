@@ -211,6 +211,23 @@ Describe 'Invoke-UxPenpotAdapter' {
             (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
         }
 
+        It 'records nothing for <Name> with an empty list as the board_id' -ForEach @(
+            @{ Name = 'verify-scope'; Override = @{} }
+            @{ Name = 'a confirmed record'; Action = 'record'; Override = @{ State = 'confirmed' } }
+            @{ Name = 'export'; Override = @{ ExportPath = 'board.svg' } }
+        ) {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            Add-FixtureObservation @{ board_id = @() }
+            $run = Invoke-FixtureAdapter $(if ($Action) { $Action } else { $Name }) (@{ ObservationPath = 'observation.json' } + $Override)
+            $run.Json.code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $run.Json.message | Should -BeLike '*board_id*'
+            $run.Json.recorded | Should -BeFalse
+            $run.Json['entries'] | Should -BeNullOrEmpty
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 2
+            (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
         It 'keeps the write open for a failed record from the fixture <_>' -ForEach 'tab-suspended', 'disconnected-no-session' {
             $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
             $run = Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = "$_.json" }

@@ -379,11 +379,12 @@ Describe 'UxPenpotJournal' {
             (Get-Next 'A').Action | Should -BeExactly 'probe'
         }
 
-        It 'refuses a probe with <Field> "<Value>" and accepts the correct probe afterwards' -ForEach @(
-            @{ Field = 'file_id'; Value = 'fixture-file-0002' }
-            @{ Field = 'page_id'; Value = 'fixture-page-0002' }
-            @{ Field = 'board_id'; Value = 'fixture-board-0002' }
-            @{ Field = 'board_id'; Value = $null }
+        It 'refuses a probe with <Name> and accepts the correct probe afterwards' -ForEach @(
+            @{ Name = 'another file'; Field = 'file_id'; Value = 'fixture-file-0002' }
+            @{ Name = 'another page'; Field = 'page_id'; Value = 'fixture-page-0002' }
+            @{ Name = 'another board'; Field = 'board_id'; Value = 'fixture-board-0002' }
+            @{ Name = 'a null board'; Field = 'board_id'; Value = $null }
+            @{ Name = 'an empty list as the board'; Field = 'board_id'; Value = @() }
         ) {
             $null = Get-Resume 'A'
             $step = Get-Resume 'A' (Get-PenpotFixture 'interrupted-write-without-marker' @{ $Field = $Value })
@@ -403,13 +404,18 @@ Describe 'UxPenpotJournal' {
     }
 
     Context 'resume without plugin data' {
-        It 'refuses the read-back of another board for the fixture <_> and accepts the correct one afterwards' -ForEach 'fallback-full-match', 'fallback-no-match' {
-            Import-FixtureJournal (Get-PenpotFixture $_)
+        It 'refuses the read-back of <Name> for the fixture <Fixture> and accepts the correct one afterwards' -ForEach @(
+            foreach ($fixture in 'fallback-full-match', 'fallback-no-match') {
+                @{ Name = 'another board'; Fixture = $fixture; Board = 'fixture-board-0002' }
+                @{ Name = 'an empty list as the board'; Fixture = $fixture; Board = @() }
+            }
+        ) {
+            Import-FixtureJournal (Get-PenpotFixture $Fixture)
             $null = Get-Resume 'B'
-            $step = Get-Resume 'B' (Get-PenpotFixture $_ @{ board_id = 'fixture-board-0002' })
+            $step = Get-Resume 'B' (Get-PenpotFixture $Fixture @{ board_id = $Board })
             $step.Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
             $step.Record | Should -BeNullOrEmpty
-            (Get-Resume 'B' (Get-PenpotFixture $_)).Code | Should -BeNullOrEmpty
+            (Get-Resume 'B' (Get-PenpotFixture $Fixture)).Code | Should -BeNullOrEmpty
         }
 
         It 'gives <Expected> for the fixture <Name>' -ForEach @(

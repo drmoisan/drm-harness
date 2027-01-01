@@ -141,6 +141,8 @@ function Test-UxPenpotScope {
     <#
     .SYNOPSIS
         Compare the observed file, page, and board with an explicit target.
+    .DESCRIPTION
+        An observed identifier that is absent or is not a non-empty text differs from every target.
     .OUTPUTS
         PSCustomObject with Ok, Code, Message, and Source.
     #>
@@ -157,7 +159,11 @@ function Test-UxPenpotScope {
         $result.Code = 'PENPOT_UNSUPPORTED_OPERATION'
         $result.Message = 'A target must name file_id, page_id, and board_id explicitly.'
     } elseif ($seen.Ok) {
-        $different = @($script:TargetField | Where-Object { (Get-UxField -InputObject $Observation -Name $_) -cne (Get-UxField -InputObject $Target -Name $_) })
+        # The type is checked first, because -cne filters a list instead of comparing it.
+        $different = @($script:TargetField | Where-Object {
+                $value = Get-UxField -InputObject $Observation -Name $_
+                -not (Test-UxNonEmptyString -Value $value) -or $value -cne (Get-UxField -InputObject $Target -Name $_)
+            })
         $result.Ok = $different.Count -eq 0
         if (-not $result.Ok) {
             $result.Code = 'PENPOT_SCOPE_MISMATCH'

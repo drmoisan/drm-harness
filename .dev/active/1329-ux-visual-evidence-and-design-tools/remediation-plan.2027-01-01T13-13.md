@@ -92,7 +92,7 @@ All other comparisons in the three files use journal records or command-line val
 
 ### Phase 1 — Observation Fixes
 
-- [ ] [P1-T1] Fix F4 in `Test-UxPenpotScope` of `UXE/UxPenpotObservation.psm1`: an observed identifier that is not a non-empty text is a difference and is named in the message.
+- [x] [P1-T1] Fix F4 in `Test-UxPenpotScope` of `UXE/UxPenpotObservation.psm1`: an observed identifier that is not a non-empty text is a difference and is named in the message.
   - Design: test the observed value with `Test-UxNonEmptyString` before the comparison with the target. The callers `verify-scope`, `record -State confirmed`, `export`, and `Resolve-UxPenpotResume` need no change of their own.
   - Tests in `UXE-TESTS/UxPenpotObservation.Tests.ps1`, `Describe 'Test-UxPenpotScope'`: `file_id`, `page_id`, and `board_id`, each with `[]`, `[null]`, a list with the correct text, and `true`. Each gives `PENPOT_SCOPE_MISMATCH` and a message with the field name.
   - Test in `UXE-TESTS/UxPenpotJournal.Tests.ps1`, `Context 'resume'`: add the case `board_id` `[]` with an empty `marker_op_ids` list to the table of the test that refuses a probe and accepts the correct one afterwards. Add a case name to the title of that test. In `Context 'resume without plugin data'`, add `board_id` `[]` to the test that refuses a read-back of another board, because F4 item 2 names both forms of `resume`.

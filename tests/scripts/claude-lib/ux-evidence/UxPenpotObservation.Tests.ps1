@@ -125,6 +125,21 @@ Describe 'Test-UxPenpotScope' {
         (Test-UxPenpotScope -Observation (Get-PenpotFixture 'connected' @{ $_ = 'fixture-other' }) -Target $script:PenpotTarget).Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
     }
 
+    It 'refuses a <Field> that is <Name> and names it' -ForEach @(
+        foreach ($field in 'file_id', 'page_id', 'board_id') {
+            @{ Field = $field; Name = 'an empty list'; Build = { , @() } }
+            @{ Field = $field; Name = 'a list with null'; Build = { , @($null) } }
+            @{ Field = $field; Name = 'a list with the correct text'; Build = { param($Text) , @($Text) } }
+            @{ Field = $field; Name = 'true'; Build = { $true } }
+        }
+    ) {
+        $value = & $Build $script:PenpotTarget[$Field]
+        $result = Test-UxPenpotScope -Observation (Get-PenpotFixture 'connected' @{ $Field = $value }) -Target $script:PenpotTarget
+        $result.Ok | Should -BeFalse
+        $result.Code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+        $result.Message | Should -BeLike "*$Field*"
+    }
+
     It 'refuses the implicit target <_>' -ForEach 'selection', 'page-focus', 'browser-focus' {
         (Test-UxPenpotScope -Observation (Get-PenpotFixture 'connected') -Target $_).Code | Should -BeExactly 'PENPOT_UNSUPPORTED_OPERATION'
         $target = $script:PenpotTarget.Clone()
