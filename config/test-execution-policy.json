@@ -1,5 +1,8 @@
 {
   "version": 1,
+  "machineLock": {
+    "cpuBudgetPercent": 80
+  },
   "lanes": {
     "integration": {
       "fileNameSuffixes": [
@@ -13,14 +16,25 @@
     }
   },
   "suites": {
+    "pester": {
+      "cpuPercent": { "full": 65, "selection": 15 }
+    },
+    "pytest": {
+      "cpuPercent": { "full": 75 }
+    },
+    "jest": {
+      "cpuPercent": { "full": 80 }
+    },
     "jest-extension": {
       "workingDirectory": "extensions/drm-harness",
       "command": ["node", "run-jest.cjs"],
-      "runner": "jest"
+      "runner": "jest",
+      "cpuPercent": { "full": 90 }
     },
     "bats": {
       "command": ["bash", "scripts/bash/shell-qc.sh", "test"],
-      "runner": "bats"
+      "runner": "bats",
+      "cpuPercent": { "full": 10 }
     }
   }
 }

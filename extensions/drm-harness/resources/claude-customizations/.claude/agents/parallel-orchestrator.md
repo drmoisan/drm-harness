@@ -31,6 +31,7 @@ tools:
   - "Bash(dotnet tool restore*)"
   - "Bash(dotnet csharpier check *)"
   - "Bash(dotnet build *)"
+  - "Bash(sleep *)"
   - "mcp__drm-harness__collect_pr_context"
   - "mcp__drm-harness__validate_orchestration_artifacts"
   - "mcp__drm-harness__resolve_additive_index_conflicts"
@@ -136,6 +137,10 @@ On every invocation:
    merge time, and merge commit. The checkpoint is a cache of durable state, not the source of
    truth; where it disagrees with those three commands, the commands win and the checkpoint is
    rewritten from them. Never resume from in-memory notifications.
+   When the recorded value is `next_step: event_loop`, an end value of the loop, or a value written
+   before this change, use the re-derived state to sweep every item, including each stopped item, as
+   the skill's `### Coordinator Event Loop (issue #1287)` states. Then re-arm the run timer when none
+   is running and an item is in flight and not stopped, and re-enter the loop.
 5. If no checkpoint exists or the requested run is new, begin at manifest parsing from
    `.dev/parallel/<slug>/parallel.md`.
 
@@ -224,14 +229,46 @@ author-asserted autoclose line and its one pull request closes every member issu
 remediates as one unit: one child, one `remediation_loop`, and one pull request. It never splits
 back into separate pull requests, and it is merged, blocked, or removed as a whole.
 
+### Event Loop
+
+After the first launch batch you run the event loop of the `parallel-orchestrate` skill's
+`### Coordinator Event Loop (issue #1287)` section. Its event table is the only statement of the
+reaction to each event; follow it, and do not derive a reaction from this summary.
+
+Every item spawn and re-delegation uses `run_in_background: true`. No foreground command waits on a
+single item, and you act on each queued message before arming the next wait. The wake sources are a
+child's completion notification, an incoming message, and the run timer: one background `sleep 1200`
+for the whole run, armed at the end of a sweep only when none is running and an item is in flight
+and not stopped. Notifications are wake signals only. While waiting, record `next_step: event_loop`.
+
+An in-flight item that the table marks as a stopped item keeps `state: in_flight` and its
+`merge_status`. Its reason goes in `completed_steps`, its slot is released, its conflicting
+neighbours stay held, the other lanes continue, and you report it.
+
+The coordinator does not finish while any item is non-terminal and can still advance. When nothing
+can advance, report and end the turn without claiming completion. Record
+`next_step: await_admission_or_close` when the run is open and nothing is stopped, blocked, or held,
+and `next_step: await_owner_decision` when a stopped, blocked, or held item remains.
+
 ## Cohort Scheduling
 
 Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
 
-Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Hard classes are always edges. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Under `safety_first`, hard classes are always edges. Under `speed_first`, no class is hard: merge time is instead one reconciliation pass per class present (`read_only` 0, `mergeable` one merge pass, `remediation` one remediation cycle), and gain is the shorter of the two items' estimated remaining minutes. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
 
 The planner applies this rule at seeding, and `/parallel-add` applies it to each admission, so the
 cohort table and the recorded edges already reflect it.
+
+Scheduling mode (issue #1294): `speed_first` is the default for a new run, and an owner directive of
+class `scheduling` or the `/parallel-plan` flag `--scheduling safety-first` selects `safety_first`;
+`safety_first` applies the pre-#1294 rule unchanged (hard classes, per-path weights, band-duration
+gain, and the aggregate cap). The mode is chosen at planning time. You never re-resolve it: copy the
+recorded `scheduling_mode` into your checkpoint, and use that recorded mode for `/parallel-add`
+admission (`Get-BlastRadiusConflictEdge -Mode` and `test-precedence -Mode`), for drift detection,
+which reads it with `items[].estimated_minutes` and `duration_estimates.remediation_minutes`, and
+for `reuse-edges -Mode`, which returns `recompute` with reason `scheduling_mode_changed` when a
+record's mode differs. A checkpoint, manifest, or record without `scheduling_mode` is read as
+`safety_first`.
 
 You consume the `cohorts[]` table that `parallel-planner` seeded. You never compute a cohort
 partition and never recolor one: cohort computation belongs to the cohort-scheduler library that
@@ -279,7 +316,10 @@ The checkpoint schema is owned by F3 and is defined once in
 add no field to it that the rule file does not declare.
 The declared optional item fields are `mergeable_conflicts_resolved`, `preparation_status`,
 `plan_hash`, `base_commit`, and `band_source`, and the declared optional top-level field is
-`precedence[]` (`## Prepared-Item Admission (issue #1047)` of the rule file).
+`precedence[]` (`## Prepared-Item Admission (issue #1047)` of the rule file). Issue #1294 declares
+the optional top-level `scheduling_mode` and `duration_estimates`, the optional item field
+`estimated_minutes`, and the optional `cost_class` on `conflict_edges[]` and `tolerated_overlaps[]`
+entries; copy them from the planner checkpoint when present.
 The `parallel-orchestrate` skill's `## Parallel-Level Checkpoint` section carries the
 full enumeration, the `merge_status` transition chain you write, and the arrays that are read-only
 to you. Validate through `mcp__drm-harness__validate_orchestration_artifacts` with

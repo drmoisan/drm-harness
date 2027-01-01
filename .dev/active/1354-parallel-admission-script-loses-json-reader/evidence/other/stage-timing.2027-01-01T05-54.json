@@ -1,0 +1,54 @@
+{
+  "issue-num": "1354",
+  "ci_gate": {
+    "head_sha": "f0f705813b86d3bd6c26858ecb82acd7bc0d4293",
+    "pr_pipeline_run_id": 53094896062,
+    "pr_pipeline_run_url": "https://github.com/drmoisan/drm-harness/actions/runs/53094896062",
+    "conclusion": "success",
+    "verified_at": "2027-01-01T05:54:37Z"
+  },
+  "stage_timing": [
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2027-01-01T03:40:41Z",
+      "ended_at": "2027-01-01T03:45:15Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T03:45:15Z",
+      "ended_at": "2027-01-01T04:27:20Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:27:20Z",
+      "ended_at": "2027-01-01T04:31:09Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:31:09Z",
+      "ended_at": "2027-01-01T04:32:21Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:32:21Z",
+      "ended_at": "2027-01-01T04:55:20Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:55:20Z",
+      "ended_at": "2027-01-01T05:46:27Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 2,
+      "started_at": "2027-01-01T05:46:27Z",
+      "ended_at": "2027-01-01T05:54:37Z"
+    }
+  ]
+}

@@ -7,8 +7,9 @@
     .claude/lib/parallel-admission/ParallelAdmissionPrecedenceGate.psm1 (spec
     B6.3, B6.4): a "cost" ordering must name a returned edge, a "correctness"
     ordering needs a non-empty reason, and a legacy entry without kind is not
-    tested. Every scheduling result is built in memory; no file is read or
-    created.
+    tested. Under -Mode speed_first (issue #1294, AC-14) a pair is an edge only
+    under the speed-first rule and a rejection reports the speed-first gain.
+    Every scheduling result is built in memory; no file is read or created.
 #>
 
 BeforeAll {
@@ -121,5 +122,127 @@ Describe 'Test-ParallelPrecedenceJustified' {
         $entry = Get-GateEntry -Precedence @{ before = 1; after = 3; source = 'operator'; recorded_at = '2026-11-03T10-00' }
 
         Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:Tolerance | Should -Be 0
+    }
+}
+
+Describe 'Test-ParallelPrecedenceJustified -Mode speed_first (issue #1294)' {
+    BeforeAll {
+        # The AC-14 configuration: one shared surface, the committed minutes, and no speed_first member (defaults 15 and 60).
+        $script:SpeedConfig = @{
+            version            = 1
+            shared_surfaces    = @('poetry.lock')
+            conflict_tolerance = @{
+                tolerance_percent = 100
+                weights           = @{ same_file = 90; possible_overlap = 20; append_only = 10; module = 10; contract = 90 }
+                band_durations    = @{ C1 = 30; C2 = 45; C3 = 90; C4 = 180 }
+                default_band      = 'C1'
+                append_only_paths = @('**/CHANGELOG.md')
+            }
+        }
+        $script:SpeedTolerance = Get-ConfigConflictTolerance -Config $script:SpeedConfig
+
+        # Items 1 and 2 share poetry.lock; ReadOnly makes item 1 only read it. Estimate sets item 1's estimated_minutes.
+        function Get-SpeedEntry {
+            param([hashtable] $Precedence, [switch] $ReadOnly, [object] $Estimate = $null, [hashtable] $Override = @{})
+            $first = @{ issue_num = 1; complexity_band = 'C2'; blast_radius = @{ paths = @('src/a.py'); modules = @(); shared_surfaces = @('poetry.lock'); contracts = @(); source = 'declared'; computed_at = '2026-12-30T00-00' } }
+            if ($ReadOnly) { $first['read_paths'] = @('poetry.lock') }
+            if ($null -ne $Estimate) { $first['estimated_minutes'] = $Estimate }
+            $entry = @{
+                edges              = @()
+                # The recorded estimates differ from the repriced ones, so a message shows which were reported.
+                tolerated_overlaps = @(@{ a = 1; b = 2; reasons = @('shared_surface_overlap'); cost = 7; benefit = 8 })
+                items              = @(
+                    $first,
+                    @{ issue_num = 2; complexity_band = 'C2'; blast_radius = @{ paths = @('src/b.py'); modules = @(); shared_surfaces = @('poetry.lock'); contracts = @(); source = 'declared'; computed_at = '2026-12-30T00-00' } },
+                    @{ issue_num = 3; complexity_band = 'C3' }
+                )
+                precedence         = @($Precedence)
+            }
+            foreach ($name in $Override.Keys) { $entry[$name] = $Override[$name] }
+            return $entry
+        }
+        $script:CostEntry = @{ before = 1; after = 2; source = 'operator'; kind = 'cost' }
+    }
+
+    It 'rejects a cost entry on the AC-14 read-only tolerated pair and reports the speed-first gain' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -ReadOnly -Estimate 20
+
+        # read_only costs 0; the gain is min(20 estimated, 45 for C2) = 20.
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' -Config $script:SpeedConfig } |
+            Should -Throw -ExpectedMessage 'precedence_not_justified: --after 2:1 fails the parallel scheduling rule (merge time 0 min does not exceed parallel gain 20 min); add --reason "<text>" to record a correctness ordering'
+    }
+
+    It 'accepts a cost entry on a tolerated pair that the speed-first rule makes an edge' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry
+
+        # Both items write poetry.lock: remediation 60 exceeds the gain 45.
+        Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' -Config $script:SpeedConfig | Should -Be 1
+    }
+
+    It 'prices the remediation class at the entry duration_estimates.remediation_minutes' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -Override @{ duration_estimates = @{ remediation_minutes = 30; remediation_source = 'measured' } }
+
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' -Config $script:SpeedConfig } |
+            Should -Throw -ExpectedMessage '*(merge time 30 min does not exceed parallel gain 45 min)*'
+    }
+
+    It 'reports the recorded estimates of a tolerated pair when no config is supplied' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -ReadOnly
+
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' } |
+            Should -Throw -ExpectedMessage '*(merge time 7 min does not exceed parallel gain 8 min)*'
+    }
+
+    It 'rejects a recorded hard edge whose estimates do not meet the rule under speed_first and accepts it under safety_first' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -ReadOnly -Override @{
+            edges              = @(@{ a = 1; b = 2; reason = 'shared_surface_overlap'; hard = $true; cost = 10; benefit = 45 })
+            tolerated_overlaps = @()
+        }
+
+        Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance | Should -Be 1
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' -Config $script:SpeedConfig } |
+            Should -Throw -ExpectedMessage '*(merge time 0 min does not exceed parallel gain 45 min)*'
+    }
+
+    It 'accepts a hard edge whose recorded estimates meet the rule under speed_first' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -Override @{ edges = @(@{ a = 1; b = 2; reason = 'shared_surface_overlap'; hard = $true; cost = 90; benefit = 45 }) }
+
+        Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' | Should -Be 1
+    }
+
+    It 'accepts a hard edge without estimates under speed_first at tolerance_percent 0' {
+        $strict = Get-ConfigConflictTolerance -Config @{ conflict_tolerance = @{ tolerance_percent = 0; weights = @{ same_file = 90; possible_overlap = 20; append_only = 10; module = 10; contract = 90 }; band_durations = @{ C1 = 30; C2 = 45; C3 = 90; C4 = 180 }; default_band = 'C1'; append_only_paths = @() } }
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -Override @{ edges = @(@{ a = 1; b = 2; reason = 'shared_surface_overlap'; hard = $true }) }
+
+        Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $strict -Mode 'speed_first' | Should -Be 1
+    }
+
+    It 'rejects a hard edge without estimates under speed_first and no config with the shorter remaining time' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry -Estimate 25 -Override @{ edges = @(@{ a = 1; b = 2; reason = 'shared_surface_overlap'; hard = $true }) }
+
+        # No cost is recorded (0); the gain is min(25 estimated, 45 for C2) = 25.
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' } |
+            Should -Throw -ExpectedMessage '*(merge time 0 min does not exceed parallel gain 25 min)*'
+    }
+
+    It 'reports the shorter remaining time for a non-conflicting pair under speed_first' {
+        $entry = Get-SpeedEntry -Precedence @{ before = 1; after = 3; source = 'operator'; kind = 'cost' } -Estimate 12
+
+        # Item 1 estimates 12 minutes; item 3 is C3 (90).
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' -Config $script:SpeedConfig } |
+            Should -Throw -ExpectedMessage '*--after 3:1 fails the parallel scheduling rule (merge time 0 min does not exceed parallel gain 12 min)*'
+    }
+
+    It 'reads the default band for an item absent from items under speed_first' {
+        $entry = Get-SpeedEntry -Precedence @{ before = 3; after = 9; source = 'operator'; kind = 'cost' }
+
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'speed_first' } |
+            Should -Throw -ExpectedMessage '*(merge time 0 min does not exceed parallel gain 30 min)*'
+    }
+
+    It 'rejects a mode outside the two modes' {
+        $entry = Get-SpeedEntry -Precedence $script:CostEntry
+
+        { Test-ParallelPrecedenceJustified -Entry $entry -Tolerance $script:SpeedTolerance -Mode 'fast' } | Should -Throw
     }
 }

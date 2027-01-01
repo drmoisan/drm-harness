@@ -124,22 +124,31 @@ re-derivation is mandatory and is not an optimization to skip when the checkpoin
    `/parallel-orchestrate` kickoff element 4.
 
 3. **Compute conflict edges over ALL items, including in-flight ones.** Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
-   Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Hard classes are always edges. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+   Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Under `safety_first`, hard classes are always edges. Under `speed_first`, no class is hard: merge time is instead one reconciliation pass per class present (`read_only` 0, `mergeable` one merge pass, `remediation` one remediation cycle), and gain is the shorter of the two items' estimated remaining minutes. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
    Invoke the scheduling
    entry point Get-BlastRadiusConflictEdge from the destination-runtime PowerShell port
    `.claude/lib/blast-radius/BlastRadius.psm1`, which is published by push-down and needs no Python
    interpreter (the default PowerShell 5.1 execution policy blocks `Import-Module` of a `.psm1`
    file, so `pwsh` is mandatory: run as `$repoRoot = git rev-parse --show-toplevel; Import-Module
    (Join-Path $repoRoot '.claude/lib/blast-radius/BlastRadius.psm1') -Force -ErrorAction Stop`).
-   Call it once, as `Get-BlastRadiusConflictEdge -Item <items> -Config <config> -Relation ${function:Test-BlastRadiusConflict}`, where each item
+   Use the run's recorded mode (issue #1294): read `scheduling_mode` from the orchestrator
+   checkpoint, where an absent key reads `safety_first`, and never apply the speed-first default of
+   a new run; read each item's `estimated_minutes` and the checkpoint's
+   `duration_estimates.remediation_minutes` when present.
+   Call it once, as `Get-BlastRadiusConflictEdge -Item <items> -Config <config> -Relation ${function:Test-BlastRadiusConflict} -Mode <recorded scheduling_mode> -RemediationMinutes <recorded remediation_minutes>`, where each item
    record carries `key` (the `items[].issue_num` value), `radius` (the item's radius hashtable, not
    a string), the optional complexity `band`, and the item's optional `read_paths` and
-   `separable_paths` lists (issue #1164), and `-Config` is the required parsed
+   `separable_paths` lists (issue #1164; the helper's `access-paths` subcommand derives `read_paths`
+   from the plan's `## Write Set` when the plan carries exactly one well-formed section, and from the
+   title heuristic otherwise, and neither derivation narrows the radius), and the optional
+   `estimated_minutes`, and `-Config` is the required parsed
    `config/blast-radius.json` mapping, which push-down publishes into the destination workspace.
    The -Relation argument is required and carries the facade's detection relation; an omitted
    relation fails fast. The entry point applies the contention relation `Test-BlastRadiusConflict` to every unordered
-   pair and then the integration-cost edge rule of `.claude/rules/parallel-orchestration.md`
-   (hard classes, integer cost, pairwise benefit, and the configured `conflict_tolerance`); the
+   pair and then the integration-cost edge rule of `.claude/rules/parallel-orchestration.md` for the
+   recorded mode (under `safety_first`: hard classes, integer cost, pairwise benefit, the aggregate
+   cap, and the configured `conflict_tolerance`; under `speed_first`: class-once cost,
+   remaining-minutes benefit, `cost_class`, and `hard` false); the
    relation still reads the mapping's optional `mergeable_paths` list and contributes no
    `path_overlap` edge for a path matching it while the path stays in the declared radius.
    `schedule_conflict_edges(items, config)` and `conflicts(a, b, config)` in
@@ -157,8 +166,9 @@ re-derivation is mandatory and is not an optimization to skip when the checkpoin
    unstarted subset only: an in-flight conflict is precisely what the admission decision turns on.
    A tolerated overlap is not an edge: the two items run in the same or adjacent cohorts without a
    barrier, and the later-merging item merges `origin/main` under the existing per-item
-   merge-conflict handling and re-passes CI before it merges. The entry point applies the aggregate
-   cost cap (issue #1013) inside the same call, so the edges this step records are capped edges.
+   merge-conflict handling and re-passes CI before it merges. Under `safety_first` the entry point
+   applies the aggregate cost cap (issue #1013) inside the same call, so the edges this step records
+   are capped edges; under `speed_first` no cap is applied and each record also carries `cost_class`.
    After the edges are computed, call Get-BlastRadiusCombination from the same facade over the
    candidate plus the unstarted items, with the same `-Config` and `-Relation`, and report each
    qualifying pair that involves the candidate with the text
@@ -171,14 +181,14 @@ re-derivation is mandatory and is not an optimization to skip when the checkpoin
    binds to the immediately preceding `--after`. Without `--reason` the entry records
    `kind: "cost"` and no `reason`; with `--reason` the entry records `kind: "correctness"` and the
    supplied text as `reason`. Run `test-precedence` after the scheduling entry point returns:
-   `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 test-precedence -Entry <json carrying precedence, edges, tolerated_overlaps, and items>`.
-   It exits 0 when every `kind: "cost"` entry names a returned edge and every `kind: "correctness"`
+   `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 test-precedence -Entry <json carrying precedence, edges, tolerated_overlaps, and items> -Mode <recorded scheduling_mode>`.
+   It exits 0 when every `kind: "cost"` entry names a returned edge under that mode and every `kind: "correctness"`
    entry has a non-empty reason, and otherwise exits 1 with one
    `PARALLEL_ADMISSION_REJECTED: precedence_not_justified: ...` line; a rejected flag stops the
    scheduling step, and the operator removes the flag or re-issues it with `--reason`. A legacy
    entry without `kind` is honoured and not re-tested. Record each returned edge in
    `conflict_edges[]` with `hard`, `cost`, and `benefit`, and each tolerated overlap with its
-   `cost` and `benefit`, in the orchestrator checkpoint and in `parallel-scheduling.json`;
+   `cost` and `benefit` (and, under `speed_first`, each record's `cost_class`), in the orchestrator checkpoint and in `parallel-scheduling.json`;
    admissions after seeding are not written to `pair_decisions` (manifest invariant M9), because
    the orchestrator keeps the manifest read-only. Each precedence pair is a
    separating input, never a dependency key: add it to the edges passed to steps 4 and 5 as one

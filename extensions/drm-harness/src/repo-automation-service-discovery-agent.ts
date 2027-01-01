@@ -16,6 +16,7 @@ import type { CommandOutput } from "./command-runtime";
 import type { DiscoveryAuthorityProvider } from "./discovery-authority-provider";
 import type { ConsumedAuthorization } from "./discovery-authorization";
 import {
+  computeInputDigest,
   DiscoveryAuthorizationError,
   refuse,
 } from "./discovery-authorization-record";
@@ -29,12 +30,15 @@ import { prepareDiscoveryInvocation } from "./discovery-invocation";
 import {
   type ConsumedRootGrant,
   consumeRootGrant,
+  type RootGrantSkip,
+  scanRootGrants,
 } from "./discovery-root-grant";
 import {
   type DiscoveryRuntimeDependencies,
   invokeDiscoveryRuntime,
 } from "./discovery-runtime";
 import { consumeSentinelGrant } from "./discovery-sentinel";
+import type { DiscoveryServiceResult } from "./discovery-service-types";
 import type { RepoAutomationExecutionResult } from "./repo-automation-service-contract";
 import { hostInvocationOptions } from "./repo-automation-service-discovery-identity";
 import type {
@@ -50,12 +54,26 @@ export interface DiscoveryAgentOperationDeps {
   readonly authority: DiscoveryAuthorityProvider;
 }
 
+/** Finding code of one root grant file the doctor call could not decode. */
+const DISCOVERY_ROOT_GRANT_SKIPPED = "DISCOVERY_ROOT_GRANT_SKIPPED";
+
+interface OptionalRootGrant {
+  readonly grant: ConsumedRootGrant | null;
+  /**
+   * Undecodable neighbours in `root-grants/`, whether or not a grant admits,
+   * then the invalid grant bound to the call itself, if one refused it.
+   */
+  readonly skipped: readonly RootGrantSkip[];
+}
+
 /**
  * Consume the root grant of a root call when the raw tool input is known.
  *
- * Returns null when the call carries no raw input (an extension command, which
- * no host gate observed) or when no usable grant exists; doctor treats null as
- * `context-missing`, prepare refuses.
+ * The grant is null when the call carries no raw input (an extension command,
+ * which no host gate observed) or when no usable grant exists; doctor treats
+ * null as `context-missing`, prepare refuses. The skipped files are returned
+ * on both paths, and a refused call adds its own invalid grant, which refuses
+ * it until the file is removed; a call without raw input touches no store entry.
  */
 function consumeOptionalRootGrant(
   authority: DiscoveryAuthorityProvider,
@@ -63,27 +81,69 @@ function consumeOptionalRootGrant(
   tool: string,
   operation: string,
   toolInputs: Readonly<Record<string, unknown>> | undefined,
-): ConsumedRootGrant | null {
+): OptionalRootGrant {
   if (toolInputs === undefined) {
-    return null;
+    return { grant: null, skipped: [] };
   }
-  try {
-    return consumeRootGrant({
-      location: authority.location(workspaceRoot),
-      io: authority.io,
-      tool,
-      operation,
-      inputs: toolInputs,
-      now: authority.now(),
-    });
-  } catch (error) {
-    // Every authorization refusal means no grant admits this call; other
-    // failures (store I/O outside the seam's contract) propagate.
-    if (error instanceof DiscoveryAuthorizationError) {
-      return null;
+  const attempt = <T>(call: () => T, refused: () => T): T => {
+    try {
+      return call();
+    } catch (error) {
+      // Every authorization refusal means no grant admits this call; other
+      // failures (store I/O outside the seam's contract) propagate.
+      if (error instanceof DiscoveryAuthorizationError) {
+        return refused();
+      }
+      throw error;
     }
-    throw error;
+  };
+  const scope = () => ({
+    location: authority.location(workspaceRoot),
+    io: authority.io,
+    tool,
+    operation,
+    now: authority.now(),
+  });
+  const grant = attempt(
+    () => consumeRootGrant({ ...scope(), inputs: toolInputs }),
+    () => null,
+  );
+  if (grant !== null) {
+    return { grant, skipped: grant.skipped };
   }
+  // A refusal carries no result object, so the skipped files are scanned again.
+  // When the list cannot be computed the doctor still answers context-missing.
+  const skipped = attempt(
+    (): readonly RootGrantSkip[] => {
+      const scan = scanRootGrants({
+        ...scope(),
+        digest: computeInputDigest(tool, operation, toolInputs),
+      });
+      return scan.selectedInvalid === null
+        ? scan.skipped
+        : [...scan.skipped, scan.selectedInvalid];
+    },
+    () => [],
+  );
+  return { grant: null, skipped };
+}
+
+/** Append one warning per skipped root grant file to a doctor result. */
+function appendSkipWarnings(
+  discovery: DiscoveryServiceResult,
+  skipped: readonly RootGrantSkip[],
+): DiscoveryServiceResult {
+  const warnings = skipped.map(({ name, reason }) => ({
+    code: DISCOVERY_ROOT_GRANT_SKIPPED,
+    severity: "warning" as const,
+    artifact_path: null,
+    pointer: "/summary/deployment",
+    related_ids: [],
+    related_paths: [],
+    message: `Root grant file ${name} was skipped because it cannot be decoded (${reason}).`,
+    next_action: `Remove ${name} from the workspace's protected root-grants directory.`,
+  }));
+  return { ...discovery, findings: [...discovery.findings, ...warnings] };
 }
 
 /**
@@ -124,7 +184,9 @@ export function discoveryCapabilitySentinelOperation(
  * per deficiency. Results without a discovery payload pass through unchanged.
  * The host and session come from the root grant the native gate issued for
  * this doctor call; without a grant doctor answers `context-missing` before
- * any protected path is resolved, so doctor stays diagnostic everywhere.
+ * any protected path is resolved, so doctor stays diagnostic everywhere. Each
+ * undecodable file beside the grants adds one skip warning on both paths, and
+ * an invalid grant bound to this call adds one on the refused path.
  */
 export function projectDoctorCapability(
   authority: DiscoveryAuthorityProvider,
@@ -134,7 +196,7 @@ export function projectDoctorCapability(
   if (result.discovery === undefined) {
     return result;
   }
-  const grant = consumeOptionalRootGrant(
+  const { grant, skipped } = consumeOptionalRootGrant(
     authority,
     input.workspaceRoot,
     "run_discovery_doctor",
@@ -147,9 +209,12 @@ export function projectDoctorCapability(
   if (missing !== null || context === null) {
     return {
       ...result,
-      discovery: projectCapabilityDiagnostics(
-        result.discovery,
-        missing ?? missingContextAssessment(null)!,
+      discovery: appendSkipWarnings(
+        projectCapabilityDiagnostics(
+          result.discovery,
+          missing ?? missingContextAssessment(null)!,
+        ),
+        skipped,
       ),
     };
   }
@@ -167,7 +232,10 @@ export function projectDoctorCapability(
   });
   return {
     ...result,
-    discovery: projectCapabilityDiagnostics(result.discovery, assessment),
+    discovery: appendSkipWarnings(
+      projectCapabilityDiagnostics(result.discovery, assessment),
+      skipped,
+    ),
   };
 }
 

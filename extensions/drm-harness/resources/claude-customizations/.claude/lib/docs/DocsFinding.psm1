@@ -148,7 +148,8 @@ function Get-DocsOrderedFinding {
         Sorts, de-duplicates and bounds findings in the fixed docs order.
     .DESCRIPTION
         When more than Limit distinct findings remain, the first Limit are kept and one
-        FINDINGS_LIMIT error finding is appended.
+        FINDINGS_LIMIT finding is appended. Its severity is error when a dropped finding is error,
+        and warning otherwise.
     #>
     [CmdletBinding()]
     [OutputType([object[]])]
@@ -169,8 +170,14 @@ function Get-DocsOrderedFinding {
     foreach ($key in $keys) { $ordered.Add($byKey[$key]) }
     if ($ordered.Count -gt $Limit) {
         $total = $ordered.Count
+        # The marker is an error only when it stands for a dropped error, so bounding neither hides
+        # an error nor adds one to a result that a caller passes with exit code 0.
+        $markerSeverity = 'warning'
+        if (Test-DocsFindingHasError -Finding $ordered.GetRange($Limit, $total - $Limit).ToArray()) {
+            $markerSeverity = 'error'
+        }
         $ordered = [System.Collections.Generic.List[object]]::new($ordered.GetRange(0, $Limit))
-        $ordered.Add((New-DocsFinding -Code 'FINDINGS_LIMIT' -Severity 'error' -Message "Findings were truncated to $Limit of $total." -NextAction 'Resolve the reported findings and run the command again.'))
+        $ordered.Add((New-DocsFinding -Code 'FINDINGS_LIMIT' -Severity $markerSeverity -Message "Findings were truncated to $Limit of $total." -NextAction 'Resolve the reported findings and run the command again.'))
     }
     return , $ordered.ToArray()
 }

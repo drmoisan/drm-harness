@@ -1,0 +1,182 @@
+{
+  "description": "AC-6: three append-only paths cost merge_pass_minutes once (15); a mergeable and a remediation element cost 15 + 60 = 75, tolerated at C4 (180) and an edge at C2 (45).",
+  "tags": [
+    "#1294",
+    "AC-6"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "p1/CHANGELOG.md",
+          "p1/x/CHANGELOG.md",
+          "p1/y/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "p1/CHANGELOG.md",
+          "p1/x/CHANGELOG.md",
+          "p1/y/CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "p3/CHANGELOG.md",
+          "p3/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "p3/CHANGELOG.md",
+          "p3/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 5,
+      "band": "C2",
+      "radius": {
+        "paths": [
+          "p5/CHANGELOG.md",
+          "p5/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 6,
+      "band": "C2",
+      "radius": {
+        "paths": [
+          "p5/CHANGELOG.md",
+          "p5/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [
+        {
+          "a": 5,
+          "b": 6,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 75,
+          "benefit": 45,
+          "cost_class": "remediation"
+        }
+      ],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 75,
+          "benefit": 180,
+          "cost_class": "remediation"
+        }
+      ]
+    }
+  ]
+}

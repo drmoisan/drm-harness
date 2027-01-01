@@ -142,6 +142,17 @@ export const SOURCE_BLAST_RADIUS = `${JSON.stringify(
         "quality-tiers.yml",
         "extensions/drm-harness/resources/**",
       ],
+      speed_first: {
+        merge_pass_minutes: 15,
+        remediation_minutes: 60,
+        regenerated_paths: [
+          "poetry.lock",
+          "package-lock.json",
+          "**/package-lock.json",
+          ".claude/rules/**",
+          ".github/instructions/**",
+        ],
+      },
       combination_threshold_percent: 400,
     },
     write_intent_extraction: true,

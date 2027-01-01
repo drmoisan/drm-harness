@@ -87,12 +87,12 @@ Describe 'test-execution-lock-decision helper <Copy> (issue #1158)' -ForEach $sc
             $description | Should -BeLike 'suite pytest (pid 4242*'
         }
 
-        It 'formats the queue-timeout line' {
+        It 'TEXT-TIMEOUT-LINE: formats the queue-timeout line' {
             # Act
             $line = Get-TestExecutionQueueTimeoutMessage -HolderDescription 'an unidentified process' -WaitedMilliseconds 4000
 
             # Assert
-            $line | Should -BeExactly 'TEST_EXECUTION_QUEUE_TIMEOUT: test-execution policy allows one suite per machine; lock held by an unidentified process; waited 4000 ms; retry later.'
+            $line | Should -BeExactly 'TEST_EXECUTION_QUEUE_TIMEOUT: the machine test-suite lock had no room for this run; held by an unidentified process; waited 4000 ms; retry later.'
         }
     }
 

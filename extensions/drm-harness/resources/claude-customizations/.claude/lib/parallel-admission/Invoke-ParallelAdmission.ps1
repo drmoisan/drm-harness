@@ -6,15 +6,21 @@
     Entry point the parallel-planner and parallel-orchestrator forks call as
     `pwsh -NoProfile -NonInteractive -File .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1 <subcommand> ...`
     with the subcommands guard-run, assess, order-cohorts, test-cohorts, record,
-    reuse-edges, test-precedence, and access-paths (feature spec `## API / CLI
-    Surface`; the last two from issue #1164). test-precedence rejects an ordering
+    reuse-edges, test-precedence, access-paths (feature spec `## API / CLI
+    Surface`; the last two from issue #1164), scheduling-mode, and
+    estimate-durations (issue #1294). test-precedence rejects an ordering
     that fails the parallel scheduling rule; access-paths derives each item's
-    read_paths from its plan text. The decisions are the pure functions of
-    ParallelAdmission.psm1, ParallelAdmissionPrecedence.psm1,
-    ParallelAdmissionPrecedenceGate.psm1, and the blast-radius modules, and
+    read_paths from its plan text. scheduling-mode resolves the run's
+    scheduling mode from -DirectiveMode and -Flag; estimate-durations prints
+    the stage-duration estimates and the -PlanPath items' remaining minutes.
+    test-precedence and reuse-edges take -Mode (safety_first by default). The
+    decisions are the pure functions of ParallelAdmission.psm1,
+    ParallelAdmissionPrecedence.psm1, ParallelAdmissionPrecedenceGate.psm1,
+    ParallelSchedulingInput.psm1, and the blast-radius modules, and
     ParallelAdmissionJson.psm1 reads and writes the JSON; this script owns the
-    I/O through three seams: Invoke-ParallelAdmissionGit (every git call),
-    Read-ParallelAdmissionJsonText (every file read), and
+    I/O through four seams: Invoke-ParallelAdmissionGit (every git call),
+    Read-ParallelAdmissionJsonText (every file read),
+    Get-ParallelAdmissionStageTimingFile (the only directory listing), and
     Get-ParallelAdmissionUtcNow (the clock).
 
     Side effects: assess runs `git fetch --quiet origin`, which updates the
@@ -37,6 +43,7 @@ param(
     [string] $Band, [string] $PlannerCheckpointPath, [string] $Main, [string] $Cohorts, [string] $Edges,
     [string] $Precedence, [string] $Pinned, [string] $Floor, [string] $RunFolder, [string] $Entry,
     [string] $Slug, [string] $IssueNum, [string] $PlanHash, [string] $Ref,
+    [string] $Flag, [string] $DirectiveMode, [string] $PlanPath, [string] $Mode,
     [Parameter(ValueFromRemainingArguments = $true)][string[]] $Remaining
 )
 
@@ -45,13 +52,16 @@ $ErrorActionPreference = 'Stop'
 
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmission.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionPrecedence.psm1') -Force -ErrorAction Stop
-Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionJson.psm1') -Force -ErrorAction Stop
 # The gate re-imports the scheduling module with -Force, so the scheduling and
 # access modules this script calls directly are imported after it.
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionPrecedenceGate.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../blast-radius/BlastRadiusScheduling.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../blast-radius/BlastRadiusAccess.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelSchedulingInput.psm1') -Force -ErrorAction Stop
+# The scheduling input module re-imports the JSON module with -Force, which removes an earlier
+# import from this script's scope, so the JSON module is imported after it (issue #1354).
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionJson.psm1') -Force -ErrorAction Stop
 
 $script:AdmissionUsagePrefix = 'parallel admission usage error: '
 $script:AdmissionFailurePrefix = 'parallel admission failed: '
@@ -61,15 +71,18 @@ $script:AdmissionConfigPath = 'config/blast-radius.json'
 $script:AdmissionDefaultMain = 'origin/main'
 $script:AdmissionTimestampFormat = 'yyyy-MM-ddTHH-mm'
 $script:AdmissionBandName = @('C1', 'C2', 'C3', 'C4')
+$script:AdmissionSchedulingMode = @('safety_first', 'speed_first')
 $script:AdmissionRequiredOption = @{
-    'guard-run'       = @('CheckpointPath', 'ManifestMode')
-    'assess'          = @('Branch', 'FeatureFolder')
-    'order-cohorts'   = @('Cohorts')
-    'test-cohorts'    = @('CheckpointPath')
-    'record'          = @('RunFolder', 'Entry')
-    'reuse-edges'     = @('Slug', 'IssueNum', 'PlanHash')
-    'test-precedence' = @('Entry')
-    'access-paths'    = @('Entry')
+    'guard-run'          = @('CheckpointPath', 'ManifestMode')
+    'assess'             = @('Branch', 'FeatureFolder')
+    'order-cohorts'      = @('Cohorts')
+    'test-cohorts'       = @('CheckpointPath')
+    'record'             = @('RunFolder', 'Entry')
+    'reuse-edges'        = @('Slug', 'IssueNum', 'PlanHash')
+    'test-precedence'    = @('Entry')
+    'access-paths'       = @('Entry')
+    'scheduling-mode'    = @()
+    'estimate-durations' = @()
 }
 
 function Invoke-ParallelAdmissionGit {
@@ -96,6 +109,26 @@ function Read-ParallelAdmissionJsonText {
     param([string] $Path)
 
     return [System.IO.File]::ReadAllText($Path, [System.Text.Encoding]::UTF8)
+}
+
+function Get-ParallelAdmissionStageTimingFile {
+    <#
+    .SYNOPSIS
+        List every stage-timing.*.json below -Root; the script's only directory listing and its test seam.
+    .DESCRIPTION
+        Each path is the -Root value as given (less a trailing separator), then '/', then the file's path relative to the
+        resolved root with '\' written as '/', the form Select-ParallelStageTimingPath compares.
+        A root that does not exist returns no path.
+    #>
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([string] $Root)
+
+    $resolved = Resolve-ParallelAdmissionPath -Path $Root
+    if (-not [System.IO.Directory]::Exists($resolved)) { return [string[]]@() }
+    $full = [System.IO.Path]::GetFullPath($resolved)
+    $files = [System.IO.Directory]::EnumerateFiles($full, 'stage-timing.*.json', [System.IO.SearchOption]::AllDirectories)
+    return [string[]]@($files | ForEach-Object { "$($Root.TrimEnd('/', '\'))/$([System.IO.Path]::GetRelativePath($full, $_).Replace('\', '/'))" } | Sort-Object -CaseSensitive)
 }
 
 function Get-ParallelAdmissionUtcNow {
@@ -242,6 +275,12 @@ function Get-ParallelAdmissionUsageError {
     }
     if (-not [string]::IsNullOrEmpty($Option['Slug']) -and $Option['Slug'] -match '[/\s]') {
         return "-Slug must be a run slug without '/' or whitespace; got '$($Option['Slug'])'."
+    }
+    if (-not [string]::IsNullOrEmpty($Option['Mode']) -and $script:AdmissionSchedulingMode -cnotcontains $Option['Mode']) {
+        return "-Mode must be one of $($script:AdmissionSchedulingMode -join ', '); got '$($Option['Mode'])'."
+    }
+    foreach ($token in (Split-ParallelAdmissionToken -Text $Option['PlanPath'])) {
+        if ($token -notmatch '^[0-9]+=.+$') { return "-PlanPath entries must be <issue_num>=<path>; got '$token'." }
     }
     $issueValue = [long]0
     if (-not [string]::IsNullOrEmpty($Option['IssueNum']) -and -not ($Option['IssueNum'] -match '^[0-9]+$' -and [long]::TryParse($Option['IssueNum'], [ref] $issueValue) -and $issueValue -gt 0)) {
@@ -567,9 +606,12 @@ function Invoke-ParallelAdmissionRecord {
     $slug = $runFolder.Substring($prefix.Length)
     $entry = ConvertFrom-ParallelAdmissionJson -Text $Option.Entry
     if ($entry -isnot [System.Collections.IDictionary]) { throw '-Entry must be a JSON object.' }
+    # The entry's optional top-level scheduling_mode is recorded only when the entry carries it (issue #1294).
+    $mode = @{}
+    if ($entry.Contains('scheduling_mode')) { $mode['SchedulingMode'] = [string]$entry['scheduling_mode'] }
     $record = New-ParallelSchedulingRecord -Slug $slug -Edge @(Get-ParallelAdmissionMapValue -Map $entry -Key 'edges') `
         -ToleratedOverlap @(Get-ParallelAdmissionMapValue -Map $entry -Key 'tolerated_overlaps') `
-        -Precedence @(Get-ParallelAdmissionMapValue -Map $entry -Key 'precedence') -Item @(Get-ParallelAdmissionMapValue -Map $entry -Key 'items')
+        -Precedence @(Get-ParallelAdmissionMapValue -Map $entry -Key 'precedence') -Item @(Get-ParallelAdmissionMapValue -Map $entry -Key 'items') @mode
     return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout (ConvertTo-ParallelAdmissionJson -Value $record)
 }
 
@@ -584,7 +626,8 @@ function Get-ParallelAdmissionRecordedEdge {
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
-    param([string] $Slug, [long] $IssueNum, [AllowEmptyString()][string] $CurrentPlanHash, [string] $Ref = '', [string] $DevelopmentDocsRoot = @(Get-DevelopmentDocsKnownRoot)[0])
+    param([string] $Slug, [long] $IssueNum, [AllowEmptyString()][string] $CurrentPlanHash, [string] $Ref = '', [string] $DevelopmentDocsRoot = @(Get-DevelopmentDocsKnownRoot)[0],
+        [string] $Mode = 'safety_first')
 
     if ([string]::IsNullOrWhiteSpace($Ref)) { $Ref = "origin/parallel/$Slug-plan" }
     $recordPath = (Get-DevelopmentDocsPath -Root $DevelopmentDocsRoot -Area 'parallel') + "/$Slug/parallel-scheduling.json"
@@ -592,7 +635,7 @@ function Get-ParallelAdmissionRecordedEdge {
     if ($shown.ExitCode -ne 0) { return [pscustomobject]@{ action = 'recompute'; reason = 'record_missing'; edges = [object[]]@() } }
     $record = ConvertFrom-ParallelAdmissionJson -Text (@($shown.Output) -join "`n")
     if ($record -isnot [System.Collections.IDictionary]) { throw "Scheduling record ${Ref}:$recordPath must be a JSON object." }
-    return Get-ParallelSchedulingRecordReuse -Record $record -IssueNum $IssueNum -CurrentPlanHash $CurrentPlanHash
+    return Get-ParallelSchedulingRecordReuse -Record $record -IssueNum $IssueNum -CurrentPlanHash $CurrentPlanHash -Mode $Mode
 }
 
 function Invoke-ParallelAdmissionEdgeReuse {
@@ -604,7 +647,8 @@ function Invoke-ParallelAdmissionEdgeReuse {
     [OutputType([pscustomobject])]
     param([hashtable] $Option)
 
-    $reuse = Get-ParallelAdmissionRecordedEdge -Slug $Option.Slug -IssueNum ([long]$Option.IssueNum) -CurrentPlanHash $Option.PlanHash -Ref ([string]$Option.Ref) -DevelopmentDocsRoot (Get-ParallelAdmissionDocsRoot)
+    $reuse = Get-ParallelAdmissionRecordedEdge -Slug $Option.Slug -IssueNum ([long]$Option.IssueNum) -CurrentPlanHash $Option.PlanHash -Ref ([string]$Option.Ref) -DevelopmentDocsRoot (Get-ParallelAdmissionDocsRoot) `
+        -Mode $Option.Mode
     $result = [ordered]@{ action = $reuse.action; edges = [object[]]@($reuse.edges); reason = $reuse.reason }
     return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout (ConvertTo-ParallelAdmissionJson -Value $result)
 }
@@ -625,7 +669,7 @@ function Invoke-ParallelAdmissionPrecedenceTest {
     $entry = ConvertFrom-ParallelAdmissionJson -Text $Option.Entry
     if ($entry -isnot [System.Collections.IDictionary]) { throw '-Entry must be a JSON object.' }
     $config = ConvertFrom-ParallelAdmissionJson -Text (Read-ParallelAdmissionJsonText -Path (Resolve-ParallelAdmissionPath -Path $script:AdmissionConfigPath))
-    $checked = Test-ParallelPrecedenceJustified -Entry $entry -Tolerance (Get-ConfigConflictTolerance -Config $config)
+    $checked = Test-ParallelPrecedenceJustified -Entry $entry -Tolerance (Get-ConfigConflictTolerance -Config $config) -Mode $Option.Mode -Config $config
     $result = [ordered]@{ checked = [long]$checked; result = 'justified' }
     return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout (ConvertTo-ParallelAdmissionJson -Value $result)
 }
@@ -655,6 +699,22 @@ function Invoke-ParallelAdmissionAccessPath {
     return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout (ConvertTo-ParallelAdmissionJson -Value ([ordered]@{ read_paths = $readPaths }))
 }
 
+function Invoke-ParallelAdmissionDurationEstimate {
+    <#
+    .SYNOPSIS
+        estimate-durations: list and read the stage-timing files under the docs root and print the estimate (issue #1294).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([hashtable] $Option)
+
+    $listFile = { param([string] $Root) Get-ParallelAdmissionStageTimingFile -Root $Root }
+    $readText = { param([string] $Path) Read-ParallelAdmissionJsonText -Path (Resolve-ParallelAdmissionPath -Path $Path) }
+    $estimate = Invoke-ParallelDurationEstimateCommand -DocsRoot (Get-ParallelAdmissionDocsRoot) -PlanPath (Split-ParallelAdmissionToken -Text $Option.PlanPath) `
+        -ListFile $listFile -ReadText $readText
+    return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout $estimate
+}
+
 function Invoke-ParallelAdmissionCli {
     <#
     .SYNOPSIS
@@ -669,15 +729,17 @@ function Invoke-ParallelAdmissionCli {
         [string] $Subcommand, [string] $CheckpointPath, [string] $ManifestMode, [string] $Branch, [string] $FeatureFolder,
         [string] $Receipt, [string] $Band, [string] $PlannerCheckpointPath, [string] $Main, [string] $Cohorts, [string] $Edges,
         [string] $Precedence, [string] $Pinned, [string] $Floor, [string] $RunFolder, [string] $Entry,
-        [string] $Slug, [string] $IssueNum, [string] $PlanHash, [string] $Ref, [AllowNull()][string[]] $Remaining
+        [string] $Slug, [string] $IssueNum, [string] $PlanHash, [string] $Ref, [string] $Flag, [string] $DirectiveMode,
+        [string] $PlanPath, [string] $Mode, [AllowNull()][string[]] $Remaining
     )
 
     $option = @{ CheckpointPath = $CheckpointPath; ManifestMode = $ManifestMode; Branch = $Branch; FeatureFolder = $FeatureFolder; Receipt = $Receipt; Band = $Band
         PlannerCheckpointPath = $PlannerCheckpointPath; Main = $Main; Cohorts = $Cohorts; Edges = $Edges; Precedence = $Precedence; Pinned = $Pinned; Floor = $Floor; RunFolder = $RunFolder; Entry = $Entry
-        Slug = $Slug; IssueNum = $IssueNum; PlanHash = $PlanHash; Ref = $Ref }
+        Slug = $Slug; IssueNum = $IssueNum; PlanHash = $PlanHash; Ref = $Ref; Flag = $Flag; DirectiveMode = $DirectiveMode; PlanPath = $PlanPath; Mode = $Mode }
     $usage = Get-ParallelAdmissionUsageError -Subcommand $Subcommand -Option $option -Remaining $Remaining
     if ($null -ne $usage) { return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 2 -Stderr "$($script:AdmissionUsagePrefix)$usage" }
     if ([string]::IsNullOrWhiteSpace($option.Main)) { $option.Main = $script:AdmissionDefaultMain }
+    if ([string]::IsNullOrWhiteSpace($option.Mode)) { $option.Mode = $script:AdmissionSchedulingMode[0] }
 
     try {
         switch ($Subcommand) {
@@ -689,6 +751,8 @@ function Invoke-ParallelAdmissionCli {
             'reuse-edges' { return Invoke-ParallelAdmissionEdgeReuse -Option $option }
             'test-precedence' { return Invoke-ParallelAdmissionPrecedenceTest -Option $option }
             'access-paths' { return Invoke-ParallelAdmissionAccessPath -Option $option }
+            'scheduling-mode' { return ConvertTo-ParallelAdmissionCliOutcome -ExitCode 0 -Stdout (Invoke-ParallelSchedulingModeCommand -Flag $option.Flag -DirectiveMode $option.DirectiveMode) }
+            'estimate-durations' { return Invoke-ParallelAdmissionDurationEstimate -Option $option }
         }
     } catch {
         $message = $_.Exception.Message
@@ -704,7 +768,8 @@ if ($MyInvocation.InvocationName -ne '.') {
     $outcome = Invoke-ParallelAdmissionCli -Subcommand $Subcommand -CheckpointPath $CheckpointPath -ManifestMode $ManifestMode `
         -Branch $Branch -FeatureFolder $FeatureFolder -Receipt $Receipt -Band $Band -PlannerCheckpointPath $PlannerCheckpointPath `
         -Main $Main -Cohorts $Cohorts -Edges $Edges -Precedence $Precedence -Pinned $Pinned -Floor $Floor -RunFolder $RunFolder `
-        -Entry $Entry -Slug $Slug -IssueNum $IssueNum -PlanHash $PlanHash -Ref $Ref -Remaining $Remaining
+        -Entry $Entry -Slug $Slug -IssueNum $IssueNum -PlanHash $PlanHash -Ref $Ref -Flag $Flag -DirectiveMode $DirectiveMode `
+        -PlanPath $PlanPath -Mode $Mode -Remaining $Remaining
     if (-not [string]::IsNullOrEmpty($outcome.Stdout)) { [Console]::Out.WriteLine($outcome.Stdout) }
     if (-not [string]::IsNullOrEmpty($outcome.Stderr)) { [Console]::Error.WriteLine($outcome.Stderr) }
     exit $outcome.ExitCode

@@ -24,6 +24,8 @@ from scripts.dev_tools._parallel_state_common import (
 from scripts.dev_tools.parallel_manifest_contract import (
     DEFAULT_MAX_CONCURRENCY,
     DEFAULT_MODE,
+    VALID_COST_CLASSES,
+    VALID_SCHEDULING_MODES,
     manifest_max_concurrency,
     manifest_mode,
     parse_manifest_frontmatter,
@@ -495,3 +497,96 @@ def test_invariant_m7_permits_a_nested_integration_branch() -> None:
     item_at(mapping, 0)["integration_branch"] = "feature/child"
 
     assert validate(mapping) == []
+
+
+@pytest.mark.parametrize("mode", VALID_SCHEDULING_MODES)
+def test_invariant_m10_accepts_every_scheduling_mode(mode: str) -> None:
+    """Each scheduling mode validates cleanly (issue #1294)."""
+
+    mapping = build_valid_manifest()
+    mapping["scheduling_mode"] = mode
+
+    assert validate(mapping) == []
+
+
+def test_invariant_m10_absent_scheduling_mode_yields_no_error() -> None:
+    """An absent scheduling_mode reads safety_first and adds no error."""
+
+    mapping = build_valid_manifest()
+    mapping.pop("scheduling_mode", None)
+
+    assert validate(mapping) == []
+
+
+@pytest.mark.parametrize(
+    ("value", "rendered"),
+    [("fastest", "'fastest'"), (None, "None"), (True, "True"), (3, "3")],
+    ids=["unknown", "null", "boolean", "integer"],
+)
+def test_invariant_m10_rejects_an_out_of_enum_scheduling_mode(
+    value: object, rendered: str
+) -> None:
+    """A present scheduling_mode outside the enum yields the shared enum error."""
+
+    mapping = build_valid_manifest()
+    mapping["scheduling_mode"] = value
+
+    assert validate(mapping) == [
+        "Parallel manifest scheduling_mode must be one of safety_first, "
+        f"speed_first; found: {rendered}."
+    ]
+
+
+def build_pair_decision(**extra: object) -> dict[str, object]:
+    """Return one valid M9 pair decision over the first two manifest items."""
+
+    decision: dict[str, object] = {
+        "a": 444,
+        "b": 445,
+        "reasons": ["path_overlap"],
+        "hard": False,
+        "cost": 15,
+        "benefit": 45,
+        "verdict": "tolerated",
+    }
+    decision.update(extra)
+    return decision
+
+
+def manifest_with_pair(decision: dict[str, object]) -> dict[str, object]:
+    """Return the valid manifest with one pair decision over its two items."""
+
+    mapping = build_valid_manifest()
+    mapping["pair_decisions"] = [decision]
+    return mapping
+
+
+@pytest.mark.parametrize("cost_class", VALID_COST_CLASSES)
+def test_invariant_m9_accepts_every_cost_class(cost_class: str) -> None:
+    """An optional cost_class in the enum validates cleanly (issue #1294)."""
+
+    mapping = manifest_with_pair(build_pair_decision(cost_class=cost_class))
+
+    assert validate(mapping) == []
+
+
+def test_invariant_m9_rejects_an_out_of_enum_cost_class() -> None:
+    """A cost_class outside the enum yields the shared enum error."""
+
+    mapping = manifest_with_pair(build_pair_decision(cost_class="free"))
+
+    assert validate(mapping) == [
+        "Parallel manifest pair_decisions[0] cost_class must be one of "
+        "read_only, mergeable, remediation; found: 'free'."
+    ]
+
+
+def test_invariant_m9_hard_still_requires_edge_with_a_cost_class() -> None:
+    """The hard-requires-edge rule is unchanged by the optional cost_class."""
+
+    decision = build_pair_decision(hard=True, cost_class="remediation")
+    mapping = manifest_with_pair(decision)
+
+    assert validate(mapping) == [
+        "Parallel manifest pair_decisions[0] verdict must be edge when hard is true."
+    ]
