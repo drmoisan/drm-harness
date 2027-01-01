@@ -394,6 +394,8 @@ one failure record with that code; `no_sandbox_used` is then `false`, because Ch
   an empty list for an absent journal. The append takes the expected line count, creates a missing folder,
   opens the file without sharing, and returns false without appending when the count differs or the file
   is in use.
+- `Read-UxPenpotJournal -WorkflowSlug` — parses the lines of the read seam into records and applies the
+  slug rule and the malformed-line error.
 - `Get-UxPenpotOperationId -WorkflowSlug -Target -Kind -Payload` — pure, deterministic.
 - `Get-UxPenpotNextAction -Journal -Operation -SessionId` — returns the next action (`verify_scope`,
   `dispatch`, `probe`, `none`; `dispatch` and `probe` carry the `op_id` and the plugin data marker
@@ -401,6 +403,9 @@ one failure record with that code; `no_sandbox_used` is then `false`, because Ch
   `PENPOT_RESUME_BLOCKED`, `PENPOT_UNSUPPORTED_OPERATION`).
 - `Add-UxPenpotJournalRecord` — appends a state transition (`SupportsShouldProcess`), or appends nothing
   and returns `PENPOT_WRITE_LOCKED` or `PENPOT_RESUME_BLOCKED` for a record that the lock rules refuse.
+  A record of a write that the adapter does not offer is refused with `PENPOT_UNSUPPORTED_OPERATION`, and a
+  `dispatched` record of a `confirmed` operation is an error.
+- `Get-UxPenpotRecordSource -Journal -OperationId` — the `source` of a record made without an observation.
 - `Resolve-UxPenpotResume -Journal -FileId -SessionId -ProbeObservation` — pure; applies the resume rules
   and the I3 fallback to the open operation of the file. Returns the action (`probe`, `dispatch`, or
   `none`) or `PENPOT_RESUME_BLOCKED`, and the record to append (`unknown`, `confirmed`, or null).
@@ -505,6 +510,9 @@ Phase 0 of the plan verifies that `.claude/lib/ux-workflow/UxWorkflow.psm1` exis
   and raw error text when present, `tagging: unavailable` when plugin data tagging is unavailable, and
   `digest_comparison: not_performed` under the I3 fallback). A `scope_verified` or `export_verified` record
   has null `op_id`, `kind`, and `payload`, and a null `session_id` when no `-SessionId` is given.
+- Payload form: `{ "shapes": [ { "name": "...", "properties": { ... } } ] }`, and `read_back` is a list of
+  the same shape objects. The I3 fallback needs one separate board shape for each payload shape; a payload
+  without a comparable item is an unreadable comparison.
 - Invariants: append-only; at most one open (`dispatched` or `unknown`) operation per file, whose latest
   record names the session that holds the lock; `resume` releases no re-dispatch once the journal holds
   two `dispatched` records of the `op_id`; a write is
