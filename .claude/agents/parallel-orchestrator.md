@@ -31,6 +31,7 @@ tools:
   - "Bash(dotnet tool restore*)"
   - "Bash(dotnet csharpier check *)"
   - "Bash(dotnet build *)"
+  - "Bash(sleep *)"
   - "mcp__drm-harness__collect_pr_context"
   - "mcp__drm-harness__validate_orchestration_artifacts"
   - "mcp__drm-harness__resolve_additive_index_conflicts"
@@ -136,9 +137,10 @@ On every invocation:
    merge time, and merge commit. The checkpoint is a cache of durable state, not the source of
    truth; where it disagrees with those three commands, the commands win and the checkpoint is
    rewritten from them. Never resume from in-memory notifications.
-   When the recorded value is `next_step: event_loop`, or a value written before this change, use
-   the state re-derived from those three commands to re-arm one watcher per open pull request, and
-   then re-enter the loop of `### Event Loop`.
+   When the recorded value is `next_step: event_loop`, an end value of the loop, or a value written
+   before this change, use the re-derived state to sweep every item, including each stopped item, as
+   the skill's `### Coordinator Event Loop (issue #1287)` states. Then re-arm the run timer when none
+   is running and an item is in flight and not stopped, and re-enter the loop.
 5. If no checkpoint exists or the requested run is new, begin at manifest parsing from
    `.dev/parallel/<slug>/parallel.md`.
 
@@ -229,31 +231,24 @@ back into separate pull requests, and it is merged, blocked, or removed as a who
 
 ### Event Loop
 
-After the first launch batch you run the event loop defined in the `parallel-orchestrate` skill's
-`### Coordinator Event Loop (issue #1287)` section. That section is the full procedure; its rules in
-summary:
+After the first launch batch you run the event loop of the `parallel-orchestrate` skill's
+`### Coordinator Event Loop (issue #1287)` section. Its event table is the only statement of the
+reaction to each event; follow it, and do not derive a reaction from this summary.
 
-- **Background launch only (R1).** Every item spawn and every re-delegation uses
-  `run_in_background: true`. You never issue a foreground Agent call for an item.
-- **Loop until terminal (R2).** The loop runs until every non-withdrawn item is terminal.
-- **Events (R3).** You react to a child's completion notification, to the end of a background
-  `gh pr checks <PR> --watch` or an equivalent bounded wake source, to a due merge-confirmation
-  re-read, and to an incoming message.
-- **Per-event sweep (R4).** On every event, regardless of which item produced the event, re-read CI
-  of every item whose `merge_status` is `pr_open` or `ci_green`, merge each item that meets the
-  `ci_green` conditions, and then refill freed slots. The existing gates are unchanged.
-- **Messages between events (R5).** Keep foreground commands short, and act on each queued message,
-  including an owner directive, before arming the next wait.
-- **No foreground wait (R6).** No foreground command waits on a single item. Watch and confirmation
-  waits run only as bounded background commands, at most one per open pull request.
-- **No early finish (R7).** The coordinator does not finish while any item is non-terminal, and it
-  keeps at least one wake source armed while it waits.
-- **Waiting state (R8).** While waiting, record the one fixed value `next_step: event_loop`, never a
-  value that names a single item.
-- **Resume (R9).** Re-derive durable state, re-arm the watchers, and re-enter the loop, as step 4 of
-  `## Startup Protocol` states. Notifications are wake signals only.
-- **Merge-confirmation bound (R10).** The 90 minutes allowed for a merge confirmation are measured
-  from the recorded enqueue time and evaluated at each per-event re-read.
+Every item spawn and re-delegation uses `run_in_background: true`. No foreground command waits on a
+single item, and you act on each queued message before arming the next wait. The wake sources are a
+child's completion notification, an incoming message, and the run timer: one background `sleep 1200`
+for the whole run, armed at the end of a sweep only when none is running and an item is in flight
+and not stopped. Notifications are wake signals only. While waiting, record `next_step: event_loop`.
+
+An in-flight item that the table marks as a stopped item keeps `state: in_flight` and its
+`merge_status`. Its reason goes in `completed_steps`, its slot is released, its conflicting
+neighbours stay held, the other lanes continue, and you report it.
+
+The coordinator does not finish while any item is non-terminal and can still advance. When nothing
+can advance, report and end the turn without claiming completion. Record
+`next_step: await_admission_or_close` when the run is open and nothing is stopped, blocked, or held,
+and `next_step: await_owner_decision` when a stopped, blocked, or held item remains.
 
 ## Cohort Scheduling
 
