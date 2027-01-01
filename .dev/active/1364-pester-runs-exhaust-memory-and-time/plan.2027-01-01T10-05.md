@@ -108,14 +108,14 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
 
 ### Phase 2 — Runner and Contract Texts
 
-- [ ] [P2-T1] [expect-fail] Add the regression test CS01 for a scoped run without coverage work in `tests/scripts/powershell/PoshQC/PoshQC.ParallelCoverageSwitch.Tests.ps1`
+- [x] [P2-T1] [expect-fail] Add the regression test CS01 for a scoped run without coverage work in `tests/scripts/powershell/PoshQC/PoshQC.ParallelCoverageSwitch.Tests.ps1`
   - Context:
     - Edit: `tests/scripts/powershell/PoshQC/PoshQC.ParallelCoverageSwitch.Tests.ps1` | `CS01-SCOPED-NO-COVERAGE`
     - Match: `tests/scripts/powershell/PoshQC/PoshQC.ParallelScoped.Tests.ps1` | `PS03-WORKERS-CAPPED-BY-FILES`
     - Test: `tests/scripts/powershell/PoshQC/PoshQC.ParallelCoverageSwitch.Tests.ps1` | `CS01-SCOPED-NO-COVERAGE`
   - Behavior: the case uses only seams that exist today and asserts that each worker command has `-DisableCoverage`, that a run whose workers write no coverage file exits 0, and that only the merged JUnit file is written.
   - Acceptance: the case fails on the unchanged runner for that reason; `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` has the command, exit code, and failure text.
-- [ ] [P2-T2] Wire coverage on request and the single preparation into the runner `scripts/powershell/PoshQC/PoshQC.Parallel.psm1`
+- [x] [P2-T2] Wire coverage on request and the single preparation into the runner `scripts/powershell/PoshQC/PoshQC.Parallel.psm1`
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.Parallel.psm1` | `Invoke-PoshQCParallelTest`
     - Edit: `scripts/powershell/PoshQC/PoshQC.Parallel.psm1` | `Get-PoshQCParallelShardArgument`
@@ -126,7 +126,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D1, D2, and D5, with the file table under "Inputs/outputs and formats". The merge needs a hits file from each batch only in a run with coverage. Existing tests change only as the disposition table states. The sections "Local concurrent runs", "Scoped runs", and the vendored "Report" entry of the PoshQC `README.md` describe the new coverage behavior.
   - Selection: SEL-PQ, `tests/scripts/claude-hooks/validate-feature-review-coverage-freshness.Tests.ps1`, SEL-PY.
   - Acceptance: CS01 now passes, and so does every other CS case and every PR, PS, and PM case.
-- [ ] [P2-T3] Wire batches, limits, the memory check, and the selection message into the runner `scripts/powershell/PoshQC/PoshQC.Parallel.psm1`
+- [x] [P2-T3] Wire batches, limits, the memory check, and the selection message into the runner `scripts/powershell/PoshQC/PoshQC.Parallel.psm1`
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.Parallel.psm1` | `Invoke-PoshQCParallelTest`
     - Edit: `scripts/powershell/PoshQC/README.md` | `Local concurrent runs`
