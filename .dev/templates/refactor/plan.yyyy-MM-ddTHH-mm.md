@@ -50,6 +50,11 @@ Evidence accounting rule: record the expected artifact path or location in each 
 - CI-only behavior:
 - Evidence:
 
+## Write Set
+
+<!-- Optional. List every path this plan creates, modifies, or deletes, including generated and mirror copies, one bullet per path; the placeholder entry below contains spaces, so an unedited section is ignored. -->
+- `<repository-relative path or glob>` (modify)
+
 ## Test Plan
 
 - Unit/Integration: impacted modules and any regression tests for invariants

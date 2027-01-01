@@ -102,7 +102,11 @@ from scripts.dev_tools._parallel_drift_cli_io import (
     item_by_key,
     load_mapping,
 )
-from scripts.dev_tools._parallel_drift_scheduling import item_access
+from scripts.dev_tools._parallel_drift_scheduling import (
+    checkpoint_remediation_minutes,
+    checkpoint_scheduling_mode,
+    item_access,
+)
 from scripts.dev_tools.parallel_drift_detection import (
     DRIFT_ACTION_HALTED_LATER_STARTED_ITEM,
     DRIFT_ACTION_RAISED_BLOCKING_FINDING,
@@ -290,6 +294,8 @@ def evaluate_drift(
             conflict_edges(state),
             config,
             computed_at=computed_at,
+            scheduling_mode=checkpoint_scheduling_mode(state),
+            remediation_minutes=checkpoint_remediation_minutes(state),
         )
         halted = halted_item_keys(items, pairs, item_key)
         # Emit the library-built observed radius the parent writes back to resolve

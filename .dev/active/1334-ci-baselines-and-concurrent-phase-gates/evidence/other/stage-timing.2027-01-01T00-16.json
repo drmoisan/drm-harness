@@ -1,0 +1,96 @@
+{
+  "issue": 1334,
+  "note": "Wall-clock time; includes queueing. Open stages have a null ended_at.",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:53:39Z",
+      "ended_at": "2026-12-31T17:02:44Z"
+    },
+    {
+      "stage": "S4_feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:02:44Z",
+      "ended_at": "2026-12-31T17:06:00Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:06:00Z",
+      "ended_at": "2026-12-31T17:14:21Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:14:21Z",
+      "ended_at": "2026-12-31T17:20:13Z"
+    },
+    {
+      "stage": "S4_plan_revision",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:20:13Z",
+      "ended_at": "2026-12-31T17:22:30Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 2,
+      "started_at": "2026-12-31T17:22:30Z",
+      "ended_at": "2026-12-31T17:23:47Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:23:47Z",
+      "ended_at": "2026-12-31T21:35:23Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:35:23Z",
+      "ended_at": "2026-12-31T21:41:40Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:41:40Z",
+      "ended_at": "2026-12-31T22:32:38Z"
+    },
+    {
+      "stage": "remediation_cycle_1_reaudit",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:32:38Z",
+      "ended_at": "2026-12-31T22:40:16Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:40:16Z",
+      "ended_at": "2026-12-31T22:42:53Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2026-12-31T22:42:53Z",
+      "ended_at": "2026-12-31T23:20:41Z"
+    },
+    {
+      "stage": "remediation_cycle_2",
+      "attempt": 1,
+      "started_at": "2026-12-31T23:20:41Z",
+      "ended_at": "2026-12-31T23:46:31Z"
+    },
+    {
+      "stage": "remediation_cycle_2_reaudit",
+      "attempt": 1,
+      "started_at": "2026-12-31T23:46:31Z",
+      "ended_at": "2026-12-31T23:53:59Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 2,
+      "started_at": "2026-12-31T23:53:59Z",
+      "ended_at": null
+    }
+  ]
+}

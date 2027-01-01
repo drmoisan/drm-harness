@@ -18,9 +18,17 @@ export class MemoryStoreIO implements AuthorityStoreIO {
   readonly operations: string[] = [];
   afterCreate: (path: string) => void = () => undefined;
   failPublish = false;
+  /** Errors `readText` raises, by path, after recording the operation. */
+  readonly failReadWith = new Map<string, () => Error>();
+  /** Errors `remove` raises, by path, after recording the operation. */
+  readonly failRemoveWith = new Map<string, () => Error>();
 
   readText(path: string): string | null {
     this.operations.push(`read ${path}`);
+    const failure = this.failReadWith.get(path);
+    if (failure !== undefined) {
+      throw failure();
+    }
     return this.files.get(path) ?? null;
   }
 
@@ -44,6 +52,10 @@ export class MemoryStoreIO implements AuthorityStoreIO {
 
   remove(path: string): void {
     this.operations.push(`remove ${path}`);
+    const failure = this.failRemoveWith.get(path);
+    if (failure !== undefined) {
+      throw failure();
+    }
     this.files.delete(path);
   }
 

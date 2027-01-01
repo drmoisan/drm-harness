@@ -7,7 +7,9 @@ Set-StrictMode -Version Latest
 .DESCRIPTION
     The LK and LI tables are read from the committed data file data/runtime-tier-ledger.json. The entry,
     the README, and the files its revert blocks name are read in place at their repository paths through
-    $PSScriptRoot, with no git call; LI cases run over in-memory README text. The suite writes nothing.
+    $PSScriptRoot, with no git call; LI cases run over in-memory README text. RTL-BLOCK-ORDER reads the
+    text of each block's path from the revert chain, stopped before entry 0016, so that a later entry may
+    record a change inside a 0016 region (issue #1334). The suite writes nothing.
 #>
 
 BeforeDiscovery {
@@ -118,8 +120,42 @@ BeforeAll {
         return ($lines -join "`n")
     }
 
+    function Assert-RtlBlockPosition {
+        <#
+        .SYNOPSIS
+            Asserts that the blocks of each path occur once, in order, in the text left by the chain before entry 0016.
+        .DESCRIPTION
+            LiveText is reverted in memory through every entry later than 0016, so a change inside a 0016 region
+            passes only when a later entry records it.
+        #>
+        [CmdletBinding()]
+        param([Parameter(Mandatory = $true)][object[]] $Block, [Parameter(Mandatory = $true)][hashtable] $LiveText)
+
+        $entryName = ($script:Document['entry'] -split '/')[-1]
+        $chain = Invoke-ProcessReductionChain -Entry $script:ChainInput.Entries -PatchText $script:ChainInput.PatchText -LiveText $LiveText -StopBefore $entryName
+        foreach ($group in @($Block | Group-Object -Property Path -CaseSensitive)) {
+            $text = $chain.FinalText[$group.Name]
+            $text | Should -Not -BeNullOrEmpty -Because "the chain supplies the text of $($group.Name)"
+            $lastEnd = -1
+            foreach ($item in $group.Group) {
+                $start = $text.IndexOf($item.Current, [System.StringComparison]::Ordinal)
+                $start | Should -BeGreaterThan $lastEnd -Because "the blocks of $($group.Name) are in top-to-bottom order and do not overlap"
+                $text.IndexOf($item.Current, $start + 1, [System.StringComparison]::Ordinal) | Should -Be -1 -Because "each Current of $($group.Name) occurs once"
+                $lastEnd = $start + $item.Current.Length - 1
+            }
+        }
+    }
+
+    Import-Module -Name (Join-Path -Path $script:RepoRoot -ChildPath 'scripts/dev-tools/ProcessReductionLedger.psm1') -Force
+    Import-Module -Name (Join-Path -Path $script:RepoRoot -ChildPath 'scripts/dev-tools/ProcessReductionChain.psm1') -Force
+    $script:ChainInput = Read-ProcessReductionChainInput -RepositoryRoot $script:RepoRoot
     $script:EntryText = Read-RtlText -Path $script:Document['entry']
     $script:Blocks = Get-RtlBlock -Text (Get-RtlSection -Text $script:EntryText -Heading 'Prior Text')
+}
+
+AfterAll {
+    Remove-Module -Name ProcessReductionChain -ErrorAction SilentlyContinue
+    Remove-Module -Name ProcessReductionLedger -ErrorAction SilentlyContinue
 }
 
 Describe 'Ledger entry 0016 key table (LK)' {
@@ -160,16 +196,23 @@ Describe 'Ledger entry 0016 key table (LK)' {
         for ($index = 1; $index -lt $sequence.Count; $index++) {
             if ($sequence[$index].Recorded -ceq $sequence[$index - 1].Recorded) { $sequence[$index].Order | Should -BeGreaterOrEqual $sequence[$index - 1].Order -Because 'each class is in LK order' }
         }
-        foreach ($group in @($script:Blocks | Group-Object -Property Path -CaseSensitive)) {
-            $live = Read-RtlText -Path $group.Name
-            $lastEnd = -1
-            foreach ($block in $group.Group) {
-                $start = $live.IndexOf($block.Current, [System.StringComparison]::Ordinal)
-                $start | Should -BeGreaterThan $lastEnd -Because "the blocks of $($group.Name) are in top-to-bottom order and do not overlap"
-                $live.IndexOf($block.Current, $start + 1, [System.StringComparison]::Ordinal) | Should -Be -1 -Because "each Current of $($group.Name) occurs once"
-                $lastEnd = $start + $block.Current.Length - 1
-            }
-        }
+        Assert-RtlBlockPosition -Block $script:Blocks -LiveText $script:ChainInput.LiveText
+    }
+
+    It 'RTL-BLOCK-ORDER-UNRECORDED-CHANGE fails for an edit of a 0016 region that no later entry records' {
+        # Arrange
+        $path = 'AGENTS.md'
+        $region = @($script:Blocks | Where-Object { $_.Path -ceq $path })[0].Current
+        $liveText = @{} + $script:ChainInput.LiveText
+        $edited = $liveText[$path].Replace("`r`n", "`n").Replace($region, $region.Insert(10, ' unrecorded '))
+        $edited | Should -Not -BeExactly $liveText[$path].Replace("`r`n", "`n")
+        $liveText[$path] = $edited
+
+        # Act
+        $check = { Assert-RtlBlockPosition -Block $script:Blocks -LiveText $liveText }
+
+        # Assert
+        $check | Should -Throw -ExpectedMessage "*$path are in top-to-bottom order*"
     }
 
     It 'RTL-FILES-CHANGED lists the expanded LK paths in order with their kind markers' {

@@ -367,15 +367,15 @@ index f5f082a39..21a4c9469 100644
  ## Exit Codes and Messages
  
 diff --git a/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 b/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-index a424f75da..762437c23 100644
+index 862eebc1d..23ed3e73f 100644
 --- a/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
 +++ b/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-@@ -13,6 +13,15 @@
+@@ -14,6 +14,15 @@
      or unknown suite, a lane selection, or a worker-reduction token; 75 with TEST_EXECUTION_QUEUE_TIMEOUT:
-     when the lock stays busy; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
+     when the lock has no room for the run in time; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
  
 +    Run-scope record (issue #1228, spec D11): after a suite returns, whatever its exit code, the launcher
-+    writes artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
++    writes, before it releases the lock, artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
 +    schema_version, suite, runner, scope, started_utc, and completed_utc; scope is 'selection' when the
 +    caller's words select part of the suite (Get-TestSuiteRunScope) and 'full' otherwise, and the two
 +    instants are clock readings taken immediately before and after the suite runs. A refusal, a queue
@@ -386,7 +386,7 @@ index a424f75da..762437c23 100644
      The script-file entry runs only when the script is not dot-sourced; it reads the optional hashtable
      variable TestSuiteLauncherSeams from the caller's scope and splats it onto Invoke-TestSuiteLauncher.
      Through pwsh -File, PowerShell splits a word that starts with '-' and contains ':' into two $args
-@@ -80,10 +89,104 @@ function New-TestSuiteProcessStartInfo {
+@@ -81,6 +90,100 @@ function New-TestSuiteProcessStartInfo {
      return $info
  }
  
@@ -487,12 +487,7 @@ index a424f75da..762437c23 100644
  function Invoke-TestSuiteLauncher {
      <#
      .SYNOPSIS
--        Run launcher steps 1 through 6 and return the exit code.
-+        Run launcher steps 1 through 7 and return the exit code.
-     .PARAMETER ArgumentList
-         The suite name followed by the extra arguments.
-     .PARAMETER RepositoryRoot
-@@ -119,6 +222,8 @@ function Invoke-TestSuiteLauncher {
+@@ -118,6 +221,8 @@ function Invoke-TestSuiteLauncher {
          Seam that writes one line to standard error.
      .PARAMETER RecordClassifierInput
          Seam that receives the extra arguments exactly as the classifier receives them.
@@ -501,7 +496,7 @@ index a424f75da..762437c23 100644
      #>
      [CmdletBinding()]
      [OutputType([int])]
-@@ -143,7 +248,8 @@ function Invoke-TestSuiteLauncher {
+@@ -141,7 +246,8 @@ function Invoke-TestSuiteLauncher {
          [scriptblock] $Clock = { [datetime]::UtcNow },
          [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
          [scriptblock] $WriteStandardError = { param([string] $Line) [Console]::Error.WriteLine($Line) },
@@ -511,32 +506,26 @@ index a424f75da..762437c23 100644
      )
  
      # Step 0 (spec D32): load the helpers from .claude/hooks, else .codex/hooks.
-@@ -237,7 +343,9 @@ function Invoke-TestSuiteLauncher {
-             $writeSeam = & $seamOf 'WriteHolderText'
-             Write-TestExecutionHolderRecord -Directory $lockState.Directory -Text $holderText @writeSeam
+@@ -241,7 +347,19 @@ function Invoke-TestSuiteLauncher {
+             }
          }
+ 
 +        $startedUtc = [datetime](& $Clock)
          $exitCode = [int](& $StartSuiteProcess $words[0] ([string[]]@($words | Select-Object -Skip 1)) $workingDirectory)
 +        $completedUtc = [datetime](& $Clock)
-     } finally {
-         if ($null -ne $lockState.Stream) {
-             # Remove the record before releasing the lock, so a waiter that acquires next never loses its own record.
-@@ -246,6 +354,15 @@ function Invoke-TestSuiteLauncher {
-             $lockState.Stream.Dispose()
-         }
-     }
 +
-+    # Step 7 (issue #1228): record whether this run covered the whole suite or a selection of it.
-+    $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
-+    $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
-+    try {
-+        & $WriteRunScope $runScopePath $runScopeText
-+    } catch {
-+        & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
-+    }
-     if ($exitCode -eq 75) {
-         & $WriteStandardError "TEST_EXECUTION_SUITE_EXIT: suite '$suiteName' exited with code 75, reported as 1 because 75 is reserved for the queue timeout (test-execution policy)."
-         return 1
++        # Issue #1228: record whether this run covered the whole suite or a selection of it. The output key
++        # covers this file, so it is written before the release.
++        $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
++        $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
++        try {
++            & $WriteRunScope $runScopePath $runScopeText
++        } catch {
++            & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
++        }
+     } finally {
+         if ($null -ne $admission.Lease) { Complete-TestExecutionAdmission -Lease $admission.Lease -StateFileSeam $StateFileSeam }
+     }
 diff --git a/.agents/skills/typescript/SKILL.md b/.agents/skills/typescript/SKILL.md
 index 402a7db19..9a5960018 100644
 --- a/.agents/skills/typescript/SKILL.md
@@ -1200,15 +1189,15 @@ index f5f082a39..21a4c9469 100644
  ## Exit Codes and Messages
  
 diff --git a/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 b/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-index a424f75da..762437c23 100644
+index 862eebc1d..23ed3e73f 100644
 --- a/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
 +++ b/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-@@ -13,6 +13,15 @@
+@@ -14,6 +14,15 @@
      or unknown suite, a lane selection, or a worker-reduction token; 75 with TEST_EXECUTION_QUEUE_TIMEOUT:
-     when the lock stays busy; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
+     when the lock has no room for the run in time; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
  
 +    Run-scope record (issue #1228, spec D11): after a suite returns, whatever its exit code, the launcher
-+    writes artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
++    writes, before it releases the lock, artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
 +    schema_version, suite, runner, scope, started_utc, and completed_utc; scope is 'selection' when the
 +    caller's words select part of the suite (Get-TestSuiteRunScope) and 'full' otherwise, and the two
 +    instants are clock readings taken immediately before and after the suite runs. A refusal, a queue
@@ -1219,7 +1208,7 @@ index a424f75da..762437c23 100644
      The script-file entry runs only when the script is not dot-sourced; it reads the optional hashtable
      variable TestSuiteLauncherSeams from the caller's scope and splats it onto Invoke-TestSuiteLauncher.
      Through pwsh -File, PowerShell splits a word that starts with '-' and contains ':' into two $args
-@@ -80,10 +89,104 @@ function New-TestSuiteProcessStartInfo {
+@@ -81,6 +90,100 @@ function New-TestSuiteProcessStartInfo {
      return $info
  }
  
@@ -1320,12 +1309,7 @@ index a424f75da..762437c23 100644
  function Invoke-TestSuiteLauncher {
      <#
      .SYNOPSIS
--        Run launcher steps 1 through 6 and return the exit code.
-+        Run launcher steps 1 through 7 and return the exit code.
-     .PARAMETER ArgumentList
-         The suite name followed by the extra arguments.
-     .PARAMETER RepositoryRoot
-@@ -119,6 +222,8 @@ function Invoke-TestSuiteLauncher {
+@@ -118,6 +221,8 @@ function Invoke-TestSuiteLauncher {
          Seam that writes one line to standard error.
      .PARAMETER RecordClassifierInput
          Seam that receives the extra arguments exactly as the classifier receives them.
@@ -1334,7 +1318,7 @@ index a424f75da..762437c23 100644
      #>
      [CmdletBinding()]
      [OutputType([int])]
-@@ -143,7 +248,8 @@ function Invoke-TestSuiteLauncher {
+@@ -141,7 +246,8 @@ function Invoke-TestSuiteLauncher {
          [scriptblock] $Clock = { [datetime]::UtcNow },
          [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
          [scriptblock] $WriteStandardError = { param([string] $Line) [Console]::Error.WriteLine($Line) },
@@ -1344,32 +1328,26 @@ index a424f75da..762437c23 100644
      )
  
      # Step 0 (spec D32): load the helpers from .claude/hooks, else .codex/hooks.
-@@ -237,7 +343,9 @@ function Invoke-TestSuiteLauncher {
-             $writeSeam = & $seamOf 'WriteHolderText'
-             Write-TestExecutionHolderRecord -Directory $lockState.Directory -Text $holderText @writeSeam
+@@ -241,7 +347,19 @@ function Invoke-TestSuiteLauncher {
+             }
          }
+ 
 +        $startedUtc = [datetime](& $Clock)
          $exitCode = [int](& $StartSuiteProcess $words[0] ([string[]]@($words | Select-Object -Skip 1)) $workingDirectory)
 +        $completedUtc = [datetime](& $Clock)
-     } finally {
-         if ($null -ne $lockState.Stream) {
-             # Remove the record before releasing the lock, so a waiter that acquires next never loses its own record.
-@@ -246,6 +354,15 @@ function Invoke-TestSuiteLauncher {
-             $lockState.Stream.Dispose()
-         }
-     }
 +
-+    # Step 7 (issue #1228): record whether this run covered the whole suite or a selection of it.
-+    $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
-+    $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
-+    try {
-+        & $WriteRunScope $runScopePath $runScopeText
-+    } catch {
-+        & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
-+    }
-     if ($exitCode -eq 75) {
-         & $WriteStandardError "TEST_EXECUTION_SUITE_EXIT: suite '$suiteName' exited with code 75, reported as 1 because 75 is reserved for the queue timeout (test-execution policy)."
-         return 1
++        # Issue #1228: record whether this run covered the whole suite or a selection of it. The output key
++        # covers this file, so it is written before the release.
++        $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
++        $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
++        try {
++            & $WriteRunScope $runScopePath $runScopeText
++        } catch {
++            & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
++        }
+     } finally {
+         if ($null -ne $admission.Lease) { Complete-TestExecutionAdmission -Lease $admission.Lease -StateFileSeam $StateFileSeam }
+     }
 diff --git a/.codex/agents/atomic-executor-c1.toml b/.codex/agents/atomic-executor-c1.toml
 index 894d544b7..a193ab2c6 100644
 --- a/.codex/agents/atomic-executor-c1.toml
@@ -3001,15 +2979,15 @@ index f5f082a39..21a4c9469 100644
  ## Exit Codes and Messages
  
 diff --git a/extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 b/extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-index a424f75da..762437c23 100644
+index 862eebc1d..23ed3e73f 100644
 --- a/extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
 +++ b/extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-@@ -13,6 +13,15 @@
+@@ -14,6 +14,15 @@
      or unknown suite, a lane selection, or a worker-reduction token; 75 with TEST_EXECUTION_QUEUE_TIMEOUT:
-     when the lock stays busy; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
+     when the lock has no room for the run in time; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
  
 +    Run-scope record (issue #1228, spec D11): after a suite returns, whatever its exit code, the launcher
-+    writes artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
++    writes, before it releases the lock, artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
 +    schema_version, suite, runner, scope, started_utc, and completed_utc; scope is 'selection' when the
 +    caller's words select part of the suite (Get-TestSuiteRunScope) and 'full' otherwise, and the two
 +    instants are clock readings taken immediately before and after the suite runs. A refusal, a queue
@@ -3020,7 +2998,7 @@ index a424f75da..762437c23 100644
      The script-file entry runs only when the script is not dot-sourced; it reads the optional hashtable
      variable TestSuiteLauncherSeams from the caller's scope and splats it onto Invoke-TestSuiteLauncher.
      Through pwsh -File, PowerShell splits a word that starts with '-' and contains ':' into two $args
-@@ -80,10 +89,104 @@ function New-TestSuiteProcessStartInfo {
+@@ -81,6 +90,100 @@ function New-TestSuiteProcessStartInfo {
      return $info
  }
  
@@ -3121,12 +3099,7 @@ index a424f75da..762437c23 100644
  function Invoke-TestSuiteLauncher {
      <#
      .SYNOPSIS
--        Run launcher steps 1 through 6 and return the exit code.
-+        Run launcher steps 1 through 7 and return the exit code.
-     .PARAMETER ArgumentList
-         The suite name followed by the extra arguments.
-     .PARAMETER RepositoryRoot
-@@ -119,6 +222,8 @@ function Invoke-TestSuiteLauncher {
+@@ -118,6 +221,8 @@ function Invoke-TestSuiteLauncher {
          Seam that writes one line to standard error.
      .PARAMETER RecordClassifierInput
          Seam that receives the extra arguments exactly as the classifier receives them.
@@ -3135,7 +3108,7 @@ index a424f75da..762437c23 100644
      #>
      [CmdletBinding()]
      [OutputType([int])]
-@@ -143,7 +248,8 @@ function Invoke-TestSuiteLauncher {
+@@ -141,7 +246,8 @@ function Invoke-TestSuiteLauncher {
          [scriptblock] $Clock = { [datetime]::UtcNow },
          [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
          [scriptblock] $WriteStandardError = { param([string] $Line) [Console]::Error.WriteLine($Line) },
@@ -3145,32 +3118,26 @@ index a424f75da..762437c23 100644
      )
  
      # Step 0 (spec D32): load the helpers from .claude/hooks, else .codex/hooks.
-@@ -237,7 +343,9 @@ function Invoke-TestSuiteLauncher {
-             $writeSeam = & $seamOf 'WriteHolderText'
-             Write-TestExecutionHolderRecord -Directory $lockState.Directory -Text $holderText @writeSeam
+@@ -241,7 +347,19 @@ function Invoke-TestSuiteLauncher {
+             }
          }
+ 
 +        $startedUtc = [datetime](& $Clock)
          $exitCode = [int](& $StartSuiteProcess $words[0] ([string[]]@($words | Select-Object -Skip 1)) $workingDirectory)
 +        $completedUtc = [datetime](& $Clock)
-     } finally {
-         if ($null -ne $lockState.Stream) {
-             # Remove the record before releasing the lock, so a waiter that acquires next never loses its own record.
-@@ -246,6 +354,15 @@ function Invoke-TestSuiteLauncher {
-             $lockState.Stream.Dispose()
-         }
-     }
 +
-+    # Step 7 (issue #1228): record whether this run covered the whole suite or a selection of it.
-+    $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
-+    $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
-+    try {
-+        & $WriteRunScope $runScopePath $runScopeText
-+    } catch {
-+        & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
-+    }
-     if ($exitCode -eq 75) {
-         & $WriteStandardError "TEST_EXECUTION_SUITE_EXIT: suite '$suiteName' exited with code 75, reported as 1 because 75 is reserved for the queue timeout (test-execution policy)."
-         return 1
++        # Issue #1228: record whether this run covered the whole suite or a selection of it. The output key
++        # covers this file, so it is written before the release.
++        $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
++        $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
++        try {
++            & $WriteRunScope $runScopePath $runScopeText
++        } catch {
++            & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
++        }
+     } finally {
+         if ($null -ne $admission.Lease) { Complete-TestExecutionAdmission -Lease $admission.Lease -StateFileSeam $StateFileSeam }
+     }
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents-variants/csharp-legacy/skills/csharp-qa-gate/SKILL.md b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents-variants/csharp-legacy/skills/csharp-qa-gate/SKILL.md
 index ab73ab8a3..91174bd2d 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents-variants/csharp-legacy/skills/csharp-qa-gate/SKILL.md
@@ -3597,15 +3564,15 @@ index f5f082a39..21a4c9469 100644
  ## Exit Codes and Messages
  
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1 b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-index a424f75da..762437c23 100644
+index 862eebc1d..23ed3e73f 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
 +++ b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1
-@@ -13,6 +13,15 @@
+@@ -14,6 +14,15 @@
      or unknown suite, a lane selection, or a worker-reduction token; 75 with TEST_EXECUTION_QUEUE_TIMEOUT:
-     when the lock stays busy; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
+     when the lock has no room for the run in time; a suite's own 75 is reported as 1 with a TEST_EXECUTION_SUITE_EXIT: line.
  
 +    Run-scope record (issue #1228, spec D11): after a suite returns, whatever its exit code, the launcher
-+    writes artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
++    writes, before it releases the lock, artifacts/test-execution/run-scope.<suite>.json beneath the repository root with the keys
 +    schema_version, suite, runner, scope, started_utc, and completed_utc; scope is 'selection' when the
 +    caller's words select part of the suite (Get-TestSuiteRunScope) and 'full' otherwise, and the two
 +    instants are clock readings taken immediately before and after the suite runs. A refusal, a queue
@@ -3616,7 +3583,7 @@ index a424f75da..762437c23 100644
      The script-file entry runs only when the script is not dot-sourced; it reads the optional hashtable
      variable TestSuiteLauncherSeams from the caller's scope and splats it onto Invoke-TestSuiteLauncher.
      Through pwsh -File, PowerShell splits a word that starts with '-' and contains ':' into two $args
-@@ -80,10 +89,104 @@ function New-TestSuiteProcessStartInfo {
+@@ -81,6 +90,100 @@ function New-TestSuiteProcessStartInfo {
      return $info
  }
  
@@ -3717,12 +3684,7 @@ index a424f75da..762437c23 100644
  function Invoke-TestSuiteLauncher {
      <#
      .SYNOPSIS
--        Run launcher steps 1 through 6 and return the exit code.
-+        Run launcher steps 1 through 7 and return the exit code.
-     .PARAMETER ArgumentList
-         The suite name followed by the extra arguments.
-     .PARAMETER RepositoryRoot
-@@ -119,6 +222,8 @@ function Invoke-TestSuiteLauncher {
+@@ -118,6 +221,8 @@ function Invoke-TestSuiteLauncher {
          Seam that writes one line to standard error.
      .PARAMETER RecordClassifierInput
          Seam that receives the extra arguments exactly as the classifier receives them.
@@ -3731,7 +3693,7 @@ index a424f75da..762437c23 100644
      #>
      [CmdletBinding()]
      [OutputType([int])]
-@@ -143,7 +248,8 @@ function Invoke-TestSuiteLauncher {
+@@ -141,7 +246,8 @@ function Invoke-TestSuiteLauncher {
          [scriptblock] $Clock = { [datetime]::UtcNow },
          [scriptblock] $Sleep = { param([int] $Milliseconds) Start-Sleep -Milliseconds $Milliseconds },
          [scriptblock] $WriteStandardError = { param([string] $Line) [Console]::Error.WriteLine($Line) },
@@ -3741,32 +3703,26 @@ index a424f75da..762437c23 100644
      )
  
      # Step 0 (spec D32): load the helpers from .claude/hooks, else .codex/hooks.
-@@ -237,7 +343,9 @@ function Invoke-TestSuiteLauncher {
-             $writeSeam = & $seamOf 'WriteHolderText'
-             Write-TestExecutionHolderRecord -Directory $lockState.Directory -Text $holderText @writeSeam
+@@ -241,7 +347,19 @@ function Invoke-TestSuiteLauncher {
+             }
          }
+ 
 +        $startedUtc = [datetime](& $Clock)
          $exitCode = [int](& $StartSuiteProcess $words[0] ([string[]]@($words | Select-Object -Skip 1)) $workingDirectory)
 +        $completedUtc = [datetime](& $Clock)
-     } finally {
-         if ($null -ne $lockState.Stream) {
-             # Remove the record before releasing the lock, so a waiter that acquires next never loses its own record.
-@@ -246,6 +354,15 @@ function Invoke-TestSuiteLauncher {
-             $lockState.Stream.Dispose()
-         }
-     }
 +
-+    # Step 7 (issue #1228): record whether this run covered the whole suite or a selection of it.
-+    $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
-+    $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
-+    try {
-+        & $WriteRunScope $runScopePath $runScopeText
-+    } catch {
-+        & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
-+    }
-     if ($exitCode -eq 75) {
-         & $WriteStandardError "TEST_EXECUTION_SUITE_EXIT: suite '$suiteName' exited with code 75, reported as 1 because 75 is reserved for the queue timeout (test-execution policy)."
-         return 1
++        # Issue #1228: record whether this run covered the whole suite or a selection of it. The output key
++        # covers this file, so it is written before the release.
++        $runScopePath = Join-Path $RepositoryRoot "artifacts/test-execution/run-scope.$suiteName.json"
++        $runScopeText = New-TestSuiteRunScopeRecord -Suite $suiteName -Runner $runner -Scope (Get-TestSuiteRunScope -Runner $runner -ArgumentList $extras) -StartedUtc $startedUtc -CompletedUtc $completedUtc
++        try {
++            & $WriteRunScope $runScopePath $runScopeText
++        } catch {
++            & $WriteStandardError "TEST_EXECUTION_RUN_SCOPE_UNWRITTEN: the run-scope record '$runScopePath' was not written ($(([string]$_.Exception.Message -split "`r?`n")[0])); the suite exit code is unchanged (test-execution policy)."
++        }
+     } finally {
+         if ($null -ne $admission.Lease) { Complete-TestExecutionAdmission -Lease $admission.Lease -StateFileSeam $StateFileSeam }
+     }
 diff --git a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/typescript/SKILL.md b/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/typescript/SKILL.md
 index 402a7db19..9a5960018 100644
 --- a/extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/typescript/SKILL.md
@@ -5349,10 +5305,10 @@ index ce5ad5e7e..6295f045b 100644
      }
  }
 diff --git a/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Tests.ps1 b/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Tests.ps1
-index c3480905c..05bcb2bc2 100644
+index c5fa6d4f2..3bbbe9d1b 100644
 --- a/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Tests.ps1
 +++ b/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Tests.ps1
-@@ -50,7 +50,7 @@ BeforeAll {
+@@ -54,7 +54,7 @@ BeforeAll {
          $state = @{
              Imported = [System.Collections.Generic.List[string]]::new(); Events = [System.Collections.Generic.List[string]]::new()
              Starts = [System.Collections.Generic.List[object]]::new(); Errors = [System.Collections.Generic.List[string]]::new()
@@ -5361,14 +5317,41 @@ index c3480905c..05bcb2bc2 100644
              Classified = $null; ProbeCount = 0; HelperFolder = $HelperFolder; Repo = $script:RepoRoot
              Now = [datetime]::new(2026, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc)
          }
-@@ -90,6 +90,7 @@ BeforeAll {
+@@ -93,6 +93,7 @@ BeforeAll {
              Sleep                 = { param([int] $Milliseconds) $state.Sleeps.Add($Milliseconds); $state.Now = $state.Now.AddMilliseconds($Milliseconds) }.GetNewClosure()
              WriteStandardError    = { param([string] $Line) $state.Errors.Add($Line) }.GetNewClosure()
              RecordClassifierInput = { param([string[]] $ExtraArgument) $state.Classified = @($ExtraArgument) }.GetNewClosure()
-+            WriteRunScope         = { param([string] $Path, [string] $Text) $state.RunScopes.Add("$Path|$Text") }.GetNewClosure()
++            WriteRunScope         = { param([string] $Path, [string] $Text) $state.Events.Add('scope'); $state.RunScopes.Add("$Path|$Text") }.GetNewClosure()
              StartSuiteProcess     = {
                  param([string] $FilePath, [string[]] $ArgumentList, [string] $WorkingDirectory)
                  $state.Events.Add('start')
+@@ -138,7 +139,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
+ 
+         # Assert
+         $code | Should -Be 3
+-        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,$script:ReleaseEvents"
++        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,scope,$script:ReleaseEvents"
+         $record = $case.State.Written[0] | ConvertFrom-Json -AsHashtable
+         @($record.Keys | Sort-Object) -join ',' | Should -BeExactly 'acquiredAtUtc,budgetPercent,commandLine,cpuPercent,firstSeenUtc,outputKey,pid,policyVersion,processStartUtc,suite,worktreeRoot'
+         $record['suite'] | Should -BeExactly 'pytest'
+@@ -178,7 +179,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
+         $code | Should -Be 0
+         $case.State.ProbeCount | Should -Be 0
+         $case.State.Starts.Count | Should -Be 1
+-        ($case.State.Events -join ',') | Should -BeExactly 'start'
++        ($case.State.Events -join ',') | Should -BeExactly 'start,scope'
+     }
+ 
+     It 'honors waitMilliseconds 4000 and pollMilliseconds 1000 on a busy lock' {
+@@ -244,7 +245,7 @@ Describe 'Invoke-TestSuiteLauncher lock (issue #1158)' {
+ 
+         # Assert
+         $code | Should -Be 0
+-        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,$script:ReleaseEvents"
++        ($case.State.Events -join ',') | Should -BeExactly "$script:AdmitEvents,start,scope,$script:ReleaseEvents"
+         $record = $case.State.Written[0] | ConvertFrom-Json -AsHashtable
+         $record['suite'] | Should -BeExactly 'pytest'
+         $case.State.Starts[0].ArgumentList | Should -Contain '-q'
 diff --git a/tests/scripts/codex-hooks/validate-feature-review-coverage-freshness.Tests.ps1 b/tests/scripts/codex-hooks/validate-feature-review-coverage-freshness.Tests.ps1
 index db3dc72e6..9fd021990 100644
 --- a/tests/scripts/codex-hooks/validate-feature-review-coverage-freshness.Tests.ps1
@@ -5898,10 +5881,10 @@ index 000000000..c489ccc5b
 +}
 diff --git a/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.RunScope.Tests.ps1 b/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.RunScope.Tests.ps1
 new file mode 100644
-index 000000000..8b659d7d8
+index 000000000..c89a31673
 --- /dev/null
 +++ b/tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.RunScope.Tests.ps1
-@@ -0,0 +1,283 @@
+@@ -0,0 +1,281 @@
 +#Requires -Version 7.0
 +#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 +<#
@@ -5919,6 +5902,7 @@ index 000000000..8b659d7d8
 +BeforeAll {
 +    $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
 +    . (Join-Path $script:RepoRoot '.claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1')
++    . (Join-Path $script:RepoRoot 'tests/scripts/claude-hooks/TestExecutionLockTable.Helpers.ps1')
 +    $script:RecordPath = '/repo/artifacts/test-execution/run-scope.{0}.json'
 +
 +    function Get-RunScopeCase {
@@ -5928,11 +5912,10 @@ index 000000000..8b659d7d8
 +            Now = [datetime]::new(2026, 11, 24, 12, 0, 0, [System.DateTimeKind]::Utc); StartedAt = $null; Repo = $script:RepoRoot
 +            Errors = [System.Collections.Generic.List[string]]::new(); RunScopes = [System.Collections.Generic.List[object]]::new()
 +        }
-+        $stream = [pscustomobject]@{ State = $state }
-+        $stream | Add-Member -MemberType ScriptMethod -Name Dispose -Value { }
++        $table = Get-TestExecutionLockTable
++        if ($Busy) { $null = & $table.Open $table 'old' '/locks/test-suite.lock' 'OpenOrCreate' 'None' }
 +        $exitValue = $ExitCode
 +        $throwValue = [bool]$Throw
-+        $busyValue = [bool]$Busy
 +        $failValue = [bool]$WriteFails
 +        $advanceValue = [bool]$Advance
 +        $arguments = @{
@@ -5946,10 +5929,8 @@ index 000000000..8b659d7d8
 +            }
 +            ReadConfigText     = { param([string] $Path) [void] $Path; $null }
 +            GetLockDirectory   = { '/locks' }
-+            OpenLockStream     = { param([string] $Path) [void] $Path; if ($busyValue) { throw [System.IO.IOException]::new('busy') }; $stream }.GetNewClosure()
++            StateFileSeam      = Get-TestExecutionLockTableSeam -Table $table
 +            ReadHolderText     = { param([string] $Path) [void] $Path; $null }
-+            WriteHolderText    = { param([string] $Path, [string] $Content) [void] $Path; [void] $Content }
-+            RemoveHolderFile   = { param([string] $Path) [void] $Path }
 +            GetProcessStartUtc = { param([int] $Id) [void] $Id; [datetime]::new(2026, 11, 24, 11, 0, 0, [System.DateTimeKind]::Utc) }
 +            Clock              = { $value = $state.Now; if ($advanceValue) { $state.Now = $state.Now.AddSeconds(1) }; $value }.GetNewClosure()
 +            Sleep              = { param([int] $Milliseconds) $state.Now = $state.Now.AddMilliseconds($Milliseconds) }.GetNewClosure()

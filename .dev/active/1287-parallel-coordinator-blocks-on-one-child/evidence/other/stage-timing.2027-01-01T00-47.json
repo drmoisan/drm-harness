@@ -1,0 +1,83 @@
+{
+  "issue-num": "1287",
+  "stage_timing": [
+    {
+      "stage": "promotion",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:33:36Z",
+      "ended_at": "2026-12-31T00:36:00Z"
+    },
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:36:00Z",
+      "ended_at": "2026-12-31T00:43:34Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:43:34Z",
+      "ended_at": "2026-12-31T00:46:29Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:46:29Z",
+      "ended_at": "2026-12-31T00:51:45Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T00:51:45Z",
+      "ended_at": "2026-12-31T01:05:29Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 2,
+      "started_at": "2026-12-31T22:44:07Z",
+      "ended_at": "2026-12-31T22:46:23Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 2,
+      "started_at": "2026-12-31T22:46:23Z",
+      "ended_at": "2026-12-31T22:50:59Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 3,
+      "started_at": "2026-12-31T22:50:59Z",
+      "ended_at": "2026-12-31T22:53:46Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 3,
+      "started_at": "2026-12-31T22:53:46Z",
+      "ended_at": "2026-12-31T22:58:38Z"
+    },
+    {
+      "stage": "atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T23:03:36Z",
+      "ended_at": "2027-01-01T00:21:05Z"
+    },
+    {
+      "stage": "pr_creation",
+      "attempt": 1,
+      "started_at": "2027-01-01T00:21:05Z",
+      "ended_at": "2027-01-01T00:23:57Z"
+    },
+    {
+      "stage": "feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T00:23:57Z",
+      "ended_at": "2027-01-01T00:29:17Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T00:23:57Z",
+      "ended_at": "2027-01-01T00:47:56Z"
+    }
+  ]
+}

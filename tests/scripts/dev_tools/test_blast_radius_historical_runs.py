@@ -270,3 +270,111 @@ def test_after_edges_are_subset_of_before_edges(run: str) -> None:
     after_pairs = {(edge.a, edge.b) for edge in after_scheduling(fixture).edges}
 
     assert after_pairs <= before_pairs, f"{run}: {sorted(after_pairs - before_pairs)}"
+
+
+# Issue #1294: a fixture may carry an optional pair of mode sections. Only the
+# fixtures that carry a ``speed_first`` section are replayed under both modes,
+# so the BEFORE and AFTER fixtures above stay unchanged.
+MODE_SECTIONS: tuple[str, ...] = ("safety_first", "speed_first")
+
+
+def mode_runs() -> list[str]:
+    """Return the committed fixtures that carry a ``speed_first`` section."""
+    # Read each committed fixture once and keep those with the optional section.
+    return sorted(
+        path.stem
+        for path in HISTORICAL_DIR.glob("*.json")
+        if "speed_first" in json.loads(path.read_text(encoding="utf-8"))
+    )
+
+
+def estimated_items(fixture: Mapping[str, object]) -> list[SchedulingItem]:
+    """Build scheduling items carrying each item's band and estimated minutes."""
+    # Each item keeps its recorded radius, band, and remaining-minutes estimate.
+    return [
+        SchedulingItem(
+            key=cast("int", item["issue_num"]),
+            radius=BlastRadius.from_dict(cast("Mapping[str, object]", item["radius"])),
+            band=cast("str | None", item["complexity_band"]),
+            estimated_minutes=cast("int | None", item.get("estimated_minutes")),
+        )
+        for item in records(fixture["items"])
+    ]
+
+
+def mode_scheduling(fixture: Mapping[str, object], mode: str) -> SchedulingResult:
+    """Schedule a mode-section fixture with its embedded config under one mode."""
+    config = cast("Mapping[str, object]", fixture["config"])
+    return schedule_conflict_edges(estimated_items(fixture), config, mode=mode)
+
+
+def test_the_replay_fixture_carries_the_mode_sections() -> None:
+    """The harness-learnings replay is among the mode-section fixtures (AC-20)."""
+    assert "harness-learnings-2026-11-09" in mode_runs()
+
+
+@pytest.mark.parametrize("mode", MODE_SECTIONS)
+@pytest.mark.parametrize("run", mode_runs())
+def test_mode_section_matches_the_entry_point(run: str, mode: str) -> None:
+    """Each mode section pins the entry point's edges, overlaps, and cohorts."""
+    fixture = load_run(run)
+    pinned = section(fixture, mode)
+
+    result = mode_scheduling(fixture, mode)
+    keys = [item.key for item in estimated_items(fixture)]
+    cohorts = compute_cohorts(keys, [(edge.a, edge.b) for edge in result.edges])
+
+    assert [edge.to_dict() for edge in result.edges] == pinned["edges"], run
+    assert len(result.edges) == pinned["edge_count"], run
+    assert [o.to_dict() for o in result.tolerated_overlaps] == pinned[
+        "tolerated_overlaps"
+    ], run
+    assert len(result.tolerated_overlaps) == pinned["tolerated_count"], run
+    assert cohorts == pinned["cohorts"], run
+    assert len(cohorts) == pinned["cohort_count"], run
+
+
+@pytest.mark.parametrize("run", mode_runs())
+def test_safety_first_section_equals_the_default_mode(run: str) -> None:
+    """Calling the entry point with no mode reproduces the safety_first section."""
+    fixture = load_run(run)
+    config = cast("Mapping[str, object]", fixture["config"])
+
+    result = schedule_conflict_edges(estimated_items(fixture), config)
+
+    assert [edge.to_dict() for edge in result.edges] == section(
+        fixture, "safety_first"
+    )["edges"], run
+
+
+@pytest.mark.parametrize("run", mode_runs())
+def test_speed_first_tolerates_every_detected_pair_in_one_cohort(run: str) -> None:
+    """Under speed_first every detected pair is tolerated and one cohort remains."""
+    fixture = load_run(run)
+    speed = section(fixture, "speed_first")
+    by_key = {item.key: item.radius for item in estimated_items(fixture)}
+    config = cast("Mapping[str, object]", fixture["config"])
+    detected = [
+        (a, b)
+        for a, b in combinations(sorted(by_key), 2)
+        if conflicts(by_key[a], by_key[b], config).conflict
+    ]
+
+    tolerated = [(o["a"], o["b"]) for o in records(speed["tolerated_overlaps"])]
+
+    assert len(detected) == fixture["detected_pair_count"], run
+    assert tolerated == detected, run
+    assert speed["edges"] == [], run
+    assert speed["cohort_count"] == 1, run
+
+
+@pytest.mark.parametrize("run", mode_runs())
+def test_speed_first_edges_are_subset_of_safety_first_edges(run: str) -> None:
+    """Every speed_first edge pair is also a safety_first edge pair."""
+    fixture = load_run(run)
+    pairs = {
+        mode: {(e.a, e.b) for e in mode_scheduling(fixture, mode).edges}
+        for mode in MODE_SECTIONS
+    }
+
+    assert pairs["speed_first"] <= pairs["safety_first"], run

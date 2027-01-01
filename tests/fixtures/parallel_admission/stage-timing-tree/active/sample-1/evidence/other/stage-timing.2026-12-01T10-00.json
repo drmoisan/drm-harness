@@ -1,0 +1,11 @@
+{
+  "issue": 9001,
+  "stage_timing": [
+    {
+      "attempt": 1,
+      "ended_at": "2026-12-01T10:20:00Z",
+      "stage": "S7_feature_review",
+      "started_at": "2026-12-01T10:00:00Z"
+    }
+  ]
+}

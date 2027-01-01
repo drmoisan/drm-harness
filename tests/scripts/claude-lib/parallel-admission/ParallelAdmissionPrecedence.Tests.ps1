@@ -415,3 +415,90 @@ Describe 'Scheduling record' {
         $reuse.reason | Should -Be 'unknown_item'
     }
 }
+
+Describe 'Scheduling mode on the record (issue #1294)' {
+    BeforeAll {
+        $script:ModeArguments = @{
+            Slug             = 'admission-seed'
+            Edge             = @(@{ a = 1102; b = 1103; reason = 'shared_surface_overlap'; hard = $false; cost = 75; benefit = 60; cost_class = 'remediation' })
+            ToleratedOverlap = @(@{ a = 1101; b = 1102; reasons = @('path_overlap'); cost = 15; benefit = 60; cost_class = 'mergeable' })
+            Precedence       = @()
+            Item             = @(
+                @{ issue_num = 1102; branch_name = 'feature/b-1102'; plan_path = '.dev/active/b-1102/plan.2026-11-02T09-00.md'; plan_hash = 'bbbb'; base_commit = 'c2'; preparation_status = 'cleared'; complexity_band = 'C2' }
+            )
+        }
+    }
+
+    It 'projects scheduling_mode and cost_class when present' {
+        $record = New-ParallelSchedulingRecord @script:ModeArguments -SchedulingMode 'speed_first'
+
+        @($record.Keys) | Should -Be @('edges', 'items', 'parallel_slug', 'precedence', 'scheduling_mode', 'schema_version', 'tolerated_overlaps')
+        $record['scheduling_mode'] | Should -Be 'speed_first'
+        @($record['edges'][0].Keys) | Should -Be @('a', 'b', 'benefit', 'cost', 'cost_class', 'hard', 'reason')
+        $record['edges'][0]['cost_class'] | Should -Be 'remediation'
+        @($record['tolerated_overlaps'][0].Keys) | Should -Be @('a', 'b', 'benefit', 'cost', 'cost_class', 'reasons')
+        $record['tolerated_overlaps'][0]['cost_class'] | Should -Be 'mergeable'
+    }
+
+    It 'omits scheduling_mode and cost_class when absent' {
+        $absent = $script:ModeArguments.Clone()
+        $absent.Edge = @(@{ a = 1102; b = 1103; reason = 'path_overlap' })
+        $absent.ToleratedOverlap = @(@{ a = 1101; b = 1102; reasons = @('path_overlap'); cost = 1; benefit = 4 })
+
+        $record = New-ParallelSchedulingRecord @absent
+
+        @($record.Keys) | Should -Be @('edges', 'items', 'parallel_slug', 'precedence', 'schema_version', 'tolerated_overlaps')
+        @($record['edges'][0].Keys) | Should -Be @('a', 'b', 'reason')
+        @($record['tolerated_overlaps'][0].Keys) | Should -Be @('a', 'b', 'benefit', 'cost', 'reasons')
+    }
+
+    It 'returns recompute with scheduling_mode_changed for a record recorded <Label> under -Mode speed_first' -ForEach @(
+        @{ Label = 'safety_first'; Recorded = 'safety_first' }
+        @{ Label = 'with no scheduling_mode'; Recorded = $null }
+    ) {
+        $record = New-ParallelSchedulingRecord @script:ModeArguments -SchedulingMode $Recorded
+
+        $reuse = Get-ParallelSchedulingRecordReuse -Record $record -IssueNum 1102 -CurrentPlanHash 'bbbb' -Mode 'speed_first'
+
+        $reuse.action | Should -Be 'recompute'
+        $reuse.reason | Should -Be 'scheduling_mode_changed'
+        $reuse.edges.Count | Should -Be 0
+    }
+
+    It 'reuses the recorded edges of a speed_first record whose plan hash matches under -Mode speed_first' {
+        $record = New-ParallelSchedulingRecord @script:ModeArguments -SchedulingMode 'speed_first'
+
+        $reuse = Get-ParallelSchedulingRecordReuse -Record $record -IssueNum 1102 -CurrentPlanHash 'bbbb' -Mode 'speed_first'
+
+        $reuse.action | Should -Be 'reuse'
+        @($reuse.edges | ForEach-Object { "$($_['a']):$($_['b'])" }) | Should -Be @('1102:1103')
+    }
+
+    It 'returns recompute with scheduling_mode_changed for a speed_first record under the default mode' {
+        $record = New-ParallelSchedulingRecord @script:ModeArguments -SchedulingMode 'speed_first'
+
+        $reuse = Get-ParallelSchedulingRecordReuse -Record $record -IssueNum 1102 -CurrentPlanHash 'bbbb'
+
+        $reuse.action | Should -Be 'recompute'
+        $reuse.reason | Should -Be 'scheduling_mode_changed'
+    }
+
+    It 'rejects a -Mode value outside the two modes' {
+        $record = New-ParallelSchedulingRecord @script:ModeArguments
+
+        { Get-ParallelSchedulingRecordReuse -Record $record -IssueNum 1102 -CurrentPlanHash 'bbbb' -Mode 'fast' } | Should -Throw
+    }
+
+    It 'builds output byte-identical to the committed seed scheduling record' {
+        # The committed fixtures are read in place, read-only, as the integration suite reads them.
+        Import-Module -Name (Join-Path -Path $script:RepoRoot -ChildPath '.claude/lib/parallel-admission/ParallelAdmissionJson.psm1') -Force -ErrorAction Stop
+        $fixtureRoot = Join-Path -Path $script:RepoRoot -ChildPath 'tests/fixtures/parallel_admission'
+        $planner = ConvertFrom-ParallelAdmissionJson -Text (Get-Content -LiteralPath (Join-Path -Path $fixtureRoot -ChildPath 'seed-planner-state.json') -Raw)
+        $expected = (Get-Content -LiteralPath (Join-Path -Path $fixtureRoot -ChildPath 'seed-scheduling-record.json') -Raw).Replace("`r`n", "`n").TrimEnd("`n")
+
+        $record = New-ParallelSchedulingRecord -Slug 'admission-seed' -Edge @($planner['conflict_edges']) -ToleratedOverlap @($planner['tolerated_overlaps']) -Precedence @($planner['precedence']) -Item @($planner['items'])
+
+        ConvertTo-ParallelAdmissionJson -Value $record | Should -BeExactly $expected
+        Remove-Module -Name ParallelAdmissionJson -Force -ErrorAction SilentlyContinue
+    }
+}

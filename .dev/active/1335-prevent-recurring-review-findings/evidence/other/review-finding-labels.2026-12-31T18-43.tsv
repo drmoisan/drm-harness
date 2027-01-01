@@ -1,0 +1,40 @@
+completed/0305-enforce-model-selection-routing/remediation-inputs.2026-07-04T14-34.md	BLOCKING-2: TypeScript coverage artifact absent (coverage verification not satisfiable)	coverage
+active/1254-drm-harness-release-and-deprecation/remediation-inputs.2026-12-06T14-47.md	R1 - Modified release workflows have no green run on the reviewed head (PA-1, code-review Blocker row)	ci_pending
+completed/0599-remove-remaining-python-invocations/remediation-inputs.2026-08-30T17-17.md	R-1 — REQUIRED — undeclared parity divergence on a newline-bearing `--edges` value	mirror_parity
+completed/0173-publish-mcp-server-to-npm/remediation-inputs.2026-05-07T03-30.md	Fix 1 — Add `cwd` to README.md MCP client configuration snippet	document_text
+archive/0953-pester-profiler-coverage/remediation-inputs.2026-10-16T10-17.md	PA-3 - Bash coverage artifact absent for the two changed shell scripts	ci_pending
+completed/portable-orchestrator-state-preflight/remediation-inputs.2026-07-06T10-56.md	R-1 — File exceeds the 500-line hard limit	file_size
+archive/0896-subagentstop-envelope-feature-review-coverage/remediation-inputs.2026-10-12T11-25.md	R-1 (PA-1): Python coverage artifact absent for a language with changed files	coverage
+active/1272-privacy-followups/remediation-inputs.2026-12-05T07-21.md	F3 - PD5 NFC step depends on each runtime's Unicode normalization data	mirror_parity
+active/1001-merge-gate-epic-mode-string-false-treated-as-true/remediation-inputs.2026-10-31T06-56.md	F1 (PA-1) - Repo-wide PowerShell line coverage not established from a full-suite run	coverage
+completed/0362-legacy-discovery-init-templates/remediation-inputs.2026-07-18T13-00.md	R2 — Domain-profile template does not parse under the real, already-merged feature-#360 loader	unclassified
+active/1024-docs-reference-generator/remediation-inputs.2026-11-04T14-03.md	F2 - CI-dependent acceptance criterion AC-27 unchecked	ci_pending
+completed/0191-bump-and-publish-task/remediation-inputs.2026-06-17T00-18.md	F1 — BLOCKING: satisfy `modified-workflow-needs-green-run`	ci_pending
+completed/0367-legacy-discovery-skills/remediation-inputs.2026-07-18T21-40.md	Finding (Blocking)	registry_manifest
+active/1050-push-down-ci-workflows-per-ecosystem-pack/remediation-inputs.2026-11-19T14-16.md	CI-1 — harness-python.yml coverage threshold step cannot parse the coverage.py JSON report	unclassified
+active/1013-parallel-scheduling-balance-speed-against-integration-cost/remediation-inputs.2026-10-31T17-21.md	F-1 BLOCKING: TypeScript coverage artifact absent	coverage
+archive/0776-blast-radius-overlap-perf/remediation-inputs.2026-09-29T20-15.md	F-1 — Severity: Blocking — AC-2 timing threshold not met	unclassified
+active/1074-ci-single-required-gate-docs-only-skip/remediation-inputs.2026-11-04T16-00.md	Finding F2: PowerShell coverage cannot be re-read from the artifact at HEAD	ci_pending
+active/1286-move-mcp-package-to-dmoisan-npm-scope/remediation-inputs.2026-12-10T18-20.md	Finding R2 (code review CR-2)	document_text
+completed/portable-orchestrator-state-preflight/remediation-inputs.2026-07-06T10-56.md	R-1b — Bundle snapshot not mirrored; push-down still ships the broken/old hooks (orchestrator-discovered)	mirror_parity
+archive/0935-hook-test-isolation-737-remainder/remediation-inputs.2026-10-16T07-55.md	BLOCKING COV-1: PR CI line coverage below the baseline and below main at the same merge-base	coverage
+active/1024-docs-reference-generator/remediation-inputs.2026-11-04T15-39.md	F3 - Repo-wide PowerShell line coverage not determinable from the local artifact	ci_pending
+completed/0369-legacy-discovery-dotnet-vsto-analyzers/remediation-inputs.2026-07-19T04-15.md	Finding 1 — BLOCKING: bundled hooks not registered in any pack manifest	registry_manifest
+completed/0554-preimplementation-gate-blocks-epic-execution/remediation-inputs.2026-08-27T22-47.md	R4 — Cover the classifier's non-orchestrator allow branch on the Claude surface (Blocking, B4)	test_strength
+active/1158-test-execution-policy-machine-lock/remediation-inputs.2026-11-14T11-44.md	F2 — User-story AC4 registration criterion not aligned with spec D31	document_text
+completed/0187-propagate-claude-ecosystem-hardening/remediation-inputs.2026-06-16T15-30.md	F1 — Major: production file exceeds 500-line hard limit	file_size
+completed/0269-codex-push-down-language-packs/remediation-inputs.2026-07-02T14-06.md	R5 - TypeScript New-File Coverage Below 90%	coverage
+active/1158-test-execution-policy-machine-lock/remediation-inputs.2026-11-14T11-44.md	F1 — Agent and skill instructions still direct pytest without the launcher	document_text
+archive/0929-subagentstop-artifact-gates-review-notes/remediation-inputs.2026-10-16T05-25.md	F1 (PA-1 / CR-2 / FA-1): repo-wide PowerShell coverage not evidenced	coverage
+active/1296-records-only-changes-blocked-by-gates/remediation-inputs.2026-12-10T19-51.md	Finding F1 (policy audit section 8)	ci_pending
+active/1033-docs-surface-analyzers-typescript-dotnet/remediation-inputs.2026-11-04T14-15.md	F1 - Two docs Pester tests fail at HEAD after the integration merge	test_strength
+active/1097-reduce-feature-cycle-time-with-revertible-ledger/remediation-inputs.2026-11-07T15-37.md	F1 — The Codex executor family lacks the stage E2 comparison sentence	mirror_parity
+active/1250-drm-harness-rename-tool-and-guard/remediation-inputs.2026-12-06T07-51.md	PA-B1 - modified workflows have no green run at the head	ci_pending
+active/1080-epic-progress-report-script/remediation-inputs.2026-11-06T00-11.md	CR-1 (Blocking, code review severity Major): kickoff parser returns phantom feature rows from non-feature tables	unclassified
+active/1094-parallel-only-test-gates-and-leak-scan/remediation-inputs.2026-11-07T03-22.md	RF-3: no contract test covers the TypeScript policy-audit validator	test_strength
+completed/0554-preimplementation-gate-blocks-epic-execution/remediation-inputs.2026-08-27T22-47.md	R2 — Close the ten-line regression from the orphaned `Test-PreparationModeDelegation` (Blocking, B2)	coverage
+completed/0673-false-approval-elimination-pr-author-model-routing/remediation-inputs.2026-09-19T18-20.md	F4 — [P9-T5] step 6 contradicts the task's own protected-row guarantee	document_text
+archive/0938-test-support-hygiene-793-skipif/remediation-inputs.2026-10-16T02-07.md	RI-2: Dispatch test imports shared builders from two modules	unclassified
+archive/0798-orchestration-validator-last-updated-undocumented-and-file-path-invocation-fails/remediation-inputs.2026-10-09T03-29.md	PA-1 - Python coverage artifact absent at review time (Blocking)	coverage
+active/0980-legacy-discovery-and-parity/remediation-inputs.2026-10-29T13-16.md	R4 — No production supplier of the trusted agent identity	unclassified
+completed/0500-blast-radius-bundled-config-stale-skeleton/2026-08-22T00-52-remediation/remediation-inputs.2026-08-22T00-52.md	R2 — Blocking. Correct the AC10 criterion text the same way	document_text

@@ -97,7 +97,7 @@ function Get-TestExecutionClassifierReason {
     if ($lane) { return "TEST_EXECUTION_POLICY_BLOCKED: local $lane lane is CI-only evidence (test-execution policy); run $Hint without selecting it." }
     if ($CheckWorker) {
         $token = Get-TestExecutionWorkerReductionToken -Runner $Runner -ArgumentList $Word
-        if ($token) { return "TEST_EXECUTION_POLICY_BLOCKED: worker-reduction token '$token' is not allowed (test-execution policy); the machine test-suite lock serializes suites, so run $Hint without it." }
+        if ($token) { return "TEST_EXECUTION_POLICY_BLOCKED: worker-reduction token '$token' is not allowed (test-execution policy); the machine test-suite lock admits suites by CPU cost, so run $Hint without it." }
     }
     return $null
 }

@@ -1,10 +1,10 @@
 <!-- harness-section: head -->
 
-# Atomic-Plan Acceptance Gates (G1 through G13)
+# Atomic-Plan Acceptance Gates (G1 through G14)
 
-This rule governs the acceptance-gate rules the plan validator applies to an atomic plan: G1 through G9 judge the shell commands the plan states as acceptance conditions, and G10 through G13 judge the whole plan document. It exists because a plan can state an acceptance condition that cannot fail: a coverage argument that collects no data, or a search for a literal that returns zero matches whatever the executor does. Such a condition reads as a verification step and gates nothing (issue #486).
+This rule governs the acceptance-gate rules the plan validator applies to an atomic plan: G1 through G9 judge the shell commands the plan states as acceptance conditions, and G10 through G14 judge the whole plan document. It exists because a plan can state an acceptance condition that cannot fail: a coverage argument that collects no data, or a search for a literal that returns zero matches whatever the executor does. Such a condition reads as a verification step and gates nothing (issue #486).
 
-The rules are enforced by `scripts/dev_tools/plan_gate_discrimination.py` and by the TypeScript parity port at `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` with its shared-predicate module `plan-gate-rules.ts`. G1 through G9 are fed by the command extractor (`scripts/dev_tools/plan_gate_commands.py` and `extensions/drm-harness/src/lib/validate/plan-gate-commands.ts`); G10 reads the whole document through `scripts/dev_tools/plan_gate_scratch.py` and `extensions/drm-harness/src/lib/validate/plan-gate-scratch.ts`, and G11 through G13 read it through `scripts/dev_tools/plan_gate_document.py` and `extensions/drm-harness/src/lib/validate/plan-gate-document.ts`. Enforcement is validator logic plus this prose file. No JSON Schema is authored, imported, or read.
+The rules are enforced by `scripts/dev_tools/plan_gate_discrimination.py` and by the TypeScript parity port at `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` with its shared-predicate module `plan-gate-rules.ts`. G1 through G9 are fed by the command extractor (`scripts/dev_tools/plan_gate_commands.py` and `extensions/drm-harness/src/lib/validate/plan-gate-commands.ts`); G10 reads the whole document through `scripts/dev_tools/plan_gate_scratch.py` and `extensions/drm-harness/src/lib/validate/plan-gate-scratch.ts`, G11 through G13 read it through `scripts/dev_tools/plan_gate_document.py` and `extensions/drm-harness/src/lib/validate/plan-gate-document.ts`, and G14 reads it through `scripts/dev_tools/plan_gate_inventory.py` and `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts`. Enforcement is validator logic plus this prose file. No JSON Schema is authored, imported, or read.
 
 <!-- harness-section: scope-of-invocation-no-exemption-marker -->
 ## Scope of Invocation — no exemption marker
@@ -20,7 +20,7 @@ The consequence is that adding a rule to this set is cheap in migration cost and
 <!-- harness-section: rule-table -->
 ## Rule Table
 
-Every finding string begins with the square-bracketed `P#-T#` identifier of the task the command is attributed to, and renders the offending value or literal between backticks. The G10 exception: a G10 finding begins with `Line N: ` instead, because a SCRATCH definition sits outside any task window; the prefix matches the structural-error prefix in the same error channel, and the offending logical line is still rendered between backticks. G11, G12, and G13 findings use the same `Line N: ` prefix for the same reason; G13 always reports `Line 1: ` because it judges the document as a whole.
+Every finding string begins with the square-bracketed `P#-T#` identifier of the task the command is attributed to, and renders the offending value or literal between backticks. The G10 exception: a G10 finding begins with `Line N: ` instead, because a SCRATCH definition sits outside any task window; the prefix matches the structural-error prefix in the same error channel, and the offending logical line is still rendered between backticks. G11, G12, G13, and G14 findings use the same `Line N: ` prefix for the same reason; G13 always reports `Line 1: ` because it judges the document as a whole.
 
 | Rule | Condition | Shipped severity |
 | --- | --- | --- |
@@ -38,14 +38,15 @@ Every finding string begins with the square-bracketed `P#-T#` identifier of the 
 | **G11** | A line-number citation in unfenced text, in any of three forms: the prose form `\b[Ll]ines?[ \t]+[0-9]+` evaluated with inline code spans masked; the path form `[A-Za-z0-9_./-]+\.[A-Za-z][A-Za-z0-9]{0,5}:[0-9]+` evaluated including inline code, skipped when the enclosing whitespace-delimited token contains `://`; and the anchor form `#L[0-9]+`. A line position moves whenever `main` moves. One finding per match. | **Blocking** |
 | **G12** | A commit-SHA citation in unfenced text, including inline code: a bounded run `\b[0-9a-f]{7,40}\b` that holds at least one digit and at least one letter, is not preceded by `-`, `_`, or `.`, and is not followed by `-` or `_`. The adjacency conditions are checked in code, not by lookbehind. One finding per match. | **Blocking** |
 | **G13** | A plan whose unfenced canonical task lines exceed `PLAN_TASK_GUIDELINE` (20) or whose physical lines exceed `PLAN_LINE_GUIDELINE` (250), or, for a plan file stamped before the `PLAN_GUIDELINE_CUTOFF` entry of its stamp zone, exceed `LEGACY_PLAN_TASK_GUIDELINE` (40) or `LEGACY_PLAN_LINE_GUIDELINE` (400), with no `## Size Justification` heading followed by at least one non-blank, non-heading line before the next heading of level one or two. One finding per document. | **Blocking** |
+| **G14** | An unfenced `## Requirement Test Inventory` section that holds no row, or a row in it that is not well-formed, repeats an earlier row ID, names a task that is not a task line of the plan, or has a blank or placeholder `TEST:` or `NO-TEST:` value. A plan without the section gives no finding. One finding per condition. | **Blocking** |
 
-G1 through G13 are the complete shipped set. G1 through G6 were added by issue #486, G7 through G9 by issue #519, G10 by issue #932, and G11 through G13 by issue #964.
+G1 through G14 are the complete shipped set. G1 through G6 were added by issue #486, G7 through G9 by issue #519, G10 by issue #932, G11 through G13 by issue #964, and G14 by issue #1332.
 
 G1 through G4 form a cascade over each `--cov` value: the value is decided once, so a value G1 rejects is never additionally reported by G2 or G3. G4 is evaluated independently of the cascade because the ambiguous form is a defect whatever the value resolves to. G6 is evaluated before G5, because cross-line presence falsifies G5's tree-absence claim.
 
 G8b is a distinct rule from G8 and not a sub-case of it: G8 reports a diff with no ref operand, G8b reports one that has a ref operand but cannot observe an untracked path. A single invocation can satisfy only one of the two, because the presence of a ref operand decides between them.
 
-G1 and G4 are context-free and run on every invocation. G2, G3, G5, and G6 require a repository seam; with no context supplied they do not run. G7, G8, and G8b are likewise context-free and run on every invocation. G9 requires the repository seam, because it reads the project `addopts` value through it, so with no context supplied G9 does not run. All four of the rules added by issue #519 ship in the Warning channel, so none of them can alter the Blocking list at all. G10 is context-free and document-level: it reads the whole plan text, including the preamble and terms lists the command extractor drops, runs on every invocation, and can add Blocking findings without a context. G11, G12, and G13 are context-free and document-level in the same way, skip fenced code blocks with the command extractor's fence pattern, split physical lines on CR LF, LF, and CR only, use no lookbehind, and run after G10 on every invocation.
+G1 and G4 are context-free and run on every invocation. G2, G3, G5, and G6 require a repository seam; with no context supplied they do not run. G7, G8, and G8b are likewise context-free and run on every invocation. G9 requires the repository seam, because it reads the project `addopts` value through it, so with no context supplied G9 does not run. All four of the rules added by issue #519 ship in the Warning channel, so none of them can alter the Blocking list at all. G10 is context-free and document-level: it reads the whole plan text, including the preamble and terms lists the command extractor drops, runs on every invocation, and can add Blocking findings without a context. G11, G12, and G13 are context-free and document-level in the same way, skip fenced code blocks with the command extractor's fence pattern, split physical lines on CR LF, LF, and CR only, use no lookbehind, and run after G10 on every invocation. G14 is context-free and document-level in the same way and runs after G13 on every invocation.
 
 ### Attribution window
 
@@ -192,6 +193,22 @@ A plan file stamped before the guideline was lowered keeps `LEGACY_PLAN_TASK_GUI
 
 The finding message is ``Line 1: plan size `<T> tasks, <L> lines` exceeds the guideline of <G> tasks or <N> lines and carries no `## Size Justification` section; split the item or state why the size is necessary.``, where `<G>` and `<N>` are the pair that applied: 20 and 250, or 40 and 400 for a plan stamped before the cutoff.
 
+### G14 — ships as Blocking because its section is author-controlled
+
+G14 checks the requirement test inventory introduced by issue #1332: one row per testable requirement of the spec, each naming the task that implements the requirement and either a test or the reason no unit test can observe it. It ships Blocking because the author controls the section: a finding is resolved by correcting one row, and a plan without the section is never reported. The severity is a single constant in each runtime (`G14_SEVERITY`), and a parity test asserts that the two constants agree.
+
+A section opens at an unfenced level-two heading `Requirement Test Inventory` and ends at the next unfenced heading of level one or two, or at the end of the document. Every unfenced list bullet in it is read as a row of four fields separated by ` | `; every other line is ignored. Five conditions are reported, each with the `Line N: ` prefix:
+
+- **No row.** The section holds no bullet; the finding is reported at its heading.
+- **Malformed row.** The bullet does not start with `- ` in the first column, does not hold the four fields, or has a field that does not match its form. It is reported once and is not checked further.
+- **Duplicate ID.** An earlier well-formed row in any inventory section uses the same ID text.
+- **Unknown task.** The row names a task ID that no canonical task line of the plan carries.
+- **Blank or placeholder value.** The text after `TEST:` or `NO-TEST:` is blank, is wholly `TBD`, `TODO`, `N/A`, `none`, or `-` in any ASCII case, or is wholly one angle-bracket token.
+
+Findings appear in line order, and within one row in the order duplicate ID, unknown task, blank or placeholder value.
+
+G14 cannot detect an omitted requirement, a wrong `NO-TEST:` reason, or an inventory that preflight did not derive independently. Preflight, execution, and feature review cover the first two; nothing checks the third.
+
 ### Known false-positive classes — G11 and G12
 
 G11 and G12 do not suppress the following; each is a documented false-positive class rather than a deferred fix:
@@ -321,15 +338,17 @@ The prohibition is enforced by tests, not only by prose: a parity test asserts t
 - Prefer a named test over a phrase search whenever a test can carry the assertion.
 - Cite a symbol, a heading, or a test name. Never cite a line number, a `path:line` locator, a `#L` anchor, or a commit SHA; name the branch, the ref, or the merge-base derivation instead (G11, G12).
 - Keep a plan within 20 tasks and 250 lines; a plan that needs more carries a non-empty `## Size Justification` section (G13). A plan file stamped before `PLAN_GUIDELINE_CUTOFF` is held to 40 tasks and 400 lines.
+- Carry one `## Requirement Test Inventory` row per testable requirement of the spec, each on one physical line (G14).
 
 `.claude/skills/atomic-plan-contract/SKILL.md` carries the authoring-side statement of this guidance and cross-references this file.
 
 <!-- harness-section: enforcement -->
 ## Enforcement
 
-- `scripts/dev_tools/plan_gate_commands.py` extracts task-attributed command candidates; `scripts/dev_tools/plan_gate_discrimination.py` evaluates G1 through G9, calls `scripts/dev_tools/plan_gate_scratch.py` for G10 and `scripts/dev_tools/plan_gate_document.py` for G11 through G13, and returns the two severity channels.
+- `scripts/dev_tools/plan_gate_commands.py` extracts task-attributed command candidates; `scripts/dev_tools/plan_gate_discrimination.py` evaluates G1 through G9, calls `scripts/dev_tools/plan_gate_scratch.py` for G10, `scripts/dev_tools/plan_gate_document.py` for G11 through G13, and `scripts/dev_tools/plan_gate_inventory.py` for G14, and returns the two severity channels.
 - `scripts/dev_tools/validate_orchestration_artifacts.py` routes the existing `plan` artifact type through the two-channel entry point, prints each Warning to stderr prefixed with `PLAN GATE WARNING: `, and derives its exit code from the error channel alone. No new flag, option, or artifact type is added.
 - The TypeScript parity port is dispatched from `extensions/drm-harness/src/lib/validate/orchestration-artifacts.ts` for the existing `plan` artifact type. The MCP `validate_orchestration_artifacts` input-schema property-key set is unchanged; Warnings surface on an optional `warnings` field that is absent when there are none.
 - `scripts/dev_tools/plan_gate_scratch.py` evaluates G10, the document-level SCRATCH definition rule, and `evaluate_plan_gates` in `scripts/dev_tools/plan_gate_discrimination.py` calls it on every invocation, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-scratch.ts` is called the same way from `evaluatePlanGates`. Through the Python CLI a G10 finding is printed as an error and the process exits 1; through the MCP service call it causes the call to throw with the message included.
 - `scripts/dev_tools/plan_gate_document.py` evaluates G11, G12, and G13, and `evaluate_plan_gates` calls it on every invocation immediately after G10, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-document.ts` is called the same way from `evaluatePlanGates`. The MCP validator applies these rules only after the extension release that carries them is installed; until then, branch-current validation runs through `poetry run python -m scripts.dev_tools.validate_orchestration_artifacts plan <path>`. The same lag applies to the lowered G13 guideline and its cutoff: the installed MCP validator applies 40 tasks and 400 lines until a release carrying the change is installed, so a planner holds a new plan to 20 tasks and 250 lines itself, and preflight applies the new pair through the Python CLI.
-- `.claude/hooks/validate-planner-output.ps1` carries no part of G1 through G13 enforcement. It separately rejects a line-reference locator in a `CITATION:` entry of the planner internal-review record, which is consistent with G11 but is a hook rule, not a validator rule.
+- `scripts/dev_tools/plan_gate_inventory.py` evaluates G14, and `evaluate_plan_gates` calls it on every invocation immediately after G11 through G13, with or without a context. The TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` is called the same way from `evaluatePlanGates`. The MCP validator applies G14 only after the extension release that carries it is installed; until then, branch-current validation runs through the Python CLI.
+- `.claude/hooks/validate-planner-output.ps1` carries no part of G1 through G14 enforcement. It separately rejects a line-reference locator in a `CITATION:` entry of the planner internal-review record, which is consistent with G11 but is a hook rule, not a validator rule.

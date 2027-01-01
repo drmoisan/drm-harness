@@ -44,6 +44,11 @@ from scripts.dev_tools._blast_radius_mergeable import (
     exclude_mergeable_paths,
     matches_mergeable_path,
 )
+from scripts.dev_tools._blast_radius_speed_first import (
+    SPEED_FIRST_MEMBER,
+    decide_pair_speed_first,
+    speed_first_config,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -59,6 +64,9 @@ __all__ = [
     "COMBINATION_THRESHOLD_DEFAULT",
     "CONFIG_CONFLICT_TOLERANCE",
     "HARD_REASON_KINDS",
+    "SAFETY_FIRST",
+    "SCHEDULING_MODES",
+    "SPEED_FIRST",
     "STRICT_CONFLICT_TOLERANCE",
     "ConflictEdge",
     "ConflictTolerance",
@@ -106,6 +114,12 @@ HARD_REASON_KINDS: tuple[str, ...] = (
 
 # tolerance_percent is a percentage of the benefit.
 _PERCENT = 100
+
+# Scheduling modes (issue #1294). safety_first is the engine default and runs
+# the rule above unchanged; speed_first dispatches to the speed-first module.
+SAFETY_FIRST = "safety_first"
+SPEED_FIRST = "speed_first"
+SCHEDULING_MODES: tuple[str, ...] = (SAFETY_FIRST, SPEED_FIRST)
 
 
 @dataclass(frozen=True)
@@ -193,12 +207,17 @@ NO_ACCESS = ItemAccess()
 
 @dataclass(frozen=True)
 class SchedulingItem:
-    """One work item: its ``issue_num`` key, radius, optional band, and access."""
+    """One work item: key, radius, optional band, access, and optional estimate.
+
+    ``estimated_minutes`` (issue #1294) is the item's remaining minutes; only the
+    speed_first mode reads it, as the item's side of the benefit.
+    """
 
     key: int
     radius: BlastRadius
     band: str | None = None
     access: ItemAccess = NO_ACCESS
+    estimated_minutes: int | None = None
 
 
 @dataclass(frozen=True)
@@ -207,6 +226,7 @@ class PairDecision:
 
     Without a conflict, edge and hard are False, cost and benefit are 0, reason
     is None, and reasons is empty. Otherwise reason is the first of reasons.
+    ``cost_class`` is set only by the speed_first mode.
     """
 
     conflict: bool
@@ -216,6 +236,14 @@ class PairDecision:
     benefit: int
     reason: str | None
     reasons: tuple[str, ...]
+    cost_class: str | None = None
+
+
+def _without_absent_class(record: dict[str, object]) -> dict[str, object]:
+    """Drop a ``cost_class`` of None so safety_first output keeps its shape."""
+    if record.get("cost_class") is None:
+        record.pop("cost_class", None)
+    return record
 
 
 @dataclass(frozen=True)
@@ -228,10 +256,11 @@ class ConflictEdge:
     hard: bool
     cost: int
     benefit: int
+    cost_class: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         """Serialize the edge into the checkpoint dict shape."""
-        return asdict(self)
+        return _without_absent_class(asdict(self))
 
 
 @dataclass(frozen=True)
@@ -243,10 +272,11 @@ class ToleratedOverlap:
     reasons: tuple[str, ...]
     cost: int
     benefit: int
+    cost_class: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         """Serialize the overlap into the checkpoint dict shape (reasons as a list)."""
-        return {**asdict(self), "reasons": list(self.reasons)}
+        return _without_absent_class({**asdict(self), "reasons": list(self.reasons)})
 
 
 @dataclass(frozen=True)
@@ -281,7 +311,10 @@ def config_conflict_tolerance(config: Mapping[str, object]) -> ConflictTolerance
     # The optional member joins the exact name set only when it is present, so
     # every other unknown name is still rejected.
     optional = (_COMBINATION_THRESHOLD,) if _COMBINATION_THRESHOLD in raw else ()
-    member = _require_names(raw, _MEMBER_NAMES + optional, _LABEL)
+    speed = (SPEED_FIRST_MEMBER,) if SPEED_FIRST_MEMBER in raw else ()
+    member = _require_names(raw, _MEMBER_NAMES + optional + speed, _LABEL)
+    # The speed_first member (issue #1294) is validated by its own reader.
+    speed_first_config(config)
     default_band = member["default_band"]
     if default_band not in BAND_NAMES:
         raise ValueError(f'{_LABEL}["default_band"] must be one of {BAND_NAMES}.')
@@ -389,8 +422,17 @@ def decide_pair(
     relation: ConflictRelation = conflicts,
     access_a: ItemAccess = NO_ACCESS,
     access_b: ItemAccess = NO_ACCESS,
+    mode: str = SAFETY_FIRST,
+    estimated_a: int | None = None,
+    estimated_b: int | None = None,
+    remediation_minutes: int | None = None,
 ) -> PairDecision:
     """Decide whether one pair is an edge, a tolerated overlap, or neither.
+
+    Under ``mode="speed_first"`` (issue #1294) a detected conflict is priced by
+    ``decide_pair_speed_first`` with the two estimates and the run's remediation
+    minutes, unless the config has no ``conflict_tolerance`` key, in which case
+    the strict rule below applies. Every other argument keeps its meaning.
 
     Args:
         radius_a (BlastRadius): First radius; passed first to the relation.
@@ -404,14 +446,20 @@ def decide_pair(
         access_a (ItemAccess): First item's access declarations, used only to
             price the pair; detection is unchanged.
         access_b (ItemAccess): Second item's access declarations.
+        mode (str): ``safety_first`` (default) or ``speed_first``.
+        estimated_a (int | None): First item's remaining minutes (speed_first).
+        estimated_b (int | None): Second item's remaining minutes (speed_first).
+        remediation_minutes (int | None): The run's remediation minutes
+            (speed_first); ``None`` reads the config member, else 60.
 
     Returns:
         PairDecision: The verdict; without a conflict every other field is empty.
 
     Raises:
         TypeError: If the config or its conflict_tolerance key is malformed.
-        ValueError: If conflict_tolerance or a band is invalid.
+        ValueError: If the mode, conflict_tolerance, or a band is invalid.
     """
+    _require_mode(mode)
     tolerance = config_conflict_tolerance(config)
     result = relation(radius_a, radius_b, config)
     if not result.conflict:
@@ -419,6 +467,31 @@ def decide_pair(
 
     # Project the reason records to their kinds, which keep canonical order.
     reasons = tuple(reason.kind for reason in result.reasons)
+    if _prices_speed_first(mode, config):
+        fast = decide_pair_speed_first(
+            radius_a,
+            radius_b,
+            config,
+            tolerance,
+            reasons=reasons,
+            band_a=band_a,
+            band_b=band_b,
+            estimated_a=estimated_a,
+            estimated_b=estimated_b,
+            access_a=access_a,
+            access_b=access_b,
+            remediation_minutes=remediation_minutes,
+        )
+        return PairDecision(
+            True,
+            fast.edge,
+            fast.hard,
+            fast.cost,
+            fast.benefit,
+            fast.reason,
+            reasons,
+            fast.cost_class,
+        )
     hard = any(kind in HARD_REASON_KINDS for kind in reasons)
     cost = pair_cost(
         radius_a, radius_b, config, tolerance, access_a=access_a, access_b=access_b
@@ -436,14 +509,36 @@ def decide_pair(
     return PairDecision(True, edge, hard, cost, benefit, reasons[0], reasons)
 
 
+def _require_mode(mode: object) -> str:
+    """Require one of the two scheduling modes; raise ValueError otherwise."""
+    if mode not in SCHEDULING_MODES:
+        names = ", ".join(SCHEDULING_MODES)
+        raise ValueError(f"scheduling mode must be one of {names}, got {mode!r}.")
+    return cast("str", mode)
+
+
+def _prices_speed_first(mode: str, config: Mapping[str, object]) -> bool:
+    """Report whether speed-first pricing applies: the mode and a tolerance key."""
+    return mode == SPEED_FIRST and config.get("conflict_tolerance") is not None
+
+
 def schedule_conflict_edges(
-    items: Sequence[SchedulingItem], config: Mapping[str, object]
+    items: Sequence[SchedulingItem],
+    config: Mapping[str, object],
+    *,
+    mode: str = SAFETY_FIRST,
+    remediation_minutes: int | None = None,
 ) -> SchedulingResult:
     """Build the scheduling edges and tolerated overlaps of a set of items.
 
     Args:
         items (Sequence[SchedulingItem]): The run's items, in any order.
         config (Mapping[str, object]): Parsed truth table.
+        mode (str): ``safety_first`` (default, the rule unchanged) or
+            ``speed_first`` (issue #1294: speed-first pricing, no aggregate cap;
+            with no ``conflict_tolerance`` key the strict output is returned).
+        remediation_minutes (int | None): The run's remediation minutes for
+            speed_first; ``None`` reads the config member, else 60.
 
     Returns:
         SchedulingResult: Edges and tolerated overlaps sorted by ``(a, b)`` with
@@ -451,9 +546,10 @@ def schedule_conflict_edges(
 
     Raises:
         TypeError: If an item key is not an integer, or the config is malformed.
-        ValueError: If two items share a key, or conflict_tolerance or a band is
-            invalid.
+        ValueError: If two items share a key, the mode is unknown, or
+            conflict_tolerance or a band is invalid.
     """
+    _require_mode(mode)
     tolerance = config_conflict_tolerance(config)
     ordered = _ordered_items(items)
 
@@ -470,6 +566,10 @@ def schedule_conflict_edges(
                 band_b=second.band,
                 access_a=first.access,
                 access_b=second.access,
+                mode=mode,
+                estimated_a=first.estimated_minutes,
+                estimated_b=second.estimated_minutes,
+                remediation_minutes=remediation_minutes,
             )
             # An edge is recorded as an edge; a conflict within tolerance is
             # recorded as a tolerated overlap; a non-conflicting pair is dropped.
@@ -482,6 +582,7 @@ def schedule_conflict_edges(
                         decision.hard,
                         decision.cost,
                         decision.benefit,
+                        decision.cost_class,
                     )
                 )
             elif decision.conflict:
@@ -492,8 +593,12 @@ def schedule_conflict_edges(
                         decision.reasons,
                         decision.cost,
                         decision.benefit,
+                        decision.cost_class,
                     )
                 )
+    # speed_first prices each pair on its own, so the aggregate cap is skipped.
+    if _prices_speed_first(mode, config):
+        return SchedulingResult(edges=tuple(edges), tolerated_overlaps=tuple(tolerated))
     return _apply_aggregate_cap(edges, tolerated, ordered, tolerance)
 
 

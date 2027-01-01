@@ -340,6 +340,26 @@ Describe 'Invoke-TestCadence baseline and compare' {
         $result.exit_code | Should -Be 0
     }
 
+    It 'ITC-COMPARE-CURRENT-CI-BASELINE compares CI with CI and exits <Code> for <Name>' -ForEach @(
+        @{ Name = 'equal coverage'; Missed = 1; Covered = 9; Code = 0; Reason = @('COMPARE_OK') }
+        @{ Name = 'a lower file figure'; Missed = 2; Covered = 8; Code = 1; Reason = @('COMPARE_FILE_COVERAGE_DROP') }
+    ) {
+        # Arrange: the baseline is run 9 on the merge base, and the head is run 12 on another commit.
+        Initialize-ItcGitHub -Run @((Get-ItcRun -Id 9 -Created '2026-11-28T11:00:00Z'), (Get-ItcRun -Id 12 -Created '2026-11-28T11:30:00Z' -Sha ('d' * 40)))
+        $script:Directory['artifacts/test-cadence/12/pester/poshqc-test-results'] = @([pscustomobject]@{ Name = 'pester-junit-shard-1.xml'; Text = $script:PesterShard }, [pscustomobject]@{ Name = 'powershell-coverage.koverage.xml'; Text = $script:Koverage.Replace('missed="1" covered="9"', "missed=`"$Missed`" covered=`"$Covered`"") })
+        $baseline = Invoke-TestCadenceBaseline -Suite @('pester') -Config $script:Config
+        $script:Files['b.md'] = ConvertTo-TestCadenceEvidenceText -Result $baseline -CommandLine 'baseline' -Now $script:Clock
+
+        # Act
+        $result = Invoke-TestCadenceCompare -Suite @('pester') -BaselineEvidence 'b.md' -HeadRunId 12 -Config $script:Config
+
+        # Assert
+        $baseline.suites[0].source, $baseline.suites[0].run_id | Should -Be @('ci-merge-base', 9)
+        $result.head_source | Should -BeExactly 'ci-run'
+        $result.exit_code | Should -Be $Code
+        foreach ($expected in $Reason) { @($result.suites[0].reasons) | Should -Contain $expected }
+    }
+
     It 'ITC-COMPARE-HEAD-LOCAL compares the local coverage outputs' {
         $baseline = Invoke-TestCadenceBaseline -Suite @('pester') -Config $script:Config
         $script:Files['b.md'] = ConvertTo-TestCadenceEvidenceText -Result $baseline -CommandLine 'baseline' -Now $script:Clock

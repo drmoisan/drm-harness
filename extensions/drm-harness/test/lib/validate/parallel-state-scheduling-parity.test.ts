@@ -34,6 +34,29 @@ const CORPUS_DIR = path.resolve(
 /** Floor on corpus size, so a broken read cannot make the table pass vacuously. */
 const MINIMUM_CASE_COUNT = 20;
 
+/**
+ * The issue #1294 scheduling-mode cases (AC-17): each must stay in the corpus,
+ * so both ports keep pinning the field checks and the speed_first hard-reason
+ * rule.
+ */
+const SCHEDULING_MODE_CASES: readonly string[] = [
+  "accept-planner-speed-first-fields-valid",
+  "accept-speed-first-hard-reason-tolerated",
+  "reject-overlap-hard-reason",
+  "reject-overlap-hard-reason-safety-first",
+  "reject-scheduling-mode-out-of-enum",
+  "reject-duration-estimates-not-an-object",
+  "reject-remediation-minutes-zero",
+  "reject-remediation-minutes-boolean",
+  "reject-remediation-minutes-not-integer",
+  "reject-remediation-source-out-of-enum",
+  "reject-item-estimated-minutes-zero",
+  "reject-item-estimated-minutes-boolean",
+  "reject-item-estimated-minutes-not-integer",
+  "reject-edge-cost-class-out-of-enum",
+  "reject-overlap-cost-class-out-of-enum",
+];
+
 /** One parsed corpus case. */
 interface SchedulingCase {
   name: string;
@@ -80,4 +103,17 @@ describe("parallel state scheduling corpus (issue #1164)", () => {
       expect(errors).toEqual(entry.expected_errors);
     },
   );
+});
+
+describe("parallel state scheduling corpus (issue #1294)", () => {
+  it("holds every scheduling-mode case", () => {
+    // Arrange
+    const names = new Set(CASES.map((entry) => entry.name));
+
+    // Act
+    const missing = SCHEDULING_MODE_CASES.filter((name) => !names.has(name));
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
 });

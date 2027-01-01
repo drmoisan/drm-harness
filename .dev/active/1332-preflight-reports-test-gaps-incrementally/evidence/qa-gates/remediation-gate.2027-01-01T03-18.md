@@ -1,0 +1,543 @@
+Timestamp: 2027-01-01T03-05
+Command: the commands of the table below
+EXIT_CODE: 0
+Output Summary:
+
+| Stage | Command | Exit code | Result |
+|---|---|---|---|
+| 1 Format | `poetry run black --check .` | 0 | 1081 files would be left unchanged. |
+| 1 Format | `npx prettier --check "src/**/*.ts" "test/**/*.ts" "*.json" "*.cjs"` | 0 | no finding |
+| 1 Format | `Invoke-PoshQCFormat -Root .` | 0 | files rewritten: False |
+| 2 Lint | `poetry run ruff check` | 0 | All checks passed! |
+| 2 Lint | `npm run lint` | 0 | no finding |
+| 2 Lint | `Invoke-PoshQCAnalyze -Root .` | 0 | PSScriptAnalyzer passed: no findings under . |
+| 2 Lint | `Invoke-PoshQCLeakScan -Root .` | 0 | Leak scan: 1006 files, 81 findings, 79 exempt, 2 allowlisted, 0 failures. |
+| 3 Type check | `poetry run pyright` | 0 | 0 errors, 0 warnings, 0 informations |
+| 3 Type check | `npm run typecheck` | 0 | 0 errors |
+| 4 Architecture | none | n/a | the repository defines no architecture-boundary tool |
+| 5 Unit tests | launcher `pytest` over 116 files | 0 | 2804 passed, 7 skipped in 42.26s |
+| 5 Unit tests | launcher `jest-extension --runTestsByPath` over 56 files | 0 | 1055 passed, 1055 total |
+| 5 Unit tests | launcher `pester -TestPath` over 313 files | 0 | 12508 passed, 0 failed, 4 skipped |
+| 6 Contract | `pwsh -NoProfile -File scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` | 0 | harness-generation: no drift |
+| 6 Contract | `poetry run python -m scripts.dev_tools.generate_codex_agent_variants --check` | 0 | 0 drift lines |
+
+## Notes
+
+- Tree: commit `d30229452`, the reduction commit. No stage changed a tracked file.
+- This gate is also the sync check of both merges: `origin/main` in `42e529786` and the branch of #1335 in `a0e8bc7a4`.
+- Union rule: `git diff --name-only` from the merge base of the branch before both merges and `origin/main` (`9aec8aca0`) to `HEAD` gives 764 paths, which contain every path that either side of both merges changed. Each path selects the test file of the same name, each changed test file, and each test file that names the path, or the base name of a changed script or document. The suites that P3-T3 names were checked to be in the lists below.
+- The first Pester call ran no test: the launcher refused it with exit code 2, because the generated list held `tests/scripts/claude-lib/docs/DocsCompleteIntegration.Tests.ps1`, an integration-lane file that runs in CI. The plan excludes that lane. The file was removed from the list and the suite ran once, with the result above.
+- Skipped cases: 7 in pytest and 4 in Pester. Each is an existing conditional skip in a file that this branch does not change.
+- Root Jest: the rule also selects `tests/unit/jest-config-resolution.test.ts`, which the list generator omits because it belongs to the root Jest project. The launcher `jest` suite ran it: exit code 0, 14 passed, 0 failed.
+- Bash: the merge of `main` changed one bats file, so the launcher `bats` suite ran once: exit code 0, 816 passed, 0 failed. Its setup sets the execute bit on 14 tracked fixture and helper files. The bit was removed again, and the tree was clean afterwards.
+- Lockfiles: no lockfile changed in either merge, so no installation ran.
+- `Invoke-PhaseGate.ps1 check` was not run, because no gate of this cycle ran concurrently.
+
+## Coverage of the Changed Production Files
+
+| File | Line, earlier final | Line, this gate | Branch, earlier final | Branch, this gate |
+|---|---|---|---|---|
+| `scripts/dev_tools/plan_gate_inventory.py` | 100% (85/85) | 100% (85/85) | 100% (34/34) | 100% (34/34) |
+| `scripts/dev_tools/plan_gate_discrimination.py` | 99.28% | 99.28% (137/138) | 98.08% | 98.08% (51/52) |
+| `extensions/drm-harness/src/lib/validate/plan-gate-inventory.ts` | 100% (219/219) | 100% (221/221) | 97.50% (39/40) | 97.43% (38/39) |
+| `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` | 100% | 100% (305/305) | 100% | 100% (56/56) |
+
+- All figures are above 85% line and 75% branch.
+- **Branch figure of `plan-gate-inventory.ts`.** The percentage is 0.07 points lower. One branch is uncovered in both measurements: the alternative of the constant severity test in `evaluateInventoryGates`, line 186. No branch that was covered is now uncovered. The number of branches that V8 reports is smaller.
+  - Like-for-like check: one full coverage run of the extension suite, the command of the earlier artifact, also gives 38/39 (454 suites, 7606 passed, 1 skipped, 0 failed).
+  - Cause: the two inventory suites ran four more times with the four rows of P3-T1 and four more times without them. Every run with the rows reports one branch range at line 88, and every run without them reports two. All other ranges are the same, and only line 186 is uncovered in all eight runs.
+  - Judgment: the criterion "no drop" is met for uncovered code, and not for the rounded percentage. The difference is a property of the V8 report, and no production code of the module changed except a comment. It is reported to the orchestrator.
+
+## Unit selection: pytest (116 files)
+
+- `tests/scripts/dev_tools/atomic_executor/test_qc_runner_expectations.py`
+- `tests/scripts/dev_tools/codex_native_converter/test_rewrites.py`
+- `tests/scripts/dev_tools/test_bash_command_shape_surfaces.py`
+- `tests/scripts/dev_tools/test_blast_radius_access_weights.py`
+- `tests/scripts/dev_tools/test_blast_radius_aggregate.py`
+- `tests/scripts/dev_tools/test_blast_radius_aggregate_properties.py`
+- `tests/scripts/dev_tools/test_blast_radius_combination.py`
+- `tests/scripts/dev_tools/test_blast_radius_combination_threshold.py`
+- `tests/scripts/dev_tools/test_blast_radius_config.py`
+- `tests/scripts/dev_tools/test_blast_radius_config_parity.py`
+- `tests/scripts/dev_tools/test_blast_radius_config_tolerance_keys.py`
+- `tests/scripts/dev_tools/test_blast_radius_contract_weight.py`
+- `tests/scripts/dev_tools/test_blast_radius_extraction.py`
+- `tests/scripts/dev_tools/test_blast_radius_extraction_rules.py`
+- `tests/scripts/dev_tools/test_blast_radius_historical_runs.py`
+- `tests/scripts/dev_tools/test_blast_radius_mandate_reads.py`
+- `tests/scripts/dev_tools/test_blast_radius_mergeable_paths.py`
+- `tests/scripts/dev_tools/test_blast_radius_normalization.py`
+- `tests/scripts/dev_tools/test_blast_radius_regression_452.py`
+- `tests/scripts/dev_tools/test_blast_radius_scheduling.py`
+- `tests/scripts/dev_tools/test_blast_radius_scheduling_properties.py`
+- `tests/scripts/dev_tools/test_blast_radius_speed_first.py`
+- `tests/scripts/dev_tools/test_blast_radius_speed_first_properties.py`
+- `tests/scripts/dev_tools/test_blast_radius_token_shapes.py`
+- `tests/scripts/dev_tools/test_blast_radius_validation.py`
+- `tests/scripts/dev_tools/test_blast_radius_verification_integrity.py`
+- `tests/scripts/dev_tools/test_blast_radius_write_intent.py`
+- `tests/scripts/dev_tools/test_check_quality_tiers.py`
+- `tests/scripts/dev_tools/test_ci_gate_all_checks_contracts.py`
+- `tests/scripts/dev_tools/test_ci_gate_epic_child_contracts.py`
+- `tests/scripts/dev_tools/test_claude_planning_integrity_contracts.py`
+- `tests/scripts/dev_tools/test_claude_rules_frontmatter.py`
+- `tests/scripts/dev_tools/test_codex_agent_wrapper_contracts.py`
+- `tests/scripts/dev_tools/test_codex_core_manifest_closure.py`
+- `tests/scripts/dev_tools/test_codex_handoff_contract_parity.py`
+- `tests/scripts/dev_tools/test_completion_gate_documentation_contracts.py`
+- `tests/scripts/dev_tools/test_compute_blast_radius.py`
+- `tests/scripts/dev_tools/test_discovery_documentation_contracts.py`
+- `tests/scripts/dev_tools/test_discovery_publication_contracts.py`
+- `tests/scripts/dev_tools/test_epic_bounded_child_return_contract.py`
+- `tests/scripts/dev_tools/test_epic_orchestrate_main_sync_contract.py`
+- `tests/scripts/dev_tools/test_epic_orchestrator_permission_contracts.py`
+- `tests/scripts/dev_tools/test_epic_skill_script_citations_shipped.py`
+- `tests/scripts/dev_tools/test_evidence_timestamp_contracts.py`
+- `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py`
+- `tests/scripts/dev_tools/test_generate_codex_agent_variants.py`
+- `tests/scripts/dev_tools/test_minor_audit_acceptance_criteria_contracts.py`
+- `tests/scripts/dev_tools/test_orchestrator_state_remediation_docs.py`
+- `tests/scripts/dev_tools/test_parallel_cohort_barrier_parity.py`
+- `tests/scripts/dev_tools/test_parallel_complexity_routing_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_drift_detection.py`
+- `tests/scripts/dev_tools/test_parallel_drift_detection_cli.py`
+- `tests/scripts/dev_tools/test_parallel_drift_detection_cli_halt.py`
+- `tests/scripts/dev_tools/test_parallel_drift_detection_conflicts.py`
+- `tests/scripts/dev_tools/test_parallel_drift_detection_quiesce.py`
+- `tests/scripts/dev_tools/test_parallel_drift_parity.py`
+- `tests/scripts/dev_tools/test_parallel_drift_resolution.py`
+- `tests/scripts/dev_tools/test_parallel_drift_scheduling.py`
+- `tests/scripts/dev_tools/test_parallel_drift_timestamps.py`
+- `tests/scripts/dev_tools/test_parallel_issue_adoption_skill_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_issue_combination_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_kickoff_template_seam.py`
+- `tests/scripts/dev_tools/test_parallel_manifest_bash_parity.py`
+- `tests/scripts/dev_tools/test_parallel_manifest_contract.py`
+- `tests/scripts/dev_tools/test_parallel_manifest_contract_m8.py`
+- `tests/scripts/dev_tools/test_parallel_mergeable_cohort.py`
+- `tests/scripts/dev_tools/test_parallel_mutation_admission.py`
+- `tests/scripts/dev_tools/test_parallel_mutation_protocol.py`
+- `tests/scripts/dev_tools/test_parallel_mutation_rejection_signal_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_orchestrator_surface_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_planner_no_scratch_worktree_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_planner_surface_contracts.py`
+- `tests/scripts/dev_tools/test_parallel_planner_surface_contracts_landed.py`
+- `tests/scripts/dev_tools/test_parallel_state_scheduling_fields.py`
+- `tests/scripts/dev_tools/test_parallel_state_scheduling_parity.py`
+- `tests/scripts/dev_tools/test_plan_gate_discrimination_context.py`
+- `tests/scripts/dev_tools/test_plan_gate_discrimination_cov.py`
+- `tests/scripts/dev_tools/test_plan_gate_discrimination_literals.py`
+- `tests/scripts/dev_tools/test_plan_gate_document.py`
+- `tests/scripts/dev_tools/test_plan_gate_document_docs.py`
+- `tests/scripts/dev_tools/test_plan_gate_document_parity.py`
+- `tests/scripts/dev_tools/test_plan_gate_guideline_cutoff.py`
+- `tests/scripts/dev_tools/test_plan_gate_inventory.py`
+- `tests/scripts/dev_tools/test_plan_gate_inventory_parity.py`
+- `tests/scripts/dev_tools/test_plan_gate_observability.py`
+- `tests/scripts/dev_tools/test_plan_gate_observability_boundaries.py`
+- `tests/scripts/dev_tools/test_plan_gate_parity.py`
+- `tests/scripts/dev_tools/test_plan_gate_scratch.py`
+- `tests/scripts/dev_tools/test_plan_gate_scratch_docs.py`
+- `tests/scripts/dev_tools/test_plan_gate_scratch_whitespace.py`
+- `tests/scripts/dev_tools/test_push_down_claude_blast_radius_default_tolerance.py`
+- `tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive_core.py`
+- `tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive_core_guard.py`
+- `tests/scripts/dev_tools/test_push_down_claude_blast_radius_overlay.py`
+- `tests/scripts/dev_tools/test_push_down_claude_blast_radius_overlay_demote.py`
+- `tests/scripts/dev_tools/test_push_down_claude_config_carriage.py`
+- `tests/scripts/dev_tools/test_push_down_claude_destination_writes.py`
+- `tests/scripts/dev_tools/test_push_down_claude_exclusion_filter.py`
+- `tests/scripts/dev_tools/test_push_down_claude_gitignore_delivery.py`
+- `tests/scripts/dev_tools/test_push_down_claude_overlay_parity.py`
+- `tests/scripts/dev_tools/test_push_down_claude_pack_manifest_completeness.py`
+- `tests/scripts/dev_tools/test_push_down_claude_pack_selection.py`
+- `tests/scripts/dev_tools/test_push_down_claude_parity.py`
+- `tests/scripts/dev_tools/test_push_down_claude_resource_contracts.py`
+- `tests/scripts/dev_tools/test_push_down_codex_and_agents_customizations.py`
+- `tests/scripts/dev_tools/test_push_down_codex_and_agents_pack_manifest_completeness.py`
+- `tests/scripts/dev_tools/test_push_down_codex_and_agents_resource_contracts.py`
+- `tests/scripts/dev_tools/test_push_down_issue_824_follow_ups.py`
+- `tests/scripts/dev_tools/test_push_down_tier_rule_adoption_gate.py`
+- `tests/scripts/dev_tools/test_scratch_location_contracts.py`
+- `tests/scripts/dev_tools/test_single_pass_preflight_contracts.py`
+- `tests/scripts/dev_tools/test_skill_bundle_contract_repo.py`
+- `tests/scripts/dev_tools/test_typescript_toolchain_instruction_contracts.py`
+- `tests/scripts/dev_tools/test_validate_orchestration_artifacts_parallel_dispatch.py`
+- `tests/scripts/dev_tools/test_validate_orchestration_artifacts_plan_gates.py`
+- `tests/scripts/dev_tools/test_validate_parallel_orchestrator_state_mergeable.py`
+
+## Unit selection: jest (56 files)
+
+- `extensions/drm-harness/test/development-docs-migration-coverage-contracts.test.ts`
+- `extensions/drm-harness/test/discovery-coverage-contracts.test.ts`
+- `extensions/drm-harness/test/discovery-root-grant.scan.test.ts`
+- `extensions/drm-harness/test/discovery-root-grant.test.ts`
+- `extensions/drm-harness/test/extension.push-down-claude-customizations.test.ts`
+- `extensions/drm-harness/test/jest-config-resolution.test.ts`
+- `extensions/drm-harness/test/legacy-identity/legacy-identity-coverage.test.ts`
+- `extensions/drm-harness/test/lib/additive-index/additive-index-config.test.ts`
+- `extensions/drm-harness/test/lib/additive-index/resolve-additive-index-conflicts.test.ts`
+- `extensions/drm-harness/test/lib/codex-native-converter/inventory.test.ts`
+- `extensions/drm-harness/test/lib/codex-native-converter/rewrites.test.ts`
+- `extensions/drm-harness/test/lib/development-docs-migration/migration-plan.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-default-tolerance.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-derive-core.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-derive-manifests.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-derive-mergeable.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-derive-tolerance-keys.test.ts`
+- `extensions/drm-harness/test/lib/push-down/blast-radius-derive.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-blast-radius-overlay-demote.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-blast-radius-overlay.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-config-carriage.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-customizations-release-allowance.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-customizations.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-exclusion-filter.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-layer.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-pack-manifest-completeness.test.ts`
+- `extensions/drm-harness/test/lib/push-down/claude-pack-selection.test.ts`
+- `extensions/drm-harness/test/lib/push-down/codex-agents-customizations.test.ts`
+- `extensions/drm-harness/test/lib/push-down/codex-pack-selection.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-bundle-manifest-completeness.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-ci-contract.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-harness.real-bundle.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-pipeline.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-service-call.test.ts`
+- `extensions/drm-harness/test/lib/push-down/push-down-shared-layer.test.ts`
+- `extensions/drm-harness/test/lib/validate/orchestration-artifacts-parallel-dispatch.test.ts`
+- `extensions/drm-harness/test/lib/validate/parallel-cohort-barrier-parity.test.ts`
+- `extensions/drm-harness/test/lib/validate/parallel-kickoff-template-seam.test.ts`
+- `extensions/drm-harness/test/lib/validate/parallel-orchestrator-state-core.test.ts`
+- `extensions/drm-harness/test/lib/validate/parallel-state-scheduling-fields.test.ts`
+- `extensions/drm-harness/test/lib/validate/parallel-state-scheduling-parity.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-discrimination-cov.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-discrimination-literals.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-document.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-inventory-parity.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-inventory.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-observability-boundaries.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-observability.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-parity.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-repository.test.ts`
+- `extensions/drm-harness/test/lib/validate/plan-gate-scratch.test.ts`
+- `extensions/drm-harness/test/packaging/additive-index-wiring.test.ts`
+- `extensions/drm-harness/test/packaging/discovery-resources.test.ts`
+- `extensions/drm-harness/test/repo-automation-service-discovery.doctor.test.ts`
+- `extensions/drm-harness/test/repo-automation-service.push-down-claude.test.ts`
+- `extensions/drm-harness/test/repo-automation-service.push-down-codex.test.ts`
+
+## Unit selection: pester (313 files)
+
+- `tests/scripts/claude-hooks/cleanup-merged-worktrees-workflow.EndToEnd.Tests.ps1`
+- `tests/scripts/claude-hooks/cleanup-merged-worktrees.SkillText.Tests.ps1`
+- `tests/scripts/claude-hooks/discovery-capability.Tests.ps1`
+- `tests/scripts/claude-hooks/discovery-entrypoints.Tests.ps1`
+- `tests/scripts/claude-hooks/discovery-output.Tests.ps1`
+- `tests/scripts/claude-hooks/discovery-planning-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/discovery-start.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-discovery-artifact-gate.HelperImportFailure.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-discovery-artifact-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-docs-complete-gate-compound.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-docs-complete-gate-target.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-docs-complete-gate.ReceiptRevision.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-docs-complete-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-epic-wave-barrier.FolderResolution.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-model-routing-receipt.RecordsLeg.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-classify.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-mode-resolution.TargetFolder.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-operands.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-records.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-parallel-drift-gate-helpers.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-parallel-drift-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/enforce-test-execution-policy.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-dependency-failure.SpecialCases.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-docs-only-diff.InitWorkflowParity.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-import-failure-exemptions.FailClosed.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-records-only-context.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-records-only-context.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-release-allowance-context.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/hook-release-allowance-context.Tests.ps1`
+- `tests/scripts/claude-hooks/mcp-tool-name-matchers.Tests.ps1`
+- `tests/scripts/claude-hooks/release-merge.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/release-pull-request.Parity.Tests.ps1`
+- `tests/scripts/claude-hooks/subagentstop-envelope-orchestrator-family.Registration.Tests.ps1`
+- `tests/scripts/claude-hooks/subagentstop-running-child.Tests.ps1`
+- `tests/scripts/claude-hooks/subagentstop-uncaught-error.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-admission-cost.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-admission-decision.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-admission.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-command-form.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-lock-decision.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-lock.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-policy.Registration.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-policy.RepoConfig.Tests.ps1`
+- `tests/scripts/claude-hooks/test-execution-policy.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-discovery-artifact-gate.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-executor-output.Preflight.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-feature-review-coverage.RunScope.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-feature-review-coverage.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output-resolution.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output-target.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.Envelope.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.FeatureFolder.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.MutationRejection.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.OwnerDirectivePassDown.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.OwnerDirectives.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.PauseAndHalt.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.Reentry.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.TargetWorktree.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.WaveBarrier.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.WorktreeResolution.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.artifact-type-dispatch.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.human-interaction.Tests.ps1`
+- `tests/scripts/claude-hooks/validate-orchestrator-output.model-routing.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.HistoricalRuns.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.KeyPartition.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.Parity.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.Regression452.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadius.TruthTable.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusAccess.WriteSetReproduction.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusAggregate.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusCombination.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusConfig.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusGenericContract.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusGlob.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusNormalization.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.ContractWeight.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.PairCost.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusSpeedFirst.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusTokenShape.Tests.ps1`
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusWriteIntent.Tests.ps1`
+- `tests/scripts/claude-lib/ci-gate/CiGate.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/ci-gate/MergeConfirmationParser.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/codex-routing/CodexRouting.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryAuthorization.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryCapability.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryObservation.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryPlanning.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryRootGrant.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoverySentinelConsumption.Contract.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryStart.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryStop.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryToolRouting.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryValidation.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryValidation.Tests.ps1`
+- `tests/scripts/claude-lib/docs/Docs.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerArchitecture.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerConfigFiles.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerDotnetApi.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerDotnetConfig.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerDotnetHttp.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerExtensionImport.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerPythonApi.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerPythonCli.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerPythonHttp.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerPythonNative.Parity.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerPythonNative.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.TypeScriptDotnet.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerTypeScriptCli.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerTypeScriptExports.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAnalyzerTypeScriptHttp.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsAuthorPageTemplates.Acceptance.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCSharpMember.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCSharpSyntax.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCompleteGate.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCoverageReport.Families.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCoverageReport.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsCoverageReport.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsEvidencePins.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsEvidencePins.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsExtensionShape.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsFamilyCheck.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsFinding.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsHashLineEnding.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsInitTemplate.DocsWorkflow.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsInventory.PythonNative.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsInventory.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsInventoryProperties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsInventorySnapshot.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsJsonSchemaKeys.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedger.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedger.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerBatch.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerBatch.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerBindRefs.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerCommands.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerCommands.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerCommands.UpdateLedger.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerMutation.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerMutation.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerRules.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsLedgerRules.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageCheck.LinkMap.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageCheck.MalformedLink.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageCheck.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageDiataxis.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageFrontMatter.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageImportIsolation.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageLinks.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageMetadata.ReviewDate.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageMetadata.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageMetadataSchema.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageOrphans.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPageTemplates.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsParity.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsParity.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsProfile.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsProfileCommands.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsProfileFamilies.Schema.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsProfileFamilies.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsProfileSourceRoot.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonBindings.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonCliArgparse.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonCliClick.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonCliTyper.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonHttpSites.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonNativeProtocol.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonSyntax.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsPythonTokens.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsReceipt.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsReceipt.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsReferenceBoundary.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsReviewCadence.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsScannerCommon.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsScannerContract.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSchema.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSchemaContract.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSchemaWalk.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSourceText.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsStaleness.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsStaleness.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSurfaceDelta.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsSurfaceDeltaCommands.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsTomlKeys.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsTypeScriptCliSupport.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsTypeScriptHttpDeclaration.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsTypeScriptHttpSupport.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsTypeScriptSyntax.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidateCommands.Families.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidateCommands.ReviewCadence.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidateCommands.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidation.Families.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidation.Properties.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidation.ReviewCadence.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsValidation.Tests.ps1`
+- `tests/scripts/claude-lib/docs/DocsYamlKeys.Tests.ps1`
+- `tests/scripts/claude-lib/docs/Invoke-DocsCommand.RevisionContext.Tests.ps1`
+- `tests/scripts/claude-lib/docs/Invoke-DocsCommand.Tests.ps1`
+- `tests/scripts/claude-lib/file-size-policy/FileSizePolicy.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/model-routing/ModelRouting.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/orchestrator-state/OrchestratorState.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.PrecedenceGate.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.SchedulingMode.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/ParallelAdmission.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/ParallelAdmissionPrecedence.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/ParallelAdmissionPrecedenceGate.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-admission/ParallelSchedulingInput.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/Invoke-ParallelDriftDetection.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/ParallelDrift.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/ParallelDrift.Parity.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/ParallelDrift.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/ParallelDriftAccess.Tests.ps1`
+- `tests/scripts/claude-lib/parallel-drift/ParallelDriftHalt.Tests.ps1`
+- `tests/scripts/claude-lib/project-file-merge/ProjectFileMerge.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/project-file-merge/Resolve-MergeableConflict.Tests.ps1`
+- `tests/scripts/claude-lib/review-verdict/ReviewVerdict.Manifest.Tests.ps1`
+- `tests/scripts/claude-lib/review-verdict/ReviewVerdictEligibility.PullRequest.Tests.ps1`
+- `tests/scripts/claude-lib/worktree-resolution/WorktreeResolution.Manifest.Tests.ps1`
+- `tests/scripts/claude-runtime/NestingDepthContract.Tests.ps1`
+- `tests/scripts/claude-runtime/agent-memory-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/checkpoint-hygiene-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/child-ci-opt-out-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/child-worktree-resume-recovery-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/ci-baseline-gate-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/claude-architecture-doc.Tests.ps1`
+- `tests/scripts/claude-runtime/claude-runtime-structure.Tests.ps1`
+- `tests/scripts/claude-runtime/concurrent-review-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/copilot-layer-retirement.Tests.ps1`
+- `tests/scripts/claude-runtime/cross-epic-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/docs-authoring-roles.FamilyTemplates.Tests.ps1`
+- `tests/scripts/claude-runtime/docs-authoring-roles.Mirrors.Tests.ps1`
+- `tests/scripts/claude-runtime/docs-authoring-roles.Templates.Tests.ps1`
+- `tests/scripts/claude-runtime/docs-authoring-roles.WorkflowText.Tests.ps1`
+- `tests/scripts/claude-runtime/documentation-workflow.CommitStage.Tests.ps1`
+- `tests/scripts/claude-runtime/documentation-workflow.EpicRouting.Tests.ps1`
+- `tests/scripts/claude-runtime/early-start-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/fable-policy-authority-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/less-evidence-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/light-remediation-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/owner-directive-pass-down.Registration.Tests.ps1`
+- `tests/scripts/claude-runtime/owner-directives-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/parallel-coordinator-event-loop-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/parallel-gate-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/parallel-orchestrate-run-closing.Tests.ps1`
+- `tests/scripts/claude-runtime/parallel-scheduling-rule-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/planner-worktree-removal-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/planning-contract-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/pr-author-coordinator-topology-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/pr-author-issue-link-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/push-down-privacy-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/records-only-route-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/regeneration-path-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/review-verdict-skill-contract.Tests.ps1`
+- `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`
+- `tests/scripts/claude-runtime/runtime-tier-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/test-cadence-wording.Tests.ps1`
+- `tests/scripts/claude-runtime/test-execution-admission-wording.Tests.ps1`
+- `tests/scripts/claude-skills/epic-progress-report/EpicProgressReport.SkillContract.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-PesterSuite.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.DefaultSeams.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-TestCadence.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Admission.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.RunScope.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/Invoke-TestSuite.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/TestCadenceCoverage.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1`
+- `tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1`
+- `tests/scripts/codex-hooks/codex-epic-runtime-contracts.Tests.ps1`
+- `tests/scripts/codex-hooks/cross-tree-helper-identity.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-capability.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-entrypoints.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-output.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-planning-gate.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-pre-tool.Tests.ps1`
+- `tests/scripts/codex-hooks/discovery-start.Tests.ps1`
+- `tests/scripts/codex-hooks/enforce-test-execution-policy.Tests.ps1`
+- `tests/scripts/codex-hooks/epic-child-launch-hardening.Tests.ps1`
+- `tests/scripts/codex-hooks/hook-dependency-failure.Codex.Tests.ps1`
+- `tests/scripts/codex-hooks/legacy-codex-hook-contracts.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-capability.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-entrypoints.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-output.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-planning.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-pre-tool.Tests.ps1`
+- `tests/scripts/copilot-hooks/discovery-start.Tests.ps1`
+- `tests/scripts/dev-tools/Get-ReviewFindingReport.Tests.ps1`
+- `tests/scripts/dev-tools/ProcessReductionChain.Ledger.Tests.ps1`
+- `tests/scripts/dev-tools/ProcessReductionChain.Tests.ps1`
+- `tests/scripts/dev-tools/ProcessReductionLedger.Index.Tests.ps1`
+- `tests/scripts/dev-tools/ProcessReductionLedger.Replay.Tests.ps1`
+- `tests/scripts/dev-tools/ProcessReductionLedger.Tests.ps1`
+- `tests/scripts/dev-tools/ReviewFinding.Report.Tests.ps1`
+- `tests/scripts/dev-tools/ReviewFinding.Tests.ps1`
+- `tests/scripts/dev-tools/StageTimingDocumentation.Tests.ps1`
+- `tests/scripts/dev-tools/Test-DiscoveryHostCapability.Entry.Tests.ps1`
+- `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1`
+- `tests/scripts/harness/HarnessInventory.Tests.ps1`
+- `tests/scripts/harness/HarnessParityMatrix.Tests.ps1`
+- `tests/scripts/powershell/PoshQC/PoshQC.McpTemplateLock.Tests.ps1`
+- `tests/scripts/powershell/PoshQC/PoshQC.VendoredCoverage.RepoGate.Tests.ps1`
+- `tests/scripts/workflows/VsCodeQualityTasks.Tests.ps1`
