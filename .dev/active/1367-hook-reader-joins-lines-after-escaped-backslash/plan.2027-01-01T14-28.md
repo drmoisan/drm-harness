@@ -70,9 +70,9 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Capture the PowerShell static baseline in `FEATURE/evidence/baseline/powershell-static.<timestamp>.md`
+- [x] [P0-T1] Capture the PowerShell static baseline in `FEATURE/evidence/baseline/powershell-static.<timestamp>.md`
   - Run the format check and the analyzer on the unmodified tree. Record the files the formatter would change and the analyzer finding count, and leave the tree unmodified.
-- [ ] [P0-T2] Capture the Pester `Phase 0 baseline` in `FEATURE/evidence/baseline/`, under the file name of the source that applies
+- [x] [P0-T2] Capture the Pester `Phase 0 baseline` in `FEATURE/evidence/baseline/`, under the file name of the source that applies
   - Resolve it with `Invoke-TestCadence.ps1 baseline`. An earlier resolution returned `local-fallback` with `BASELINE_NO_GREEN_RUN`, so resolve it again now. If the result is `ci-merge-base`, that evidence is the baseline. If it is still `local-fallback`, run the full local Pester suite once and record the reason code.
   - Record `FEATURE/evidence/baseline/ci-baseline.pester.<timestamp>.md` or `FEATURE/evidence/baseline/pester-full.<timestamp>.md`. It states the pass and fail counts, the repo-wide line coverage, the line coverage of `.claude/hooks/hook-command-payload.ps1` and `.codex/hooks/hook-command-payload.ps1`, and the elapsed seconds.
 
