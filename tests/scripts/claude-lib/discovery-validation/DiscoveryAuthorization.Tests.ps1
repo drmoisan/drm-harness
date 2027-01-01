@@ -15,6 +15,10 @@
 BeforeAll {
     $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
     $lib = Join-Path $script:RepoRoot '.claude/lib/discovery-validation'
+    # Module-collision guard: an earlier suite in this process can leave DiscoveryPlanning
+    # loaded with its own nested DiscoveryAuthorization, and Mock -ModuleName needs one instance.
+    Get-Module -Name DiscoveryPlanning -All | Remove-Module -Force
+    Get-Module -Name DiscoveryAuthorization -All | Remove-Module -Force
     # Leaf modules are imported last so no nested import replaces a visible one.
     Import-Module (Join-Path $lib 'DiscoveryAuthorization.psm1') -Force
     Import-Module (Join-Path $lib 'DiscoveryStart.psm1') -Force
