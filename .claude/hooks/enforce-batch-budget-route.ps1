@@ -124,31 +124,28 @@ function Test-BatchBudgetLargePathRoute {
         $route = Get-BatchBudgetSelectedRoute -CheckpointText $CheckpointText
         if (-not (@('large', 'remediation', 'preparation') -ccontains $route)) {
             $ordinal = [System.StringComparison]::Ordinal
-            $readMember = {
-                param([object] $Owner, [string] $Name)
-                $member = @($Owner.PSObject.Properties | Where-Object { [string]::Equals($_.Name, $Name, [System.StringComparison]::Ordinal) })
-                if ($member.Count -eq 1) { return $member[0].Value }
-                return $null
-            }
-            $decision = & $readMember $checkpoint 'route_decision'
-            if (-not [string]::Equals($route, 'small', $ordinal) -or $decision -isnot [System.Management.Automation.PSCustomObject]) {
+            $ordinalNames = [System.StringComparer]::Ordinal
+            $members = [System.Collections.Hashtable]::new($ordinalNames)
+            foreach ($member in $checkpoint.PSObject.Properties) { $members[$member.Name] = $member.Value }
+            if (-not [string]::Equals($route, 'small', $ordinal) -or $members['route_decision'] -isnot [System.Management.Automation.PSCustomObject]) {
                 return $false
             }
 
-            $decisionRoute = & $readMember $decision 'route'
-            if ($decisionRoute -isnot [string] -or -not [string]::Equals($decisionRoute, 'small', $ordinal) -or $null -ne (& $readMember $decision 'escalated_from')) {
+            $decision = [System.Collections.Hashtable]::new($ordinalNames)
+            foreach ($member in $members['route_decision'].PSObject.Properties) { $decision[$member.Name] = $member.Value }
+            if ($decision['route'] -isnot [string] -or -not [string]::Equals($decision['route'], 'small', $ordinal) -or $null -ne $decision['escalated_from'] -or $decision['signals'] -isnot [System.Management.Automation.PSCustomObject]) {
                 return $false
             }
 
             # These names equal Get-OrchestratorRouteRiskSignal; a test holds them equal.
             $riskSignals = @('gate_or_validator_change', 'cross_module_contract_change', 'security_sensitive_change', 'concurrency_or_ordering', 'persistent_data_change', 'classifier_or_model_logic', 'cause_unknown')
-            $signals = & $readMember $decision 'signals'
-            if ($signals -isnot [System.Management.Automation.PSCustomObject] -or @($signals.PSObject.Properties).Count -ne $riskSignals.Count) {
+            $signals = [System.Collections.Hashtable]::new($ordinalNames)
+            foreach ($member in $decision['signals'].PSObject.Properties) { $signals[$member.Name] = $member.Value }
+            if ($signals.Count -ne $riskSignals.Count) {
                 return $false
             }
             foreach ($name in $riskSignals) {
-                $value = & $readMember $signals $name
-                if ($value -isnot [bool] -or $value) { return $false }
+                if ($signals[$name] -isnot [bool] -or $signals[$name]) { return $false }
             }
         }
 
