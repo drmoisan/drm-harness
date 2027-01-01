@@ -5,7 +5,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-01
 - **Status:** Draft
-- **Version:** 0.4
+- **Version:** 0.5
 
 ## Context
 
@@ -21,9 +21,11 @@ At that time `resolve` reported `pester` at measured tier T6 (1157 s) with effec
 
 Newer runs confirm the problem. `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md` covers five later CI runs: four green push runs on `main`, and pull-request run 53182870088, whose tree holds the #1364 change. All five fail the diagnostic with the same nine lane files. Their outliers come only from the same fifteen files. Issue #1364 changed the local runner only. It did not change the CI shards.
 
-`main` has since moved to 245f8a0f1. This spec fixes no run id or commit as the baseline. The baseline is the `CI` push run on the merge base that `Invoke-TestCadence.ps1 baseline` reports. In this spec, "the baseline run" means that run. All run ids in this spec are historical evidence.
+`main` has since moved to 245f8a0f1, which holds #1364. Its green `CI` push run is 53187705660, recorded in `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md`. `baseline` reports this run for `pester` with reason `CI_BASELINE_OK`. `diagnose` still exits 1 for it, with the same nine lane files and fourteen outliers. Thirteen of the outliers are among the fifteen files. One is new: `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, at 83.8 s. Issue #1331 added that file.
 
-The outlier set depends on the run near the threshold. This spec therefore uses the files that were an outlier in at least one run of the five-run table below as the outlier set. The newer runs add no file to it. The earlier measurement (run 52841640722 and the `evidence/baseline/` files of 2026-12-31T01-24) and the issue's original run 48827490191 remain as history only.
+This spec fixes no run id or commit as the baseline. The baseline is the `CI` push run on the merge base that `Invoke-TestCadence.ps1 baseline` reports. In this spec, "the baseline run" means that run. All run ids in this spec are historical evidence.
+
+The outlier set depends on the run near the threshold. This spec therefore uses every file that was an outlier in at least one run of the evidence tables defined below. In this spec, "the outlier file set" means the files of the five-run table plus `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`. The five later runs add no file to the five-run table. Run 53187705660 adds the direct-planner file. The earlier measurement (run 52841640722 and the `evidence/baseline/` files of 2026-12-31T01-24) and the issue's original run 48827490191 remain as history only.
 
 The research note `research/research.2026-12-31T01-25.md` and its two addenda, `research/research-addendum.2027-01-01T06-53.md` and `research/research-addendum.2027-01-01T19-52.md`, are authoritative for the causes, the per-file decisions, and the recommended approach. Where they differ, the newest note is authoritative. In this spec, "the addendum" with a section number means the note of 2027-01-01T06-53, and "the second addendum" means the note of 2027-01-01T19-52.
 
@@ -42,7 +44,7 @@ Impact / Severity:
 
 Steps to Reproduce:
 1. Run `Invoke-TestCadence.ps1 refresh`.
-2. Run `Invoke-TestCadence.ps1 diagnose -Suite pester -RunId <run id>`, where the run id is the baseline run or any run of the two evidence tables.
+2. Run `Invoke-TestCadence.ps1 diagnose -Suite pester -RunId <run id>`, where the run id is the baseline run or any run of the evidence tables.
 3. Read `checks` in the output.
 
 Expected:
@@ -72,9 +74,13 @@ Outlier files (`DIAGNOSTIC_OUTLIER`; testsuite seconds summed across shards; `-`
 
 In this spec, "the five-run table" means this table. It has 15 files. `codex-pretooluse-integration.Tests.ps1` is a lane file, so it leaves the unit shards under R3; the other files are addressed by the rules below.
 
-The five later runs have their own table in `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`. In this spec, "the newer table" means that table, and "the two evidence tables" means both. The newer table lists the same 15 files. In pull-request run 53182870088, eleven of them are outliers. The epic-state isolation guard is the slowest file in every run of the newer table (355 to 655 s).
+The five later runs have their own table in `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`. In this spec, "the newer table" means that table. The newer table lists the same 15 files. In pull-request run 53182870088, eleven of them are outliers. The epic-state isolation guard is the slowest file in every run of the newer table (355 to 655 s).
 
-Integration-lane files in the unit run (`DIAGNOSTIC_LANE_IN_UNIT_RUN`, identical in all ten runs of the two evidence tables), with the cause from research section 1.2:
+Run 53187705660 on merge base 245f8a0f1 has its table in `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md`. In this spec, "the merge-base table" means that table, and "the evidence tables" means the five-run table, the newer table, and the merge-base table. The merge-base table shows:
+- The epic-state isolation guard is the slowest file (333.5 s). `hook-imported-modules-no-stdout.Tests.ps1` follows (255.0 s).
+- The direct-planner file `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1` is a new outlier (83.8 s). Its twin in `tests/scripts/claude-hooks/` runs the same cases in 38.2 s and is not an outlier (second addendum section 4).
+
+Integration-lane files in the unit run (`DIAGNOSTIC_LANE_IN_UNIT_RUN`, identical in all eleven runs of the evidence tables), with the cause from research section 1.2:
 
 | File | Cause |
 |---|---|
@@ -90,7 +96,7 @@ Integration-lane files in the unit run (`DIAGNOSTIC_LANE_IN_UNIT_RUN`, identical
 
 Logs / Screenshots:
 - [x] Attached minimal logs or screenshot
-- Snippet: `lanes DIAGNOSTIC_LANE_IN_UNIT_RUN` and `outliers DIAGNOSTIC_OUTLIER`, exit code 1 in each of the ten runs, from `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md` and `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`.
+- Snippet: `lanes DIAGNOSTIC_LANE_IN_UNIT_RUN` and `outliers DIAGNOSTIC_OUTLIER`, exit code 1 in each of the eleven runs, from `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md`, `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`, and `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md`.
 
 ## Scope & Non-Goals
 
@@ -98,11 +104,12 @@ Logs / Screenshots:
   - The Pester lane classifier in `TestCadenceDiagnostic.psm1` and its mirror copies.
   - The CI lane exclusion in the `poshqc-shard` job, a new CI integration-lane job in `_poshqc.yml`, and the aggregator wiring for that job.
   - Moving tagged cases and process-level parity blocks into `*.Integration.Tests.ps1` files.
-  - Removing the repeated work behind each outlier file of the five-run table, including these production changes with their bundle copies:
+  - Removing the repeated work behind each file of the outlier file set, including these production changes with their bundle copies:
     - the schema composition cache in `.claude/lib/docs/DocsSchema.psm1`;
     - the string escape in `.claude/lib/discovery-validation/DiscoveryEncoding.psm1`;
     - the mergeable-path verdict memo in `.claude/lib/blast-radius/BlastRadiusConflict.psm1`;
     - the NAME and WHITESPACE path of the lexer in `.claude/lib/docs/DocsPythonTokens.psm1`.
+  - One shared observation per decision-table row for the aggregate cases of the direct-planner suites in both hook test folders (R20, test files only).
   - Before-and-after per-file runtime measurements.
   - Updating the execution-environment brief for every fact that changes.
 - Out of scope / non-goals:
@@ -111,6 +118,7 @@ Logs / Screenshots:
   - Sharding, file splitting, file reordering, shard-count changes, shard-weight tuning, or worker-count changes used as a fix.
   - Weakening, removing, or rewording any test assertion.
   - Any change in the output of the four production functions above.
+  - Any change to `enforce-epic-merge-gate-direct-planner.ps1` or to the fixture `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`.
   - The `pytest` diagnostic failure. It is evaluated separately and stays out of scope.
   - Renaming the four suffix-classified lane files, or removing the bare `integration.tests.ps1` suffix.
   - Any change to `Invoke-PoshQCParallelTest`, `PoshQC.ParallelSchedule.psm1`, or `PoshQC.ParallelCoverage.psm1`, which hold the local runner of issue #1364.
@@ -123,7 +131,7 @@ Logs / Screenshots:
 
 ## Root Cause Analysis
 
-The full analysis is in research sections 1 to 3 and addendum sections 2 to 4. The second addendum confirms that #1364 removes none of these causes. In summary:
+The full analysis is in research sections 1 to 3 and addendum sections 2 to 4. The second addendum confirms that #1364 removes none of these causes, and its section 4 covers the direct-planner file. In summary:
 
 - Lanes, cause A: the CI unit shards apply no lane exclusion. `poshqc-shard` in `.github/workflows/_poshqc.yml` calls `Invoke-PoshQCTest` with neither `-ExcludeTag` nor `-ExcludeTestFileSuffix`. The local launcher does exclude the lane through `Get-TestExecutionLaneExclusionArgument`. The unit shards are also the only Windows CI execution of the lane files, and the only CI execution of the lane files outside the two hook folders.
 - Lanes, cause B: `Get-TestCadenceTaggedLane` applies a line-level regular expression (`-Tags?\b[^\r\n]*['"]<tag>['"]`) to the whole file text instead of parsing tags. It therefore matches tag-like text in test data (`test-execution-policy.Tests.ps1`) and in a test name (`TestCadenceDiagnostic.Tests.ps1`).
@@ -136,13 +144,14 @@ The full analysis is in research sections 1 to 3 and addendum sections 2 to 4. T
   - Python lexer: `Get-DocsPythonToken` runs the newline accounting and every group test for each NAME and WHITESPACE token.
   - Blast radius: `Test-MergeablePath` is re-evaluated for the same entry and pattern list once per pair of items.
   - Enforcement guards: `enforcement-hooks-no-python-invocation.Tests.ps1` scans the repository twice. `enforcement-hooks-checkpoint-path-explicit.Tests.ps1` parses every production file once per command name.
+  - Direct-planner suite: each row of the decision table has its own case, which evaluates the gate with its mocks. The case `uses the git calls of the spec table for every row` evaluates every row again. The case `makes no git call beyond the listing for orders 1 to 8` evaluates the early rows once more. In run 53187705660, these two aggregate cases take 40.7 s of 83.3 s of test time. Reading the fixture is a small part of the cost.
   - `PreToolUseDispatch.Parity`: starts real processes by design. That cost is inherent, so those blocks are re-laned rather than optimized.
 
 ## Proposed Fix
 
 ### Design summary (what changes where):
 
-The fix follows research section 4 and addendum section 5: remove the repeated work, and make the Pester integration lane a file-level lane. CI excludes that lane from the unit shards and runs it in its own job with coverage.
+The fix follows research section 4, addendum section 5, and second addendum section 4: remove the repeated work, and make the Pester integration lane a file-level lane. CI excludes that lane from the unit shards and runs it in its own job with coverage.
 
 ### Boundaries and invariants to preserve:
 
@@ -163,12 +172,12 @@ The fix follows research section 4 and addendum section 5: remove the repeated w
 
 #### Numbered rules
 
-- R1. Measure first. Before the change that affects a file of the five-run table is made, the before figures of that file are recorded from a real local run: its per-`It` times, its `BeforeDiscovery` and `BeforeAll` times, and its process-start counts. The runs go through the launcher task-check selection and `SCRATCH` stopwatch scripts. A lane file that the launcher refuses is measured from CI only.
+- R1. Measure first. Before the change that affects a file of the outlier file set is made, the before figures of that file are recorded from a real local run: its per-`It` times, its `BeforeDiscovery` and `BeforeAll` times, and its process-start counts. The runs go through the launcher task-check selection and `SCRATCH` stopwatch scripts. A lane file that the launcher refuses is measured from CI only.
   - Local before and after figures both come from scoped launcher runs (`-TestPath`) without `-Coverage`. The `test-execution-policy` skill reserves `-Coverage` for other uses. The figures are labeled as runs without coverage.
   - The CI shards measure coverage, so a local time is not comparable with a CI time. Local figures give a ratio only. The 60-second limit applies to CI figures.
   - The change decisions for the docs and blast-radius files are supported by the prototype measurements of addendum section 4. Each rule's change is always made.
   - The after figures are measured in the same way (R13).
-  - Decision rule for one further pass: take the slowest CI figure of the file in the two evidence tables, multiply it by the local after time, and divide it by the local before time. If the product is 60 s or more, one further pass of removing repeated work inside the same files is made.
+  - Decision rule for one further pass: take the slowest CI figure of the file in the evidence tables (the five-run table, the newer table, and the merge-base table), multiply it by the local after time, and divide it by the local before time. If the product is 60 s or more, one further pass of removing repeated work inside the same files is made.
   - The product is only a decision rule. It is never recorded as a result.
   - If the product is still 60 s or more after that pass, the residual and its measured attribution are recorded as a follow-up issue, and the related criterion stays unchecked. That record holds the measured figures, not the product.
   - Splitting a file, sharding, and weight changes are not used as a fix.
@@ -216,11 +225,11 @@ The fix follows research section 4 and addendum section 5: remove the repeated w
     - re-importing the module with `-Force` starts with an empty cache.
 - R11. Withdrawn. Sharing the first run of `DocsReferenceWriter.Split.Tests.ps1` is not needed: the R16 change removes the cost, and the test file needs no edit (addendum section 5).
 - R12. Withdrawn. The conditional analyzer re-import change is not needed: with R10, R16, and R18 the docs files have a measured reduction, and no profile result requires the import change (addendum section 5).
-- R13. Per-file measured runtime. For every file of the five-run table and every new or reduced file from R6 and R7, the feature folder records before and after times taken from real runs, not estimates, under `evidence/regression-testing/`:
-  - before: the CI testsuite time from the baseline run, the two evidence tables, and a local scoped launcher run before the edit;
+- R13. Per-file measured runtime. For every file of the outlier file set and every new or reduced file from R6 and R7, the feature folder records before and after times taken from real runs, not estimates, under `evidence/regression-testing/`:
+  - before: the CI testsuite time from the baseline run, the evidence tables, and a local scoped launcher run before the edit;
   - after: a local scoped launcher run after the edit and the testsuite time from the PR-head CI run's shard JUnit.
 
-  The baseline run is the `CI` push run on the merge base that `Invoke-TestCadence.ps1 baseline` reports. The evidence records its run id. If the command reports the local fallback for `pester`, the CI before figures are those of the two evidence tables, and the evidence states the reason.
+  The baseline run is the `CI` push run on the merge base that `Invoke-TestCadence.ps1 baseline` reports. The evidence records its run id. If the command reports the local fallback for `pester`, the CI before figures are those of the evidence tables, and the evidence states the reason.
 
   Local and CI figures are labeled separately. Both local runs are without `-Coverage` and are labeled as runs without coverage. They give a ratio only, and the 60-second limit applies to CI figures. The product of the R1 decision rule is not recorded as a result. Lane files that the launcher refuses are measured from CI JUnit only: the shard JUnit before the change and the lane job's JUnit after it. The prototype figures of addendum section 4 are not recorded as after figures.
 - R14. Execution-environment brief. In the same change, the brief is updated for every fact that changes. The update is applied to all copies named in its `## Purpose and Maintenance` section, which stay byte-identical, through the generator where the copies are generated. The brief now also carries the wording of issues #1334 and #1339; that wording is kept, and only the facts this item changes are edited. The affected facts are:
@@ -252,10 +261,19 @@ The fix follows research section 4 and addendum section 5: remove the repeated w
   - In `enforcement-hooks-no-python-invocation.Tests.ps1`, one repository scan is computed once and shared by the two repository-scan cases (`reports no Python invocation beyond the allowlist across the guarded tree` and `carries no stale allowlist entry`).
   - In `enforcement-hooks-checkpoint-path-explicit.Tests.ps1`, each production file is parsed once for the call-site search, and the parsed calls are shared by the six call-site cases.
   - The shared values are read-only to the cases. Assertion text and the set of scanned files are unchanged.
+- R20. Shared row observations in the direct-planner suites (test files only). `EpicMergeGateDirectPlanner.Cases.Helpers.ps1` keeps one observation per decision-table row. The two aggregate cases (`uses the git calls of the spec table for every row` and `makes no git call beyond the listing for orders 1 to 8`) read it instead of evaluating the row again. The change is made in both twins of `enforce-epic-merge-gate-direct-planner.Tests.ps1`, in `tests/scripts/codex-hooks/` and `tests/scripts/claude-hooks/`.
+  - Key and content: the observation is keyed by row id. The key is case-sensitive, like the row lookup. The observation holds the git calls, the expected git calls, and the gh call count of that row.
+  - Recording: each completed evaluation of a row records its observation. An evaluation that throws records none.
+  - Missing observation: an aggregate case evaluates a row that has no observation. The result therefore does not depend on case order or on a filter.
+  - Start state: loading the helper starts with no observations.
+  - gh calls: the gh mock still throws, and the call is counted before the throw. The first aggregate case also reports each row whose gh call count is not zero. Its `Should -Invoke Invoke-DocsOnlyGhExe` line sees only calls made in its own case, so without this report it would prove less than today.
+  - Read-only: a case does not change an observation, and the evaluation of another row does not change it.
+  - Unchanged: the per-row cases, which still evaluate their own row, all `Should` lines, and the fixture.
+  - Clean-up: `Remove-EpicMergeGateDirectPlannerCaseFunction` also removes each function that this rule adds to the helper.
 
 #### Files/modules to change:
 
-See research section 8, addendum section 6, and second addendum section 3 for the inventory. Production:
+See research section 8, addendum section 6, and second addendum sections 3 and 4 for the inventory. Production:
 - `.claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` and its mirror copies.
 - `.claude/lib/docs/DocsSchema.psm1` and its bundle copy.
 - `.claude/lib/docs/DocsPythonTokens.psm1` and its bundle copy.
@@ -268,9 +286,10 @@ See research section 8, addendum section 6, and second addendum section 3 for th
 
 Tests:
 - The epic-state guard, the three runtime guards, and their helpers (R8, R9), and the two enforcement guards (R19).
+- `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1` and both twins of `enforce-epic-merge-gate-direct-planner.Tests.ps1` (R20).
 - The three source files of R6 and the parity file of R7, with the new integration files.
 - `TestCadenceDiagnostic.Tests.ps1`, `PoshQcWorkflow.Tests.ps1`, and the brief contract test.
-- New tests for the `DocsSchema` cache (R10), the string escape (R16), the mergeable-path memo (R17), and the lexer path (R18).
+- New tests for the `DocsSchema` cache (R10), the string escape (R16), the mergeable-path memo (R17), the lexer path (R18), and the row observations (R20).
 - Not edited: the docs and blast-radius outlier test files, which get faster through the production changes.
 
 #### Functions/classes/CLI commands impacted:
@@ -284,6 +303,7 @@ Tests:
 - `Get-HookScopedImportFailureHandler` (early return).
 - `Get-EpicStateIsolationFinding` and `Get-EpicStateSuiteState` (memo).
 - `Get-RepositoryPythonInvocationFinding` callers and `Get-CheckpointCallSite` (shared scan and parse; test-local functions).
+- `Initialize-EpicMergeGateDirectPlannerCase`, `Register-EpicMergeGateDirectPlannerMock`, `Invoke-EpicMergeGateDirectPlannerCase`, and `Remove-EpicMergeGateDirectPlannerCaseFunction` (row observations; test helper functions).
 - `Invoke-PoshQCTest` callers in `_poshqc.yml`.
 - The `poshqc` aggregator job steps.
 
@@ -319,7 +339,7 @@ No configuration key is added or changed.
 #### Performance constraints (latency/throughput/memory):
 
 - Every file in the unit shards stays at or below the outlier threshold, with margin.
-- The planning target for each former outlier is well below 60 s, not just below.
+- The planning target for each file of the outlier file set that stays in the unit shards is well below 60 s, not just below.
 
 ## Assumptions, Constraints, Dependencies
 
@@ -352,6 +372,7 @@ No configuration key is added or changed.
   - String escape tests, including the seeded reference comparison (R16).
   - Mergeable-path memo tests (R17).
   - The mixed NAME and WHITESPACE position test (R18).
+  - Row observation tests (R20): a second read of a row does not evaluate it again, a missing observation is evaluated, and a recorded gh call is reported.
   - Tests for any new PoshQC selector.
 - Unchanged and green:
   - the `Memo`, `HookReference`, and `RepoConfig` suites (R15 rows excepted);
@@ -360,7 +381,7 @@ No configuration key is added or changed.
 - Fail-before and pass-after:
   - The classifier and workflow tests fail before the change and pass after it.
   - Running `Get-TestCadenceTaggedLane` against the two false-positive files fails before the change and passes after it.
-  - The no-recomposition and no-re-evaluation tests of R10 and R17 fail before the change and pass after it.
+  - The no-recomposition and no-re-evaluation tests of R10, R17, and R20 fail before the change and pass after it.
   - The R16 and R18 output tests pass both before and after the change, because they pin unchanged behavior.
   - Diagnose output fails in the recorded evidence runs and reports `LANES_OK` in the PR-head run.
 - Coverage:
@@ -386,25 +407,28 @@ No configuration key is added or changed.
 - [ ] `Get-DocsPythonToken` adds NAME and WHITESPACE tokens through the R18 path in `DocsPythonTokens.psm1` and its bundle copy. `DocsPythonTokens.Tests.ps1` is byte-identical to its merge-base version and passes in full. The new test of Line, Column, EndLine, and IsKeyword for mixed NAME and WHITESPACE tokens across lines and window ends passes.
 - [ ] The repeated-work changes of R8 and R9 are present, and the epic-state `Memo` and `HookReference` suites pass without assertion edits.
 - [ ] `enforcement-hooks-no-python-invocation.Tests.ps1` computes the repository scan once for its repository-scan cases. `enforcement-hooks-checkpoint-path-explicit.Tests.ps1` parses each production file once for its call-site cases. Both files pass with unchanged assertion text.
-- [ ] Before-and-after per-file times from real runs (the baseline run that `Invoke-TestCadence.ps1 baseline` reports, or the R13 fallback; the five-run table and the newer table; local scoped launcher runs without `-Coverage` before and after the edit; and the PR-head CI run) are recorded under `evidence/regression-testing/` for every file of the five-run table in `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md` and every new or reduced file of R6 and R7. Lane files that the launcher refuses have CI figures only. Local figures are labeled as runs without coverage. No figure in that evidence is an estimate, and the product of the R1 decision rule is not recorded as a result. (CI-dependent for the PR-head figures.)
-- [ ] Pre-merge approximation (CI-dependent; verified in-branch against the PR-head run): `Invoke-TestCadence.ps1 diagnose -Suite pester -RunId <PR-head CI run id>` reports `LANES_OK` for `pester`. In that run's shard JUnit, the testsuite time of each file of the five-run table in `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md` that still runs in the shards is below 60 s. The output and the per-file times are recorded under `evidence/regression-testing/`.
+- [ ] Before-and-after per-file times from real runs (the baseline run that `Invoke-TestCadence.ps1 baseline` reports, or the R13 fallback; the evidence tables; local scoped launcher runs without `-Coverage` before and after the edit; and the PR-head CI run) are recorded under `evidence/regression-testing/` for every file of the outlier file set defined in `## Context` and every new or reduced file of R6 and R7. Lane files that the launcher refuses have CI figures only. Local figures are labeled as runs without coverage. No figure in that evidence is an estimate, and the product of the R1 decision rule is not recorded as a result. (CI-dependent for the PR-head figures.)
+- [ ] Pre-merge approximation (CI-dependent; verified in-branch against the PR-head run): `Invoke-TestCadence.ps1 diagnose -Suite pester -RunId <PR-head CI run id>` reports `LANES_OK` for `pester`. In that run's shard JUnit, the testsuite time of each file of the outlier file set defined in `## Context` that still runs in the shards is below 60 s. The output and the per-file times are recorded under `evidence/regression-testing/`.
 - [ ] Every copy of the execution-environment brief named in its `## Purpose and Maintenance` section is byte-identical, and each states the changed facts of R14. `test_execution_environment_brief_contracts.py`, `runtime-tier-wording.Tests.ps1`, and `HarnessGeneration.RepoGate.Tests.ps1` pass.
 - [ ] Every changed production PowerShell file has at least 85% line coverage in the final QA run.
 - [ ] In the PR-head CI merged report, the per-file line coverage of each production file reached by lane tests is not lower than in the recorded `Phase 0 baseline`. (CI-dependent; verified on the PR-head run before merge.)
 - [ ] The leak scan reports no new finding. No entry of `config/poshqc-leak-allowlist.json` is added or made stale. No file crosses 700 lines.
 - [ ] The full toolchain loop passes in one clean pass (format, analyze, leak scan, Pester through the launcher, and pytest for the brief contract test).
 - [ ] Post-merge (CI-dependent; cannot be verified in-branch; recorded by the orchestrator after merge): `Invoke-TestCadence.ps1 diagnose -Suite pester` against the first green `CI` push run on `main` after the merge reports `LANES_OK` and `OUTLIERS_OK`, and `Invoke-TestCadence.ps1 resolve` reports `pester` at its measured tier as the effective cadence, subject to the tier caps.
+- [ ] In both twins of `enforce-epic-merge-gate-direct-planner.Tests.ps1`, the aggregate cases read the shared row observations of R20 and evaluate only a row that has no observation. New tests show that a second read of a row does not evaluate it again, that a missing observation is evaluated, and that a recorded gh call is reported. Both twins pass, also when only the aggregate cases are selected. The per-row cases, every `Should` line, and `decision-table.json` are unchanged.
 
 ## Risks & Mitigations
 
 - Technical or operational risks:
-  - The epic-state guard (355 to 655 s in the ten runs of the two evidence tables) may stay above 60 s after R8. Its fix has not been prototyped, and it is the highest risk.
+  - The epic-state guard (333.5 to 655 s in the eleven runs of the evidence tables) may stay above 60 s after R8. Its fix has not been prototyped, and it is the highest risk.
   - `DocsLedgerCommands.UpdateLedger.Tests.ps1` (111.5 s in the slowest run) may stay above 60 s on a runner as slow as that one.
   - Files near 60 s can cross the threshold on runner variance.
   - Local runs carry no coverage cost, so a local time below 60 s does not show that the CI limit is met.
   - The R16 escape is used for every discovery digest. An output difference would invalidate digests across runtimes.
   - An ambiguous or case-insensitive R17 key would return a wrong verdict and change conflict edges.
   - The R18 path could change a token position or the token-limit behavior.
+  - A shared R20 observation could hide a gh call from the aggregate case or make a case depend on case order.
+  - The direct-planner file keeps the cost of its per-row cases after R20, so a slow runner can still bring it near 60 s.
   - Excluding lane files from the shards could lower merged coverage if the lane job's report is not merged.
   - A workflow error appears only on the PR run.
   - Changed shard contents can surface an existing leak.
@@ -416,6 +440,7 @@ No configuration key is added or changed.
   - Compare the R16 output with a reference implementation over seeded inputs, and keep the discovery suites green.
   - Use an unambiguous ordinal key for R17, with tests for list boundaries and case variants.
   - Keep `DocsPythonTokens.Tests.ps1` unedited and green, and add the R18 position test.
+  - Record the gh call count in each R20 observation and report a count that is not zero. Evaluate a row that has no observation, and run the aggregate cases alone once to show that they do not need the per-row cases.
   - The lane job runs with coverage and its report is merged.
   - `PoshQcWorkflow.Tests.ps1` pins the workflow, and a green PR run is required before merge.
   - Run the leak scan and one full confirmation pass.
@@ -429,4 +454,4 @@ No configuration key is added or changed.
   - After merge, the orchestrator runs `refresh`, `diagnose -Suite pester`, and `resolve` against the first green `CI` push run on `main`, and records the output in the feature folder.
   - Any residual recorded under R1 is filed as a follow-up issue.
   - The `pytest` diagnostic failure remains a separate item.
-- Links: issue #1307; research `research/research.2026-12-31T01-25.md`, `research/research-addendum.2027-01-01T06-53.md`, and `research/research-addendum.2027-01-01T19-52.md`; diagnostic evidence `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`, `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md`, and `evidence/baseline/test-cadence-tier.2027-01-01T06-48.md`; parent diagnostic issue #1244; local runner issue #1364; tool installation issue #1368.
+- Links: issue #1307; research `research/research.2026-12-31T01-25.md`, `research/research-addendum.2027-01-01T06-53.md`, and `research/research-addendum.2027-01-01T19-52.md`; diagnostic evidence `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md`, `evidence/baseline/pester-diagnostic-timings.2027-01-01T19-52.md`, `evidence/baseline/pester-diagnostic-timings.2027-01-01T06-48.md`, and `evidence/baseline/test-cadence-tier.2027-01-01T06-48.md`; parent diagnostic issue #1244; local runner issue #1364; tool installation issue #1368.

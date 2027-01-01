@@ -1,0 +1,377 @@
+# 2026-12-11-pester-slow-files-and-lane-tags (Plan)
+
+- **Issue:** #1307
+- **Owner:** drmoisan. **Last Updated:** 2027-01-01T15-05. **Status:** Draft for preflight
+- **Version:** 3.0. This plan supersedes `plan.2027-01-01T01-58.md`, which stays unchanged as history and is not executed.
+- **Work Mode:** full-bug (`spec.md` version 0.5 is the only acceptance source; its 24 checkboxes under `## Acceptance Criteria` are AC-1 to AC-24 in document order)
+- **Branch:** `bug/pester-slow-files-and-lane-tags-1307`
+- **Runtime tiers: pester=CURRENT pytest=CURRENT** (evidence: `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md`)
+
+## Inputs, Conventions, and Scope
+
+- `FEATURE` is `.dev/active/1307-pester-slow-files-and-lane-tags`. Requirements: `spec.md` (R1 to R10 and R13 to R20; R11 and R12 are withdrawn) and `issue.md`.
+- Research: `research/research.2026-12-31T01-25.md`, `research/research-addendum.2027-01-01T06-53.md` ("the addendum"), and `research/research-addendum.2027-01-01T19-52.md` ("the second addendum"). Where they differ, the newest is authoritative.
+- "The outlier file set", "the evidence tables", and "the baseline run" have the meanings that `spec.md` gives them. No run id is fixed in this plan; `Invoke-TestCadence.ps1 baseline` reports the baseline run.
+- SCRATCH resolves to `<session scratchpad>/issue-1307/`. Evidence records only the token SCRATCH.
+- Tool routes, the launcher, the batch budget, and CI shape are owned by the `execution-environment` skill. Cadence, task-check evidence, gate evidence, and the concurrent-gate closing rule follow `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill. The change needs the orchestrator's large route.
+- Each artifact carries `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:`. A missing baseline, QA, or coverage artifact makes the audit verdict BLOCKED or INCOMPLETE, never PASS. A task is not checked before its artifact exists. Scope comparisons anchor on the merge base of `origin/main` and `HEAD`. A launcher exit 75 is a queue timeout and is re-run, not a failure.
+- Timed local runs are scoped launcher runs (`-TestPath`) without `-Coverage`, before and after the edit, and are labeled "without coverage". They give a ratio only. The 60-second limit applies to CI figures. A timed run starts only when no other launcher run, including a concurrent phase gate, is active. No task check and no measurement uses `-Coverage`.
+- "Affected unit files" means the outlier file set except `codex-pretooluse-integration.Tests.ps1`, the three R6 source files, and the Claude twin of the direct-planner suite. Lane files have CI figures only.
+- Mirror sources: `.agents/skills/` is the source of `TestCadenceDiagnostic.psm1` and the brief. `Invoke-HarnessGeneration.ps1` renders the `.claude` and `claude-customizations` copies. It does not write the two `codex-and-agents-customizations` copies, which are copied by hand. `.claude/lib/` and `scripts/powershell/PoshQC/` are the sources of their bundle copies, which are also copied by hand.
+- Not edited: `PoshQC.Parallel.psm1`, `PoshQC.ParallelSchedule.psm1`, and `PoshQC.ParallelCoverage.psm1` (the #1364 local runner), `Install-PoshQCTool` and its alias in `PoshQC.psm1` (issue #1368), and the Pester runner bullet of `atomic-plan-contract`, which names the brief's `## CI Shape and Required Checks` as authoritative. Weights of files that stay in the shards are not changed.
+- Process-reduction ledger: the brief is the only file of the `## Write Set` with text that this plan edits inside a recorded region. The edits fall in two of the three blocks of entry 0016 under its `.claude/skills/execution-environment/SKILL.md` key, and [P2-T5] updates them. Entries 0002, 0011, 0012, 0015, 0017, and 0018 and patches 0001, 0006, 0014, and 0020 also record brief text, but not the text that this plan edits. Patches 0001, 0006, and 0020 record hunks of `test_execution_environment_brief_contracts.py`, which are not edited.
+
+## Size Justification
+
+The plan exceeds 250 lines because the one-row-per-requirement inventory, the complete write set, and the context blocks are one line per entry; the plan holds 20 tasks.
+
+## Design Decisions
+
+- DD-1 (R2): `Get-TestCadenceTaggedLane` keeps its signature. For `pester` it parses the text, visits each `Describe`, `Context`, and `It` command, and reads the `-Tag` or `-Tags` argument (colon form or next element) when it is a string constant or an array of string constants. A parse error applies the previous text rule. The pytest branch is unchanged.
+- DD-2 (R3 to R5): new `PoshQC.Lane.psm1` holds three functions.
+  - `Select-PoshQCLaneIncludedTestFile` keeps the files with a listed suffix. `New-PoshQCLaneManifest` holds `all`, the enumerated files before the selection, and `selected`. `Test-PoshQCLaneCompleteness` throws unless each file of `all` is selected exactly once across the shard manifests and the lane manifest.
+  - `Invoke-PoshQCTest` gains only the wiring of two optional parameters, `-IncludeTestFileSuffix` and `-LaneFileListPath`. Their defaults are empty and keep the current behavior, so the local runner, its coverage preparation, and every other caller stay unchanged. The run path becomes the selected files, and the manifest is written through the `WriteShardFileList` seam. Since the suffix exclusion runs before the sharding, a shard manifest's `all` holds no lane file, and the aggregator reads `all` from the lane manifest.
+- DD-3 (R3 to R5): job `poshqc-integration-lane`, name `PowerShell QC integration lane`, artifact `poshqc-test-results-integration-lane` (JUnit, coverage, `lane-files.json`). Both test steps build the suffix list from `Get-TestExecutionPolicy` and `Get-TestExecutionExcludedLane`. The aggregator keeps one step whose name begins with `Require` and adds a second result condition in it. The merge appends the lane report without a third `1..$shardCount` (row WF05).
+- DD-4 (R10): the cache key is a digest of the ordered, length-prefixed names and texts. A throw is not cached. Recomposition is observed with a module-scoped mock of `Join-DocsSchemaText`.
+- DD-5 (R17): an ordinal dictionary whose key holds the list count, each length-prefixed pattern, and the entry. Re-evaluation is observed with a module-scoped mock of `Test-MandateRead`.
+- DD-6 (R1): one further pass is allowed per file of the outlier file set. It is made when the slowest CI figure of the file in the evidence tables, multiplied by the local after time and divided by the local before time, is 60 s or more. The pass removes repeated work in the same files. If the value is still 60 s or more, the file is a residual: the evidence records the measured figures and their attribution for a follow-up issue, and AC-17 and AC-23 stay unchecked for it. The evidence states the decision and the three measured inputs and never the computed value. The task then closes; no task loops on a time.
+- DD-7 (R20): the helper holds an ordinal dictionary from row id to observation, created empty when the file is dot-sourced.
+  - The gh mock adds to a call counter before it throws, and `Initialize-EpicMergeGateDirectPlannerCase` resets the counter. `Invoke-EpicMergeGateDirectPlannerCase` stores copies of the git calls, the expected git calls, and the gh count after the decision returns, so an evaluation that throws stores nothing.
+  - New `Get-EpicMergeGateDirectPlannerRowObservation -Id` evaluates a row with no observation and returns a fresh copy. New `Get-EpicMergeGateDirectPlannerGhCallFinding -Id` returns `<id>: gh calls` when the count is not zero.
+  - Both functions join the removal list. The two aggregate cases of both twins read the observation, and the first also collects the gh finding. Per-row cases, `Should` lines, and the fixture do not change.
+
+## Pre-Mortem
+
+- Review checklists: a re-laned or shared-scan case could be read as a weakened assertion. [P3-T1] writes the assertion-identity record with the CI job of each moved case, [P3-T2] extends it for the guards and both direct-planner twins, and [P5-T3] walks the three review templates.
+- Coverage: new branches are tested in the task that adds them. The lane job measures coverage and the aggregator merges it ([P2-T4]). Scoped local runs measure none, so [P5-T2] reads the final full run and checks 85% line coverage per changed file. CI-to-CI comparison belongs to S9. PowerShell has no branch gate.
+- Mirror parity: [P2-T5] updates the execution-environment brief in all four byte-identical copies, and ledger entry 0016 in the same commit so that the revert chain holds. [P2-T2] changes four `TestCadenceDiagnostic.psm1` copies, [P2-T3] two PoshQC trees, [P4-T2] two copies of two modules, and [P4-T3] three copies of `DiscoveryEncoding.psm1` and two of `DocsPythonTokens.psm1`, each in the same task as its source.
+- File size: new logic goes to new files. `PoshQC.Testing.psm1` (585 lines) gains wiring only. `test_execution_environment_brief_contracts.py` (677 lines) gains one context entry and one short test and stays below 700. `EpicMergeGateDirectPlanner.Cases.Helpers.ps1` (261 lines) has room. [P0-T1] records counts and [P5-T2] asserts that no file crosses the 700 tier.
+- Test isolation: memos are content-keyed and reset on dot-source or `-Force` import, shared values are read-only, row observations do not depend on case order, and no test uses a temporary file. Gates are one `Invoke-PoshQCParallelTest` run and one `pytest -n auto` run through the launcher, each re-run only after a fix. Jest is not applicable because no TypeScript changes. `Invoke-PoshQCLeakScan` runs in every gate.
+- CI-only behavior: shard exclusion, the lane job, the merge, and lane files run only in CI. `PoshQcWorkflow.Tests.ps1` pins the workflow text, and `## CI-Dependent Criteria` lists what the PR-head run must show. New files in hook folders use `Join-Path`, forward slashes, and exact case for the Linux job, and they satisfy the epic-state guard that scans those folders.
+- Evidence: every runtime figure comes from a real run ([P0-T2], [P1-T1], [P3-T1], [P3-T2], [P4-T3]). Prototype figures of addendum section 4 and the value computed under DD-6 are not recorded as results.
+
+### Phase 0 — Baselines
+- [ ] [P0-T1] Capture the static and suite baselines for the `## Write Set` files under `<FEATURE>/evidence/baseline/`. Static: format in check-only mode (`git status --porcelain` equal before and after), analyze, `Invoke-PoshQCLeakScan`, Black check, Ruff, Pyright, `Invoke-HarnessGeneration.ps1 -Check`, physical line counts, and byte identity of each mirrored set, in `static-baseline.<timestamp>.md`.
+  - Suites: `Invoke-TestCadence.ps1 baseline -Suite pester,pytest`. A suite reported as `ci-merge-base` has that CI run as its baseline, recorded in `ci-baseline.<timestamp>.md` with the run id that the command returns. For a suite reported as `local-fallback`, run one full local gate with coverage and record the reason code. If `pester` is the fallback suite, the CI before figures are those of the evidence tables (R13), and the artifact states the reason.
+  - Acceptance: both artifacts exist with pass and fail counts, repo-wide and in-scope per-file coverage, elapsed seconds, and the run id or the reason code.
+- [ ] [P0-T2] Record the before figures of every affected unit file in `<FEATURE>/evidence/regression-testing/runtime-local-before.<timestamp>.md` (R1, R13).
+  - Scoped launcher `pester` runs without `-Coverage` give testsuite and per-`It` seconds. SCRATCH stopwatch scripts give `BeforeDiscovery` and `BeforeAll` seconds and process-start counts.
+  - Acceptance: one row per affected unit file with all five measures, labeled "without coverage", and no estimate. Each file of the outlier file set also has its CI figure from the baseline run and its slowest figure from the evidence tables. `codex-pretooluse-integration.Tests.ps1` and the R7 lane blocks are listed as CI-only.
+
+### Phase 1 — Epic-State Guard
+- [ ] [P1-T1] Remove the repeated work of the epic-state guard (R8) in `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` (new) and the three guard files of the context block, so that each suite is analyzed once and the guard's selection passes.
+  - Context:
+    - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` | `Get-EpicStateIsolationBlockContext`
+    - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` | `Get-EpicStateIsolationFinding`
+    - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1` | `Get-EpicStateSuiteState`
+    - Edit: `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1` | `AC-6 <Path> calls the interception probe from inside an It`
+    - Match: `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1` | `Get-EpicStateProbeFinding`
+    - Test: `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.BlockContext.Tests.ps1` | `BC-SAME-AST`
+  - Behavior: the block context does not depend on the requirement and is memoized by AST instance. `EpicStateIsolation.Helpers.ps1` dot-sources the new helper, and the finding function reads the context. The suite state is memoized per reader instance and path. `BeforeDiscovery` only enumerates. An `AC-6` row exists for every discovered suite and calls `Get-EpicStateProbeFinding` without `-Seam`. The Discovery file's header and `BeforeDiscovery` comments, which describe the discovery-phase probe-seam scan, are restated to match.
+  - Unchanged and green: the guard's `Memo`, `HookReference`, `Branches`, `Predicate`, `Probe`, and base suites, and every `Should` line of the Discovery file.
+  - Measure after the change and apply DD-6. Acceptance: the selection passes, and `<FEATURE>/evidence/regression-testing/runtime-epic-state.<timestamp>.md` holds the before and after figures without coverage, the DD-6 decision, and any residual.
+- [ ] [P1-T2] [phase-gate] Run the gate over the [P1-T1] selection, concurrently through `Invoke-PhaseGate.ps1`, and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. Acceptance: static stages, leak scan, and contract checks pass; the gate's own run exits 0 with result `passed` for its commit, zero failures; `check` exits 0.
+
+### Phase 2 — Classifier, Lane Job, and Brief
+- [ ] [P2-T1] [expect-fail] Add the classifier cases to `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` and the workflow rows to `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1`, and record exactly the expected failures.
+  - Context:
+    - Edit: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TestCadenceDiagnostic lanes check (DG-3)`
+    - Edit: `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` | `_poshqc.yml workflow invariants`
+    - Match: `.agents/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` | `Get-TestCadenceTaggedLane`
+    - Match: `.claude/hooks/test-execution-policy.ps1` | `Get-TestExecutionExcludedLane`
+    - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-PESTER-NOT-A-TAG`
+    - Test: `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` | `WF07-SHARD-EXCLUDES-LANE-FROM-POLICY`
+  - Classifier cases: the `TCD-LANES-*` names of the inventory. Expected failures: the not-a-tag cases for data, test name, string, and comment, the line-continued array case, and both `TCD-LANES-REPO-FILE` rows. The other cases pin behavior that already holds. The file header sentence that no test reads a file is restated, because the `TCD-LANES-REPO-FILE` rows read two committed test files.
+  - Workflow rows: new WF07 to WF12 and two updated rows, all expected failures. Updated because the job set changes: `declares exactly the poshqc, poshqc-linux-hooks, poshqc-shard, and poshqc-static jobs` and `keeps the poshqc job as the PowerShell QC merge job on windows-latest after the static and shard jobs`. Unchanged: WF01 to WF06 and the other rows, including `runs Invoke-PoshQCTest with the shard parameters and uploads the shard results even on failure (issue #953)`, whose patterns still match with the added exclusion.
+  - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before-lanes.<timestamp>.md` lists exactly the expected failures; each passes by [P2-T4].
+- [ ] [P2-T2] Implement DD-1 in `.agents/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1`, run the generator, and copy the source to the `codex-and-agents-customizations` bundle, so that every `TCD-*` case passes.
+  - Context:
+    - Edit: `.agents/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` | `Get-TestCadenceTaggedLane`
+    - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-PESTER-PARSED-TAG`
+    - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-PESTER-PARSE-FALLBACK`
+  - Existing tests that assert the behavior, all unchanged: `TCD-LANES-PESTER-TAG`, `TCD-LANES-PYTEST-MARKER`, `TCD-LANES-SUFFIX-CASE`, `TCD-LANES-CLEAN`. Acceptance: every `TCD-*` case passes, the four copies are byte-identical, `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the two push-down resource contract tests pass.
+- [ ] [P2-T3] Implement DD-2 in `scripts/powershell/PoshQC/PoshQC.Lane.psm1` and its wiring in `scripts/powershell/PoshQC/PoshQC.Testing.psm1`, with the bundle copies under `extensions/drm-harness/resources/powershell/PoshQC/`, and keep every existing caller's behavior.
+  - Context:
+    - Edit: `scripts/powershell/PoshQC/PoshQC.Lane.psm1` | `Test-PoshQCLaneCompleteness`
+    - Edit: `scripts/powershell/PoshQC/PoshQC.Testing.psm1` | `Invoke-PoshQCTest`
+    - Edit: `tests/scripts/dev_tools/test_poshqc_bundled_parity.py` | `POSHQC_PARITY_PATHS`
+    - Match: `scripts/powershell/PoshQC/PoshQC.Testing.psm1` | `Select-PoshQCLaneTestFile`
+    - Test: `tests/scripts/powershell/PoshQC/PoshQC.Lane.Tests.ps1` | `Test-PoshQCLaneCompleteness`
+    - Test: `tests/scripts/powershell/PoshQC/PoshQC.TestingLaneInclusion.Tests.ps1` | `Invoke-PoshQCTest lane inclusion`
+  - Registration: the sub-module entry directly before `PoshQC.Testing.psm1` and the exports in `PoshQC.psm1`, the exports in `PoshQC.psd1`, and the function entries in `README.md`. Each Lane and TestingLaneInclusion test names its function or behavior in its `Describe`.
+  - Existing suites that exercise `Invoke-PoshQCTest`, in `tests/scripts/powershell/PoshQC/`, all unchanged because both parameters are optional and their defaults keep today's behavior: `PoshQC.Tests.ps1` and the `PoshQC.` suites `Comprehensive`, `Coverage`, `EntryPoints`, `McpTemplateLock`, `RunSettings`, `ScanFolders`, `Shard`, `TestingCommands`, `TestingCoveragePruning`, `TestingDisableCoverage`, `TestingInvokeConfigPaths`, `TestingInvokeSummary`, `TestingLaneExclusion`, `TestingOutputPath`, `TestingSeamDefaults`, `TestingShard`, and `TestingVendoredReport`.
+  - Local runner suites, unchanged because the runner modules are not edited and pass neither parameter: `ParallelCoverage`, `ParallelCoverageReport`, `ParallelCoverageSwitch`, `ParallelLimits`, `ParallelSchedule`, and `ParallelScoped`.
+  - Acceptance: the new suites, every suite named here, and `test_poshqc_bundled_module_files_match_repo_root_sources` pass.
+- [ ] [P2-T4] Implement DD-3 in `.github/workflows/_poshqc.yml`: the shard exclusion, the lane job, and the aggregator's need, result gate, download, completeness and test-count checks, coverage merge, and lane JUnit upload.
+  - Context:
+    - Edit: `.github/workflows/_poshqc.yml` | `poshqc-integration-lane`
+    - Edit: `.github/workflows/_poshqc.yml` | `Verify shard completeness`
+    - Edit: `config/poshqc-shard-weights.json` | `tests/scripts/codex-hooks/codex-pretooluse-integration.Tests.ps1`
+    - Match: `.claude/hooks/test-execution-policy.ps1` | `Get-TestExecutionPolicy`
+    - Match: `scripts/powershell/PoshQC/PoshQC.Lane.psm1` | `Test-PoshQCLaneCompleteness`
+    - Test: `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` | `WF12-AGGREGATOR-VERIFIES-LANE-COMPLETENESS`
+  - `.github/workflows/README.md`: a row 29 for `poshqc / PowerShell QC integration lane` (not in the ruleset; skipped at job level), one lane sentence below the table, and the ruleset text restated as the single required context `CI Required Gate`. `config/poshqc-shard-weights.json`: remove only the four entries of the suffix-classified lane files, which leave the shards.
+  - Discovery in the completeness step runs over the lane manifest's `all`, and the test count includes the lane JUnit. Acceptance: every row of `PoshQcWorkflow.Tests.ps1`, `CiChangeScopeWorkflow.Tests.ps1`, `CiRequiredGateWorkflow.Tests.ps1`, and `PoshQC.RunSettings.Tests.ps1` passes, the last three unedited.
+- [ ] [P2-T5] Update the brief for R14 in `.agents/skills/execution-environment/SKILL.md`, run the generator, and copy the source to the `codex-and-agents-customizations` bundle.
+  - Context:
+    - Edit: `.agents/skills/execution-environment/SKILL.md` | `## CI Shape and Required Checks`
+    - Edit: `.agents/skills/execution-environment/SKILL.md` | `## Runtime-Tiered Test Cadence`
+    - Edit: `.agents/skills/execution-environment/SKILL.md` | `## Test Execution Policy`
+    - Edit: `.dev/engineering/process-reductions/0016-runtime-tiered-test-cadence.md` | `.claude/skills/execution-environment/SKILL.md`
+    - Edit: `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py` | `_ADDED_CONTEXTS`
+    - Test: `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py` | `test_brief_names_pester_integration_lane_job`
+  - `## CI Shape and Required Checks`: the PowerShell CI item; the docs-only item, including its statements that eight contexts are currently required and that a docs-only head stays blocked under the 20-context ruleset; the not-in-ruleset list; and the ruleset bullet (confirmed single context; the dated 20-context list stays as history because the contract test pins it).
+  - `## Runtime-Tiered Test Cadence`: the diagnostic sentence is worded so that it stays true after this change. `## Test Execution Policy`: a new paragraph names the CI lane job, directly after the sentence that begins `Local test gates exclude the integration and golden lanes:`. That sentence stays verbatim and occurs once (entry 0012 records it). A blank line stays before the bullets below the new paragraph, and those bullets are not edited (patch 0014). The wording of #1334 and #1339 stays.
+  - Ledger: in entry 0016, the block that holds the PowerShell CI item gets that item's edit in its `Current` and its `Prior` fence. The block that holds `## Runtime-Tiered Test Cadence` gets the diagnostic-sentence edit in its `Current` fence only. The key keeps three blocks, the edited item and sentence equal their brief text exactly, and every other line of the fences is unchanged. Later brief wording belongs to entries 0015, 0017, and 0018, which are not edited. No `### Later Landing` heading is added. The brief copies and the entry are committed together, before [P2-T6], with `reduction: 0016` in the commit subject.
+  - Tests: the new test stands directly after `test_brief_ci_section_names_jobs_and_required_contexts`, outside the hunks of patches 0001, 0006, and 0020. Unchanged ledger suites: `tests/scripts/dev-tools/ProcessReductionChain.Ledger.Tests.ps1`, `tests/scripts/dev-tools/ProcessReductionLedger.Index.Tests.ps1`, and `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`. Unchanged: `test_brief_ci_section_names_jobs_and_required_contexts`, `test_brief_batch_budget_section_states_cap_codes_and_exemptions`, `test_brief_copies_are_byte_identical`, `runtime-tier-wording.Tests.ps1`, `ci-baseline-gate-wording.Tests.ps1`, `test-cadence-wording.Tests.ps1`, `parallel-gate-wording.Tests.ps1`, and the other suites that read the brief.
+  - Acceptance: those suites, the three ledger suites, and `HarnessGeneration.RepoGate.Tests.ps1` pass, the four copies are byte-identical, and one commit whose subject contains `reduction: 0016` holds the brief copies and the entry.
+- [ ] [P2-T6] [phase-gate] Run the gate over the union of the [P2-T1] to [P2-T5] selections, concurrently, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`. Acceptance: as [P1-T2], with zero failures, including the former expected failures, in both the Pester and pytest unit stages.
+
+### Phase 3 — Re-Laned Blocks and Shared Scans
+- [ ] [P3-T1] Move the tagged and process-level blocks (R6, R7) to `HookDispatchRunner.Integration.Tests.ps1`, `hook-dispatch.Integration.Tests.ps1`, `Measure-HookProcessCost.Integration.Tests.ps1`, and `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1`, each beside its source, with every assertion unchanged.
+  - Context:
+    - Edit: `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1` | `PreToolUse dispatcher per-hook parity (issue #1159)`
+    - Edit: `tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Integration.Tests.ps1` | `starts pwsh -NoProfile -File with the payload on stdin through the default process seam`
+    - Edit: `tests/scripts/codex-hooks/hook-dispatch.Integration.Tests.ps1` | `starts pwsh -NoProfile -File with the payload on stdin through the default process seam`
+    - Edit: `tests/scripts/dev-tools/Measure-HookProcessCost.Integration.Tests.ps1` | `Invoke-HookCostProcessSet`
+    - Test: `tests/scripts/claude-hooks/test-execution-policy.RepoConfig.Tests.ps1` | `classifies <Name> as an integration-lane name`
+    - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-SOURCES-CLEAN`
+  - The `PreToolUse dispatcher module loading (issue #1159)` block moves with the per-hook parity block. The helpers and discovery that the moved blocks need move with them. The header of each of the four source files is restated to describe only the blocks that remain. Comments that name the old location change in the two `PreToolUseDispatch.ParityCorpus` files and `tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1`. The RepoConfig row gains the four new file names. `TCD-LANES-SOURCES-CLEAN` is new and covers the four source files.
+  - Evidence: `<FEATURE>/evidence/other/assertion-identity.<timestamp>.md` pairs each removed `Should` line (merge base) with the identical line in its new file and names the CI job that runs it. It also lists the unchanged `Should` lines of the Discovery suite that [P1-T1] restructured, with their CI job. `<FEATURE>/evidence/other/lane-deviation.<timestamp>.md` records that the local launcher refuses the four new files and that they run in CI in `poshqc / PowerShell QC integration lane`; the two under the hook folders also run in `poshqc / PowerShell hook suites (Linux)`. After times of the four source files, without coverage, go to `runtime-local-after.<timestamp>.md` in `evidence/regression-testing/`.
+  - Acceptance: the remaining blocks, the RepoConfig suite, and the epic-state Discovery rows of both parity files and both `codex-hooks/hook-dispatch` files pass; each moved block exists only in its new file; a parse-only check finds no error in the new files.
+- [ ] [P3-T2] Share one computation per scan, parse, and decision row (R9, R19, R20) in `tests/scripts/claude-runtime/HookDependencyGraph.Helpers.ps1`, `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, and the guard and twin suites that read them, with every `Should` line unchanged.
+  - Context:
+    - Edit: `tests/scripts/claude-runtime/HookDependencyGraph.Helpers.ps1` | `Get-HookScriptEdge`
+    - Edit: `tests/scripts/claude-runtime/HookImportFailureExemptions.Helpers.ps1` | `Get-HookScopedImportFailureHandler`
+    - Edit: `tests/scripts/claude-runtime/enforcement-hooks-checkpoint-path-explicit.Tests.ps1` | `Get-CheckpointCallSite`
+    - Edit: `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1` | `Get-EpicMergeGateDirectPlannerRowObservation`
+    - Test: `tests/scripts/claude-runtime/HookDependencyGraph.EdgeMemo.Tests.ps1` | `EDGE-SAME`
+    - Test: `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Observation.Tests.ps1` | `OBS-SECOND-READ`
+  - R9: the `Get-HookScriptEdge` memo; the early return in `Get-HookScopedImportFailureHandler`; one finding list per root in `hook-imported-modules-no-stdout.Tests.ps1`; the root-and-hook closure cache in `hook-dependency-guard-completeness.Tests.ps1`; one `Get-RootFinding` result per root in `hook-import-failure-exemptions.Guard.Tests.ps1`. Fixture readers bypass the caches. R19: one shared scan in `enforcement-hooks-no-python-invocation.Tests.ps1`, and one parse per production file shared by the six call-site cases in `enforcement-hooks-checkpoint-path-explicit.Tests.ps1`.
+  - R20: implement DD-7 in the helper and in the two aggregate cases of both twins of `enforce-epic-merge-gate-direct-planner.Tests.ps1`. First add `EpicMergeGateDirectPlanner.Observation.Tests.ps1` with the `OBS-*` cases and run it before the helper edit: `<FEATURE>/evidence/regression-testing/fail-before-row-observations.<timestamp>.md` shows that at least `OBS-SECOND-READ` fails. The new file dot-sources only the case helper, loads no hook, defines in-memory stand-ins for the two exe seams and `Get-EpicMergeGateDirectMergeDecision`, counts evaluations through them, and removes its functions in `AfterAll`. It therefore has no checkpoint read seam, and its epic-state guard rows pass.
+  - R20 alone run: run both twins through the launcher with only the two aggregate cases selected. Every other `It` of the twins carries a temporary, uncommitted tag that the run passes as `-ExcludeTag` after the paths, and the tags are removed after the run. `<FEATURE>/evidence/regression-testing/aggregate-cases-alone.<timestamp>.md` records two passing cases per twin and that both files hold no temporary tag afterwards.
+  - Existing tests, unchanged because signatures and results are unchanged: the `Should` lines of the five guard files and both twins; the `hook-dependency-failure.Claude`, `.SpecialCases`, and `.Codex` suites; `validate-task-researcher-output.Coverage.Tests.ps1`; and the `Parity` and `Seam` direct-planner suites, which do not load the case helper.
+  - Acceptance: the selection passes, including both twins in full and the Discovery rows of both twins and the new file. The assertion-identity record covers the five guards and both twins. `<FEATURE>/evidence/other/shared-scan-identity.<timestamp>.md` shows equal scanned file sets before and after. The after times of the five guards and both twins, without coverage, and any DD-6 residual are in `runtime-local-after.<timestamp>.md`.
+- [ ] [P3-T3] [phase-gate] Run the gate over the union of the [P3-T1] and [P3-T2] selections, concurrently, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`. Acceptance: as [P1-T2], with the epic-state Discovery file in the union.
+
+### Phase 4 — Production Repeated Work
+- [ ] [P4-T1] [expect-fail] Add `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1`, `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1`, `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1`, and `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1`, and record exactly two expected failures.
+  - Context:
+    - Edit: `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1` | `DSC-SAME-TEXT`
+    - Edit: `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1` | `MPM-SECOND-CALL`
+    - Match: `.claude/lib/docs/DocsSchema.psm1` | `Join-DocsSchemaText`
+    - Match: `.claude/lib/blast-radius/BlastRadiusNormalization.psm1` | `Test-MandateRead`
+    - Test: `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1` | `ENC-SEEDED`
+    - Test: `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1` | `NWP-WINDOW`
+  - Expected failures: `DSC-SAME-TEXT` and `MPM-SECOND-CALL`. All `ENC-*` and `NWP-*` cases pass now, because they pin output that must not change. Acceptance: `<FEATURE>/evidence/regression-testing/fail-before-caches.<timestamp>.md` lists exactly those two failures and the passing counts.
+- [ ] [P4-T2] Implement DD-4 in `.claude/lib/docs/DocsSchema.psm1` and DD-5 in `.claude/lib/blast-radius/BlastRadiusConflict.psm1`, with their `claude-customizations` copies, so that both expected failures pass and no result changes.
+  - Context:
+    - Edit: `.claude/lib/docs/DocsSchema.psm1` | `Get-DocsComposedSchemaSet`
+    - Edit: `.claude/lib/blast-radius/BlastRadiusConflict.psm1` | `Test-MergeablePath`
+    - Match: `.claude/lib/docs/DocsSchema.psm1` | `Read-DocsSchemaSet`
+    - Test: `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1` | `DSC-SAME-TEXT`
+    - Test: `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1` | `MPM-SECOND-CALL`
+  - Before the edit, `<FEATURE>/evidence/other/schema-mutation-check.<timestamp>.md` lists every production and test caller of `Get-DocsComposedSchemaSet` and whether it writes to `Schemas` or a `Value` dictionary; a writer receives a copy. The header sentence that no composition cache exists is replaced.
+  - Existing tests, all unchanged: `DocsSchema.Tests.ps1`, `DocsSchemaContract.Tests.ps1`, the other docs suites, `BlastRadiusConflict.Tests.ps1`, and the other blast-radius suites. Acceptance: these and both new files pass, and each copy pair is byte-identical.
+- [ ] [P4-T3] Implement R16 in `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` (two further copies) and R18 in `.claude/lib/docs/DocsPythonTokens.psm1` (one further copy) with identical output, and measure the docs and blast-radius files.
+  - Context:
+    - Edit: `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` | `ConvertTo-DiscoveryJsonString`
+    - Edit: `.claude/lib/docs/DocsPythonTokens.psm1` | `Get-DocsPythonToken`
+    - Test: `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1` | `ENC-SEEDED`
+    - Test: `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1` | `NWP-LINES`
+  - Existing tests, all unchanged: the discovery-validation suites, `DocsJson.Tests.ps1`, `DocsAnalyzerPythonNative.Parity.Tests.ps1`, and `DocsPythonTokens.Tests.ps1`, which stays byte-identical to the merge base.
+  - Then measure the docs and blast-radius files of the outlier file set without coverage, with the DD-6 pass limited to the four production modules, and record them in `<FEATURE>/evidence/regression-testing/runtime-local-after.<timestamp>.md`. Acceptance: the new and named suites pass, the copies are byte-identical, and every docs and blast-radius file of that set has a local after figure and a DD-6 decision.
+- [ ] [P4-T4] [phase-gate] Run the gate inline over the union of the [P4-T1] to [P4-T3] selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P4.<timestamp>.md`. Acceptance: one clean pass of the static stages, leak scan, contract checks, and unit stage with zero failures, and `Invoke-PhaseGate.ps1 check` exits 0 for the earlier gates.
+
+### Phase 5 — Final QA
+- [ ] [P5-T1] Run the final QA loop in order until one clean pass, and record it under `<FEATURE>/evidence/qa-gates/`: format, analyze, and leak scan (`final-static-powershell.<timestamp>.md`); Black, Ruff, and Pyright (`final-static-python.<timestamp>.md`); `Invoke-HarnessGeneration.ps1 -Check`; the full `pester` suite, which measures coverage (`final-pester.<timestamp>.md`); the full `pytest` suite with coverage (`final-pytest.<timestamp>.md`). Acceptance: format changes no file (`git status --porcelain` equal before and after), zero findings, zero failing tests, and each test artifact carries the `### Runtime Tiers` evidence fields.
+- [ ] [P5-T2] Verify coverage, size, and scope and compile the runtime table in `<FEATURE>/evidence/qa-gates/coverage-and-scope.<timestamp>.md` and `<FEATURE>/evidence/regression-testing/runtime-before-after.<timestamp>.md`.
+  - Coverage: baseline, post-change, and new-code line figures per changed production PowerShell file, each at or above 85%, and the Python totals at or above 85% line and 75% branch. A drop is judged here only against a local baseline; against a CI baseline S9 compares CI with CI.
+  - Scope: no diff from the merge base in `config/test-cadence.json`, `config/test-execution-policy.json`, `config/poshqc-leak-allowlist.json`, `DocsPythonTokens.Tests.ps1`, `enforce-epic-merge-gate-direct-planner.ps1`, `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, and the three local-runner modules; no file crosses the 700 tier; the changed paths equal the `## Write Set`; the weights diff removes four entries and changes no value.
+  - Table: one row per file of the outlier file set, per R6 or R7 file, and for the Claude direct-planner twin. Columns are labeled: the baseline run, the evidence tables, local before and after without coverage, and the PR-head cell marked pending CI. Residuals are listed with their attribution. Acceptance: every stated check passes, and the table holds no estimate and no value computed under DD-6.
+- [ ] [P5-T3] Perform the final self-review and the acceptance-criteria check. Resolve the three templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, walk them against the merge-base diff, and include the `Superseded statements` and `Multi-runtime edge values` rows. Check each `spec.md` criterion whose evidence exists; leave pending-CI criteria and residuals unchecked with the reason. Acceptance: `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` has no FAIL row and names the evidence of every checked criterion.
+
+## CI-Dependent Criteria
+
+- These criteria are pending CI. The orchestrator owns them, and no plan task requires them.
+- At S9, on the PR-head `CI` run: AC-9 (lane job green, every lane file in its JUnit and in no shard JUnit), AC-17 (`diagnose` reports `LANES_OK`; each file of the outlier file set that stays in the shards is below 60 s), AC-20 (per-file merged coverage against the recorded `Phase 0 baseline`), and the PR-head cells of AC-16.
+- After merge, on the first green `main` push run: AC-23 (`LANES_OK`, `OUTLIERS_OK`, and `resolve` at the measured tier, subject to the tier caps). Residuals are filed as follow-up issues.
+
+## Requirement Test Inventory
+
+- R-001 | R1 before figures of each affected file recorded before its change, scoped and without coverage | P0-T2 | NO-TEST: a measurement; runtime-local-before evidence predates the edits
+- R-002 | R1 decision rule, one further pass, then residual and follow-up, no split or weight fix | P1-T1, P3-T2, P4-T3 | NO-TEST: a process rule; the runtime evidence and the weights diff of P5-T2 show it
+- R-003 | R2 tag on Describe is a lane tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG row Describe
+- R-004 | R2 tag on Context is a lane tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG row Context
+- R-005 | R2 tag on It is a lane tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG row It
+- R-006 | R2 parameter spelled -Tags | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG row Tags
+- R-007 | R2 array of string constants, including one continued on the next line | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG rows array and continued array
+- R-008 | R2 tag value compared case-insensitively | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG row lowercase
+- R-009 | R2 tag-like text in a data hashtable is not a tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-NOT-A-TAG row data
+- R-010 | R2 tag-like test name followed by -ForEach is not a tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-NOT-A-TAG row test name
+- R-011 | R2 tag-like text in a string is not a tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-NOT-A-TAG row string
+- R-012 | R2 tag-like text in a comment is not a tag | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-NOT-A-TAG row comment
+- R-013 | R2 a parse failure falls back to the text rule | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSE-FALLBACK
+- R-014 | R2 the pytest branch is unchanged | P2-T2 | TEST: TCD-LANES-PYTEST-MARKER (existing)
+- R-015 | AC-5 the two false-positive files are in no lane | P2-T1, P2-T2 | TEST: TCD-LANES-REPO-FILE, two rows
+- R-016 | R2 mirror copies equal the source | P2-T2 | TEST: test_push_down_claude_resource_contracts.py, test_push_down_codex_and_agents_resource_contracts.py, HarnessGeneration.RepoGate.Tests.ps1
+- R-017 | R3 shard step passes -ExcludeTestFileSuffix from every excluded lane of the policy, with no literal suffix | P2-T1, P2-T4 | TEST: WF07-SHARD-EXCLUDES-LANE-FROM-POLICY
+- R-018 | R3 shard step passes no -ExcludeTag | P2-T1, P2-T4 | TEST: WF07-SHARD-EXCLUDES-LANE-FROM-POLICY
+- R-019 | R4 lane job name, windows-latest, coverage, and run-heavy gate; name outside the shard prefix | P2-T1, P2-T4 | TEST: WF08-LANE-JOB-SHAPE
+- R-020 | R4 lane job selects by the same policy source | P2-T1, P2-T4 | TEST: WF09-LANE-SELECTS-FROM-POLICY
+- R-021 | R4 lane artifact name is absent from suites.pester.junitArtifacts | P2-T1, P2-T4 | TEST: WF08-LANE-JOB-SHAPE
+- R-022 | R4 selector returns only files with a listed suffix, ignoring case | P2-T3 | TEST: PoshQC.Lane.Tests.ps1 include selection rows
+- R-023 | R4 selection that matches no file fails before Pester runs | P2-T3 | TEST: PoshQC.TestingLaneInclusion.Tests.ps1 no lane file
+- R-024 | R4 lane run keeps coverage on and writes the manifest | P2-T3 | TEST: PoshQC.TestingLaneInclusion.Tests.ps1 coverage and manifest
+- R-025 | R4 selector module has its bundle mirror and export entry | P2-T3 | TEST: test_poshqc_bundled_module_files_match_repo_root_sources
+- R-026 | R5 aggregator needs the lane job | P2-T1, P2-T4 | TEST: keeps the poshqc job as the PowerShell QC merge job (updated row)
+- R-027 | R5 aggregator fails unless the lane job succeeded | P2-T1, P2-T4 | TEST: WF10-AGGREGATOR-REQUIRES-LANE
+- R-028 | R5 lane coverage is merged with the shard reports | P2-T1, P2-T4 | TEST: WF11-AGGREGATOR-MERGES-LANE
+- R-029 | R5 each discovered file is counted exactly once across shards and lane | P2-T3 | TEST: PoshQC.Lane.Tests.ps1 completeness: exact, missing, duplicate
+- R-030 | R5 aggregator runs the completeness and test-count checks with the lane | P2-T1, P2-T4 | TEST: WF12-AGGREGATOR-VERIFIES-LANE-COMPLETENESS
+- R-031 | R5 a lane failure reaches CI Required Gate with no ci.yml edit | P2-T4 | TEST: CiRequiredGateWorkflow.Tests.ps1 (existing)
+- R-032 | R4 docs-only run skips the lane job at job level | P2-T4 | TEST: skips every _poshqc.yml job other than poshqc at job level unless run-heavy (existing)
+- R-033 | R6 three tagged blocks exist only in the new files, and no source carries a lane tag | P3-T1 | TEST: TCD-LANES-SOURCES-CLEAN
+- R-034 | AC-3 assertion text of every moved or restructured case unchanged and its CI job named | P3-T1, P3-T2 | NO-TEST: a comparison with the merge base; assertion-identity evidence
+- R-035 | R7 registration-shape and stdin-reader-parity blocks stay | P3-T1 | TEST: PreToolUseDispatch.Parity.Tests.ps1 (both remaining Describe blocks)
+- R-036 | R6, R7 both parity files and both codex hook-dispatch files comply with the epic-state guard | P3-T1, P3-T3 | TEST: AC-4 row of each of the four files in the Discovery suite
+- R-037 | R7 moved blocks pass on Windows and Linux | P3-T1 | NO-TEST: the launcher refuses lane files; the CI lane and Linux hook jobs run them
+- R-038 | R8 block context computed once per AST instance | P1-T1 | TEST: BC-SAME-AST, BC-OTHER-AST
+- R-039 | R8 findings equal for one and for several requirements through the shared context | P1-T1 | TEST: BC-FINDING-EQUAL
+- R-040 | R8 suite state memoized per reader instance and path | P1-T1 | TEST: SS-SAME-READER, SS-OTHER-READER, SS-OTHER-PATH
+- R-041 | R8 memos reset on dot-source | P1-T1 | TEST: BC-RESET
+- R-042 | R8 BeforeDiscovery only enumerates, and every suite has an AC-6 row without -Seam | P1-T1 | TEST: AC-6 calls the interception probe from inside an It, one row per suite
+- R-043 | R8 Memo and HookReference suites unedited and green | P1-T1 | TEST: both existing suites
+- R-044 | R9 edge memo keyed by path and text, reset on dot-source | P3-T2 | TEST: EDGE-SAME, EDGE-OTHER-PATH, EDGE-OTHER-TEXT, EDGE-RESET
+- R-045 | R9 N1 and N2 read one finding list per root | P3-T2 | TEST: N1 and N2 (existing)
+- R-046 | R9 closure cache keyed by root and hook serves S4, S5, and S9 | P3-T2 | TEST: S4, S5, and S9 (existing)
+- R-047 | R9 one finding result per root in the exemption guard | P3-T2 | TEST: G1, G2, and G3 (existing)
+- R-048 | R9 handler search returns nothing for text without the token and still finds a handler with it | P3-T2 | TEST: HANDLER-NO-TOKEN (new, in the EdgeMemo file), GF2 (existing)
+- R-049 | R9 fixture readers bypass the caches | P3-T2 | TEST: F1 to F8, N6, and GF1 to GF4 (existing)
+- R-050 | R10 same texts return the cached set without recomposition | P4-T1, P4-T2 | TEST: DSC-SAME-TEXT
+- R-051 | R10 a changed text, a changed name, and a changed order recompose | P4-T1, P4-T2 | TEST: DSC-CHANGED-TEXT, DSC-CHANGED-NAME, DSC-CHANGED-ORDER
+- R-052 | R10 -Force re-import starts with an empty cache | P4-T1, P4-T2 | TEST: DSC-FORCE-RESET
+- R-053 | R10 an unknown kind still throws on every call | P4-T1, P4-T2 | TEST: DSC-THROW-NOT-CACHED
+- R-054 | R10 no caller mutates the cached set, or the writer gets a copy | P4-T2 | NO-TEST: a caller audit; schema-mutation-check evidence
+- R-055 | R10 module header no longer states that no cache exists | P4-T2 | NO-TEST: comment text; the P5-T3 superseded-statements row reads it
+- R-056 | R13 before and after figures of every file, local and CI labeled, no estimate | P0-T2, P1-T1, P3-T1, P3-T2, P4-T3, P5-T2 | NO-TEST: measurements; runtime-before-after evidence
+- R-057 | R14 CI shape names the lane job, its runner, coverage, and the aggregator rule | P2-T5 | TEST: test_brief_names_pester_integration_lane_job
+- R-058 | R14 docs-only, not-in-ruleset, and ruleset facts | P2-T5 | TEST: test_brief_ci_section_names_jobs_and_required_contexts with the extended _ADDED_CONTEXTS
+- R-059 | R14 cadence sentence stays accurate | P2-T5 | TEST: runtime-tier-wording.Tests.ps1, and the P5-T3 superseded-statements row for its meaning
+- R-060 | R14 Test Execution Policy names the lane job | P2-T5 | TEST: test_brief_names_pester_integration_lane_job
+- R-061 | R14 four copies identical; #1334 and #1339 wording kept | P2-T5 | TEST: test_brief_copies_are_byte_identical, ci-baseline-gate-wording.Tests.ps1
+- R-062 | R15 lane deviation recorded | P3-T1 | NO-TEST: an evidence record; lane-deviation evidence
+- R-063 | R15 new lane files are classified | P3-T1 | TEST: classifies <Name> as an integration-lane name, four new rows
+- R-064 | R15 weights only lose the entries of files that leave the shards | P2-T4, P5-T2 | NO-TEST: a diff property; coverage-and-scope evidence
+- R-065 | R16 quote, backslash, U+0008, U+0009, U+000A, U+000C, and U+000D short escapes | P4-T1, P4-T3 | TEST: ENC-SHORT, seven rows
+- R-066 | R16 every other C0 control as lowercase \u00xx | P4-T1, P4-T3 | TEST: ENC-C0
+- R-067 | R16 U+007F, paired and lone surrogates, and U+2028 stay literal | P4-T1, P4-T3 | TEST: ENC-LITERAL
+- R-068 | R16 adjacent escapes, and an escape at the start and at the end | P4-T1, P4-T3 | TEST: ENC-ADJACENT, ENC-START, ENC-END
+- R-069 | R16 empty string and non-ASCII text | P4-T1, P4-T3 | TEST: ENC-EMPTY, ENC-NON-ASCII
+- R-070 | R16 seeded comparison with the reference, seed printed on failure | P4-T1, P4-T3 | TEST: ENC-SEEDED
+- R-071 | R16 three copies byte-identical and the function not exported | P4-T1, P4-T3 | TEST: ENC-COPIES, ENC-NOT-EXPORTED
+- R-072 | R17 second call with equal content does not re-evaluate, for a true and a false verdict | P4-T1, P4-T2 | TEST: MPM-SECOND-CALL
+- R-073 | R17 lists with equal joined text stay distinct | P4-T1, P4-T2 | TEST: MPM-JOINED-EQUAL
+- R-074 | R17 empty list and list holding an empty string stay distinct | P4-T1, P4-T2 | TEST: MPM-EMPTY-LIST
+- R-075 | R17 case variants of the entry and of a pattern stay distinct | P4-T1, P4-T2 | TEST: MPM-CASE
+- R-076 | R17 -Force re-import starts with an empty memo | P4-T1, P4-T2 | TEST: MPM-FORCE-RESET
+- R-077 | R17 verdicts unchanged | P4-T2 | TEST: BlastRadiusConflict.Tests.ps1 and the other blast-radius suites (existing)
+- R-078 | R18 Line, Column, EndLine, and IsKeyword of mixed tokens across lines | P4-T1, P4-T3 | TEST: NWP-LINES
+- R-079 | R18 the same values across window ends | P4-T1, P4-T3 | TEST: NWP-WINDOW
+- R-080 | R18 token limit kept and WHITESPACE uncounted; diagnostics and scaling unchanged | P4-T3 | TEST: DocsPythonTokens.Tests.ps1 (existing, unedited)
+- R-081 | R19 one repository scan serves both scan cases | P3-T2 | TEST: reports no Python invocation beyond the allowlist across the guarded tree, carries no stale allowlist entry (existing)
+- R-082 | R19 one parse per production file serves the six call-site cases, same file set | P3-T2 | TEST: the six supplies CheckpointPath explicitly cases (existing), with shared-scan-identity evidence
+- R-083 | AC-1, AC-21 policy, cadence, and allowlist files unchanged; no new leak finding; no file crosses 700 | P5-T1, P5-T2 | NO-TEST: diff and scan results; final-static-powershell and coverage-and-scope evidence
+- R-084 | AC-2, AC-19, AC-22 baseline source, 85% line coverage, clean loop | P0-T1, P5-T1, P5-T2 | NO-TEST: gate results; ci-baseline, coverage-and-scope, and final artifacts
+- R-085 | R20 a completed evaluation records the git calls, the expected git calls, and the gh call count of its row | P3-T2 | TEST: OBS-RECORDED
+- R-086 | R20 a second read of a row does not evaluate it again | P3-T2 | TEST: OBS-SECOND-READ
+- R-087 | R20 a row with no observation is evaluated by the read | P3-T2 | TEST: OBS-MISSING
+- R-088 | R20 an evaluation that throws records no observation | P3-T2 | TEST: OBS-THROW
+- R-089 | R20 the key is case-sensitive | P3-T2 | TEST: OBS-KEY-CASE
+- R-090 | R20 loading the helper starts with no observations | P3-T2 | TEST: OBS-RELOAD-EMPTY
+- R-091 | R20 the gh mock counts the call before it throws, and the count restarts for each evaluation | P3-T2 | TEST: OBS-GH-COUNT
+- R-092 | R20 a gh count that is not zero is reported with its row id, and a zero count is not | P3-T2 | TEST: OBS-GH-REPORT
+- R-093 | R20 a change to a returned observation does not change the stored one | P3-T2 | TEST: OBS-READ-ONLY
+- R-094 | R20 the evaluation of another row does not change an observation | P3-T2 | TEST: OBS-OTHER-ROW
+- R-095 | R20 the clean-up function removes every function of the helper, including the two new ones | P3-T2 | TEST: OBS-CLEANUP
+- R-096 | R20 both twins pass in full and with only the aggregate cases selected | P3-T2 | TEST: uses the git calls of the spec table for every row, makes no git call beyond the listing for orders 1 to 8 (both twins), with aggregate-cases-alone evidence
+- R-097 | R20 per-row cases, every `Should` line, the fixture, and the production helper are unchanged | P3-T2, P5-T2 | NO-TEST: a comparison with the merge base; assertion-identity and coverage-and-scope evidence
+- R-098 | R20 the new file in the hook folder complies with the epic-state guard | P3-T2, P3-T3 | TEST: AC-4 and AC-6 rows of EpicMergeGateDirectPlanner.Observation.Tests.ps1 in the Discovery suite
+- R-099 | R4 the default parameter values keep the behavior of the local runner and of every other caller | P2-T3 | TEST: PoshQC.ParallelCoverage.Tests.ps1, PoshQC.ParallelScoped.Tests.ps1, PoshQC.TestingDisableCoverage.Tests.ps1, PoshQC.TestingShard.Tests.ps1 (existing)
+- PF-001 | R14 edits inside recorded ledger regions keep the revert chain valid, with the entry 0012 lane sentence verbatim and three 0016 blocks under the brief key | P2-T5 | TEST: PRC-LEDGER-CHAIN-HOLDS, PRC-LEDGER-SUBCHAIN-HOLDS, RTL-BLOCK-ORDER, RTL-LK-CASE LK-26 (existing)
+- PF-002 | R2 the colon form, a comma list without `@()`, and an `@()` array are each read as a tag argument, and a tag that is not a lane tag gives no lane | P2-T1, P2-T2 | TEST: TCD-LANES-PESTER-PARSED-TAG rows colon form, comma list, and array; TCD-LANES-PESTER-NOT-A-TAG row other tag (passes before and after)
+- PF-003 | R4 lane job uploads its JUnit, coverage, and manifest under the lane artifact name | P2-T1, P2-T4 | TEST: WF08-LANE-JOB-SHAPE
+
+## Write Set
+
+- `.agents/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` (modify)
+- `.claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1` (modify)
+- `.agents/skills/execution-environment/SKILL.md` (modify)
+- `.claude/skills/execution-environment/SKILL.md` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md` (modify)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/execution-environment/SKILL.md` (modify)
+- `.dev/engineering/process-reductions/0016-runtime-tiered-test-cadence.md` (modify)
+- `.claude/lib/docs/DocsSchema.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsSchema.psm1` (modify)
+- `.claude/lib/docs/DocsPythonTokens.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsPythonTokens.psm1` (modify)
+- `.claude/lib/blast-radius/BlastRadiusConflict.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusConflict.psm1` (modify)
+- `.claude/lib/discovery-validation/DiscoveryEncoding.psm1` (modify)
+- `extensions/drm-harness/resources/lib/discovery-validation/DiscoveryEncoding.psm1` (modify)
+- `extensions/drm-harness/resources/claude-customizations/.claude/lib/discovery-validation/DiscoveryEncoding.psm1` (modify)
+- `scripts/powershell/PoshQC/PoshQC.Lane.psm1` (create)
+- `extensions/drm-harness/resources/powershell/PoshQC/PoshQC.Lane.psm1` (create)
+- `scripts/powershell/PoshQC/PoshQC.Testing.psm1` (modify)
+- `extensions/drm-harness/resources/powershell/PoshQC/PoshQC.Testing.psm1` (modify)
+- `scripts/powershell/PoshQC/PoshQC.psm1` (modify)
+- `extensions/drm-harness/resources/powershell/PoshQC/PoshQC.psm1` (modify)
+- `scripts/powershell/PoshQC/PoshQC.psd1` (modify)
+- `extensions/drm-harness/resources/powershell/PoshQC/PoshQC.psd1` (modify)
+- `scripts/powershell/PoshQC/README.md` (modify)
+- `extensions/drm-harness/resources/powershell/PoshQC/README.md` (modify)
+- `.github/workflows/_poshqc.yml` (modify)
+- `.github/workflows/README.md` (modify)
+- `config/poshqc-shard-weights.json` (modify)
+- `tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1` (modify)
+- `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1` (modify)
+- `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Observation.Tests.ps1` (create)
+- `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1` (create)
+- `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1` (modify)
+- `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` (modify)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1` (modify)
+- `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.BlockContext.Tests.ps1` (create)
+- `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1` (modify)
+- `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1` (create)
+- `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Tests.ps1` (modify)
+- `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Claude.ps1` (modify)
+- `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Codex.ps1` (modify)
+- `tests/scripts/claude-hooks/test-execution-policy.RepoConfig.Tests.ps1` (modify)
+- `tests/scripts/claude-lib/blast-radius/BlastRadiusConflict.MergeableMemo.Tests.ps1` (create)
+- `tests/scripts/claude-lib/discovery-validation/DiscoveryEncoding.StringEscape.Tests.ps1` (create)
+- `tests/scripts/claude-lib/docs/DocsPythonTokens.NameWhitespacePosition.Tests.ps1` (create)
+- `tests/scripts/claude-lib/docs/DocsSchema.Cache.Tests.ps1` (create)
+- `tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Integration.Tests.ps1` (create)
+- `tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Tests.ps1` (modify)
+- `tests/scripts/claude-runtime/HookDependencyGraph.EdgeMemo.Tests.ps1` (create)
+- `tests/scripts/claude-runtime/HookDependencyGraph.Helpers.ps1` (modify)
+- `tests/scripts/claude-runtime/HookImportFailureExemptions.Helpers.ps1` (modify)
+- `tests/scripts/claude-runtime/enforcement-hooks-checkpoint-path-explicit.Tests.ps1` (modify)
+- `tests/scripts/claude-runtime/enforcement-hooks-no-python-invocation.Tests.ps1` (modify)
+- `tests/scripts/claude-runtime/hook-dependency-guard-completeness.Tests.ps1` (modify)
+- `tests/scripts/claude-runtime/hook-import-failure-exemptions.Guard.Tests.ps1` (modify)
+- `tests/scripts/claude-runtime/hook-imported-modules-no-stdout.Tests.ps1` (modify)
+- `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` (modify)
+- `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1` (modify)
+- `tests/scripts/codex-hooks/hook-dispatch.Integration.Tests.ps1` (create)
+- `tests/scripts/codex-hooks/hook-dispatch.Tests.ps1` (modify)
+- `tests/scripts/dev-tools/Measure-HookProcessCost.Integration.Tests.ps1` (create)
+- `tests/scripts/dev-tools/Measure-HookProcessCost.Tests.ps1` (modify)
+- `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py` (modify)
+- `tests/scripts/dev_tools/test_poshqc_bundled_parity.py` (modify)
+- `tests/scripts/powershell/PoshQC/PoshQC.Lane.Tests.ps1` (create)
+- `tests/scripts/powershell/PoshQC/PoshQC.TestingLaneInclusion.Tests.ps1` (create)
+- `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` (modify)
+- `.dev/active/1307-pester-slow-files-and-lane-tags/**`

@@ -26,3 +26,14 @@ This note supplements `research.2026-12-31T01-25.md` and `research-addendum.2027
 - Brief (R14): `main` edited the batch-budget, hook-context, and contract-test sections. The sections that R14 edits did not change. Ledger patch 0020 records the batch-budget hunk of the brief and one hunk of `test_execution_environment_brief_contracts.py` (`test_brief_batch_budget_section_states_cap_codes_and_exemptions`). Patches 0001, 0006, and 0014 also record hunks of the brief.
 - `Install-PoshQCTools` in `PoshQC.psm1` belongs to #1368 and is not edited by this item.
 - #1336 changed the plan contract: a plan stamped at or after `PLAN_CONTEXT_CUTOFF` needs a `Context:` block on each code task (rule G15).
+
+## 4. Merge-base run 53187705660: one new outlier
+
+The green `CI` push run on merge base 245f8a0f1 completed after sections 1 to 3 were written. `evidence/baseline/test-cadence-tier.2027-01-01T19-56.md` holds its table. Where this section differs from section 2, this section is authoritative.
+
+- The nine lane files are the same. The epic-state isolation guard is still the slowest file (333.5 s). `hook-imported-modules-no-stdout` follows with 255.0 s.
+- Thirteen of the fourteen outliers belong to the fifteen-file set. One is new: `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, 83.8 s with 308 cases, added by #1331. Its Claude twin in `tests/scripts/claude-hooks/` takes 38.2 s and runs the same cases.
+- Cause (shard JUnit and code): each row of the decision table has its own case. Two further cases evaluate rows again: `uses the git calls of the spec table for every row` (29.7 s, all rows) and `makes no git call beyond the listing for orders 1 to 8` (11.0 s, the early rows). Together they take 40.7 s of the 83.3 s of test time. In the twin they take 18.5 s of 37.4 s.
+- Reading the fixture is a small part: a local stopwatch gives 0.8 s for 303 reads and 2.3 s for 303 complete row setups. The cost is the evaluation of the gate with its mocks.
+- Remedy: keep one observation per row (its git calls, its expected calls, and its gh call count) in `EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, keyed by row id, and let the two aggregate cases read it. A case evaluates a row that has no observation yet, so no case depends on another case or on the order. Loading the helper starts with no observations. The `Should -Invoke Invoke-DocsOnlyGhExe ... -Scope It` line of the first aggregate case sees only calls of its own case, so the observation must also carry the gh call count, and the case must report a row whose count is not zero. Without that, the line would prove less than it does today.
+- Next slowest files are below the limit in both runs on the #1364 tree: `codex-pretooluse-transport.Tests.ps1` at 51.7 s and 48.9 s is the closest. It is not changed.
