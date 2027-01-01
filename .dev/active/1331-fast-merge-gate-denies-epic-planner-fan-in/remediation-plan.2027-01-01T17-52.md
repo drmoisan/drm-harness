@@ -156,24 +156,24 @@ Behavior that the merge base already has, and that stays out of scope: the share
   - Change: the rows of orders 3, 4, 6, 7, 11, 12, and 14; `**Comparison rules.**`, which names `Get-EpicMergeGateDirectPlannerProperty` and the consequence stated in D1; `**JSON rule.**`; and the K7 row of `**Git calls.**`.
   - Selection: the `Parity` suite of the helper and `epic-plan-fan-in-skill-contract.Tests.ps1`.
   - Acceptance: the file states each rule of D1 to D5; it no longer says that the route reads names through `Get-EpicMergeGateChildCiOrdinalProperty`; the stated maximum stays six git calls; no acceptance-criteria text changes.
-- [ ] [P1-T4] [phase-gate] Run the one remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T4] [phase-gate] Run the one remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Stages 1 to 6 run repository wide, including direct `Invoke-Formatter` and `Invoke-ScriptAnalyzer` runs over the changed PowerShell files and `scripts/harness-generation/Invoke-HarnessGeneration.ps1` in check mode.
   - Unit stage in coverage mode: Pester over the union of the selections of [P1-T1] to [P1-T3] and the `ProcessReduction` suites under `tests/scripts/dev-tools/`; pytest over `tests/scripts/dev_tools/test_push_down_claude_resource_contracts.py` and `tests/scripts/dev_tools/test_push_down_codex_and_agents_resource_contracts.py`.
   - Acceptance: every stage passes in one pass with zero failures; line coverage is at least 85% for the `.claude` and `.codex` copies of `HELPER`, with no uncovered changed line. A failure or a rewritten file restarts the gate from stage 1 after the fix.
 
 ### Phase 2 — Verification and Self-Review
 
-- [ ] [P2-T1] Probe the real `.claude/hooks/enforce-epic-merge-gate.ps1` and `.codex/hooks/enforce-epic-merge-gate.ps1` against a scratch repository below `SCRATCH`, and record the table in `<FEATURE>/evidence/qa-gates/ambiguous-state-verification.<timestamp>.md`.
+- [x] [P2-T1] Probe the real `.claude/hooks/enforce-epic-merge-gate.ps1` and `.codex/hooks/enforce-epic-merge-gate.ps1` against a scratch repository below `SCRATCH`, and record the table in `<FEATURE>/evidence/qa-gates/ambiguous-state-verification.<timestamp>.md`.
   - Setup: a bare origin, a main checkout, a prepared and pushed child, and integration worktrees, as in `<FEATURE>/evidence/qa-gates/branch-check-verification.2027-01-01T17-44.md`. Each probe runs against the corrected tree and against the reviewed head named in the requirements source, extracted below `SCRATCH`.
   - Probes: the valid merge, plain and with a quoted path and message; P1 to P7 of `code-review.2027-01-01T15-25.md`; L1, L3, L5, and Z1 to Z4 of `code-review.2027-01-01T17-52.md`; and one state for each group: A3 epic, A3 planner, near match in an epic and in a second planner, repeated name in a planner and in an epic text, near-terminal `next_step`, malformed element in each list, second entry for the branch, near-duplicate folder, and `branch_name` conflict.
   - Acceptance: both runtimes admit the valid merge in both forms, and git completes it in the scratch repository. Both runtimes deny every other probe at the stage that the spec names: T for P1, P2 with its second worktree listed, P6, Z3, and Z4; K1 for P7; K2 for Z1; K3 for P2 without that worktree and for P3 to P5; K4 for L1, L3, and L5; K6 for Z2. K7 is not probed here, because git does not produce such output; its rows are the evidence.
-- [ ] [P2-T2] Set the boxes of AC-3, AC-6, AC-11, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T4] and [P2-T1], and record the status in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
+- [x] [P2-T2] Set the boxes of AC-3, AC-6, AC-11, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T4] and [P2-T1], and record the status in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
   - Acceptance: each of the four boxes is checked only with a named passing test in the evidence. AC-1, AC-20, and AC-27 stay unchecked and are listed as pending-CI.
-- [ ] [P2-T3] Record the merge-base behavior named below the sweep table in `<FEATURE>/evidence/other/follow-up.<timestamp>.md`, with a reference to both existing follow-up files.
+- [x] [P2-T3] Record the merge-base behavior named below the sweep table in `<FEATURE>/evidence/other/follow-up.<timestamp>.md`, with a reference to both existing follow-up files.
   - Acceptance: the file lists each of the five items once and states that no issue was filed in this cycle.
-- [ ] [P2-T4] Compare the files changed in this cycle with `## Write Set` and record the result in `<FEATURE>/evidence/qa-gates/remediation-scope-diff.<timestamp>.md`.
+- [x] [P2-T4] Compare the files changed in this cycle with `## Write Set` and record the result in `<FEATURE>/evidence/qa-gates/remediation-scope-diff.<timestamp>.md`.
   - Acceptance: no changed file lies outside the write set, apart from evidence, review, agent-memory, and this plan file.
-- [ ] [P2-T5] Perform the self-review of the whole branch diff against the merge base of `origin/main` and `HEAD`, and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P2-T5] Perform the self-review of the whole branch diff against the merge base of `origin/main` and `HEAD`, and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
   - Method: load the checklists with `resolve_policy_audit_template_asset` and the selectors `template`, `code-review-template`, and `feature-audit-template`. Include the rows named in the Pre-Mortem bullet `Review checklists`, and one row that compares each line of the sweep table with the corrected code.
   - Acceptance: every row is PASS or N/A with a reason. A FAIL row is fixed, [P1-T4] and [P2-T1] are run again, and the row is reviewed again.
 
