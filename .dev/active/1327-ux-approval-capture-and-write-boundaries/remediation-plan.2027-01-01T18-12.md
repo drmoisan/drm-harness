@@ -80,7 +80,7 @@ Found by searching `tests/` for the file name, the function names, and the note 
 ### Phase 0 — Static Baselines and Baseline Citation
 
 - [x] [P0-T1] Capture the PowerShell static baseline (format in check mode and the analyzer with the repository settings, each file named by path) of `.claude/hooks/ux-write-boundary-command.ps1`, the three `COPIES`, `CMD`, `CT`, and `XT`; acceptance: `FEATURE/evidence/remediation-baseline/static-powershell.<timestamp>.md` records each command, its exit code, and the finding count per file. No test suite runs.
-- [ ] [P0-T2] Record `FEATURE/evidence/remediation-baseline/baseline-citation.<timestamp>.md`, which cites the orchestration `Phase 0 baseline` artifacts (the lexicographically greatest `FEATURE/evidence/baseline/pester-baseline.*.md` and `pytest-baseline.*.md`) and copies the line coverage of both twins before this cycle from the greatest `FEATURE/evidence/qa-gates/coverage-delta.*.md`; acceptance: the artifact names the three files and both figures.
+- [x] [P0-T2] Record `FEATURE/evidence/remediation-baseline/baseline-citation.<timestamp>.md`, which cites the orchestration `Phase 0 baseline` artifacts (the lexicographically greatest `FEATURE/evidence/baseline/pester-baseline.*.md` and `pytest-baseline.*.md`) and copies the line coverage of both twins before this cycle from the greatest `FEATURE/evidence/qa-gates/coverage-delta.*.md`; acceptance: the artifact names the three files and both figures.
 
 ### Phase 1 — Fail-Before Cases, Correction, and Remediation Gate
 
