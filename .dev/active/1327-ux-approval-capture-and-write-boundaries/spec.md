@@ -6,7 +6,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-01
 - **Status:** Draft
-- **Version:** 0.7 (aligns the spec with the revised plan: the read-only accessor `Get-UxApprovalReceiptPolicy` in DD-14 and `## API / CLI Surface`, the line bound of the Codex gate file in DD-15, and one existing gate suite added to `## Proposed File Inventory`; no acceptance criterion is added or changed and no identifier is renumbered. Version 0.6 added coordinator decisions CD-1 and CD-2, DD-14 to DD-16, and AC-67 to AC-86)
+- **Version:** 0.8 (Revision 0.8: the DD-14 suite in `## Proposed File Inventory` is named `UxApprovalReceipt.Seam.Tests.ps1`, and DD-14 records the optional `-ProfileResolver` parameter of the two by-hash lookup functions; no acceptance criterion is added or changed. Version 0.7 aligns the spec with the revised plan: the read-only accessor `Get-UxApprovalReceiptPolicy` in DD-14 and `## API / CLI Surface`, the line bound of the Codex gate file in DD-15, and one existing gate suite added to `## Proposed File Inventory`; no acceptance criterion is added or changed and no identifier is renumbered. Version 0.6 added coordinator decisions CD-1 and CD-2, DD-14 to DD-16, and AC-67 to AC-86)
 - **Work Mode:** full-feature
 - **Research:** `research/2026-12-30-ux-approval-capture-and-write-boundaries-research.md` (cited below as "research") and `research/2026-12-30-claude-user-prompt-submit-origin-research.md` (cited below as "origin research"; it supersedes OQ-2, OQ-3, and OQ-11 of the first)
 
@@ -256,12 +256,15 @@ Get-UxApprovalRepositoryKey -RepositoryRoot <string>
 
 Get-UxApprovalReceiptByHash -ReceiptSha256 <string> -Session <string> -RepositoryRoot <string>
     -Repository <string> -WorkflowSlug <string> -ByteReader <scriptblock> [-StoreRoot <string>]
+    [-ProfileResolver <scriptblock>]
     returns [pscustomobject] or $null
 
 Get-UxApprovalReceiptLookup -RepositoryRoot <string> -Repository <string> -WorkflowSlug <string>
-    -ByteReader <scriptblock> [-StoreRoot <string>]
+    -ByteReader <scriptblock> [-StoreRoot <string>] [-ProfileResolver <scriptblock>]
     returns [scriptblock] with param($ReceiptSha256, $Session)
 ```
+
+- `-ProfileResolver` is optional and additive. It takes no argument and returns the user profile path, and it is passed to `Get-UxApprovalReceiptStoreRoot` for the default store root when `-StoreRoot` is not supplied, so that the default comes from the profile seam and no environment variable is read. A call that omits it gives the same result as before, and the scriptblock of `Get-UxApprovalReceiptLookup` still takes exactly two positional arguments.
 
 - `-ByteReader` has the byte-reader contract of the upstream library: it takes one path and returns the raw bytes, or `$null` when the file is absent or unreadable. `-StoreRoot` has the default rule of the store-root parameter of DD-7. The plan gives the read seam and the store-root parameter of `Find-UxApprovalReceipt` the same names.
 - `Get-UxApprovalReceiptLookup` returns a scriptblock that calls `Get-UxApprovalReceiptByHash` with its two positional arguments as `-ReceiptSha256` and `-Session` and with the bound values of the other parameters. That scriptblock is the value a caller passes as `-ReceiptLookup`.
@@ -710,7 +713,7 @@ Tests (mirrored under `tests/`):
 | `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | Registration of the capture, boundary, and model-invocation hooks in settings, config, registries, and bundle copies; the dispatcher matcher; no Codex twin of the DD-13 hook; Codex timeout sum; parity-matrix entries. |
 | `tests/scripts/claude-runtime/ux-approve-skill-contract.Tests.ps1` | `ux-approve` skill frontmatter and text (limit statement, uncovered-path section, coordinator-only recording) in every copy; limit statement in the hook help blocks. |
 | `tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.ByHash.Tests.ps1` | DD-14: returned property set and mapping; hash from the bytes read; effective expiry; each `$null` condition; read-only seam use; no clock, no used-hash list; repository key. |
-| `tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.SeamIntegration.Tests.ps1` | DD-14: the scriptblock of `Get-UxApprovalReceiptLookup` passed as `-ReceiptLookup` to the merged `Test-UxApprovalRecord` and `Get-UxResumptionReport`, with fixture records, manifests, state, and receipts served by a fixture byte reader. |
+| `tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.Seam.Tests.ps1` | DD-14: the scriptblock of `Get-UxApprovalReceiptLookup` passed as `-ReceiptLookup` to the merged `Test-UxApprovalRecord` and `Get-UxResumptionReport`, with fixture records, manifests, state, and receipts served by a fixture byte reader. |
 | `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | DD-15: the exempt forms in repository-relative, absolute, and backslash-normalized spelling; negative rows for code files under `.dev/ux/`, unknown JSON names, look-alike folders, traversal, slug, gate, sequence, nesting, case, and suffix; gate decision rows for Claude `Write` and `Edit`; staging commands still classified. |
 | `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | DD-15 on the Codex gate: `apply_patch` add, update, and move-to markers for exempt and non-exempt paths, a mixed patch, and staging commands. |
 | `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Parity.Tests.ps1` | DD-15: byte identity and line bound of the helper in every location, `core.json` listings, the guarded dot-source in both gates, gate bundle equality, and the brief item in every copy. |
