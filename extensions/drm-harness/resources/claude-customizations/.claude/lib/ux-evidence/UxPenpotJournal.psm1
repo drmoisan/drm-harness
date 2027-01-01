@@ -346,8 +346,10 @@ function Test-UxPenpotValueMatch {
     param([AllowNull()] [object] $Expected, [AllowNull()] [object] $Actual)
 
     if ((ConvertTo-UxPenpotCanonicalJson -Value $Expected) -ceq (ConvertTo-UxPenpotCanonicalJson -Value $Actual)) { return $true }
-    $isNumber = { param($Value) $Value -is [int] -or $Value -is [long] -or $Value -is [double] -or $Value -is [decimal] }
-    if ((& $isNumber $Expected) -and (& $isNumber $Actual)) { return [math]::Abs([double] $Expected - [double] $Actual) -le $script:ReadBackNumberTolerance }
+    $numberTypes = [int], [long], [double], [decimal]
+    if ($null -ne $Expected -and $null -ne $Actual -and $Expected.GetType() -in $numberTypes -and $Actual.GetType() -in $numberTypes) {
+        return [math]::Abs([double] $Expected - [double] $Actual) -le $script:ReadBackNumberTolerance
+    }
     if ((Test-UxList -Value $Expected) -and (Test-UxList -Value $Actual)) {
         if ($Expected.Count -ne $Actual.Count) { return $false }
         for ($index = 0; $index -lt $Expected.Count; $index++) {
