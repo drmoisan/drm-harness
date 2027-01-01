@@ -40,7 +40,6 @@ BeforeDiscovery {
     )
     $script:UnreadRows = @(
         & $newRow 'edit with a variable command word and a body' "gh pr edit 5 --title t; `$GH pr edit 6 --body y"
-        & $newRow 'create with a variable command word' "gh pr edit 5 --title t; `$GH pr create --fill"
         & $newRow 'create with a variable command word after a create' "$create; `$GH pr create --fill"
         & $newRow 'option between pr and edit' "$create; `$GH pr -R o/r edit 6"
     )

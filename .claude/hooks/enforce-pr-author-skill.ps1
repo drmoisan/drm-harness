@@ -53,6 +53,10 @@
                 RELEASE_EXEMPTION_<CODE>: <detail>' is appended; without the file nothing is added.
       Receipt - preflight passed or an exemption applied: the SHA-256 receipt is
                 verified in the ordered checks (Section below). The first failing check blocks.
+      Multiple - issue #1367: the checks above read only the first pull request command, so a
+                 text that they admit is blocked when it holds more than one gh pr create or
+                 gh pr edit and one of them is a create or carries a body
+                 (PR_AUTHOR_MULTIPLE_COMMANDS).
 
     Receipt verification decision order on the --body-file-with-context path:
       PR_BODY_PATH_NONCANONICAL -> PR_AUTHOR_RECEIPT_MISSING -> PR_AUTHOR_RECEIPT_NUMBER_MISMATCH
@@ -239,12 +243,51 @@ function Invoke-PrAuthorSkillDecision {
     }
 
     $reason = Get-PrAuthorBypassReason -CommandText $commandText
+    if (-not $reason) { $reason = Get-PrAuthorMultipleCommandReason -CommandText $commandText }
 
     if ($reason) {
         return Get-PrAuthorSkillBlockDecision -Reason $reason
     }
 
     return Get-PrAuthorSkillAllowDecision
+}
+
+function Get-PrAuthorMultipleCommandReason {
+    <#
+    .SYNOPSIS
+        Return the block reason for a text with more than one pull request command, or $null (pure).
+    .DESCRIPTION
+        Counts the gh pr create and gh pr edit commands. The text is blocked when the count is above
+        one and at least one command is a create or carries --body or --body-file. When a match is
+        not Structural, the written words of the text are counted too, and any --body in the text
+        counts as a body (issue #1367).
+    .PARAMETER CommandText
+        The Bash command text extracted from the envelope's tool_input.
+    .OUTPUTS
+        System.String or $null
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string] $CommandText)
+
+    $count = 0
+    $gated = $false
+    $unresolved = $false
+    foreach ($subcommand in 'create', 'edit') {
+        foreach ($match in @(Get-CommandLineInvocation -CommandText $CommandText -CommandWord 'gh' -SubcommandPath @('pr', $subcommand))) {
+            if ($match.Status -ne 'Structural') { $unresolved = $true; continue }
+            $count++
+            if ($subcommand -eq 'create' -or @(@($match.Segment.Tokens) -match '^--body(?:-file)?(?:=|$)').Count -gt 0) { $gated = $true }
+        }
+    }
+    if ($unresolved) {
+        $written = $CommandText -replace '[\\"'']', ''
+        $words = @([regex]::Matches($written, '(?i)(?<![\w-])pr(?:\s+-\S+(?:\s+(?!-|create\b|edit\b)\S+)?)*\s+(create|edit)(?![\w-])'))
+        $count = [Math]::Max($count, $words.Count)
+        if ($written -match '--body' -or @($words | Where-Object { $_.Groups[1].Value -eq 'create' }).Count -gt 0) { $gated = $true }
+    }
+    if ($count -le 1 -or -not $gated) { return $null }
+    return "PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: the command text holds $count gh pr create or gh pr edit commands, and the gate verifies one of them; each command must be submitted on its own."
 }
 
 function Get-PrAuthorSkillAllowDecision {
