@@ -284,12 +284,19 @@ function Get-TaskTrialNextStep {
             'Run the next trial candidate, or delegate the master plan when none is left.'
         }
         'routine' {
-            $place = if ($Task[0].branch) { "the trial worktree of branch $($Task[0].branch), together with the other task of its group" } else { $Item }
             "Add a routine group for $ids to the trial record with ended_at null, and commit the record."
-            "Add the complexity_assessments and model_routing_receipts entries with phase S5_atomic_execution:$ids."
-            "Delegate $($Task[0].slice_path) as plan-path to atomic-executor with model $($Task[0].model) in $place."
-            "Write the outcome, usage, and suite times to the record. After a successful run, mark $ids as [x] in $PlanPath. After a failed run, the normal atomic-executor finishes the task, and the record counts it as a fallback with TRIAL_EXECUTOR_FAILED."
-            'Set ended_at of the group and commit the record and the plan.'
+            if ($Task[0].branch) {
+                # The task is also in a Trial A group, so its work counts only after the merge.
+                "Add the complexity_assessments and model_routing_receipts entries with phase S5_atomic_execution:$ids and model $($Task[0].model)."
+                "Use $($Task[0].slice_path) as plan-path and atomic-executor with model $($Task[0].model) in the trial worktree of branch $($Task[0].branch), together with the other task of its group, for the one Trial A delegation of the task. This is not a second delegation. Record it with trial both."
+                'After the executor has finished, write its outcome and ended_at to the routine group. Leave fallback_code null there, because the parallel group records a fallback.'
+                "Settle and the merge decide the check-off of $ids and any fallback. Mark nothing in $PlanPath before them."
+            } else {
+                "Add the complexity_assessments and model_routing_receipts entries with phase S5_atomic_execution:$ids."
+                "Delegate $($Task[0].slice_path) as plan-path to atomic-executor with model $($Task[0].model) in $Item."
+                "Write the outcome, usage, and suite times to the record. After a successful run, mark $ids as [x] in $PlanPath. After a failed run, the normal atomic-executor finishes the task, and the record counts it as a fallback with TRIAL_EXECUTOR_FAILED."
+                'Set ended_at of the group and commit the record and the plan.'
+            }
         }
         'parallel' {
             "Read the base commit: git -C $Item rev-parse HEAD. Write the trial record with this base, the branches $(@($Task.branch) -join ' and '), and null outcomes, and commit it before anything is created or delegated."

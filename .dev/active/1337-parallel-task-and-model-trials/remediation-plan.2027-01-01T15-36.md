@@ -44,7 +44,7 @@
   - Existing tests: `allows a commit message with angle brackets and a message file`, `allows each call type in a listed trial worktree`, and `denies a command with a second segment in each order` keep every case and must pass.
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before.F1.<timestamp>.md`.
   - Acceptance: rows R-101 to R-106 of the inventory pass, the fail-before artifact shows each new denied case as accepted, and the two copies are byte-identical.
-- [ ] [P1-T2] Correct F2 in `scripts/dev-tools/TaskTrialPlan.psm1`, so that the routine steps of a grouped task leave the check-off and the fallback to `Settle` and the merge
+- [x] [P1-T2] Correct F2 in `scripts/dev-tools/TaskTrialPlan.psm1`, so that the routine steps of a grouped task leave the check-off and the fallback to `Settle` and the merge
   - Context:
     - Edit: `scripts/dev-tools/TaskTrialPlan.psm1` | `Get-TaskTrialNextStep`
     - Match: `scripts/dev-tools/TaskTrialRecord.psm1` | `Get-TaskTrialGroupDelegation, Format-TaskTrialReport`

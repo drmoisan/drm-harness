@@ -181,7 +181,15 @@ Describe 'TaskTrialPlan' {
         $steps.parallel[6] | Should -BeLike 'Wait for both executors.*run Settle*'
         $steps.both[2] | Should -BeLike '*P1-T1, P1-T2*run Check with -Trial routine*'
         $steps.routine -join ' ' | Should -BeLike '*routine group for P1-T1*S5_atomic_execution:P1-T1*/w/s1.md*model haiku in /w.*mark P1-T1 as `[x`] in p.md*Set ended_at*'
-        $steps.grouped -join ' ' | Should -BeLike '*in the trial worktree of branch feature/x-7-trial-P1-T1*'
+        $steps.routine -join ' ' | Should -BeLike '*After a failed run, the normal atomic-executor finishes the task*TRIAL_EXECUTOR_FAILED*'
+        # A task in both trials: Settle and the merge decide the check-off and any fallback.
+        $steps.grouped.Count | Should -Be 5
+        $steps.grouped[0] | Should -BeLike '*routine group for P1-T1*ended_at null*commit*'
+        $steps.grouped[1] | Should -BeLike '*model_routing_receipts*S5_atomic_execution:P1-T1*model haiku*'
+        $steps.grouped[2] | Should -BeLike '*/w/s1.md*with model haiku in the trial worktree of branch feature/x-7-trial-P1-T1*one Trial A delegation*not a second delegation*with trial both*'
+        $steps.grouped[3] | Should -BeLike 'After the executor has finished*outcome*ended_at*routine group*fallback_code null*'
+        $steps.grouped[4] | Should -BeLike '*Settle and the merge decide*check-off*fallback*Mark nothing in p.md before them*'
+        $steps.grouped -join ' ' | Should -Not -Match '\[x\]|normal atomic-executor|finishes the task|TRIAL_EXECUTOR_FAILED'
         $steps.refused -join ' ' | Should -BeLike 'Treat the tasks P1-T1, P1-T2 as normal tasks.*'
         $steps.slice -join ' ' | Should -BeLike 'Delegate /w/s1.md*in /w.*mark P1-T1 as `[x`] in p.md and commit it*'
         $steps.unusable -join ' ' | Should -BeLike 'Merge nothing.*MERGE_HEAD*trial_branches to `[`]*'
