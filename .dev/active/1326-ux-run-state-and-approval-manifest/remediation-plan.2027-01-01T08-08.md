@@ -108,7 +108,7 @@ This phase has no `[phase-gate]` task: a remediation cycle ends with one remedia
 
 The orchestrator runs the full Pester suite after execution, so this phase has no full run.
 
-- [ ] [P2-T1] Run the remediation gate in phase-gate form and record it in `FEATURE/evidence/qa-gates/remediation-gate.F9.<timestamp>.md`.
+- [x] [P2-T1] Run the remediation gate in phase-gate form and record it in `FEATURE/evidence/qa-gates/remediation-gate.F9.<timestamp>.md`.
   - Static stages, repository-wide: Python (Black check, Ruff, Pyright), TypeScript (Prettier check, ESLint, type check), and PowerShell (read-only PoshQC format check, PSScriptAnalyzer).
   - Contract checks: the Codex generator check, the quality-tier check, and `Invoke-PoshQCLeakScan`. The repository defines no dependency-boundary tool for these paths.
   - Unit stage: the union of the task selections, which is S-PES in coverage mode and S-PY. Jest records "no selected tests".
