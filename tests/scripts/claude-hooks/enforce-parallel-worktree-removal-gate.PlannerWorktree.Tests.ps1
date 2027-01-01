@@ -125,4 +125,41 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             Should -Invoke Invoke-PlannerWorktreeGitExe -Times 2 -Exactly
         }
     }
+
+    Context 'parallel planner rows (issue #1298)' {
+        BeforeAll {
+            # One named and one detached record of the same planning worktree path.
+            $script:ParallelNamed = '{"planner_worktrees":[{"branch":"replan/item-a","path":".claude/worktrees/agent-alpha","purpose":"preparation","preparation_status":"prepared","item_branch":"feature/item-a"}]}'
+            $script:ParallelDetached = $script:ParallelNamed.Replace('"branch":"replan/item-a"', '"branch":null')
+            $script:NamedListing = @('worktree /synthetic-worktrees/session', 'branch refs/heads/main', '', "worktree $($script:Target)", 'branch refs/heads/replan/item-a', '')
+            $script:DetachedListing = @('worktree /synthetic-worktrees/session', 'branch refs/heads/main', '', "worktree $($script:Target)", 'HEAD abc1234', 'detached', '')
+        }
+        BeforeEach {
+            Mock Get-ParallelWorktreeRemovalGateCheckpointContent { '{"route_id":"parallel","items":[]}' }
+            Mock Get-ParallelWorktreeRemovalGateEpicCheckpointContent { '{"features":[]}' }
+            Mock Get-PlannerWorktreeCheckpointText {
+                if ($AdditionalRelativePath -ccontains 'artifacts/orchestration/parallel-planner-state.json') {
+                    [pscustomobject]@{ Root = '/synthetic-worktrees/session'; Text = $script:ParallelText; RelativePath = 'artifacts/orchestration/parallel-planner-state.json' }
+                }
+            }
+            Mock Invoke-PlannerWorktreeGitExe {
+                param([string[]] $GitArgs)
+                $lines = switch ($GitArgs[2]) { 'worktree' { $script:ParallelListing } 'rev-parse' { 'abc1234' } default { @() } }
+                [pscustomobject]@{ ExitCode = 0; Output = $lines }
+            }
+        }
+
+        It 'allows a recorded named parallel planning worktree' {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+        }
+        It 'allows a recorded detached parallel planning worktree' {
+            $script:ParallelText = $script:ParallelDetached
+            $script:ParallelListing = $script:DetachedListing
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+        }
+    }
 }
