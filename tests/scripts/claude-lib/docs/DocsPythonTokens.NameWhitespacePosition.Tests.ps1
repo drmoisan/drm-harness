@@ -89,4 +89,31 @@ Describe 'Get-DocsPythonToken NAME and WHITESPACE positions (issue #1307)' {
         $result.Diagnostics.Count | Should -Be 0
         (@($result.Tokens | ForEach-Object { ConvertTo-TokenRecord -Token $_ }) -join "`n") | Should -BeExactly ($expected -join "`n")
     }
+
+    It 'NWP-LIMIT applies the token limit to <Case>' -ForEach @(
+        @{ Case = 'a NAME token'; Text = "a`nb"; Limit = 2; Line = 2 }
+        @{ Case = 'another token class'; Text = "a`n+"; Limit = 2; Line = 2 }
+        @{ Case = 'no WHITESPACE token'; Text = 'a + '; Limit = 2; Line = $null }
+    ) {
+        # Arrange: a small limit, set in the module for this case only, replaces an input of 262,144 tokens.
+        $module = Get-Module -Name DocsPythonTokens
+        $previous = & $module { $script:DocsPythonTokenLimit }
+        try {
+            & $module { param($Value) $script:DocsPythonTokenLimit = $Value } $Limit
+
+            # Act
+            $result = Get-DocsPythonToken -Text $Text
+        } finally {
+            & $module { param($Value) $script:DocsPythonTokenLimit = $Value } $previous
+        }
+
+        # Assert
+        if ($null -eq $Line) {
+            $result.Diagnostics.Count | Should -Be 0
+        } else {
+            $result.Diagnostics.Count | Should -Be 1
+            $result.Diagnostics[0]['Code'] | Should -BeExactly 'PYTHON_TOKEN_LIMIT'
+            $result.Diagnostics[0]['Line'] | Should -Be $Line
+        }
+    }
 }
