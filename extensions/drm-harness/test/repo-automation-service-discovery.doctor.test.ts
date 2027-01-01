@@ -10,6 +10,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 jest.mock("vscode", () => ({}), { virtual: true });
 
 import { DiscoveryAuthorityError } from "../src/discovery-authority";
+import { DiscoveryAuthorizationError } from "../src/discovery-authorization";
 import { rootGrantsDirectory } from "../src/discovery-root-grant";
 import { projectDoctorCapability } from "../src/repo-automation-service-discovery-agent";
 import { issueRootGrant, rootGrantPath } from "./discovery-grant-test-support";
@@ -120,6 +121,82 @@ describe("discovery request composition", () => {
       expect(result.discovery?.findings[1]).toMatchObject(
         skipWarning("junk.json"),
       );
+    });
+
+    it("reports a skip warning on the refused path without a doctor grant", async () => {
+      const io = seeded();
+      io.files.set(neighbour("b-junk.json"), "{");
+      io.files.set(neighbour("a-junk.json"), "[]");
+
+      const result = await service(doctor(), provider(io)).runDiscoveryDoctor(
+        doctorInput,
+      );
+
+      const findings = result.discovery?.findings ?? [];
+      expect(findings).toHaveLength(3);
+      expect(findings[0]?.message).toContain("(context-missing)");
+      expect(findings[1]).toMatchObject(skipWarning("a-junk.json"));
+      expect(findings[2]).toMatchObject(skipWarning("b-junk.json"));
+    });
+
+    it.each([
+      ["the listing is refused", true, DOCTOR_RAW],
+      ["the input is not canonical", false, { ...DOCTOR_RAW, ratio: 1.5 }],
+    ])(
+      "answers context-missing when the skip list cannot be computed: %s",
+      async (_label, refuseListing, toolInputs) => {
+        const io = seeded();
+        io.files.set(neighbour("junk.json"), "{");
+        if (refuseListing) {
+          io.listEntries = () => {
+            throw new DiscoveryAuthorizationError(
+              "AUTHORIZATION_IO",
+              "listing refused",
+            );
+          };
+        }
+
+        const result = await service(doctor(), provider(io)).runDiscoveryDoctor(
+          { workspaceRoot: WS_ROOT, toolInputs },
+        );
+
+        expect(codes(result)).toEqual([
+          expect.stringContaining("(context-missing)"),
+        ]);
+      },
+    );
+
+    it("propagates a non-authorization error raised while listing skipped files", async () => {
+      const io = seeded();
+      const fault = new Error("disk fault");
+      const listed = io.listEntries.bind(io);
+      let calls = 0;
+      io.listEntries = (directory) => {
+        calls += 1;
+        if (calls > 1) {
+          throw fault;
+        }
+        return listed(directory);
+      };
+
+      await expect(
+        service(doctor(), provider(io)).runDiscoveryDoctor(doctorInput),
+      ).rejects.toBe(fault);
+      expect(calls).toBe(2);
+    });
+
+    it("reports no skip warning and reads no grant without raw tool input", async () => {
+      const io = seeded();
+      io.files.set(neighbour("junk.json"), "{");
+
+      const result = await service(doctor(), provider(io)).runDiscoveryDoctor({
+        workspaceRoot: WS_ROOT,
+      });
+
+      expect(codes(result)).toEqual([
+        expect.stringContaining("(context-missing)"),
+      ]);
+      expect(io.operations.join("\n")).not.toContain("root-grants");
     });
 
     it.each([

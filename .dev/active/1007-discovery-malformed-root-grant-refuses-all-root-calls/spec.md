@@ -249,8 +249,8 @@ Seeded from issue:
 - [x] A prune failure raised as `DiscoveryAuthorityError` does not change the call outcome and is reported in the result's prune failures; any other error raised by a removal propagates out of `consumeRootGrant`.
 - [x] Files whose names do not end in `.json` (including `*.staging-*` and `*.consumed`) are neither read nor reported as skipped.
 - [x] A non-grantable call still throws `AUTHORIZATION_REQUEST_INVALID` with no store operation recorded.
-- [ ] With a valid doctor grant and a malformed unrelated grant present, `run_discovery_doctor` reports the verified capability and a `DISCOVERY_ROOT_GRANT_SKIPPED` warning finding for that file and no other skip finding, with `severity` `warning`, `pointer` `/summary/deployment`, and a `next_action` naming the file.
-- [ ] The doctor emits a `DISCOVERY_ROOT_GRANT_SKIPPED` warning for each skipped file on the refused path as well as on the admitted path.
+- [x] With a valid doctor grant and a malformed unrelated grant present, `run_discovery_doctor` reports the verified capability and a `DISCOVERY_ROOT_GRANT_SKIPPED` warning finding for that file and no other skip finding, with `severity` `warning`, `pointer` `/summary/deployment`, and a `next_action` naming the file.
+- [x] The doctor emits a `DISCOVERY_ROOT_GRANT_SKIPPED` warning for each skipped file on the refused path as well as on the admitted path.
 - [ ] `Write-DiscoveryStoreFileAtomic` creates the staging file before publishing, stages under a name that does not end in `.json`, publishes without replacement, throws when the destination exists, and on a create or publish failure removes the stage and rethrows the original error.
 - [ ] `Get-DiscoveryDefaultStore` `WriteText` delegates to `Write-DiscoveryStoreFileAtomic` with a `<path>.staging-<nonce>` staging path, and its key set remains `EnsureDirectory, ListEntries, ReadText, ReplaceText, WriteText`.
 - [ ] Existing root-decision assertions on `RecordPath` (`root-grants/grant-<nonce>.json`) and `$store.Writes` pass unchanged.
