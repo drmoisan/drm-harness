@@ -417,20 +417,19 @@ Describe 'Planning contract wording' {
         $missing | Should -BeNullOrEmpty -Because "$Path must state the sentence in '$Heading'"
     }
 
-    It 'PCW-INV-PHASE0-ONCE-<Copy> states the short-path Phase 0 paragraphs once, in Phase 0 Requirements' -ForEach $script:ContractCopy {
+    It 'PCW-INV-PHASE0-ONCE-<Copy> keeps the short-path paragraphs in Phase 0 Requirements and states the Output Summary paragraph once' -ForEach $script:ContractCopy {
         # Arrange
-        $paragraphs = @(
-            'For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:',
-            '`Output Summary:` is mandatory for each command-step artifact'
-        )
+        # Issue #1335 keeps a copy of the artifact list in Non-Overridable Evidence Path Clause.
+        $artifactList = 'For short-path/minimal-audit plans, Phase 0 evidence is incomplete unless these artifacts exist:'
+        $outputSummary = '`Output Summary:` is mandatory for each command-step artifact'
 
         # Act
         $text = Get-PcwSurfaceText -RelativePath $Path
         $sectionText = Get-PcwSectionText -RelativePath $Path -Heading 'Phase 0 Requirements'
 
         # Assert
-        foreach ($paragraph in $paragraphs) {
-            [regex]::Matches($text, [regex]::Escape($paragraph)).Count | Should -Be 1 -Because "$Path must state '$paragraph' once"
+        [regex]::Matches($text, [regex]::Escape($outputSummary)).Count | Should -Be 1 -Because "$Path must state '$outputSummary' once"
+        foreach ($paragraph in @($artifactList, $outputSummary)) {
             $sectionText.Contains($paragraph) | Should -BeTrue -Because "$Path must keep '$paragraph' in Phase 0 Requirements"
         }
     }

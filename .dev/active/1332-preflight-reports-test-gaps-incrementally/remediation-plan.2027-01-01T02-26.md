@@ -73,16 +73,16 @@ Tool routes, launchers, and command-text restrictions are in the `execution-envi
 
 ### Phase 2 — Merge the Branch of Issue 1335
 
-- [ ] [P2-T1] Merge `<HEAD_1335>` with `git merge --no-ff --no-commit`, resolve the contract copies (`.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, and their bundles), and record `<FEATURE>/evidence/other/merge-1335.<timestamp>.md`.
+- [x] [P2-T1] Merge `<HEAD_1335>` with `git merge --no-ff --no-commit`, resolve the contract copies (`.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, and their bundles), and record `<FEATURE>/evidence/other/merge-1335.<timestamp>.md`.
   - Precondition: `<MAIN_A>` is an ancestor of `<HEAD_1335>`. If it is not, stop and report, because P3-T2 could not separate this branch's change.
   - Resolve the `.claude` and `.agents` sources separately, because their text differs, and copy each to its bundle. Keep the inventory, preflight, and G14 text of this branch, and `## Final-Phase Self-Review Rows (Mandatory)` of #1335.
   - Resolve a conflict in another file of the branch diff by keeping the rules of both sides. If number 0019 is already used there, take the next free number in every place that P1-T2 names.
   - The artifact holds the stated `<HEAD_1335>`, the conflicted files, and the resolution of each.
   - Acceptance: no path is unmerged, each contract source equals its bundle copy, and every contract copy holds both the `## Final-Phase Self-Review Rows (Mandatory)` heading and the "Requirement test inventory." bullet.
-- [ ] [P2-T2] Repeat the contradiction read of P1-T4 on the combined tree and record `<FEATURE>/evidence/other/contradiction-read.P2.<timestamp>.md`.
+- [x] [P2-T2] Repeat the contradiction read of P1-T4 on the combined tree and record `<FEATURE>/evidence/other/contradiction-read.P2.<timestamp>.md`.
   - Read in full the files that P1-T4 names and every file that both sides of this merge changed. Add the self-review rows of #1335 to the comparisons. Apply the same generator, copy, and check steps.
   - Acceptance: as in P1-T4.
-- [ ] [P2-T3] Run the targeted checks of this phase, record `<FEATURE>/evidence/other/task-check.P2.<timestamp>.md`, and commit the merge.
+- [x] [P2-T3] Run the targeted checks of this phase, record `<FEATURE>/evidence/other/task-check.P2.<timestamp>.md`, and commit the merge.
   - Checks: those of P1-T6 without the ledger chain suite, because the patch is regenerated in P3-T2, and with `test_single_pass_preflight_contracts.py`, which asserts the contract text of #1335.
   - Acceptance: every check passes, the second parent of the commit equals `<HEAD_1335>`, and the working tree is clean.
 

@@ -119,16 +119,16 @@ The recommended design in the research is adopted, including its corrections, fi
 
 ### Contract, agents, and rule
 
-- Apply changes A to I of `## Wording Changes` in the research. Change A also carries the definition in requirement 20 and the row correction in requirement 24, which the proposed text omits. The phrases pinned by `planning-contract-wording.Tests.ps1` are kept.
+- Apply changes A to D and F to I of `## Wording Changes` in the research. Change A also carries the definition in requirement 20 and the row correction in requirement 24, which the proposed text omits. The phrases pinned by `planning-contract-wording.Tests.ps1` are kept.
 - Edit the Claude and Codex contracts separately; they are native files, not generated from one source.
 - Edit the generator sources for `atomic-executor`, `feature-review`, and `plan-acceptance-gates`, then run `Invoke-HarnessGeneration.ps1` and `generate_codex_agent_variants.py`. Update the `.github` executors, the Codex `atomic-executor` skill, and all bundle copies.
 - The rule file documents G14, its severity, and the omissions it cannot detect, and states the shipped set as G1 through G14.
-- Change E removes the repeated Phase 0 paragraphs at the end of `## Non-Overridable Evidence Path Clause`. The first occurrence, in `## Phase 0 Requirements`, stays.
+- Change E is not part of this change. Issue #1335 removes the repeated `Output Summary:` paragraph at the end of `## Non-Overridable Evidence Path Clause` and keeps the three lines above it, which repeat `## Phase 0 Requirements`. The merge of that branch keeps its text.
 
 ### Process-reduction ledger
 
 - Requirement 21 moves a defect class from "returned to the planner" to "fixed in place", which reduces what the gate returns. Create `.dev/engineering/process-reductions/0019-<short-name>.md`, its stored patch, and its index row in the commit that makes the reduction, with `reduction: 0019` in the subject.
-- The stored patch covers every changed path that an earlier entry records, including the shipped-set sentences of entry 0008 and the region removed by change E, which entry 0005 records.
+- The stored patch covers every changed path that an earlier entry records, including the shipped-set sentences of entry 0008.
 - Generate the patch after the last wording edit, and regenerate it after any later fix or merge from `main`. If 0018 is taken on `main` at merge time, use the next free number throughout.
 
 ## Compatibility and Constraints
