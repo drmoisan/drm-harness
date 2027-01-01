@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "profile_id": "web-react",
+  "description": "React web application served over HTTP.",
+  "production_paths": ["src/**"],
+  "preview_paths": ["previews/**", ".storybook/**", "mocks/**"],
+  "boundary_checks": ["http"],
+  "capture_window_sizes": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "narrow", "width": 390, "height": 844 }
+  ]
+}

@@ -440,6 +440,7 @@ export const toolDefinitions: ReadonlyArray<ToolDefinition> = [
             "parallel-planner-state",
             "parallel-kickoff",
             "portable-orchestration-handoff",
+            "ux-state",
           ],
           description: "The type of orchestration artifact to validate.",
         },

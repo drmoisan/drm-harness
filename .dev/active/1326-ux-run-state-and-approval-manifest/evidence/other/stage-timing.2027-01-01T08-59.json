@@ -1,0 +1,137 @@
+{
+  "issue-num": "1326",
+  "stage_timing": [
+    {
+      "stage": "promotion",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:15:30Z",
+      "ended_at": "2026-12-31T01:18:34Z"
+    },
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:18:34Z",
+      "ended_at": "2026-12-31T01:27:44Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:27:44Z",
+      "ended_at": "2026-12-31T01:33:09Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:33:09Z",
+      "ended_at": "2026-12-31T01:39:17Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:39:17Z",
+      "ended_at": "2026-12-31T01:54:37Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 3,
+      "started_at": "2026-12-31T15:15:53Z",
+      "ended_at": "2026-12-31T15:28:00Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 3,
+      "started_at": "2026-12-31T15:28:00Z",
+      "ended_at": "2026-12-31T15:32:43Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 4,
+      "started_at": "2026-12-31T15:46:19Z",
+      "ended_at": "2026-12-31T15:59:22Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 4,
+      "started_at": "2026-12-31T15:59:22Z",
+      "ended_at": "2026-12-31T16:04:14Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 5,
+      "started_at": "2026-12-31T16:27:43Z",
+      "ended_at": "2026-12-31T16:32:56Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 5,
+      "started_at": "2026-12-31T16:32:56Z",
+      "ended_at": "2026-12-31T16:36:34Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 6,
+      "started_at": "2027-01-01T03:53:41Z",
+      "ended_at": "2027-01-01T03:59:05Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 5,
+      "started_at": "2027-01-01T03:59:05Z",
+      "ended_at": "2027-01-01T04:03:25Z"
+    },
+    {
+      "stage": "atomic_planning",
+      "attempt": 6,
+      "started_at": "2027-01-01T04:03:25Z",
+      "ended_at": "2027-01-01T04:07:27Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 6,
+      "started_at": "2027-01-01T04:07:27Z",
+      "ended_at": "2027-01-01T04:10:27Z"
+    },
+    {
+      "stage": "atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:10:27Z",
+      "ended_at": "2027-01-01T07:12:49Z"
+    },
+    {
+      "stage": "feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T07:12:49Z",
+      "ended_at": "2027-01-01T07:31:48Z"
+    },
+    {
+      "stage": "remediation",
+      "attempt": 1,
+      "started_at": "2027-01-01T07:31:48Z",
+      "ended_at": "2027-01-01T08:04:27Z"
+    },
+    {
+      "stage": "feature_review",
+      "attempt": 2,
+      "started_at": "2027-01-01T08:04:27Z",
+      "ended_at": "2027-01-01T08:09:27Z"
+    },
+    {
+      "stage": "remediation",
+      "attempt": 2,
+      "started_at": "2027-01-01T08:09:27Z",
+      "ended_at": "2027-01-01T08:37:30Z"
+    },
+    {
+      "stage": "feature_review",
+      "attempt": 3,
+      "started_at": "2027-01-01T08:37:30Z",
+      "ended_at": "2027-01-01T08:43:27Z"
+    },
+    {
+      "stage": "ci_gate",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:43:27Z",
+      "ended_at": "2027-01-01T08:59:44Z"
+    }
+  ]
+}

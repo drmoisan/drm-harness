@@ -46,6 +46,7 @@ $CheckpointLiterals = @(
     'artifacts/orchestration/epic-orchestrator-state.json'
     'artifacts/orchestration/powershell-orchestrator-state.json'
     'artifacts/orchestration/csharp-orchestrator-state.json'
+    'artifacts/orchestration/ux-state.json'
 )
 
 $DocumentationArtifact = '.dev/active/2026-08-23-synthetic-feature-516/evidence/other/example.json'

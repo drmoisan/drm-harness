@@ -112,6 +112,9 @@ projects:
   - path: ".claude/lib/worktree-resolution"
     tier: T3
     rationale: "Runtime library shipped in the `.claude` bundle"
+  - path: ".claude/lib/ux-workflow"
+    tier: T3
+    rationale: "Runtime library shipped in the `.claude` bundle: approval records, manifests, gate state, and resumption of the gated UX workflow (issue #1326)"
   - path: "scripts/ci"
     tier: T4
     rationale: "CI change-scope decision script and its pure helper module (CI scaffolding)"

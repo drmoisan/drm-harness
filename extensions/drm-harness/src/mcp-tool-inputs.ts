@@ -435,6 +435,7 @@ const VALID_ARTIFACT_TYPES = new Set([
   "parallel-orchestrator-state",
   "parallel-planner-state",
   "parallel-kickoff",
+  "ux-state",
 ]);
 
 export function resolveValidateOrchestrationArtifactsToolInput(

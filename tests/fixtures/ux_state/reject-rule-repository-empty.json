@@ -1,0 +1,56 @@
+{
+  "name": "reject-rule-repository-empty",
+  "artifact_type": "ux-state",
+  "checkpoint": {
+    "schema_version": 1,
+    "artifact_type": "ux-state",
+    "workflow_slug": "fixture-checkout",
+    "repository": "",
+    "profile_id": null,
+    "record_root": ".dev/ux/fixture-checkout/",
+    "stage": "audit_discovery",
+    "gates": {
+      "G1": {
+        "status": "not_started",
+        "approval_record_path": null,
+        "manifest_sha256": null,
+        "depends_on": []
+      },
+      "G2": {
+        "status": "not_started",
+        "approval_record_path": null,
+        "manifest_sha256": null,
+        "depends_on": []
+      },
+      "G3": {
+        "status": "not_started",
+        "approval_record_path": null,
+        "manifest_sha256": null,
+        "depends_on": []
+      },
+      "G4": {
+        "status": "not_started",
+        "approval_record_path": null,
+        "manifest_sha256": null,
+        "depends_on": []
+      }
+    },
+    "pending_decision": null,
+    "blocked_reason": "none",
+    "blocker_detail": null,
+    "remaining_questions": [
+      "Which widths are in scope?"
+    ],
+    "target_refs": [
+      "src/checkout"
+    ],
+    "blocking_findings": [],
+    "next_action": "Interview the owner for the brief.",
+    "last_updated": "2026-12-31T00:00:00Z",
+    "fixture": true
+  },
+  "expected_errors": [
+    "UX state repository must be a non-empty string; found: \"\"."
+  ],
+  "fixture": true
+}
