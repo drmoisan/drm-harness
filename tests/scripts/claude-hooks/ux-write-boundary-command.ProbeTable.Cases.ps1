@@ -151,8 +151,18 @@ function Get-UxBoundaryProbeWrapper {
 }
 
 function Get-UxBoundaryProbeRegressionId {
-    <# .SYNOPSIS Return the id of every row that differed in a run of the table; each is kept as a named case. #>
-    return @()
+    <#
+    .SYNOPSIS
+        Return the id of every row that differed in a run of the table; each is kept as a named case.
+    .DESCRIPTION
+        Cycle 3 of issue #1327: the 36 rows of each write command under the two wrappers that hold
+        a double-quoted string with an apostrophe inside a quoted body. They differed in a run of
+        the table against a draft of the lexical pass in which a quoted span inside a body was read
+        as command text.
+    #>
+    return @(foreach ($wrapper in 'body-after-apostrophe', 'after-body-with-apostrophe') {
+            foreach ($command in Get-UxBoundaryProbeWriteCommand) { foreach ($path in Get-UxBoundaryProbePath) { "$wrapper.$($command.Label).$($path.Label)" } }
+        })
 }
 
 function Get-UxBoundaryProbeRow {
