@@ -66,7 +66,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
 
 ### Phase 1 — New Modules and Worker Parameters
 
-- [ ] [P1-T1] Add `scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1` with batch count, memory reading, process stop, and the schedule loop
+- [x] [P1-T1] Add `scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1` with batch count, memory reading, process stop, and the schedule loop
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1` | `Invoke-PoshQCParallelSchedule`
     - Edit: `scripts/powershell/PoshQC/PoshQC.psm1` | `PoshQC.Parallel.psm1`
@@ -76,7 +76,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D4, D6, D7, and "Error handling and logging updates". The module is listed before `PoshQC.Parallel.psm1`. Process stop uses `Kill($true)` when that overload exists, otherwise `Kill()`, accepts a process that has already exited, and waits for the exit with a time limit (`WaitForExit` with milliseconds): the call without a limit also waits until every process that inherited the output pipe has closed it. The loop tests the exit state at each poll, so a worker that exits before the first poll is handled as any other. `GC.GetGCMemoryInfo()` is called only when it exists.
   - Selection: SEL-PQ, SEL-PY, `tests/scripts/dev_tools/test_quality_tiers_contract.py`.
   - Acceptance: every SB, SM, SK, SS, SL, and SR case of the inventory passes.
-- [ ] [P1-T2] Add `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1` with the coverage preparation and the traced Pester call
+- [x] [P1-T2] Add `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1` with the coverage preparation and the traced Pester call
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1` | `Initialize-PoshQCParallelCoverage`
     - Edit: `scripts/powershell/PoshQC/PoshQC.psm1` | `PoshQC.Parallel.psm1`
@@ -86,7 +86,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D5 steps 1 to 3. The preparation call passes shard index 1, shard count 1, a list path, `-DisableKoverageCopy`, and the coverage output path `artifacts/pester/powershell-coverage.xml`, so the vendored-exemption report is beside the merged report. It returns only the file list and plain command records, so parsed scripts are released. It uses the scan folders, excluded tags, and excluded suffixes of the run, so its file list equals that of the workers, and it creates the directory of the points file when it is absent. It first checks all five internal functions: `Get-CoverageInfoFromUserInput`, `Get-CoverageBreakpoints`, `Get-TracerPoint`, `Start-TraceScript`, and `Stop-TraceScript`. The traced call holds the Pester module object that it obtained before the run. No test file or an empty population fails the run before a worker starts.
   - Selection: SEL-PQ, SEL-PY, `tests/scripts/dev_tools/test_quality_tiers_contract.py`.
   - Acceptance: every CP and CT case passes.
-- [ ] [P1-T3] Add the union of hits and the report writer to `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1`
+- [x] [P1-T3] Add the union of hits and the report writer to `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1`
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1` | `New-PoshQCParallelCoverageReport`
     - Match: `scripts/powershell/PoshQC/PoshQC.CoverageMerge.psm1` | `Merge-PoshQCCoverageReport`
@@ -94,7 +94,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D5 step 4 and the report format in the spec. CR02 passes a small in-memory command list to Pester's `Get-JaCoCoReportXml` and to this writer and compares line and instruction counts per source file.
   - Selection: `PoshQC.CoverageMerge.Tests.ps1`, SEL-PY.
   - Acceptance: every CR case passes.
-- [ ] [P1-T4] Add `-DisableCoverage`, `-CoveragePointPath`, and `-CoverageHitPath` to `Invoke-PoshQCTest` in `scripts/powershell/PoshQC/PoshQC.Testing.psm1`
+- [x] [P1-T4] Add `-DisableCoverage`, `-CoveragePointPath`, and `-CoverageHitPath` to `Invoke-PoshQCTest` in `scripts/powershell/PoshQC/PoshQC.Testing.psm1`
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.Testing.psm1` | `Invoke-PoshQCTest`
     - Match: `scripts/powershell/PoshQC/PoshQC.Testing.psm1` | `DisableKoverageCopy`
@@ -102,7 +102,7 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
   - Behavior: D1 and D5 step 3. Without the new parameters nothing changes for CI, MCP, and the VS Code tasks. With `-DisableCoverage` the coverage population, vendored report, and Koverage copy are skipped.
   - Selection: SEL-PQ, SEL-PY.
   - Acceptance: every TD case passes, existing cases are unedited, and `PoshQC.Testing.psm1` stays below 700 logical lines.
-- [ ] [P1-T5] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T5] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Static stages: PowerShell format, analyzer, leak scan, generator `-Check`; Black, Ruff, and Pyright for the SEL-PY file. Unit stage: the union of the selections of P1-T1 to P1-T4.
   - Acceptance: one clean pass; the format steps report no rewritten file.
 
