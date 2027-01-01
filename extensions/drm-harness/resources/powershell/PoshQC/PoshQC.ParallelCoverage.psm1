@@ -106,32 +106,22 @@ Creates the registry key that the TestRegistry of Pester needs, once for all wor
 .DESCRIPTION
 On Windows, Pester tests for this key and then creates it. Workers that start together can both find it absent, and the
 second creation fails its test file. Pester never removes the key, so creating it before the first worker starts
-prevents this. Does nothing on other systems. A key that another process creates in the meantime is accepted; any
-other error is thrown.
+prevents this. One call opens or creates the key and keeps its content, so no existence check is needed. Does nothing
+on other systems. An error is thrown.
 .PARAMETER OnWindows
 Whether the run is on Windows.
-.PARAMETER TestKey
-Seam that returns whether the registry key exists.
-.PARAMETER NewKey
-Seam that creates the registry key.
+.PARAMETER OpenKey
+Seam that opens or creates a key below HKEY_CURRENT_USER and returns it.
 #>
 function Initialize-PoshQCParallelTestRegistry {
     [CmdletBinding()]
     param(
         [bool] $OnWindows = ([Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT),
-        [scriptblock] $TestKey = { param([string] $Path) Test-Path -LiteralPath $Path -PathType Container -ErrorAction Stop },
-        # Without -Force, because -Force deletes the content of an existing key.
-        [scriptblock] $NewKey = { param([string] $Path) $null = New-Item -Path $Path -ErrorAction Stop }
+        [scriptblock] $OpenKey = { param([string] $SubKey) [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($SubKey) }
     )
 
     if (-not $OnWindows) { return }
-    $key = 'Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Pester'
-    if (& $TestKey $key) { return }
-    try {
-        & $NewKey $key
-    } catch {
-        if (-not (& $TestKey $key)) { throw }
-    }
+    (& $OpenKey 'Software\Pester').Dispose()
 }
 
 <#

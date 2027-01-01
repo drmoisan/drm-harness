@@ -16,19 +16,17 @@ BeforeAll {
 
     Import-Module -Name $resolvedModulePath -Force
 
-    $script:Key = 'Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Pester'
-
-    # Runs the function with a fake registry and returns its calls and its error text. Present holds the answers of the
-    # successive existence checks. A non-empty CreateError makes the creation fail.
+    # Runs the function with a fake registry and returns its calls and its error text. A non-empty OpenError makes the
+    # call fail.
     $script:Run = {
-        param([bool] $OnWindows, [bool[]] $Present, [string] $CreateError)
+        param([bool] $OnWindows, [string] $OpenError)
         $calls = New-Object 'System.Collections.Generic.List[string]'
-        $failure = $CreateError
-        $answers = New-Object 'System.Collections.Generic.Queue[bool]' (, $Present)
+        $failure = $OpenError
+        $key = [pscustomobject]@{}
+        $key | Add-Member -MemberType ScriptMethod -Name Dispose -Value { $calls.Add('dispose') }.GetNewClosure()
         $seams = @{
             OnWindows = $OnWindows
-            TestKey   = { param([string] $Path) $calls.Add("test $Path"); $answers.Dequeue() }.GetNewClosure()
-            NewKey    = { param([string] $Path) $calls.Add("new $Path"); if ($failure) { throw $failure } }.GetNewClosure()
+            OpenKey   = { param([string] $SubKey) $calls.Add("open $SubKey"); if ($failure) { throw $failure }; $key }.GetNewClosure()
         }
         $errorText = InModuleScope PoshQC -Parameters @{ Seams = $seams } {
             param($Seams)
@@ -39,39 +37,29 @@ BeforeAll {
 }
 
 Describe 'Initialize-PoshQCParallelTestRegistry (issue #1370)' {
-    It 'TR01-CREATED-WHEN-ABSENT creates the key of Pester once on Windows' {
-        $result = & $script:Run $true @($false) ''
-        $result.Calls | Should -BeExactly "test $script:Key|new $script:Key"
+    It 'TR01-CREATED opens or creates the key of Pester once on Windows and disposes it' {
+        $result = & $script:Run $true ''
+        $result.Calls | Should -BeExactly 'open Software\Pester|dispose'
         $result.Error | Should -BeExactly ''
     }
 
-    It 'TR02-PRESENT-LEFT-ALONE creates nothing when the key exists' {
-        $result = & $script:Run $true @($true) ''
-        $result.Calls | Should -BeExactly "test $script:Key"
-        $result.Error | Should -BeExactly ''
-    }
-
-    It 'TR03-CREATED-IN-BETWEEN accepts a key that another process created after the check' {
-        $result = & $script:Run $true @($false, $true) 'A key in this path already exists.'
-        $result.Calls | Should -BeExactly "test $script:Key|new $script:Key|test $script:Key"
-        $result.Error | Should -BeExactly ''
-    }
-
-    It 'TR04-CREATION-ERROR throws the creation error when the key is still absent' {
-        $result = & $script:Run $true @($false, $false) 'Requested registry access is not allowed.'
+    It 'TR02-ERROR throws the error of the registry call' {
+        $result = & $script:Run $true 'Requested registry access is not allowed.'
+        $result.Calls | Should -BeExactly 'open Software\Pester'
         $result.Error | Should -BeExactly 'Requested registry access is not allowed.'
     }
 
-    It 'TR05-OTHER-SYSTEM neither checks nor creates the key outside Windows' {
-        $result = & $script:Run $false @($false) ''
+    It 'TR03-OTHER-SYSTEM does not touch the registry outside Windows' {
+        $result = & $script:Run $false ''
         $result.Calls | Should -BeExactly ''
         $result.Error | Should -BeExactly ''
     }
 
-    It 'TR06-NO-FORCE creates the key without -Force, which would delete the content of an existing key' {
+    It 'TR04-DEFAULT-SEAM uses CreateSubKey and no command, so a mock of Test-Path or New-Item has no effect' {
         $definition = InModuleScope PoshQC { (Get-Command -Name Initialize-PoshQCParallelTestRegistry).ScriptBlock.Ast }
-        $creation = @($definition.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.CommandAst] -and $Node.GetCommandName() -eq 'New-Item' }, $true))
-        $creation.Count | Should -Be 1
-        $creation[0].Extent.Text | Should -Not -Match '-Force'
+        $methods = @($definition.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true).Member.Value)
+        $commands = @($definition.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() } | Where-Object { $_ })
+        $methods | Should -Contain 'CreateSubKey'
+        $commands | Should -BeNullOrEmpty
     }
 }
