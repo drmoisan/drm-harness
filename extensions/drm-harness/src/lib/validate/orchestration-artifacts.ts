@@ -34,6 +34,7 @@ import {
   validateFeatureAuditText,
 } from "./review-artifacts";
 import { validateHandoffEnvelopeText } from "./orchestration-handoff-contract";
+import { validateUxStateText } from "./ux-state-core";
 
 /**
  * Orchestration-artifact dispatcher and canonical-plan validator.
@@ -365,6 +366,8 @@ function dispatchValidatorErrors(input: ValidateArtifactInput): string[] {
     }
     case "parallel-kickoff":
       return validateParallelKickoffText(input.text);
+    case "ux-state":
+      return validateUxStateText(input.text);
     case "portable-orchestration-handoff": {
       const failure = validateHandoffEnvelopeText(input.text);
       return failure === null ? [] : [failure];

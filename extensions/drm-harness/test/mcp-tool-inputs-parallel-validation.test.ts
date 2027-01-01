@@ -149,7 +149,7 @@ describe("parallel validation MCP tool input", () => {
         input({ artifact_type: "not-an-artifact" }),
       ),
     ).toThrow(
-      "Field 'artifact_type' must be one of: plan, policy-audit, code-review, feature-audit, orchestrator-state, epic-orchestrator-state, epic-planner-state, epic-kickoff, parallel-orchestrator-state, parallel-planner-state, parallel-kickoff. Got 'not-an-artifact'.",
+      "Field 'artifact_type' must be one of: plan, policy-audit, code-review, feature-audit, orchestrator-state, epic-orchestrator-state, epic-planner-state, epic-kickoff, parallel-orchestrator-state, parallel-planner-state, parallel-kickoff, ux-state. Got 'not-an-artifact'.",
     );
   });
 });
