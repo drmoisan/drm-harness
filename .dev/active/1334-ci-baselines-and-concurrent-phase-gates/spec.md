@@ -123,7 +123,7 @@ Test names are the identifiers the implementation must use. `IPG` tests are in `
 - [x] AC-3: `compare -HeadRunId` with a CURRENT suite's CI baseline exits 0 without a drop and 1 with a drop. Proof: `ITC-COMPARE-CURRENT-CI-BASELINE`.
 - [x] AC-4: The contract, executor, and orchestrate text state behaviors A1 to A7, including the local-baseline runs, the advanced-main rule, and the docs-only-head rule. Proof: `CBG-WORDING-BASELINE` in a contract test.
 - [x] AC-5: This item's Phase 0 evidence records the source and elapsed seconds of each suite in scope, and the reason for any local run. Proof: observation of `evidence/baseline/`.
-- [ ] AC-6 (CI-dependent): S9 of this item runs `compare` on the `ci_gate` run, or on the run the docs-only-head rule selects, for each suite whose source is `ci-merge-base`, and it exits 0. Proof: the `ci-coverage-gate` evidence.
+- [x] AC-6 (CI-dependent): S9 of this item runs `compare` on the `ci_gate` run, or on the run the docs-only-head rule selects, for each suite whose source is `ci-merge-base`, and it exits 0. Proof: the `ci-coverage-gate` evidence.
 
 **Concurrent gate**
 
@@ -146,4 +146,4 @@ Test names are the identifiers the implementation must use. `IPG` tests are in `
 - [x] AC-20: Ledger entry 0018 exists with its README row and reverts cleanly, and `RTL-BLOCK-ORDER` still fails for an unrecorded change to a 0016 block. Proof: `ProcessReductionChain.Ledger` and `runtime-tier-ledger` tests.
 - [x] AC-21: Generated files, bundle copies, and pack manifests match their sources, including the new script. Proof: generator `-Check`, the bundle parity tests, and `push-down-harness.real-bundle.test.ts`.
 - [x] AC-22: The final QA loop passes locally with thresholds met, and the new script's line coverage meets the repository threshold. Proof: final-QA evidence.
-- [ ] AC-23 (CI-dependent): CI is green on the PR head. Proof: `ci_gate` with conclusion `success` at the final head.
+- [x] AC-23 (CI-dependent): CI is green on the PR head. Proof: `ci_gate` with conclusion `success` at the final head.
