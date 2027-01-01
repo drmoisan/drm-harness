@@ -88,7 +88,7 @@ No test asserts a count of the agent's tools.
   - Acceptance: every new case passes before any production or text change, because the behavior exists already; no validator or hook source is edited.
 - [x] [P1-T3] [expect-fail] Run the contract suite against the unchanged skill and agent and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/regression-testing/fail-before.<timestamp>.md`.
   - Acceptance: the artifact has a non-zero `EXIT_CODE:` and an equal `ExpectedExitCode:`, lists the failing tests, and that list equals the failing list of [P1-T1]. The skill and agent show no change against the merge base.
-- [ ] [P1-T4] [phase-gate] Run the phase gate inline over the union of the selections of phase 1 and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T4] [phase-gate] Run the phase gate inline over the union of the selections of phase 1 and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Acceptance: stages 1 to 4 and 6 are clean, and the unit stage has no failure other than the failing list of [P1-T1], each listed by name as an expected failure that phase 2 makes pass.
 
 ### Phase 2 — Skill and Agent Text
