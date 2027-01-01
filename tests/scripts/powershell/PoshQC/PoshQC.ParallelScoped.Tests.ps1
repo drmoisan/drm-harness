@@ -197,6 +197,23 @@ Describe 'Invoke-PoshQCParallelTest scoped entry (issue #1158)' {
         $run.State.Started[0].Arguments[-1] | Should -Not -Match 'ScanFolders'
     }
 
+    It 'PS13-FILES-PER-BATCH-PASSED starts <Expected> shards for 120 files and 2 workers with <Case> (issue #1370)' -ForEach @(
+        @{ Case = 'the default batch size'; Batch = @{}; Expected = 4 }
+        @{ Case = '500 files per batch'; Batch = @{ FilesPerBatch = 500 }; Expected = 2 }
+    ) {
+        # Arrange
+        $run = & $script:NewRun @(1..120 | ForEach-Object { "tests/x/f$_.Tests.ps1" })
+        $seams = $run.Seams
+
+        # Act
+        $result = Invoke-PoshQCParallelTest @seams @Batch -WorkerCount 2 -TestPath @('tests/x')
+
+        # Assert
+        $result.WorkerCount | Should -Be 2
+        $run.State.Started.Count | Should -Be $Expected
+        $run.State.Started[0].Arguments[-1] | Should -Match "-ShardCount $Expected "
+    }
+
     It 'PS08-DEFAULT-SEAM-DEDUPLICATES binds the unique file list when a folder and a file inside it are given' {
         # Arrange: the mocks are registered inside the module scope, so they hold when the suite runs in a PoshQC shard.
         $run = & $script:NewRun @()

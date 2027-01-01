@@ -146,7 +146,8 @@ Describe '_poshqc.yml workflow invariants' {
     It 'fails the poshqc-linux-hooks job on a failed test and collects no coverage' {
         $job = $script:JobText['poshqc-linux-hooks']
         $call = & $script:GetRunnerCall $job
-        $call | Should -Match ' -WorkerCount 4( |$)'
+        $call | Should -Match ' -WorkerCount 3( |$)'
+        $call | Should -Match ' -FilesPerBatch 500( |$)'
         $call | Should -Not -Match '-Coverage'
         (& $script:GetRunnerStep $job)[-1] | Should -BeExactly 'exit $result.ExitCode'
         $job | Should -Not -Match 'Invoke-PoshQCTest'
@@ -175,6 +176,7 @@ Describe '_poshqc.yml workflow invariants' {
         $call | Should -Match ' -ShardIndex \$\{\{ matrix\.shard \}\} '
         $call | Should -Match ' -ShardFileListPath artifacts/pester/shard-files\.json( |$)'
         $call | Should -Match ' -WorkerCount 4( |$)'
+        $call | Should -Not -Match '-FilesPerBatch'
         $call | Should -Not -Match '-TestPath'
         $job | Should -Not -Match 'Invoke-PoshQCTest'
         $job | Should -Match '(?m)^ +- name:[ \t]*Test PowerShell[ \t]*$'
@@ -303,11 +305,5 @@ Describe '_poshqc.yml workflow invariants' {
         $pattern = [regex]::Match($script:JobText['poshqc'], '(?m)^ +pattern:[ \t]*(\S+)[ \t]*$').Groups[1].Value
         $pattern | Should -Not -BeNullOrEmpty
         $Name | Should -Not -BeLike $pattern -Because 'the merge job must not read the logs as shard results'
-    }
-
-    It 'WF10-TIERED-PGO-OFF sets DOTNET_TieredPGO to 0 at the workflow level and no job or step sets it again (issue #1370)' {
-        $text = $workflowLines -join "`n"
-        $text | Should -Match "(?m)^env:[ \t]*\n(?: {2}\S.*\n)*? {2}DOTNET_TieredPGO:[ \t]*'0'[ \t]*$" -Because 'a workflow-level value applies to all jobs'
-        @([regex]::Matches($text, 'DOTNET_TieredPGO')).Count | Should -Be 1 -Because 'a job or step value would replace the workflow-level value'
     }
 }

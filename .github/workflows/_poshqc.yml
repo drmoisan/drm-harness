@@ -16,11 +16,6 @@ on:
         type: boolean
         default: true
 
-# Issue #1370: the tests start many short-lived pwsh processes. Each one pays for the profile instrumentation of the
-# .NET runtime and ends before the instrumentation helps, so it is off for all jobs.
-env:
-  DOTNET_TieredPGO: '0'
-
 jobs:
   poshqc-static:
     name: PowerShell QC static
@@ -204,6 +199,8 @@ jobs:
             artifacts/pester/pester-junit-shard-*.xml
           if-no-files-found: ignore
 
+  # Issue #1370: 3 workers, because the runner has 4 virtual processors and the tests start further processes. One batch
+  # per worker (-FilesPerBatch 500), because each new process starts cold.
   poshqc-linux-hooks:
     name: PowerShell hook suites (Linux)
     if: ${{ inputs.run-heavy }}
@@ -226,7 +223,7 @@ jobs:
         shell: pwsh
         run: |
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
-          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount 4 -DurationLimitMinutes 12
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount 3 -FilesPerBatch 500 -DurationLimitMinutes 12
           # Issue #1370: print both logs of each child that did not exit 0. A stopped child has no exit code.
           foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {
             foreach ($log in $child.LogPath, "$($child.LogPath).err") {

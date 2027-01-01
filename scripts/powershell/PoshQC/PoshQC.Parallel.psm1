@@ -439,6 +439,8 @@ Shards (ShardIndex, ExitCode, LogPath), one record per started batch.
 Workspace root. Defaults to the current location.
 .PARAMETER WorkerCount
 Largest number of concurrent shard processes; never more than the run has test files. Defaults to Get-PoshQCParallelWorkerCount over [Environment]::ProcessorCount.
+.PARAMETER FilesPerBatch
+Approximate number of test files in one batch (issue #1370). A larger batch has fewer cold starts and needs more memory.
 .PARAMETER ExcludeTag
 Pester tags excluded in every shard (issue #1158). Empty keeps today's shard command text.
 .PARAMETER ExcludeTestFileSuffix
@@ -503,6 +505,7 @@ function Invoke-PoshQCParallelTest {
     param(
         [string] $Root,
         [ValidateRange(1, [int]::MaxValue)][int] $WorkerCount,
+        [ValidateRange(1, [int]::MaxValue)][int] $FilesPerBatch = 50,
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
         [string[]] $TestPath = @(),
@@ -614,7 +617,7 @@ function Invoke-PoshQCParallelTest {
     }
     # Select-PoshQCShardTestFile throws on an empty shard, so neither workers nor batches may outnumber the files.
     $WorkerCount = [math]::Min($WorkerCount, $fileCount)
-    $batchCount = Get-PoshQCParallelBatchCount -FileCount $fileCount -WorkerCount $WorkerCount
+    $batchCount = Get-PoshQCParallelBatchCount -FileCount $fileCount -WorkerCount $WorkerCount -FilesPerBatch $FilesPerBatch
 
     & $InitializeTestRegistry
     & $Logger "Running $batchCount batches with $WorkerCount workers; logs are under $parallelDirectory."
