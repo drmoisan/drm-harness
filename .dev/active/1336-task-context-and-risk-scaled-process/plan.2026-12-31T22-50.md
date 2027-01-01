@@ -72,7 +72,7 @@
   - Behavior: the call follows `validate_fast_mode_child_ci(state_map)` directly and precedes `validate_phase_completeness`. `collect_fast_mode_completion_errors` and its two twins, which serve only the fast-mode corpus, are not extended. The corpus has resolver cases (signals, route, reason) and completion cases (checkpoint fields, exact ordered messages), and states the two rows omitted by section 6 with their reason.
   - Existing tests: `test_validate_orchestrator_state_completion.py` stays unchanged, because no fixture carries `route_decision`.
   - Acceptance: every corpus case passes, and an absent key adds no error.
-- [ ] [P2-T2] Create the twin `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` and call it from `orchestrator-state-core.ts` at the same position
+- [x] [P2-T2] Create the twin `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` and call it from `orchestrator-state-core.ts` at the same position
   - Context:
     - Edit: `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` | `resolveRouteDecision`
     - Edit: `extensions/drm-harness/src/lib/validate/orchestrator-state-route-decision.ts` | `validateRouteDecision`
