@@ -351,21 +351,16 @@ def test_brief_names_pester_integration_lane_job() -> None:
 
     # Arrange
     job = "`poshqc / PowerShell QC integration lane`"
-    ci_section = _section("## CI Shape and Required Checks")
-    policy_section = _section("## Test Execution Policy")
+    ci_facts = (
+        f"{job} (job `poshqc-integration-lane`, issue #1307",
+        "requires the static, shard, and integration lane jobs to succeed",
+        "the single required context is `CI Required Gate`",
+    )
+    policy_facts = (f"The Pester integration lane runs in the CI job {job}",)
 
     # Act
-    missing = _missing(
-        ci_section,
-        (
-            f"{job} (job `poshqc-integration-lane`, issue #1307",
-            "requires the static, shard, and integration lane jobs to succeed",
-            "the single required context is `CI Required Gate`",
-        ),
-    ) + _missing(
-        policy_section,
-        (f"The Pester integration lane runs in the CI job {job}",),
-    )
+    missing = _missing(_section("## CI Shape and Required Checks"), ci_facts)
+    missing += _missing(_section("## Test Execution Policy"), policy_facts)
 
     # Assert
     assert missing == [], f"brief lacks integration lane facts {missing}"
