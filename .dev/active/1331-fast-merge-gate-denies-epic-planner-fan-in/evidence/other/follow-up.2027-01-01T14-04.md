@@ -1,6 +1,6 @@
 # Follow-up text and acceptance table [P4-T6]
 
-Timestamp: 2027-01-01T14-10
+Timestamp: 2027-01-01T14-04
 
 ## Follow-up issue text (the orchestrator files it)
 

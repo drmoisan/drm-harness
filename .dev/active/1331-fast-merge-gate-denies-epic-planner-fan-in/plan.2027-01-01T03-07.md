@@ -111,7 +111,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 - [x] [P4-T6] Check off AC-1 to AC-27 in `spec.md` from the evidence, and record the follow-up text in `<FEATURE>/evidence/other/follow-up.<timestamp>.md`.
   - The follow-up covers `git merge --abort`, `git merge --continue`, and main sync during planning, and whether the preimplementation gate lets a planner commit a resolved fan-in merge. The orchestrator files the issue.
   - Acceptance: each criterion is checked only with its artifact or test named in the follow-up file's acceptance table, and no criterion stays open, except that AC-27 stays unchecked and is listed as pending CI when the [P0-T2] baseline is a CI baseline, because its no-regression part is then decided at S9 (`### CI-Dependent Criteria` of the `acceptance-criteria-tracking` skill).
-- [ ] [P4-T7] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the `template`, `code-review-template`, and `feature-audit-template` selectors through `resolve_policy_audit_template_asset`, and walk them against the branch diff from the merge base.
+- [x] [P4-T7] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the `template`, `code-review-template`, and `feature-audit-template` selectors through `resolve_policy_audit_template_asset`, and walk them against the branch diff from the merge base.
   - Acceptance: the artifact records the selector names, one PASS, FAIL, or N/A row per checklist item, and the superseded-statements and multi-runtime edge-value rows. A FAIL row is fixed and this phase is re-run; the plan does not complete with a FAIL row.
 
 ## Requirement Test Inventory
