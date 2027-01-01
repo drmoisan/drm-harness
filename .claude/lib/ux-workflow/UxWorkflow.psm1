@@ -33,7 +33,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 Import-Module (Join-Path $PSScriptRoot 'UxManifest.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot 'UxApprovalRecord.psm1') -ErrorAction Stop
 
 Export-ModuleMember -Function @(
     'Get-UxApprovalManifestHash', 'Get-UxReceiptHash', 'New-UxApprovalManifest', 'Test-UxApprovalManifestCurrent'
+    'Test-UxApprovalRecord'
 )

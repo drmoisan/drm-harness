@@ -31,6 +31,7 @@ Describe 'UxWorkflow' {
     Context 'exports' {
         It '<Id>' -ForEach @(
             @{ Id = 'UxManifest'; Function = @('Get-UxApprovalManifestHash', 'Get-UxReceiptHash', 'New-UxApprovalManifest', 'Test-UxApprovalManifestCurrent') }
+            @{ Id = 'UxApprovalRecord'; Function = @('Test-UxApprovalRecord') }
         ) {
             @($Function | Where-Object { $script:Module.ExportedFunctions.Keys -cnotcontains $_ }) | Should -BeNullOrEmpty
         }
@@ -42,6 +43,7 @@ Describe 'UxWorkflow' {
             @{ Id = 'Get-UxReceiptHash'; Mandatory = 'ByteReader ReceiptPath'; Optional = '' }
             @{ Id = 'New-UxApprovalManifest'; Mandatory = 'ByteReader EvidencePaths Gate WorkflowSlug'; Optional = 'Penpot' }
             @{ Id = 'Test-UxApprovalManifestCurrent'; Mandatory = 'ByteReader ExpectedSha256 ManifestPath'; Optional = '' }
+            @{ Id = 'Test-UxApprovalRecord'; Mandatory = 'ByteReader Clock ExpectedGate ExpectedOption ExpectedRepository ExpectedWorkflowSlug ManifestPath ReceiptLookup Record'; Optional = 'AllowFixture AtRecordTime' }
         ) {
             # Arrange
             $common = [System.Management.Automation.PSCmdlet]::CommonParameters
@@ -62,6 +64,7 @@ Describe 'UxWorkflow' {
         It '<Id>' -ForEach @(
             @{ Id = 'New-UxApprovalManifest'; Property = 'Sha256 Text'; Call = { New-UxApprovalManifest -Gate G1 -WorkflowSlug fixture-checkout -EvidencePaths 'fixture-a' -ByteReader { , [byte[]](1, 2) } } }
             @{ Id = 'Test-UxApprovalManifestCurrent'; Property = 'ChangedPaths Current MissingPaths ReasonCodes'; Call = { Test-UxApprovalManifestCurrent -ManifestPath 'fixture-a' -ExpectedSha256 '' -ByteReader { $null } } }
+            @{ Id = 'Test-UxApprovalRecord'; Property = 'Detail ReasonCode Valid'; Call = { Invoke-UxFixtureRecordCheck -Run (Get-UxFixtureRun) } }
         ) {
             $result = & $Call
             @($result.PSObject.Properties.Name | Sort-Object) -join ' ' | Should -BeExactly $Property
