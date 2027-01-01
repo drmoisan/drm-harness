@@ -57,7 +57,7 @@ No test asserts a count of the agent's tools.
 - [x] [P0-T1] Record the static baselines of PowerShell (format, analyzer), Python (Black, Ruff, Pyright), and TypeScript (format, lint, typecheck of `extensions/drm-harness`) in check mode.
   - Evidence: `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`, `static-python.<timestamp>.md`, and `static-typescript.<timestamp>.md`.
   - Acceptance: each artifact records every command, its exit code, and its finding count, and the working tree is unchanged.
-- [ ] [P0-T2] Capture the `Phase 0 baseline` of pester and pytest with the `baseline` command of `.claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1`.
+- [x] [P0-T2] Capture the `Phase 0 baseline` of pester and pytest with the `baseline` command of `.claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1`.
   - Evidence: `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md` and `ci-baseline.pytest.<timestamp>.md`. For a suite that reports `local-fallback`, run that suite once locally in coverage mode and record `<FEATURE>/evidence/baseline/phase0-<suite>.<timestamp>.md` with the reason code.
   - Acceptance: both suites have numeric pass counts, fail counts, repo-wide coverage, and duration, each from CI or from the local fallback.
 - [x] [P0-T3] Run the `jest-extension` suite of `extensions/drm-harness` once locally in coverage mode as its `Phase 0 baseline`.
