@@ -156,6 +156,18 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             $result.Unresolvable[0].Operand | Should -BeExactly $Operand
         }
 
+        It 'marks a redirection as unresolvable when its operand is <Form>' -ForEach @(
+            @{ Form = 'a command substitution'; Text = 'echo fixture > $(echo fixture-name)' }
+            @{ Form = 'a backtick substitution'; Text = 'echo fixture > `echo fixture-name`' }
+            @{ Form = 'behind the >| operator'; Text = 'echo fixture >| out/fixture.txt' }
+            @{ Form = 'absent'; Text = 'echo fixture >' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable | Where-Object { $_.Command -ceq 'redirection' -and $_.Kind -ceq 'substitution' -and $_.Operand -ceq '' }).Count | Should -Be 1 -Because 'the operand is not in the segment, so the target is not derivable'
+        }
+
         It 'resolves an absolute operand after cd' {
             $result = Get-FixtureWriteTarget -Command 'cd src && rm /synthetic-worktrees/fixture-app/src/fixture.ts'
 

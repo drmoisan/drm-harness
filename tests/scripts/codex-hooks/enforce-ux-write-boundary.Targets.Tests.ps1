@@ -191,6 +191,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Outcome = 'denies'; Command = 'mkdir'; PathKind = 'production'; Text = 'mkdir -p src/main/fixture-folder' }
         @{ Outcome = 'denies'; Command = 'rm'; PathKind = 'production'; Text = 'rm -rf src/main/fixture-folder' }
         @{ Outcome = 'denies'; Command = 'rm of a folder above a pattern'; PathKind = 'production'; Text = 'rm -rf src' }
+        @{ Outcome = 'denies'; Command = 'rm of the fixture worktree root'; PathKind = 'production'; Text = 'rm -rf /synthetic-worktrees/fixture-app' }
         @{ Outcome = 'gives no output for'; Command = 'touch'; PathKind = 'other'; Text = 'touch docs/fixture.md' }
         @{ Outcome = 'gives no output for'; Command = 'cat'; PathKind = 'production'; Text = 'cat src/main/fixture.ts' }
     ) {
