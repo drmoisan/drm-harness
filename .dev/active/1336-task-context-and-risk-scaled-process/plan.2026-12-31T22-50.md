@@ -230,7 +230,7 @@
   - Acceptance: each changed or new file meets 85 percent line coverage and, except PowerShell, 75 percent branch coverage. The Jest suites show no drop against P0-T3. For `pytest` and `pester` a CI baseline is marked for the S9 comparison, and a local baseline is compared here.
 - [x] [P5-T6] Collect the gate timing in `<FEATURE>/evidence/other/phase-gate-timings.<timestamp>.md`
   - Acceptance: one row per gate of Phases 1 to 4 with duration, overlapped seconds, and inline equivalent, and the total seconds saved; the Phase 4 row shows zero overlap.
-- [ ] [P5-T7] Write the final self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
+- [x] [P5-T7] Write the final self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
   - Behavior: resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base.
   - Acceptance: one PASS, FAIL, or N/A row per checklist item and no FAIL row; the rows **Superseded statements** and **Multi-runtime edge values**; rows that the size report and stored patch match the current covered files and that every inventory test exists and passes. Each acceptance criterion of `spec.md` and `user-story.md` is checked off, except the two CI-dependent criteria, which are listed as pending CI.
 
