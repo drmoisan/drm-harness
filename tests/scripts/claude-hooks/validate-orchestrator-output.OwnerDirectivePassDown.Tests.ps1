@@ -55,7 +55,7 @@ BeforeAll {
         return $text + '}'
     }
 
-    # Register the seam mocks over a file map; returns nothing. The parent result defaults to the epic worktree.
+    # Register the seam mocks over a file map and record each ledger warning; returns nothing. The parent result defaults to the epic worktree.
     function Register-PassDownStopSeam {
         param([hashtable] $Files, [object] $Parent, [object] $Child)
         $script:Map = @{}
@@ -67,6 +67,8 @@ BeforeAll {
             if ($script:Map.ContainsKey($key)) { return @{ Exists = $true; Content = $script:Map[$key] } }
             return @{ Exists = $false; Content = $null }
         }
+        $script:Warnings = [System.Collections.Generic.List[string]]::new()
+        Mock Write-OrchestratorOutputOwnerPassDownWarning { $script:Warnings.Add($Message) }
         Mock Get-OrchestratorOutputOwnerPassDownClock { [datetime]::new(2026, 11, 10, 12, 0, 0, [System.DateTimeKind]::Utc) }
         Mock Resolve-OrchestratorOutputOwnerPassDownChild { $script:ChildResult }
         Mock Get-OrchestratorOutputOwnerPassDownItemBranch { 'feature/owner-directive-pass-down-1157' }
@@ -153,10 +155,12 @@ Describe 'running-child compliance (AC-32)' {
         Invoke-PassDownStop -ArtifactType 'epic-orchestrator-state' -Root $script:Epic -CheckpointText (Get-PassDownStopParent -Kind epic -Directive @(Get-PassDownStopEntry -Expires '2026-11-10T12:00:00Z')) | Should -BeNullOrEmpty
     }
 
-    It 'reports an invalid parent ledger line as OWNER_DIRECTIVE_LEDGER_INVALID' {
+    It 'warns about an invalid parent ledger line without blocking' {
         Register-PassDownStopSeam -Files @{ "$script:Epic/artifacts/orchestration/owner-directives.jsonl" = '{"id":"OD-1"}' }
         $decision = Invoke-PassDownStop -ArtifactType 'epic-orchestrator-state' -Root $script:Epic -CheckpointText (Get-PassDownStopParent -Kind epic)
-        $decision.Message | Should -BeLike 'OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_LEDGER_INVALID: parent-ledger: Ledger line #1 *'
+        $decision | Should -BeNullOrEmpty
+        $script:Warnings.Count | Should -Be 1
+        $script:Warnings[0] | Should -BeLike 'OWNER_DIRECTIVE_LEDGER_INVALID: parent-ledger: Ledger line #1 *; the listed ledger lines are never selected and are ignored.'
     }
 }
 
@@ -178,10 +182,12 @@ Describe 'item stop (AC-33)' {
         Invoke-PassDownStop -ArtifactType 'orchestrator-state' -Root $script:Item -CheckpointText (Get-PassDownStopItem -Directive @(Get-PassDownStopEntry)) | Should -BeNullOrEmpty
     }
 
-    It 'reports an invalid item ledger line as OWNER_DIRECTIVE_LEDGER_INVALID' {
+    It 'warns about an invalid item ledger line without blocking' {
         Register-PassDownStopSeam -Files @{ "$script:Item/artifacts/orchestration/owner-directives.jsonl" = 'not json' }
         $decision = Invoke-PassDownStop -ArtifactType 'orchestrator-state' -Root $script:Item -CheckpointText (Get-PassDownStopItem)
-        $decision.Message | Should -BeExactly 'OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_LEDGER_INVALID: item-ledger: Ledger line #1 is not a JSON object.'
+        $decision | Should -BeNullOrEmpty
+        $script:Warnings.Count | Should -Be 1
+        $script:Warnings[0] | Should -BeExactly 'OWNER_DIRECTIVE_LEDGER_INVALID: item-ledger: Ledger line #1 is not a JSON object.; the listed ledger lines are never selected and are ignored.'
     }
 
     It 'reports a conflict between the item checkpoint and the parent ledger' {
@@ -345,7 +351,7 @@ Describe 'non-ASCII directive text (issue #1187)' {
         Invoke-PassDownStop -ArtifactType 'orchestrator-state' -Root $script:Item -CheckpointText (Get-PassDownStopItem -Directive $script:NonAsciiEntries) | Should -BeNullOrEmpty
     }
 
-    It 'reports a non-ASCII ledger line with a mismatched digest as OWNER_DIRECTIVE_LEDGER_INVALID' {
+    It 'warns about a non-ASCII ledger line with a mismatched digest without blocking' {
         # Arrange: the em-dash entry whose text_sha256 is the digest of the hyphen-substituted text.
         $altered = Get-PassDownStopEntry -Id 'OD-1' -Text 'Run the items in parallel - the merge cost is lower.'
         $alteredDigest = ($altered | ConvertFrom-Json).text_sha256
@@ -357,7 +363,9 @@ Describe 'non-ASCII directive text (issue #1187)' {
         $decision = Invoke-PassDownStop -ArtifactType 'orchestrator-state' -Root $script:Item -CheckpointText (Get-PassDownStopItem)
 
         # Assert
-        $decision.Message | Should -BeLike 'OWNER_DIRECTIVE_BLOCKED: OWNER_DIRECTIVE_LEDGER_INVALID: item-ledger: *text_sha256*'
+        $decision | Should -BeNullOrEmpty
+        $script:Warnings.Count | Should -Be 1
+        $script:Warnings[0] | Should -BeLike 'OWNER_DIRECTIVE_LEDGER_INVALID: item-ledger: Ledger line #1 text_sha256 does not match text.; *'
     }
 }
 
