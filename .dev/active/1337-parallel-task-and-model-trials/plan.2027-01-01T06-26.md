@@ -105,7 +105,7 @@
   - The bullet follows the parallel records bullet. It names the leg file and function, its place in the gate, the conditions, the rule that a command is one simple command in one of the four accepted forms, the four codes, the unchanged cases, and that Codex has no equivalent.
   - Run `Invoke-HarnessGeneration.ps1 -Surface skills` for the `.claude/` copy and its bundle copy, and copy the file to the Codex bundle. Restore no unrelated file; if the generator changes one, stop and report it.
   - Acceptance: `test_brief_copies_are_byte_identical` and the other tests of `test_execution_environment_brief_contracts.py` pass, `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the other suites that read the brief pass: the Parity suites for the release pull request, release merge, release allowance, operands, classify, and foreign legs, and the wording suites under `tests/scripts/claude-runtime/`.
-- [ ] [P3-T3] Add the section `## Task Trials (issue #1337)` to `.claude/skills/orchestrate/SKILL.md` and its bundle copy, with `tests/scripts/claude-runtime/task-trial-skill-contract.Tests.ps1`
+- [x] [P3-T3] Add the section `## Task Trials (issue #1337)` to `.claude/skills/orchestrate/SKILL.md` and its bundle copy, with `tests/scripts/claude-runtime/task-trial-skill-contract.Tests.ps1`
   - Context:
     - Edit: `.claude/skills/orchestrate/SKILL.md` | `## Task Trials (issue #1337)`
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/skills/orchestrate/SKILL.md` | `## Task Trials (issue #1337)`
