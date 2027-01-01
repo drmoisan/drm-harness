@@ -7,9 +7,9 @@
 
 .DESCRIPTION
     Every command, working directory, and profile path is a synthetic fixture. Each command text is
-    scanned by the command scanner of the same hook folder and passed to the function under test,
-    which is pure: no command is run, and no file is created or read apart from the file under
-    test, which is parsed for the two text checks.
+    passed to the function under test, which reads it with the scan file and the command scanner of
+    the same hook folder and is pure: no command is run, and no file is created or read apart from
+    the file under test, which is parsed for the two text checks.
 #>
 
 Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
@@ -29,7 +29,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         function Get-FixtureWriteTarget {
             <# .SYNOPSIS Scan a fixture command text and return the result of the function under test. #>
             param([string] $Command, [string] $Cwd = $script:FixtureCwd, [string] $ProfilePath = $script:FixtureProfile)
-            return Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText $Command) -Cwd $Cwd -ProfilePath $ProfilePath
+            return Get-UxWriteBoundaryCommandTarget -CommandText $Command -Cwd $Cwd -ProfilePath $ProfilePath
         }
 
         function Get-FixtureCode {

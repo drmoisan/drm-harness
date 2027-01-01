@@ -154,7 +154,7 @@ function Get-UxWriteBoundaryEntryTarget {
     } elseif ($ToolName -ceq 'Bash') {
         $command = if ($ToolInput -is [System.Collections.IDictionary] -and $ToolInput.Contains('command')) { [string] $ToolInput['command'] } else { '' }
         if (-not [string]::IsNullOrWhiteSpace($command)) {
-            $parsed = Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText $command) -Cwd $Cwd -ProfilePath $ProfilePath
+            $parsed = Get-UxWriteBoundaryCommandTarget -CommandText $command -Cwd $Cwd -ProfilePath $ProfilePath
             foreach ($item in @($parsed.Target)) {
                 $target.Add(@{ Path = [string] $item.Operand; AbsolutePath = [string] $item.Path; DirectoryCandidate = [bool] $item.DirectoryCandidate })
             }

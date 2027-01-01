@@ -4,10 +4,11 @@
 
 .DESCRIPTION
     Functions-only file, dot-sourced by enforce-ux-write-boundary.ps1 on each runtime. It imports
-    nothing, performs no I/O, and reads no environment variable. The entry file passes the segment
-    records of the shared command scanner (Read-CommandLineSegment of hook-command-scanner.ps1), the
-    envelope cwd, and the user profile path. The copies under .claude/hooks, .codex/hooks, and both
-    bundles are byte-identical.
+    nothing, performs no I/O, and reads no environment variable. The entry file passes the command
+    text, the envelope cwd, and the user profile path, and the function reads the text with the
+    lexical pass of ux-write-boundary-command-scan.ps1 and the shared command scanner
+    (Read-CommandLineSegment of hook-command-scanner.ps1). The copies under .claude/hooks,
+    .codex/hooks, and both bundles are byte-identical.
 
     Covered forms (modelled write commands with literal operands): output redirection (> and >>),
     cp (destination), mv (source and destination), tee, sed -i, touch, mkdir, and rm. A relative
@@ -44,6 +45,18 @@
     or - names no file, >& with another word writes that file, and &> and &>> are read both ways
     (the words after the operand are also read as a command of their own). The >| form stays
     unresolvable.
+
+    Text entry: with -CommandText the function runs the lexical pass
+    (ConvertTo-UxWriteBoundaryCommandText of the scan file) and reads its text with
+    Read-CommandLineSegment. Each body that the pass returns (a double-quoted $( ) or backtick
+    substitution, and one in an expanded heredoc body) is then read as a command text of its own,
+    and its records follow those of the enclosing text. A body starts with the directory-change
+    state that the enclosing text has at its end, so a cd anywhere in the enclosing command makes
+    a relative operand of the body unresolvable. A body without its closer, and the text that a
+    heredoc without its delimiter line hides (the lines after $((1<<2)), which the scanner reads
+    as a heredoc), are read fail closed: each target in them is returned as an unresolvable
+    record of the kind substitution, and no target. With -Segment alone no lexical pass runs and
+    no body is read.
 
     The command word is read after the redirections of the segment are removed, so a redirection
     before the command word (>out rm a, env >out rm a) does not hide it. Before the command word,
@@ -290,12 +303,20 @@ function Get-UxWriteBoundaryCommandTarget {
     <#
     .SYNOPSIS
         Return the write targets, the unresolvable operands, and the uncovered forms of one Bash command.
+    .PARAMETER CommandText
+        The command text of one Bash call. The lexical pass of ux-write-boundary-command-scan.ps1
+        runs on it, the shared scanner reads the result, and each returned body is read in turn.
     .PARAMETER Segment
-        The segment records of Read-CommandLineSegment for the command, in source order.
+        The segment records of Read-CommandLineSegment for the command, in source order, for a caller
+        that holds records. No lexical pass runs, so no quoted body is read.
     .PARAMETER Cwd
         The envelope cwd, the base of a relative operand.
     .PARAMETER ProfilePath
         The user profile path, the base of an operand that starts with ~/.
+    .PARAMETER AfterDirectoryChange
+        Private to the read of a body: the enclosing text holds a directory change.
+    .PARAMETER FailClosed
+        Private to the read of a body: each target is returned as an unresolvable record.
     .OUTPUTS
         PSCustomObject with Target (objects with Operand, Path, Command, DirectoryCandidate),
         Unresolvable (objects with Operand, Command, Kind), and Uncovered (objects with Form,
@@ -306,19 +327,32 @@ function Get-UxWriteBoundaryCommandTarget {
     param(
         [AllowNull()] [AllowEmptyCollection()] [object[]] $Segment = @(),
         [AllowNull()] [AllowEmptyString()] [string] $Cwd,
-        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath
+        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath,
+        [AllowNull()] [AllowEmptyString()] [string] $CommandText,
+        [bool] $AfterDirectoryChange,
+        [switch] $FailClosed
     )
 
     $target = [System.Collections.Generic.List[object]]::new()
     $unresolvable = [System.Collections.Generic.List[object]]::new()
     $uncovered = [System.Collections.Generic.List[object]]::new()
-    $afterDirectoryChange = $false
+    $afterDirectoryChange = $AfterDirectoryChange
+    # Texts that are read after the records: the quoted bodies of the lexical pass and the text that a heredoc without its delimiter line hides.
+    $inner = [System.Collections.Generic.List[object]]::new()
+    $lexical = $PSBoundParameters.ContainsKey('CommandText')
+    if ($lexical) {
+        $converted = ConvertTo-UxWriteBoundaryCommandText -CommandText $CommandText
+        $Segment = @(Read-CommandLineSegment -CommandText $converted.Text)
+        foreach ($item in $converted.Body) { $inner.Add($item) }
+    }
 
     # A unit is one simple command: the tokens of one record, or of the records that an & inside an operator split.
     $unit = [System.Collections.Generic.List[object]]::new()
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
         $scanned = ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record
+        $hidden = if ($lexical) { Get-UxWriteBoundaryCommandHiddenText -Record $record } else { '' }
+        if ($hidden.Length -gt 0) { $inner.Add([pscustomobject]@{ Text = $hidden; Terminated = $false }) }
         $token = $scanned.Token
         $entry = [pscustomobject]@{ Token = $token; Delimiter = [string] $record.Delimiter; Opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution; RawText = [string] $record.RawText; FailClosed = $scanned.FailClosed }
         $last = if ($unit.Count -gt 0) { $unit[$unit.Count - 1] } else { $null }
@@ -435,6 +469,18 @@ function Get-UxWriteBoundaryCommandTarget {
                 $target.Add([pscustomobject]@{ Operand = $operand; Path = $resolved.Path; Command = $word; DirectoryCandidate = $directoryCandidate })
             }
         }
+    }
+
+    # Each body starts with the directory-change state that this text has at its end. A body without its closer is read fail closed.
+    foreach ($item in $inner) {
+        $read = Get-UxWriteBoundaryCommandTarget -CommandText $item.Text -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange -FailClosed:($FailClosed -or -not $item.Terminated)
+        foreach ($found in $read.Target) { $target.Add($found) }
+        foreach ($found in $read.Unresolvable) { $unresolvable.Add($found) }
+        foreach ($found in $read.Uncovered) { $uncovered.Add($found) }
+    }
+    if ($FailClosed) {
+        foreach ($found in $target) { $unresolvable.Add([pscustomobject]@{ Operand = $found.Operand; Command = $found.Command; Kind = 'substitution' }) }
+        $target.Clear()
     }
 
     return [pscustomobject]@{ Target = $target.ToArray(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray() }
