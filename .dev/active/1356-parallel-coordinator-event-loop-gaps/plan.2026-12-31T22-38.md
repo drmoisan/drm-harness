@@ -134,7 +134,7 @@ No test asserts a count of the agent's tools.
   - Size: `git cat-file -s` for the skill and the agent at the merge base of `origin/main` and `HEAD` and at `HEAD`, with the net change of each, and the line counts of the four changed test files.
   - Scope: `git diff --name-only origin/main...HEAD` together with `git status --porcelain`.
   - Acceptance: the agent's net change is 0 bytes or less and the skill's is at most 3,500; every listed path is in `## Write Set`, under `<FEATURE>`, or under `.claude/agent-memory/`; no hook, validator source, schema, rule, settings, `orchestrate`, or `atomic-plan-contract` path is listed.
-- [ ] [P3-T5] Perform the self-review against the branch diff, write `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/self-review.<timestamp>.md`, and check off each verified criterion in `spec.md`.
+- [x] [P3-T5] Perform the self-review against the branch diff, write `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/self-review.<timestamp>.md`, and check off each verified criterion in `spec.md`.
   - Resolve the templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and record only the selector names.
   - Superseded statements: search the repository for the phrases of T24, and read the loop, the merge section, the slot rule, the agent's startup step 4, and the `parallel-run`, `parallel-add`, and `parallel-remove` skills for a reaction that conflicts with the table.
   - Multi-runtime edge values: N/A, because no validator rule changes.
