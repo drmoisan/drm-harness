@@ -157,10 +157,19 @@ in place of the merge facts:
 
 ## Fan-In to the Integration Branch
 
-As each child preparation completes:
+As each child preparation completes, fan in that child alone, in this order (issue #1331):
 
-1. Fetch the child worktree's branch and merge it into `epic/<epic-slug>-integration`. Prepared
-   outputs live in disjoint `.dev/active/<feature>/` trees, so conflicts indicate a
+1. Push the child branch and run `git fetch origin`, so that `refs/remotes/origin/<child branch>` is
+   the preflight-cleared commit.
+2. Before the merge, record in the planner checkpoint the child's `planner_worktrees` entry
+   (`branch`, `purpose: "preparation"`, `preparation_status: "prepared"`, `feature_folder`) and the
+   matching `features[]` fields: the same `feature_folder` with no trailing slash,
+   `preparation_status: "prepared"`, `preflight_status: "PREFLIGHT: ALL CLEAR"`, `plan_path`, and
+   `head_sha`, the full lowercase object id of the pushed, preflight-cleared preparation commit.
+3. Run exactly `git -C <absolute integration worktree> merge --no-ff --no-edit <full head sha>` as
+   the only command of its own call. The merge gate denies a branch name, a short id, a chained
+   command, or a second child in the same command.
+   Prepared outputs live in disjoint `.dev/active/<feature>/` trees, so conflicts indicate a
    decomposition defect; on conflict, halt fan-in and record blocked state rather than resolving
    ad hoc.
    Additive index pass (issue #1273): when the merge conflicts in `.claude/agent-memory/**/MEMORY.md`
@@ -168,10 +177,12 @@ As each child preparation completes:
    before the conflict halts fan-in. Note files are never passed to it, and a same-note conflict
    follows the existing conflict procedure. Until the installed extension carries the tool,
    today's procedure runs unchanged.
-2. Back-fill the child's `issue_num` (and resolved `feature_folder`) into the epic manifest.
-3. Update the planning checkpoint's `features[]` entry (`preparation_status`, `plan_path`,
-   `preflight_status`).
-4. Remove the child worktree once its branch is merged, following `## Preparation Worktree Records`.
+4. Back-fill the child's `issue_num` (and resolved `feature_folder`) into the epic manifest. Then
+   remove the child worktree once its branch is merged, following `## Preparation Worktree Records`.
+
+A commit pushed to the child branch after clearance requires a new preflight clearance and a new
+`head_sha` before the merge. Record a merge-gate denial in the checkpoint and halt fan-in. Never
+write an execution checkpoint (`epic-orchestrator-state.json`) to pass the gate.
 
 After the final fan-in, push the integration branch.
 
@@ -193,6 +204,7 @@ branch:
    entry with `branch`, `purpose: "preparation"`, `preparation_status: "prepared"`, the feature's
    `feature_folder`, and optionally `path` and `recorded_at`. `path` is repository-relative to the
    main checkout; never record an absolute path.
+   Record the entry before the fan-in merge, because the merge gate reads it (issue #1331).
 2. After the branch is merged into the integration branch and pushed, set
    `preparation_status: "fanned_in"`.
 3. Remove the worktree with a plain `git worktree remove <path>` in its own Bash call, without

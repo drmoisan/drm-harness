@@ -82,7 +82,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 
 ### Phase 3 — Fan-In Procedure and Brief
 
-- [ ] [P3-T1] Change the fan-in procedure in `.agents/skills/epic-plan/SKILL.md` and `epic-plan.substitutions.json`, run `Invoke-HarnessGeneration.ps1`, and copy the source byte-for-byte to the Codex bundle.
+- [x] [P3-T1] Change the fan-in procedure in `.agents/skills/epic-plan/SKILL.md` and `epic-plan.substitutions.json`, run `Invoke-HarnessGeneration.ps1`, and copy the source byte-for-byte to the Codex bundle.
   - The sections `## Fan-In` (Codex) and `## Fan-In to the Integration Branch` (Claude) state the four ordered steps, the re-clearance rule, the gate-denial rule, and the no-forged-checkpoint rule of the spec. `## Preparation Worktree Records` states that the entry is recorded before the merge. The substitution `find` text that quotes the Codex section is updated with the source.
   - Existing asserting tests stay unchanged because their headings and tokens are kept: `agent-memory-skill-contract.Tests.ps1`, `planner-worktree-removal-contract.Tests.ps1`, `fast-mode-skill-contract.Tests.ps1`, `child-ci-opt-out-skill-contract.Tests.ps1`, `cross-epic-skill-contract.Tests.ps1`, `checkpoint-hygiene-skill-contract.Tests.ps1`, `codex-epic-runtime-contracts.Tests.ps1`, `test_parallel_planner_surface_contracts.py`, and both resource-contract modules.
   - Acceptance: outside `<FEATURE>` and the promoted intake record of `## Write Set`, `git status --porcelain` before the task commit lists only the source, substitutions, two generated files, and the Codex bundle copy; `Invoke-HarnessGeneration.ps1 -Check` reports no drift; the named suites pass.
