@@ -1,0 +1,6 @@
+{
+  "./src/lib/validate/ux-state-core.ts": {
+    "lines": 85,
+    "branches": 75
+  }
+}
