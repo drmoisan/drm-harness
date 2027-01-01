@@ -172,6 +172,7 @@ The following are left out because of a safety limit, or because only the owner 
 - **A lock from another host or container.** The pid has no meaning on this host. The lock stays and is reported as `AGENT_LOCK_NOT_LOCAL`.
 - **Squash-merged standalone runs.** `HEAD` is not an ancestor of a squash commit, so the gate refuses with `STANDALONE_WORKTREE_HEAD_AFTER_MERGE`.
 - **Ignored files.** `git worktree remove` deletes ignored files without a refusal, and the status check does not list them. This includes the gitignored checkpoint. It is the behavior already accepted for issue #1161 and recorded in `## Preparation Worktree Records` of the epic-plan skill.
+- **Tracked files marked `assume-unchanged` or `skip-worktree`.** `git status` does not list a change to such a file, so the gates and git itself treat the worktree as clean and the removal deletes the change. The second review observed this for `assume-unchanged` (finding M1, minor). The bit is set only by a manual command. The gates could refuse when `git ls-files -v` shows such an entry; whether to add that refusal is open.
 
 
 ## Proposed Fix
