@@ -89,7 +89,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 - [x] [P3-T2] Create `tests/scripts/claude-runtime/epic-plan-fan-in-skill-contract.Tests.ps1` with the `epic-plan` wording rows that the inventory assigns to [P3-T2].
   - The suite extracts each section by heading, collapses whitespace, and checks position order, for both dialects and both bundle copies.
   - Acceptance: every row passes, and an in-memory negative row fails a text that records `head_sha` after the merge step.
-- [ ] [P3-T3] Update the `Fast mode (#1246)` hook bullet and the contract-test list of `.agents/skills/execution-environment/SKILL.md`, run `Invoke-HarnessGeneration.ps1`, copy the source to the Codex bundle, and add the brief rows to the suite of [P3-T2].
+- [x] [P3-T3] Update the `Fast mode (#1246)` hook bullet and the contract-test list of `.agents/skills/execution-environment/SKILL.md`, run `Invoke-HarnessGeneration.ps1`, copy the source to the Codex bundle, and add the brief rows to the suite of [P3-T2].
   - The planner exception sentence of the spec follows the unchanged "only when the epic checkpoint records" sentence. The fast-mode entry of `## Contract Tests That Pin Mirrored Files` also names the planner parity suite and the fan-in wording suite.
   - Update the first and fourth execution-environment `Current` fences of 0017, and add the wording suite to its `## Files Changed` and revert steps.
   - Acceptance: the four brief copies are byte-identical; `-Check` reports no drift; the brief rows, `test_execution_environment_brief_contracts.py`, `HarnessGeneration.RepoGate.Tests.ps1`, the brief-reading Pester suites, and the ledger and chain suites pass.

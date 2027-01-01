@@ -20,6 +20,12 @@ BeforeDiscovery {
         @{ File = '.agents/skills/epic-plan/SKILL.md'; Heading = '## Fan-In'; Codex = $true }
         @{ File = "$($codexBundle).agents/skills/epic-plan/SKILL.md"; Heading = '## Fan-In'; Codex = $true }
     )
+    $script:BriefFiles = @(
+        @{ File = '.claude/skills/execution-environment/SKILL.md' }
+        @{ File = "$($claudeBundle).claude/skills/execution-environment/SKILL.md" }
+        @{ File = '.agents/skills/execution-environment/SKILL.md' }
+        @{ File = "$($codexBundle).agents/skills/execution-environment/SKILL.md" }
+    )
 }
 
 BeforeAll {
@@ -110,5 +116,27 @@ Describe 'epic-plan fan-in procedure in <File> (issue #1331)' -ForEach $script:F
     It 'RECORDS-BEFORE-MERGE states when the worktree entry is recorded' {
         $records = Get-FanInSection -File $File -Heading '## Preparation Worktree Records'
         Test-FanInOrder -Section $records -Text @('append a `planner_worktrees` entry', 'Record the entry before the fan-in merge', 'After the branch is merged into the integration branch') | Should -BeTrue
+    }
+}
+
+Describe 'planner exception of the fast-mode brief in <File> (issue #1331)' -ForEach $script:BriefFiles {
+    It 'BRIEF-PLANNER-EXCEPTION follows the kept fast-mode sentence in the hook bullet' {
+        # Arrange
+        $lines = @(Get-Content -LiteralPath (Join-Path $script:RepoRoot $File) | Where-Object { $_.StartsWith('- Fast mode (#1246): `.claude/hooks/enforce-epic-merge-gate-direct.ps1`', [System.StringComparison]::Ordinal) })
+        $kept = 'and allows it only when the epic checkpoint records `fast_mode` true and `child_ci` `integration_only`, the child checkpoint records the fast-mode child state, the pushed head is the reviewed head, and the committed local final-QC evidence holds at that head.'
+        $exception = 'One exception applies during planning (#1331): when no epic checkpoint names the integration branch, `enforce-epic-merge-gate-direct-planner.ps1` admits a fan-in merge of a pushed, preflight-cleared preparation commit whose `head_sha` is recorded in `epic-planner-state.json` and whose changes stay inside the child''s feature folder, the potential folders, and `.claude/agent-memory/`.'
+
+        # Act and Assert
+        $lines.Count | Should -Be 1
+        $lines[0].Contains("$kept $exception") | Should -BeTrue -Because "$File states the exception directly after the kept sentence"
+    }
+
+    It 'BRIEF-PLANNER-EXCEPTION names the planner suites in the contract-test list' {
+        # Arrange
+        $lines = @(Get-Content -LiteralPath (Join-Path $script:RepoRoot $File) | Where-Object { $_.StartsWith('- Fast mode (#1246): `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`', [System.StringComparison]::Ordinal) })
+
+        # Act and Assert
+        $lines.Count | Should -Be 1
+        foreach ($suite in @('tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1', 'tests/scripts/claude-runtime/epic-plan-fan-in-skill-contract.Tests.ps1')) { $lines[0].Contains($suite) | Should -BeTrue -Because "$File names $suite" }
     }
 }
