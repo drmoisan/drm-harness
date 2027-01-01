@@ -29,6 +29,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Codex gat
         }
     }
 
+    It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Codex' -Seam 'Get-EpicScopeCheckpointText' }
+
     It 'classifies the record form <Form> as not an implementation path' -ForEach @(
         @{ Form = 'the profile selection'; Path = '.dev/ux/application-profile.json' }
         @{ Form = 'an approval record'; Path = '.dev/ux/fixture-flow/approvals/G1-1.json' }

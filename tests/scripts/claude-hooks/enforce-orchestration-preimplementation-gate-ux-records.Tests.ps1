@@ -25,6 +25,9 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
         Import-Module (Resolve-Path "$PSScriptRoot/../../../.claude/lib/worktree-resolution/EpicScopeResolution.psm1").Path
         Mock Get-EpicScopeCheckpointText -ModuleName EpicScopeResolution { $null }
         Mock Resolve-OrchestrationGateTarget { [pscustomobject]@{ Status = 'SessionRoot'; WorktreeRoot = '/synthetic-worktrees/default-session'; ReasonCode = $null; Detail = 'fixture SessionRoot target' } }
+        Import-Module (Resolve-Path "$PSScriptRoot/../../../.claude/lib/worktree-resolution/WorktreeRunResolution.psm1").Path
+        Mock Get-WorktreeRunCheckpointText -ModuleName WorktreeRunResolution { $null }
+        Mock Get-WorktreeItemLiveRoot -ModuleName WorktreeRunResolution { , [string[]] @() }
 
         function Get-FixtureFileToolDecision {
             <# .SYNOPSIS Return the gate decision for a fixture file-tool call with no ready checkpoint. #>
@@ -43,6 +46,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
             return (@($token | Where-Object { $_.Kind -ne [System.Management.Automation.Language.TokenKind]::Comment }) | ForEach-Object { $_.Text }) -join ' '
         }
     }
+
+    It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-EpicScopeCheckpointText', 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }
 
     Context 'Test-OrchestrationGateUxRecordPath' {
         It 'exempts <Form>' -ForEach @(
