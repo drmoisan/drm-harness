@@ -83,7 +83,7 @@
 
 - [x] [P2-T1] Run format and analyzer over the repository and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/qa-gates/final-static.<timestamp>.md`
   - Acceptance: the artifact records each step's command, exit code, and finding count; `git status --porcelain` is identical before and after formatting; no finding beyond the [P0-T2] baseline. A failure or rewrite restarts Phase 2 from this task.
-- [ ] [P2-T2] Run the full Pester suite once with coverage through the launcher `pester` suite and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/qa-gates/final-pester.<timestamp>.md`
+- [x] [P2-T2] Run the full Pester suite once with coverage through the launcher `pester` suite and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/qa-gates/final-pester.<timestamp>.md`
   - Acceptance: zero failing tests; repository line coverage and the line coverage of `.claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1` meet the 85 percent threshold and do not drop below the [P0-T3] values; the artifact records baseline, post-change, and changed-code coverage, `Pass type:`, `Tier:` CURRENT, `Restart reason:`, `Trigger files:`, and `Duration seconds:`.
 - [ ] [P2-T3] Check off AC1 to AC7 in `.dev/active/1354-parallel-admission-script-loses-json-reader/issue.md`
   - Acceptance: each checked item is supported by the evidence of its task (AC1 and AC2: [P1-T3]; AC3: [P1-T2], [P1-T4]; AC4: [P1-T1], [P1-T4]; AC5: [P1-T1], [P1-T2]; AC6: [P1-T5]; AC7: [P1-T6]); an unsupported item stays unchecked and is reported.
