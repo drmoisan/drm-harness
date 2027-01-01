@@ -81,7 +81,8 @@ function Get-HookScopedImportFailureHandler {
         A handler is a TryStatementAst outside every function definition whose body contains an
         Import-Module or dot-source command and one of whose catch clauses assigns a variable named
         $script:<Name>ImportFailure. One object per (Variable, Leaf), where a foreach over a literal
-        array yields one leaf per element.
+        array yields one leaf per element. A text that holds no such variable has no handler, so it is
+        not parsed (issue #1307).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -90,6 +91,7 @@ function Get-HookScopedImportFailureHandler {
         [Parameter(Mandatory)] [string] $SourcePath
     )
 
+    if ($ScriptText -notmatch '\$script:\w+ImportFailure') { return }
     $tokens = $null
     $parseErrors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseInput($ScriptText, [ref]$tokens, [ref]$parseErrors)

@@ -43,11 +43,13 @@ Describe 'Claude planning fan-in route of the direct-merge leg (issue #1331)' {
 
         # Act
         $wrong = @(foreach ($entry in $entries) {
-                $null = Invoke-EpicMergeGateDirectPlannerCase -Id $entry.id 2>$null
-                if (($script:PlannerGitCalls -join "`n") -cne ($script:PlannerCase.GitCalls -join "`n")) { "$($entry.id): git calls" }
-                if ($script:PlannerGitCalls.Count -gt 6) { "$($entry.id): more than six git calls" }
-                if ($entry.expect -ceq 'ADMIT' -and $script:PlannerGitCalls.Count -ne 6) { "$($entry.id): an admitted merge makes six git calls" }
-                if (@($script:PlannerGitCalls | Where-Object { $_ -match '\|fetch(\||$)' }).Count -gt 0) { "$($entry.id): fetch" }
+                $observed = Get-EpicMergeGateDirectPlannerRowObservation -Id $entry.id
+                if (($observed.GitCalls -join "`n") -cne ($observed.ExpectedGitCalls -join "`n")) { "$($entry.id): git calls" }
+                if ($observed.GitCalls.Count -gt 6) { "$($entry.id): more than six git calls" }
+                if ($entry.expect -ceq 'ADMIT' -and $observed.GitCalls.Count -ne 6) { "$($entry.id): an admitted merge makes six git calls" }
+                if (@($observed.GitCalls | Where-Object { $_ -match '\|fetch(\||$)' }).Count -gt 0) { "$($entry.id): fetch" }
+                # The gh assertion below sees only calls made in this case, so the recorded count is reported here.
+                Get-EpicMergeGateDirectPlannerGhCallFinding -Id $entry.id
             })
 
         # Assert
@@ -63,8 +65,8 @@ Describe 'Claude planning fan-in route of the direct-merge leg (issue #1331)' {
 
         # Act
         $wrong = @(foreach ($entry in $entries) {
-                $null = Invoke-EpicMergeGateDirectPlannerCase -Id $entry.id 2>$null
-                if ($script:PlannerGitCalls.Count -ne 1 -or -not $script:PlannerGitCalls[0].EndsWith('|worktree|list|--porcelain', [System.StringComparison]::Ordinal)) { $entry.id }
+                $observed = Get-EpicMergeGateDirectPlannerRowObservation -Id $entry.id
+                if ($observed.GitCalls.Count -ne 1 -or -not $observed.GitCalls[0].EndsWith('|worktree|list|--porcelain', [System.StringComparison]::Ordinal)) { $entry.id }
             })
 
         # Assert
