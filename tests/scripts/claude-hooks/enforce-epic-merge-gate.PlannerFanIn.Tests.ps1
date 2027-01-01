@@ -80,4 +80,31 @@ Describe 'Claude epic merge gate during the planning fan-in (issue #1331)' {
         # Assert
         $decision.permissionDecision | Should -BeExactly 'allow' -Because $decision.permissionDecisionReason
     }
+
+    It 'GATE-K2-READY denies the same merge once the plan is ready for execution (AC-20)' {
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint -NextStep 'EPIC_EXECUTION_READY')
+
+        # Assert
+        $decision.permissionDecision | Should -BeExactly 'deny'
+        $decision.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + 'stage K2 (planning state): next_step EPIC_EXECUTION_READY does not permit a planning fan-in merge.')
+    }
+
+    It 'GATE-READER-PATH reads the planner checkpoint beneath each live worktree root' {
+        # Act
+        $null = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $planner = @($script:ReadPaths | Where-Object { $_.EndsWith('/epic-planner-state.json', [System.StringComparison]::Ordinal) })
+        ($planner -join "`n") | Should -BeExactly ((@($script:MainRoot, $script:IntegrationRoot) | ForEach-Object { "$_/artifacts/orchestration/epic-planner-state.json" }) -join "`n")
+    }
+
+    It 'GATE-ABSENT-FILE keeps the stage T denial when no worktree holds a planner checkpoint' {
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText $null
+
+        # Assert
+        $decision.permissionDecision | Should -BeExactly 'deny'
+        $decision.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageT)
+    }
 }

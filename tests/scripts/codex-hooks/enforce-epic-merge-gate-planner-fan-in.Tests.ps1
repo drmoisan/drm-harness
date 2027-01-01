@@ -89,4 +89,22 @@ Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
         # Assert
         $decision | Should -BeNullOrEmpty -Because ([string]$decision.hookSpecificOutput.permissionDecisionReason)
     }
+
+    It 'GATE-K2-READY denies the same merge once the plan is ready for execution (AC-20)' {
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint -NextStep 'EPIC_EXECUTION_READY')
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + 'stage K2 (planning state): next_step EPIC_EXECUTION_READY does not permit a planning fan-in merge.')
+    }
+
+    It 'GATE-NO-PLANNER-READER keeps the leg enabled and the stage T denial without the planner reader' {
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint) -WithoutPlannerReader
+
+        # Assert
+        $decision.hookSpecificOutput.permissionDecision | Should -BeExactly 'deny'
+        $decision.hookSpecificOutput.permissionDecisionReason | Should -BeExactly ($script:DenyPrefix + $script:StageT)
+    }
 }
