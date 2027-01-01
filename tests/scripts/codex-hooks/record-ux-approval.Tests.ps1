@@ -218,32 +218,29 @@ Describe 'record-ux-approval.ps1 (Codex): receipt of a matching envelope' {
 }
 
 Describe 'record-ux-approval.ps1 (Codex): prompt form' {
-    It 'AC-05 accepts the <Prefix> prefix' -ForEach @(
-        @{ Prefix = 'slash'; Prompt = '/ux-approve G3 fixture-option-a' }
-        @{ Prefix = 'dollar'; Prompt = '$ux-approve G3 fixture-option-a' }
+    It 'AC-05 <Outcome> prompt <Case>' -ForEach @(
+        @{ Outcome = 'accepts'; Case = 'with the slash prefix'; Prompt = '/ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'accepts'; Case = 'with the dollar prefix'; Prompt = '$ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'rejects'; Case = 'with the hash prefix'; Prompt = '#ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'rejects'; Case = 'with the exclamation prefix'; Prompt = '!ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'rejects'; Case = 'with no prefix'; Prompt = 'ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'rejects'; Case = 'with a leading space'; Prompt = ' $ux-approve G3 fixture-option-a' }
+        @{ Outcome = 'rejects'; Case = 'with text after the option'; Prompt = '$ux-approve G3 fixture-option-a fixture-extra' }
+        @{ Outcome = 'rejects'; Case = 'with a second line'; Prompt = '$ux-approve G3 fixture-option-a' + "`nfixture second line" }
+        @{ Outcome = 'rejects'; Case = 'of fixture text only'; Prompt = 'fixture text that approves nothing' }
     ) {
         $run = Invoke-FixtureHook -Envelope (Get-FixtureEnvelope -Edit @{ prompt = $Prompt })
 
-        $written = Get-FixtureWrittenReceipt -Run $run
-        $written.Receipt.gate | Should -BeExactly 'G3'
-        $written.Receipt.option | Should -BeExactly 'fixture-option-a'
-        $written.Receipt.prompt_sha256 | Should -BeExactly (Get-FixtureSha256 -Text $Prompt)
-    }
-
-    It 'AC-05 rejects a prompt with <Case>' -ForEach @(
-        @{ Case = 'the hash prefix'; Prompt = '#ux-approve G3 fixture-option-a' }
-        @{ Case = 'the exclamation prefix'; Prompt = '!ux-approve G3 fixture-option-a' }
-        @{ Case = 'no prefix'; Prompt = 'ux-approve G3 fixture-option-a' }
-        @{ Case = 'a leading space'; Prompt = ' $ux-approve G3 fixture-option-a' }
-        @{ Case = 'text after the option'; Prompt = '$ux-approve G3 fixture-option-a fixture-extra' }
-        @{ Case = 'a second line'; Prompt = '$ux-approve G3 fixture-option-a' + "`nfixture second line" }
-        @{ Case = 'fixture text only'; Prompt = 'fixture text that approves nothing' }
-    ) {
-        $run = Invoke-FixtureHook -Envelope (Get-FixtureEnvelope -Edit @{ prompt = $Prompt })
-
-        $run.Result.Output | Should -BeNullOrEmpty
-        $run.Harness.Log.Path.Count | Should -Be 0
-        $run.Harness.Log.Exists.Count | Should -Be 0
+        if ($Outcome -ceq 'accepts') {
+            $written = Get-FixtureWrittenReceipt -Run $run
+            $written.Receipt.gate | Should -BeExactly 'G3'
+            $written.Receipt.option | Should -BeExactly 'fixture-option-a'
+            $written.Receipt.prompt_sha256 | Should -BeExactly (Get-FixtureSha256 -Text $Prompt)
+        } else {
+            $run.Result.Output | Should -BeNullOrEmpty
+            $run.Harness.Log.Path.Count | Should -Be 0
+            $run.Harness.Log.Exists.Count | Should -Be 0
+        }
     }
 
     It 'AC-05 rejects an envelope without a prompt string' {
@@ -571,7 +568,7 @@ Describe 'record-ux-approval.ps1 (Codex): store location' {
 }
 
 Describe 'record-ux-approval.ps1 (Codex): library imports' {
-    It 'imports <Module> from the published copy first and the self-hosted copy otherwise' -ForEach @(
+    It 'holds the two-branch import form for <Module>' -ForEach @(
         @{ Module = 'UxApprovalReceipt.psm1'; Folder = 'ux-approval' }
         @{ Module = 'UxGateState.psm1'; Folder = 'ux-workflow' }
     ) {
