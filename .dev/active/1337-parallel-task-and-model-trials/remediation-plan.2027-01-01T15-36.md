@@ -70,7 +70,7 @@
 
 ### Phase 2 — Remediation Gate and Self-Review
 
-- [ ] [P2-T1] [phase-gate] Run the remediation gate and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`
+- [x] [P2-T1] [phase-gate] Run the remediation gate and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`
   - Stages 1 to 6 run across the repository, with the direct checks for files below `.claude/` and `Invoke-HarnessGeneration.ps1 -Check`.
   - The unit stage runs the union of the three task-check selections. It contains at least: the four suites under `## Verification Commands` of the inputs; the other suites that name or import `TaskTrialPlan.psm1`; `hook-dependency-guard-completeness.Tests.ps1`; `test_push_down_claude_resource_contracts.py`; and the tests that read the orchestrate skill, by the rule recorded in `task-check.P3-T3.*.md`. Pester runs in coverage mode. Python and TypeScript have no changed file, so their selections run without a coverage claim.
   - Acceptance: one clean pass with zero failing tests. The artifact lists the union and the rule for it, each command, exit code, and count. The hook and `TaskTrialPlan.psm1` each have at least 85 percent line coverage and no drop against the `coverage-delta.*.md` artifact. Any fix or rewrite restarts the gate.
