@@ -456,3 +456,51 @@ def test_default_manifest_reader_reads_file_text(mem_fs_path: Path) -> None:
 
     # Assert
     assert text == SMALL_MANIFEST_TEXT
+
+
+AGENT_MEMORY_ENTRY = """\
+  - path: ".claude/lib/agent-memory"
+    tier: "T4"
+    rationale: "Agent memory commit check."
+"""
+AGENT_MEMORY_TRACKED_FILES = [
+    *SMALL_TRACKED_FILES,
+    ".claude/lib/agent-memory/AgentMemoryCommit.psm1",
+]
+
+
+def test_recorded_agent_memory_folder_without_entry_fails_with_qt008(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The recorded review finding: a staged lib folder has no manifest entry."""
+    # Act
+    exit_code = main(
+        [],
+        read_manifest_text=_reader(SMALL_MANIFEST_TEXT),
+        list_tracked_files=_tracked(AGENT_MEMORY_TRACKED_FILES),
+    )
+
+    # Assert
+    lines = _assert_failure_output(capsys)
+    assert exit_code == 1
+    assert len(lines) == 1
+    assert lines[0].startswith("QT008: ")
+    assert ".claude/lib/agent-memory" in lines[0]
+
+
+def test_recorded_agent_memory_folder_with_entry_passes(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The corrected form of the recorded finding: the folder has an entry."""
+    # Act
+    exit_code = main(
+        [],
+        read_manifest_text=_reader(SMALL_MANIFEST_TEXT + AGENT_MEMORY_ENTRY),
+        list_tracked_files=_tracked(AGENT_MEMORY_TRACKED_FILES),
+    )
+
+    # Assert
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert captured.err == ""
+    assert captured.out.startswith("quality-tiers: OK (3 entries, 3 ")
