@@ -304,7 +304,7 @@ still left over with no follow-up pull request.
 
 | Event | Reaction | Recorded values |
 |---|---|---|
-| Pull request opened | Record it. The CI rows apply from this sweep on. | `pr_number`, `pr_url`, `merge_status: pr_open` |
+| Pull request opened | Record it. The CI rows apply while it is open. | `pr_number`, `pr_url`, `merge_status: pr_open` |
 | CI green, child returned, all merge conditions met | Merge it (step 3). | `merge_status: ci_green`; enqueue time in `completed_steps` |
 | CI green or failed, child returned, its own CI gate or another merge condition not met | Re-delegate the child once to resume at its CI gate (step 2). | `merge_status: pr_open` |
 | CI pending with the child returned, or an issued merge not confirmed, 90 minutes or less | Read again at the next event; do not merge again. | First-seen time of the head, or enqueue time, in `completed_steps` |
@@ -546,8 +546,8 @@ Procedure, per item:
    pending. On every child completion, read the child checkpoint
    `<worktree>/artifacts/orchestration/orchestrator-state.json`, with the worktree path located by
    `git worktree list --porcelain`. When its `step9_status` is not `passed` or its `blocked_reason`
-   is `awaiting_ci`, keep `merge_status: pr_open` and treat the item as not done. At the first
-   per-event re-read whose conclusion is `success` or `failure`,
+   is `awaiting_ci`, keep `merge_status: pr_open` and treat the item as not done. If open, at the
+   first per-event re-read whose conclusion is `success` or `failure`,
    re-delegate the child once to resume at the CI green gate, with `run_in_background: true`, by the
    same re-delegation mechanism as `## Per-Item Merge-Conflict Handling`; a CI-failure cycle counts
    toward `remediation_loop`.

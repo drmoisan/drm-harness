@@ -50,7 +50,7 @@ The loop gets one event table, one timer, a stopped-item rule, and an exit rule.
 
 | Event | Reaction | Recorded values |
 |---|---|---|
-| Pull request opened | Record it. The CI rows below apply from this sweep on. | `pr_number`, `pr_url`, `merge_status: pr_open` |
+| Pull request opened | Record it. The CI rows below apply while it is open. | `pr_number`, `pr_url`, `merge_status: pr_open` |
 | CI green, child returned, all merge conditions met | Merge by the existing merge procedure. | `merge_status: ci_green`; enqueue time in `completed_steps` |
 | CI green or failed, child returned, its own CI gate or another merge condition not met | Re-delegate the child once to resume at its CI gate (existing turn-gap rule). | `merge_status: pr_open` |
 | CI pending with the child returned, or an issued merge not confirmed, 90 minutes or less | Read again at the next event; do not merge again. | First-seen time of the head, or enqueue time, in `completed_steps` |

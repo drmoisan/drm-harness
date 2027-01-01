@@ -107,7 +107,7 @@ BeforeAll {
     # Every row of the event table in the issue #1356 spec: the event verbatim, the tokens or key
     # phrases of its reaction, and the tokens of its recorded values.
     $script:EventRow = @(
-        @{ Event = 'Pull request opened'; Reaction = @('Record it', 'CI rows'); Recorded = @('`pr_number`', '`pr_url`', '`merge_status: pr_open`') }
+        @{ Event = 'Pull request opened'; Reaction = @('Record it', 'The CI rows apply while it is open'); Recorded = @('`pr_number`', '`pr_url`', '`merge_status: pr_open`') }
         @{ Event = 'CI green, child returned, all merge conditions met'; Reaction = @('Merge it', 'step 3'); Recorded = @('`merge_status: ci_green`', 'enqueue time', '`completed_steps`') }
         @{ Event = 'CI green or failed, child returned, its own CI gate or another merge condition not met'; Reaction = @('Re-delegate the child once', 'CI gate'); Recorded = @('`merge_status: pr_open`') }
         @{ Event = 'CI pending with the child returned, or an issued merge not confirmed, 90 minutes or less'; Reaction = @('Read again at the next event', 'do not merge again'); Recorded = @('First-seen time of the head', 'enqueue time', '`completed_steps`') }
@@ -490,6 +490,7 @@ Describe 'parallel coordinator event-loop contract (issues #1287 and #1356)' {
                 $checkpoint = Get-MarkdownSection -Text $skill.Text -Heading '## Parallel-Level Checkpoint'
                 Get-MissingToken -Label "$($skill.Copy) slot filling" -Text $slot -Token 'A stopped item does not count toward the cap'
                 Get-MissingToken -Label "$($skill.Copy) step 2" -Text $skill.Step2 -Token "the loop's event table states the reaction"
+                Get-MissingToken -Label "$($skill.Copy) turn gap" -Text $skill.TurnGap -Token 'If open, at the first per-event re-read'
                 Get-MissingToken -Label "$($skill.Copy) step 3" -Text $skill.Step3 -Token "On ``closed``, apply the loop's event table"
                 Get-MissingToken -Label "$($skill.Copy) checkpoint" -Text $checkpoint -Token '`worktree_created` to `pr_open` when the sweep finds the pull request'
             })
