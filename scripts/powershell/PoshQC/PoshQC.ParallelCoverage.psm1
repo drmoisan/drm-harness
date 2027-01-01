@@ -6,14 +6,19 @@ Calls Invoke-PoshQCTest up to the point where it would start Pester. This yields
 vendored-exemption report, and the test files without running a test. Pester then lists the commands of the population,
 and their tracer points are written to one file that every worker reads.
 The functions of Pester are internal, so a missing one fails the run by name.
-Returns an object with TestFile (the test files of the run) and Command (File, StartLine, and StartColumn of each
-measured command). The parsed scripts are not returned, so their memory can be released.
+Returns an object with TestFile (the test files of the run), Manifest (the JSON text of the shard manifest), and Command
+(File, StartLine, and StartColumn of each measured command). The parsed scripts are not returned, so their memory can be
+released.
 .PARAMETER Root
 Workspace root.
 .PARAMETER PointPath
 Path of the points file: one row per point with path, line, column, breakpoint line, and breakpoint column.
 .PARAMETER TestPath
 Test files of a scoped run. Empty means the configured scan folders.
+.PARAMETER ShardIndex
+One-based index of the shard whose files the run has (issue #1370).
+.PARAMETER ShardCount
+Number of shards. With the default of one shard the run has all files.
 .PARAMETER ExcludeTag
 Pester tags that the workers exclude.
 .PARAMETER ExcludeTestFileSuffix
@@ -33,6 +38,8 @@ function Initialize-PoshQCParallelCoverage {
         [Parameter(Mandatory)][string] $Root,
         [Parameter(Mandatory)][string] $PointPath,
         [string[]] $TestPath = @(),
+        [int] $ShardIndex = 1,
+        [int] $ShardCount = 1,
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
         [scriptblock] $InvokePoshQCTest = { param([hashtable] $Parameter) Invoke-PoshQCTest @Parameter },
@@ -48,11 +55,11 @@ function Initialize-PoshQCParallelCoverage {
     $captured = @{ Configuration = $null; Manifest = $null }
     $parameters = @{
         Root                = $Root
-        # One shard over all files: its manifest lists the files of the whole run.
-        ShardIndex          = 1
-        ShardCount          = 1
+        # The manifest of the shard lists the files of the run.
+        ShardIndex          = $ShardIndex
+        ShardCount          = $ShardCount
         ShardFileListPath   = $PointPath
-        WriteShardFileList  = { param([string] $Path, [string] $Json) $null = $Path; $captured.Manifest = $Json | ConvertFrom-Json }
+        WriteShardFileList  = { param([string] $Path, [string] $Json) $null = $Path; $captured.Manifest = $Json }
         # The vendored-exemption report is written beside this file. The run writes the file itself later.
         CoverageOutputPath  = 'artifacts/pester/powershell-coverage.xml'
         DisableKoverageCopy = $true
@@ -90,7 +97,7 @@ function Initialize-PoshQCParallelCoverage {
         })
     & $WriteLine $PointPath $rows.ToArray()
 
-    [pscustomobject]@{ TestFile = [string[]] @($captured.Manifest.all); Command = $commands }
+    [pscustomobject]@{ TestFile = [string[]] @(($captured.Manifest | ConvertFrom-Json).selected); Manifest = $captured.Manifest; Command = $commands }
 }
 
 <#

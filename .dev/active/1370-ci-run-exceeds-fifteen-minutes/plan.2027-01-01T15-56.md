@@ -27,7 +27,7 @@ Conventions:
 
 ### Phase 1 — Outer Shard in the Concurrent Runner
 
-- [ ] [P1-T1] Add the outer shard to `Invoke-PoshQCParallelTest` in `scripts/powershell/PoshQC/PoshQC.Parallel.psm1` and to `Initialize-PoshQCParallelCoverage` in `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1`, with both bundle copies and unit tests
+- [x] [P1-T1] Add the outer shard to `Invoke-PoshQCParallelTest` in `scripts/powershell/PoshQC/PoshQC.Parallel.psm1` and to `Initialize-PoshQCParallelCoverage` in `scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1`, with both bundle copies and unit tests
   - `Initialize-PoshQCParallelCoverage` takes `-ShardIndex` and `-ShardCount` (defaults 1 and 1), returns `TestFile` from the manifest's `selected` list, and also returns the unchanged manifest JSON text.
   - `Invoke-PoshQCParallelTest` takes `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`. Before any seam is called it throws when only some of them are given, when the list path is blank, when the index is outside 1 to the count, or when they are combined with `-TestPath`.
   - With the three parameters it prepares coverage for that shard, writes the manifest text through `WriteText` (a relative path is resolved against `-Root`), and then starts the children. Batch count and worker limit follow the selection, and each child receives the selection as its explicit `-ScanFolders` list.
@@ -36,7 +36,7 @@ Conventions:
   - New tests: `tests/scripts/powershell/PoshQC/PoshQC.ParallelOuterShard.Tests.ps1` with cases OS01 to OS08 and, in `PoshQC.ParallelCoverage.Tests.ps1`, CP09 and CP10, as the inventory lists them.
   - Existing tests that assert this behavior: CP02 and CP07 in `PoshQC.ParallelCoverage.Tests.ps1` are updated only in their fake manifests, which need a `selected` list; their assertions stay. CP01 is unchanged and pins the defaults. `PoshQC.ParallelRunner.Tests.ps1`, `PoshQC.ParallelScoped.Tests.ps1`, `PoshQC.ParallelCoverageSwitch.Tests.ps1`, `PoshQC.ParallelLimits.Tests.ps1`, `PoshQC.ParallelMerge.Tests.ps1`, and `COST-WORKERS-MATCH-POSHQC` in `test-execution-admission-cost.Tests.ps1` are unchanged, because they do not use the new parameters.
   - Acceptance: OS01 to OS08, CP01 to CP10, and the listed unchanged suites pass, and `test_poshqc_bundled_module_files_match_repo_root_sources` passes.
-- [ ] [P1-T2] [phase-gate] Run the phase gate over the Phase 1 test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T2] [phase-gate] Run the phase gate over the Phase 1 test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Acceptance: every stage passes in one clean pass, with zero failed tests. The pytest part of the union is `test_poshqc_bundled_parity.py`.
 
 ### Phase 2 — Workflows, Weights, and Documents

@@ -429,6 +429,9 @@ artifacts/pester/pester-junit.xml and, in a run with coverage, artifacts/pester/
 Koverage copy, but only when every child exited 0 and wrote all of its outputs. Never calls exit.
 A full run always collects coverage; a scoped run only with -Coverage (issue #1364). Coverage is prepared once here,
 and every child traces the prepared points.
+With -ShardIndex, -ShardCount, and -ShardFileListPath the run has only the files of one outer shard, for example of one CI
+job (issue #1370). The outer manifest is written before the first child starts, and every child receives the files as an
+explicit list. On Windows the command line limits that list to about 410 files; above it the process start fails.
 At the duration or the progress limit the run ends its children and returns ExitCode 1 without a merged artifact.
 Returns an object with ExitCode (0 only on full success), WorkerCount (concurrent children), WallClockSeconds, and
 Shards (ShardIndex, ExitCode, LogPath), one record per started batch.
@@ -446,7 +449,14 @@ logs the given paths and returns ExitCode 1 without starting a shard; otherwise 
 files then cover the selection only. Empty keeps today's behavior and never calls ResolveTestFile.
 A scoped run deletes the merged coverage files of earlier runs, so that they cannot be read as its result.
 .PARAMETER Coverage
-Collect coverage in a scoped run (issue #1364). It changes nothing in a full run.
+Collect coverage in a scoped run (issue #1364). It changes nothing in a full run or in an outer shard.
+.PARAMETER ShardIndex
+One-based index of the outer shard (issue #1370). The three outer-shard parameters are given together and never with
+TestPath; any other combination throws before any work.
+.PARAMETER ShardCount
+Number of outer shards.
+.PARAMETER ShardFileListPath
+Path that receives the unchanged manifest of the outer shard. A relative path is resolved against Root.
 .PARAMETER DurationLimitMinutes
 Longest duration of the run, including the preparation of coverage. A machine with fewer workers may need a higher
 value for a full run.
@@ -495,6 +505,9 @@ function Invoke-PoshQCParallelTest {
         [string[]] $ExcludeTestFileSuffix = @(),
         [string[]] $TestPath = @(),
         [switch] $Coverage,
+        [int] $ShardIndex,
+        [int] $ShardCount,
+        [string] $ShardFileListPath,
         [ValidateScript({ $_ -gt 0 })][double] $DurationLimitMinutes = 20,
         [ValidateScript({ $_ -gt 0 })][double] $ProgressLimitMinutes = 10,
         [scriptblock] $ResolveTestFile = {
@@ -534,6 +547,16 @@ function Invoke-PoshQCParallelTest {
     )
 
     $ErrorActionPreference = 'Stop'
+    $outerShard = @{}
+    foreach ($name in 'ShardIndex', 'ShardCount', 'ShardFileListPath') {
+        if ($PSBoundParameters.ContainsKey($name)) { $outerShard[$name] = $PSBoundParameters[$name] }
+    }
+    if ($outerShard.Count -gt 0) {
+        if ($outerShard.Count -ne 3) { throw 'ShardIndex, ShardCount, and ShardFileListPath must be given together.' }
+        if (@($TestPath).Count -gt 0) { throw 'ShardIndex, ShardCount, and ShardFileListPath cannot be combined with TestPath.' }
+        if ([string]::IsNullOrWhiteSpace($ShardFileListPath)) { throw 'ShardFileListPath must not be blank.' }
+        if ($ShardIndex -lt 1 -or $ShardIndex -gt $ShardCount) { throw "ShardIndex $ShardIndex is outside the range 1 to $ShardCount." }
+    }
     $startedSeconds = & $GetElapsedSeconds
 
     if (-not $Root) {
@@ -571,13 +594,20 @@ function Invoke-PoshQCParallelTest {
     if ($Coverage -or $scopedFile.Count -eq 0) {
         $pointPath = Join-Path $parallelDirectory 'coverage-points.tsv'
         try {
-            $prepared = & $InitializeCoverage @{ Root = $Root; PointPath = $pointPath; TestPath = $scopedFile; ExcludeTag = $ExcludeTag; ExcludeTestFileSuffix = $ExcludeTestFileSuffix; Logger = $Logger }
+            $preparation = @{ Root = $Root; PointPath = $pointPath; TestPath = $scopedFile; ExcludeTag = $ExcludeTag; ExcludeTestFileSuffix = $ExcludeTestFileSuffix; Logger = $Logger }
+            foreach ($name in 'ShardIndex', 'ShardCount') { if ($outerShard.ContainsKey($name)) { $preparation[$name] = $outerShard[$name] } }
+            $prepared = & $InitializeCoverage $preparation
         } catch {
             & $Logger "Invoke-PoshQCParallelTest: preparing coverage failed: $($_.Exception.Message) No shard was started."
             return [pscustomobject]@{ ExitCode = 1; WorkerCount = 0; WallClockSeconds = 0; Shards = @() }
         }
         $coverageCommand = @($prepared.Command)
         $fileCount = @($prepared.TestFile).Count
+        if ($outerShard.Count -gt 0) {
+            # The children divide the files of the outer shard, so they receive these files as their explicit list.
+            $scopedFile = @($prepared.TestFile)
+            & $WriteText ([IO.Path]::GetFullPath([IO.Path]::Combine($Root, $ShardFileListPath))) $prepared.Manifest
+        }
     }
     # Select-PoshQCShardTestFile throws on an empty shard, so neither workers nor batches may outnumber the files.
     $WorkerCount = [math]::Min($WorkerCount, $fileCount)

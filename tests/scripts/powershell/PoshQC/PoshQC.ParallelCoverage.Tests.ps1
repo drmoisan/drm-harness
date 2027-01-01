@@ -34,6 +34,8 @@ BeforeAll {
         $module
     }
 
+    $script:Manifest = '{"shardIndex":1,"shardCount":1,"all":["tests/a.Tests.ps1","tests/b.Tests.ps1"],"selected":["tests/a.Tests.ps1","tests/b.Tests.ps1"]}'
+
     $script:NewPoint = {
         param([string] $Path, [int] $Line, [int] $Column, [int] $BpLine, [int] $BpColumn)
         [pscustomobject]@{ Path = $Path; Line = $Line; Column = $Column; BpLine = $BpLine; BpColumn = $BpColumn }
@@ -41,10 +43,10 @@ BeforeAll {
 
     # Runs the preparation with fakes. The fake Invoke-PoshQCTest hands over one configuration and two test files.
     $script:Prepare = {
-        param([hashtable] $State, [hashtable] $Argument = @{}, [object[]] $Point, [string] $Omit = '', [bool] $Enabled = $true, [bool] $TestFile = $true)
+        param([hashtable] $State, [hashtable] $Argument = @{}, [object[]] $Point, [string] $Omit = '', [bool] $Enabled = $true, [bool] $TestFile = $true, [string] $Manifest = $script:Manifest)
         if ($null -eq $Point) { $Point = @((& $script:NewPoint '/r/scripts/a.ps1' 3 5 3 9), (& $script:NewPoint '/r/scripts/a.ps1' 3 5 4 1)) }
         $pester = & $script:NewPester $State $Point $Omit
-        $fake = @{ HasTestFile = $TestFile; Configuration = New-PesterConfiguration -Hashtable @{ CodeCoverage = @{ Enabled = $Enabled; Path = @('/r/scripts/a.ps1') } } }
+        $fake = @{ HasTestFile = $TestFile; Manifest = $Manifest; Configuration = New-PesterConfiguration -Hashtable @{ CodeCoverage = @{ Enabled = $Enabled; Path = @('/r/scripts/a.ps1') } } }
         $parameters = @{
             Root             = '/r'
             PointPath        = '/r/artifacts/pester/parallel/coverage-points.tsv'
@@ -52,7 +54,7 @@ BeforeAll {
                 param([hashtable] $Parameter)
                 $State.Parameter = $Parameter
                 if (-not $fake.HasTestFile) { return }
-                & $Parameter.WriteShardFileList 'ignored' '{"all":["tests/a.Tests.ps1","tests/b.Tests.ps1"]}'
+                & $Parameter.WriteShardFileList 'ignored' $fake.Manifest
                 & $Parameter.InvokePester $fake.Configuration
             }.GetNewClosure()
             GetPesterModule  = { $pester }.GetNewClosure()
@@ -132,7 +134,7 @@ Describe 'Initialize-PoshQCParallelCoverage (issue #1364)' {
                 Mock -CommandName Set-Content -MockWith { $script:FileCalls += "write $($LiteralPath -replace '\\', '/')" }
                 # The default seams call Invoke-PoshQCTest and take the loaded Pester module.
                 Mock -CommandName Invoke-PoshQCTest -MockWith {
-                    & $WriteShardFileList 'ignored' '{"all":["tests/a.Tests.ps1"]}'
+                    & $WriteShardFileList 'ignored' '{"all":["tests/a.Tests.ps1"],"selected":["tests/a.Tests.ps1"]}'
                     & $InvokePester (New-PesterConfiguration -Hashtable @{ CodeCoverage = @{ Enabled = $true; Path = @('/r/a.ps1') } })
                 }
                 Mock -CommandName Get-Module -MockWith { $fakePester } -ParameterFilter { $Name -eq 'Pester' }
@@ -150,6 +152,21 @@ Describe 'Initialize-PoshQCParallelCoverage (issue #1364)' {
         ($state.Parameter.ScanFolders -join ',') | Should -BeExactly 'tests/a.Tests.ps1'
         ($state.Parameter.ExcludeTag -join ',') | Should -BeExactly 'Golden,Integration'
         ($state.Parameter.ExcludeTestFileSuffix -join ',') | Should -BeExactly '.golden.tests.ps1'
+    }
+
+    It 'CP09-OUTER-SHARD-PASSED passes the index and the count of an outer shard (issue #1370)' {
+        $state = @{}
+        $null = & $script:Prepare $state -Argument @{ ShardIndex = 2; ShardCount = 6 }
+        $state.Parameter.ShardIndex | Should -Be 2
+        $state.Parameter.ShardCount | Should -Be 6
+    }
+
+    It 'CP10-SELECTED-AND-MANIFEST returns the selected files of the shard and the unchanged manifest text (issue #1370)' {
+        $manifest = "{ `"shardIndex`": 2, `"shardCount`": 2,`n  `"all`": [`"tests/a.Tests.ps1`", `"tests/b.Tests.ps1`"], `"selected`": [`"tests/b.Tests.ps1`"] }"
+        $result = & $script:Prepare @{} -Argument @{ ShardIndex = 2; ShardCount = 2 } -Manifest $manifest
+        ($result.TestFile -join ',') | Should -BeExactly 'tests/b.Tests.ps1'
+        $result.Manifest | Should -BeExactly $manifest
+        (($result.Manifest | ConvertFrom-Json).PSObject.Properties.Name -join ',') | Should -BeExactly 'shardIndex,shardCount,all,selected'
     }
 }
 
