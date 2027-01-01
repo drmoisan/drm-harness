@@ -23,7 +23,7 @@
            git -C <path> add|commit ...
            sh <W>/.claude/skills/test-execution-policy/scripts/run-test-suite.sh <suite> ...
            poetry -C|--directory <path> run black|ruff|pyright ...
-           npm --prefix <path> run <script> ...
+           npm --prefix <path> run <script> ..., with no npm option between <script> and '--'
          The last three may follow 'env -u VIRTUAL_ENV'.
          Plain-text rule: a command is read only when the shell and the word reader cannot split it
          differently. It has no control character (so no line break), backslash, backtick, or '$',
@@ -173,20 +173,22 @@ function Test-OrchestrationTaskTrialCommand {
     # The index of the first word after the form, or 0 when the command has no accepted form.
     $rest = 0
     if ($words[0] -cmatch '^sh\z') {
-        if ([string]::Equals((Get-HookTargetWorktreeRelativePath -Path $words[1] -WorktreeRoot $Root), $script:TaskTrialLauncherPath) -and $words[2] -cmatch '^[a-z]') { $rest = 3 }
+        if ((Test-OrchestrationTaskTrialPath -Path $words[1] -Root $Root) -and [string]::Equals((Get-HookTargetWorktreeRelativePath -Path $words[1] -WorktreeRoot $Root), $script:TaskTrialLauncherPath) -and $words[2] -cmatch '^[a-z]') { $rest = 3 }
     } elseif ($words.Count -ge 4 -and (Test-OrchestrationTaskTrialPath -Path $words[2] -Root $Root)) {
         $form = "$($words[0]) $($words[1]) $($words[3])"
         if (-not $hasEnv -and $form -cmatch '^git -C (?:add|commit)\z') { $rest = 4 }
         if ($form -cmatch '^poetry (?:-C|--directory) run\z' -and $words.Count -ge 5 -and $words[4] -cmatch '^(?:black|ruff|pyright)\z') { $rest = 5 }
-        # A later --prefix or -C would replace the working directory of npm.
-        if ($form -cmatch '^npm --prefix run\z' -and $words.Count -ge 5 -and $words[4] -cnotmatch '^-' -and @($words | Select-Object -Skip 5 | Where-Object { $_ -cmatch '^(?:--prefix|-C)' }).Count -eq 0) { $rest = 5 }
+        if ($form -cmatch '^npm --prefix run\z' -and $words.Count -ge 5 -and $words[4] -cnotmatch '^-') { $rest = 5 }
     }
     if ($rest -eq 0) { return $false }
 
     $takesMessage = $words[0] -cmatch '^git\z' -and $words[3] -cmatch '^commit\z'
+    $isNpm = $words[0] -cmatch '^npm\z'
     for ($index = $rest; $index -lt $words.Count; $index++) {
         $word = $words[$index]
-        if ($word -cmatch '^--\z') { $takesMessage = $false }
+        if ($word -cmatch '^--\z') { $takesMessage = $isNpm = $false }
+        # A later -C, --prefix, --prefi, or -prefix would replace the working directory of npm.
+        if ($isNpm -and $word -cmatch '^-') { return $false }
         if ($takesMessage -and $word -cmatch '^(?:-m|--message|-F|--file)\z') {
             $index++
             continue

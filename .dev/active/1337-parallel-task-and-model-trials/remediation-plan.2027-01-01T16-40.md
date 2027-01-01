@@ -74,11 +74,11 @@ A path can start at the beginning of an operand or later in it, for example afte
 
 ### Phase 2 — Remediation Gate and Self-Review
 
-- [x] [P2-T1] [phase-gate] Run the remediation gate and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`
+- [ ] [P2-T1] [phase-gate] Run the remediation gate and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`
   - Stages 1 to 6 run across the repository, with the direct checks for files below `.claude/` and `Invoke-HarnessGeneration.ps1 -Check`.
   - The unit stage runs the union of the two task-check selections. It contains at least: the task trial, `ReleaseAllowance`, and `ParallelRecords` suites of the gate; `hook-dependency-guard-completeness.Tests.ps1`; `test_push_down_claude_resource_contracts.py`; and `test_push_down_pack_manifest_dependency_closure.py`. Pester runs in coverage mode. Python has no changed file and makes no coverage claim. TypeScript records "no selected tests" unless the rule selects one.
   - Acceptance: one clean pass with zero failing tests. The artifact lists the union and the rule for it, and each command, exit code, and count. The hook has at least 85 percent line coverage and no drop against `remediation-gate.2027-01-01T16-33.md`. Any fix or rewrite restarts the gate.
-- [x] [P2-T2] Write a new complete reconciliation record `<FEATURE>/evidence/qa-gates/ac-reconciliation.<timestamp>.md` and check off AC-10 in `.dev/active/1337-parallel-task-and-model-trials/spec.md`
+- [ ] [P2-T2] Write a new complete reconciliation record `<FEATURE>/evidence/qa-gates/ac-reconciliation.<timestamp>.md` and check off AC-10 in `.dev/active/1337-parallel-task-and-model-trials/spec.md`
   - The record carries all rows of `ac-reconciliation.2027-01-01T16-33.md` and adds the rows of this plan. Each result names its source run. The earlier records stay unchanged.
   - Acceptance: AC-10 is checked with its passing tests. AC-14 and the last user-story criterion stay unchecked and pending the pull request. No criterion text changes.
 - [ ] [P2-T3] Run the self-review of the branch diff and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`: resolve the checklists through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and apply them to the diff from the merge base of `origin/main` and `HEAD`

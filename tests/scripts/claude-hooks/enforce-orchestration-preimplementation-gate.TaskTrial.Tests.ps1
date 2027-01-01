@@ -88,7 +88,7 @@ Describe 'Task trial leg' {
             "poetry -C $($script:Trial) run ruff check -o$($script:Trial)/x.txt scripts/a.py"
             "poetry -C $($script:Trial) run pyright"
             "npm --prefix $($script:Trial) run lint"
-            "npm --prefix $($script:Trial)/extensions/drm-harness run lint -- src/a.ts" | ForEach-Object { $_; "env -u VIRTUAL_ENV $_" })
+            "npm --prefix $($script:Trial)/extensions/drm-harness run lint -- --fix src/a.ts" | ForEach-Object { $_; "env -u VIRTUAL_ENV $_" })
         foreach ($command in $commands) {
             $result = Get-Decision -Command $command
             $result.Decision | Should -Be 'allow' -Because "$command gave $($result.Reason)"
@@ -135,8 +135,10 @@ Describe 'Task trial leg' {
             # A quoted or attached operand that names a path outside the worktree.
             "$git add '$($script:Other)/a.ps1'", "$git add `"x $($script:Other)/a`"", "$ruff -qo$($script:Other)/x a.py", "$ruff -o../item/x a.py", "$ruff @$($script:Other)/args", "$ruff --config `"cache-dir='$($script:Other)'`" a.py"
             "$git commit -- -m $($script:Other)/a.ps1", "$ruff -o$($script:Other)/a=b a.py", "$ruff --exclude=..,b a.py", "$ruff -osub/x a.py"
+            # npm reads an abbreviated option or one hyphen as --prefix, which would replace its working directory.
+            "npm --prefix $($script:Trial) run lint --prefi .", "npm --prefix $($script:Trial) run lint -prefix .", "npm --prefix $($script:Trial) run lint --silent"
             # White space at an end of a quoted path belongs to the path.
-            "git -C ' $($script:Trial)' add a.ps1", "git -C '$($script:Trial) ' add a.ps1", "$git add '$($script:Trial) '"
+            "git -C ' $($script:Trial)' add a.ps1", "git -C '$($script:Trial) ' add a.ps1", "$git add '$($script:Trial) '", "sh '$($script:Launcher) ' pytest"
             # An invisible character makes another option word, so the next word is an operand.
             "$git commit `"-m$([char]0x200B)`" $($script:Other)/a.ps1"
         )
