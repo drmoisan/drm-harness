@@ -1,0 +1,69 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Bundle, pack-manifest, and tier tests of the UX evidence library files (issue #1329).
+
+.DESCRIPTION
+    Asserts that every file of .claude/lib/ux-evidence has a byte-identical bundled copy, is listed
+    exactly once in the core pack manifest, and is classified T3. The file list comes from disk, so
+    a file added later cannot escape the checks. Files are read only.
+#>
+
+BeforeDiscovery {
+    $root = (Resolve-Path "$PSScriptRoot/../../../..").Path
+    $library = Join-Path $root '.claude/lib/ux-evidence'
+    $script:LibraryFile = @(Get-ChildItem -LiteralPath $library -File -Recurse | ForEach-Object { [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace([char]92, [char]47) })
+}
+
+BeforeAll {
+    $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
+    $script:BundleRoot = Join-Path $script:RepoRoot 'extensions/drm-harness/resources/claude-customizations'
+    $script:ListedPath = @((Get-Content -LiteralPath (Join-Path $script:BundleRoot 'pack-manifests/core.json') -Raw | ConvertFrom-Json).paths)
+
+    function Get-LibraryFile {
+        # Return the library file paths under one root, relative to that root.
+        param([string] $Root)
+        $files = Get-ChildItem -LiteralPath (Join-Path $Root '.claude/lib/ux-evidence') -File -Recurse
+        return @($files | ForEach-Object { [System.IO.Path]::GetRelativePath($Root, $_.FullName).Replace([char]92, [char]47) } | Sort-Object)
+    }
+}
+
+Describe 'UxEvidence manifest' {
+    Context 'bundle' {
+        It '<_>' -ForEach $script:LibraryFile {
+            $primary = Get-FileHash -LiteralPath (Join-Path $script:RepoRoot $_) -Algorithm SHA256
+            $mirror = Get-FileHash -LiteralPath (Join-Path $script:BundleRoot $_) -Algorithm SHA256
+            $mirror.Hash | Should -BeExactly $primary.Hash
+        }
+
+        It 'holds-the-same-file-set' {
+            $repository = Get-LibraryFile -Root $script:RepoRoot
+            $repository | Should -Contain '.claude/lib/ux-evidence/UxEvidenceCapture.psm1'
+            Get-LibraryFile -Root $script:BundleRoot | Should -BeExactly $repository
+        }
+    }
+
+    Context 'manifest' {
+        It '<_>' -ForEach $script:LibraryFile {
+            $path = $_
+            @($script:ListedPath | Where-Object { $_ -ceq $path }).Count | Should -Be 1
+        }
+
+        It 'lists-no-absent-file' {
+            $listed = @($script:ListedPath | Where-Object { $_ -clike '.claude/lib/ux-evidence/*' } | Sort-Object)
+            $listed | Should -BeExactly (Get-LibraryFile -Root $script:RepoRoot)
+        }
+    }
+
+    Context 'tiers' {
+        It 'ux-evidence-T3' {
+            $text = Get-Content -LiteralPath (Join-Path $script:RepoRoot 'quality-tiers.yml') -Raw
+            $entry = [regex]::Matches($text, '(?m)^  - path: "\.claude/lib/ux-evidence"\r?\n    tier: (?<tier>T[1-4])\r?\n    rationale: "(?<rationale>[^"]+)"')
+            $entry.Count | Should -Be 1
+            $entry[0].Groups['tier'].Value | Should -BeExactly 'T3'
+            $entry[0].Groups['rationale'].Value | Should -Match '\S'
+        }
+    }
+}
