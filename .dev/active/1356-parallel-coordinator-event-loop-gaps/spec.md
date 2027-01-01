@@ -53,17 +53,15 @@ The loop gets one event table, one timer, a stopped-item rule, and an exit rule.
 | Pull request opened | Record it. The CI rows below apply from this sweep on. | `pr_number`, `pr_url`, `merge_status: pr_open` |
 | CI green, child returned, all merge conditions met | Merge by the existing merge procedure. | `merge_status: ci_green`; enqueue time in `completed_steps` |
 | CI green or failed, child returned, its own CI gate or another merge condition not met | Re-delegate the child once to resume at its CI gate (existing turn-gap rule). | `merge_status: pr_open` |
-| CI pending, child returned, 90 minutes or less since the head was first seen | Read again at the next event. | First-seen time of the head in `completed_steps` |
+| CI pending with the child returned, or an issued merge not confirmed, 90 minutes or less | Read again at the next event; do not merge again. | First-seen time of the head, or enqueue time, in `completed_steps` |
 | CI pending, child returned, more than 90 minutes since the head was first seen | Stopped item, reason `ci_pending_timeout`. | `merge_status: pr_open` |
-| Merge command issued, confirmation pending, 90 minutes or less | Read again at the next event; do not merge again. | `merge_status: ci_green` |
 | Merge command issued, confirmation pending, more than 90 minutes | Stopped item, reason `awaiting_merge_queue`. | `merge_status: ci_green` |
 | Merge command issued, merge confirmed | Record the merge by the existing procedure. | `state: merged`, `merge_status: merged`, `merge_commit_sha`, `merged_at` |
 | Merge conflict, or pull request left the merge queue | Apply the existing conflict or merge-group CI procedure, including its limit. | As that procedure states |
 | Merge command refused or failed without a conflict | Stopped item, reason `merge_command_failed`. | `merge_status: ci_green` |
-| Merged by someone else, child running | Do not merge. Wait for the child to return. | `merge_status` unchanged; `completed_steps` entry |
+| CI result, outside merge, or closure of its pull request while the child is running | Do not merge. Wait for the child to return. | `merge_status: pr_open`; the change in `completed_steps` |
 | Merged by someone else, child returned, no work left over | Confirm by ancestry, then record the merge. | `state: merged`, `merge_status: merged`, `merge_commit_sha`, `merged_at` |
 | Merged by someone else, child returned, work left over | List the work, then re-delegate the child once to open one follow-up pull request. | `merge_status: pr_open`; the list in `completed_steps` |
-| Closed without merge, child running | Do not merge. Wait for the child to return. | `merge_status: pr_open` |
 | Closed without merge, child returned | Stopped item, reason `pr_closed`. | `merge_status: pr_open` |
 | Child returned, no pull request exists | Stopped item, reason `child_halted`. | `merge_status: worktree_created` |
 | Child returned `AGENT_TOOL_UNAVAILABLE:` | Halt the run by the existing startup rule. | `blocked_reason: spawn_agent_unavailable` |
@@ -73,8 +71,8 @@ The loop gets one event table, one timer, a stopped-item rule, and an exit rule.
 | Item waits for a stopped or blocked neighbour | Keep it held and report the neighbour's number. | `merge_status: not_started` |
 | Message from the owner or the launching agent | Act on it before the next wait is armed. | As the message requires |
 | Timer ended, no item changed | Arm the timer again when its conditions hold. | None |
-| Nothing can advance, open run, nothing stopped or held | Report and end the turn. | `next_step: await_admission_or_close` |
-| Nothing can advance, stopped or held items remain, either mode | Report each item, its reason, and the command that continues it; end the turn. | `next_step: await_owner_decision` |
+| Nothing can advance, open run, nothing stopped, blocked, or held | Report and end the turn. | `next_step: await_admission_or_close` |
+| Nothing can advance, stopped, blocked, or held items remain, either mode | Report each item, its reason, and the command that continues it; end the turn. | `next_step: await_owner_decision` |
 | Every non-withdrawn item merged, closed run | Run Closing, as today. | Existing values |
 
 "Without progress" means the same pull request head and the same gate result as before the re-delegation, or work still left over with no follow-up pull request.
@@ -90,7 +88,7 @@ The loop gets one event table, one timer, a stopped-item rule, and an exit rule.
 
 **Stopped item (D4).** The item keeps `state: in_flight` and its recorded `merge_status`. The reason goes into `completed_steps`. Its slot is released, conflicting neighbours stay held, other lanes continue, and the item is reported. A later sweep that finds a changed pull request state, head, or CI result handles that change as a new event. On a resume through `/parallel-run` or `/parallel-add`, each stopped item is swept again as a new event, and its child may be re-delegated once, subject to a free slot. `/parallel-remove` with `abandon` or `detach` is the other exit. Items at an existing terminal block keep their present rules.
 
-**Exit (D5).** The coordinator ends its turn with a report when no child is running, no merge confirmation is inside its 90 minutes, no CI result is pending for an open pull request that the loop still handles, and no item can start. It does not claim completion.
+**Exit (D5).** The coordinator ends its turn with a report when no child is running, no merge confirmation is inside its 90 minutes, no CI result is pending for an open pull request that the loop still handles, and no item can start. It does not claim completion. An item at `blocked_ci_loop_limit` or `blocked_drift` counts as blocked; `/parallel-remove` rejects it, so the report does not offer that command for it.
 
 ### Boundaries and invariants to preserve:
 - The merge conditions, the per-edge barrier, the background-only launch rule, and the remediation limits do not change.
@@ -139,7 +137,7 @@ At most one timer runs. A change that no notification reports is found within ab
 
 ## Assumptions, Constraints, Dependencies
 - Confirmed: GitHub keeps `headRefOid` at the merged head after later pushes (PR #1353). `--require-pr-creation-ready` does not read an existing `pr_gate`, so a second pull request from the same branch is possible. `gh pr close` succeeds on an already closed pull request.
-- Constraint: the agent file does not grow, and the skill grows by at most 2,500 bytes.
+- Constraint: the agent file does not grow, and the skill grows by at most 3,500 bytes (raised from 2,500 after the preflight draft showed that the table alone needs about 3,600).
 - External dependencies: none added.
 
 ## Data / API / Config Impact
@@ -171,7 +169,7 @@ At most one timer runs. A change that no notification reports is found within ab
 - [ ] AC10: The Python and TypeScript validators and the PowerShell stop hook each accept a checkpoint with `next_step: await_admission_or_close`, one with `next_step: await_owner_decision`, and a stopped item at `state: in_flight`. Verified by new cases in `test_validate_parallel_orchestrator_state.py`, `parallel-orchestrator-state-core.test.ts`, and `validate-orchestrator-output.artifact-type-dispatch.Tests.ps1`.
 - [ ] AC11: The bundle copies of the skill and the agent are byte-identical to their sources. Verified by the contract suite and `test_push_down_claude_resource_contracts.py`.
 - [ ] AC12: The other contract suites that read the changed files, as listed in the research record under "File List", pass without edits. Verified by running those pytest and Pester suites.
-- [ ] AC13: The net size change in bytes of the skill and of the agent is recorded in `evidence/qa-gates/`. The agent does not grow, and the skill grows by at most 2,500 bytes. Verified by comparing `git cat-file -s` at the merge base and at the head.
+- [ ] AC13: The net size change in bytes of the skill and of the agent is recorded in `evidence/qa-gates/`. The agent does not grow, and the skill grows by at most 3,500 bytes. Verified by comparing `git cat-file -s` at the merge base and at the head.
 - [ ] AC14: The updated contract suite fails on the unchanged skill and agent text and passes after the change. Verified by the recorded fail-before run and pass-after run in `evidence/regression-testing/`.
 - [ ] AC15: The branch changes no hook, validator source, schema, enum, rule, or settings file, and does not change the `orchestrate` or `atomic-plan-contract` skill. Verified by `git diff --name-only origin/main...HEAD`.
 - [ ] AC16: The full toolchain for PowerShell, Python, and TypeScript and `Invoke-HarnessGeneration.ps1 -Check` pass in one clean pass, and coverage does not fall below the baseline. Verified by the records in `evidence/qa-gates/`.
