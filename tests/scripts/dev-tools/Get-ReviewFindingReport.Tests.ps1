@@ -29,8 +29,8 @@ Describe 'Get-ReviewFindingReport.ps1 entry' {
         Mock Resolve-DevelopmentDocsRoot { [pscustomobject]@{ Succeeded = $true; Root = 'docs/features'; Reason = $null } }
         Mock Read-ReviewFindingSource {
             foreach ($number in 1..41) { [pscustomobject]@{ RelativePath = "active/f$number/remediation-inputs.md"; Text = "## F$number (Blocking) Pyright" } }
-        } -ParameterFilter { $Root }
-        Mock Read-ReviewFindingSource { throw "File not found: $Path" } -ParameterFilter { $Path }
+        } -ParameterFilter { $PesterBoundParameters.ContainsKey('Root') }
+        Mock Read-ReviewFindingSource { throw "File not found: $Path" } -ParameterFilter { $PesterBoundParameters.ContainsKey('Path') }
     }
 
     It 'RE-DEFAULT-ROOT reads the resolved root <DocsRoot>' -TestCases @(@{ DocsRoot = '.dev' }, @{ DocsRoot = 'docs/features' }) {
@@ -76,7 +76,8 @@ Describe 'Get-ReviewFindingReport.ps1 entry' {
         $result.ExitCode | Should -Be 0
         $result.Output[0] | Should -BeExactly '# Blind sample of review findings'
         $result.Output | Should -Contain "- Seed: $Seed"
-        Should -Invoke Read-ReviewFindingSource -Times 0 -Exactly -ParameterFilter { $Path }
+        Should -Invoke Read-ReviewFindingSource -Times 1 -Exactly
+        Should -Invoke Read-ReviewFindingSource -Times 1 -Exactly -ParameterFilter { $Root -ceq 'given' }
     }
 
     It 'RE-DEFAULT-SIZE prints 40 findings by default and an explicit size otherwise' {
@@ -107,7 +108,7 @@ Describe 'Get-ReviewFindingReport.ps1 entry' {
     }
 
     It 'RE-EMPTY prints a report with zero counts when no file matches' {
-        Mock Read-ReviewFindingSource { } -ParameterFilter { $Root }
+        Mock Read-ReviewFindingSource { } -ParameterFilter { $PesterBoundParameters.ContainsKey('Root') }
 
         $result = Invoke-Entry @{ Root = 'given' }
 

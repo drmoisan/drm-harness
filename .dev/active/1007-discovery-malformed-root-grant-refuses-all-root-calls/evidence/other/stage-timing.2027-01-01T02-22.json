@@ -1,0 +1,23 @@
+{
+  "issue-num": "1007",
+  "stage_timing": [
+    { "stage": "promotion", "attempt": 1, "started_at": "2026-12-30T23:58:55Z", "ended_at": "2026-12-31T00:01:00Z" },
+    { "stage": "research", "attempt": 1, "started_at": "2026-12-31T00:01:00Z", "ended_at": "2026-12-31T00:09:32Z" },
+    { "stage": "feature_documents", "attempt": 1, "started_at": "2026-12-31T00:09:32Z", "ended_at": "2026-12-31T00:12:58Z" },
+    { "stage": "atomic_planning", "attempt": 1, "started_at": "2026-12-31T00:12:58Z", "ended_at": "2026-12-31T00:18:50Z" },
+    { "stage": "preflight", "attempt": 1, "started_at": "2026-12-31T00:18:50Z", "ended_at": "2026-12-31T00:23:44Z" },
+    { "stage": "plan_revision", "attempt": 1, "started_at": "2026-12-31T00:23:44Z", "ended_at": "2026-12-31T00:27:01Z" },
+    { "stage": "preflight", "attempt": 1, "started_at": "2026-12-31T00:27:01Z", "ended_at": "2026-12-31T00:32:02Z" },
+    { "stage": "atomic_planning", "attempt": 2, "started_at": "2026-12-31T19:55:54Z", "ended_at": "2026-12-31T19:59:24Z" },
+    { "stage": "preflight", "attempt": 2, "started_at": "2026-12-31T19:59:24Z", "ended_at": "2026-12-31T20:04:18Z" },
+    { "stage": "plan_revision", "attempt": 2, "started_at": "2026-12-31T20:04:18Z", "ended_at": "2026-12-31T20:08:52Z" },
+    { "stage": "preflight", "attempt": 3, "started_at": "2026-12-31T20:08:52Z", "ended_at": "2026-12-31T20:13:16Z" },
+    { "stage": "plan_revision", "attempt": 3, "started_at": "2027-01-01T00:47:12Z", "ended_at": "2027-01-01T00:55:31Z" },
+    { "stage": "preflight", "attempt": 4, "started_at": "2027-01-01T00:55:31Z", "ended_at": "2027-01-01T00:58:18Z" },
+    { "stage": "execution_setup", "attempt": 1, "started_at": "2027-01-01T01:03:16Z", "ended_at": "2027-01-01T01:04:07Z" },
+    { "stage": "atomic_execution", "attempt": 1, "started_at": "2027-01-01T01:04:07Z", "ended_at": "2027-01-01T02:00:12Z" },
+    { "stage": "create_pr", "attempt": 1, "started_at": "2027-01-01T02:00:12Z", "ended_at": "2027-01-01T02:01:40Z" },
+    { "stage": "feature_review_and_ci", "attempt": 1, "started_at": "2027-01-01T02:01:40Z", "ended_at": "2027-01-01T02:22:18Z" },
+    { "stage": "records_and_final_ci", "attempt": 1, "started_at": "2027-01-01T02:22:18Z", "ended_at": null }
+  ]
+}

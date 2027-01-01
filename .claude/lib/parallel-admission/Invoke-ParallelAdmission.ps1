@@ -52,7 +52,6 @@ $ErrorActionPreference = 'Stop'
 
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmission.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionPrecedence.psm1') -Force -ErrorAction Stop
-Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionJson.psm1') -Force -ErrorAction Stop
 # The gate re-imports the scheduling module with -Force, so the scheduling and
 # access modules this script calls directly are imported after it.
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionPrecedenceGate.psm1') -Force -ErrorAction Stop
@@ -60,6 +59,9 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../blast-radius/BlastRa
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../blast-radius/BlastRadiusAccess.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelSchedulingInput.psm1') -Force -ErrorAction Stop
+# The scheduling input module re-imports the JSON module with -Force, which removes an earlier
+# import from this script's scope, so the JSON module is imported after it (issue #1354).
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'ParallelAdmissionJson.psm1') -Force -ErrorAction Stop
 
 $script:AdmissionUsagePrefix = 'parallel admission usage error: '
 $script:AdmissionFailurePrefix = 'parallel admission failed: '
