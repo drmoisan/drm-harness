@@ -96,7 +96,8 @@ When a session ends between `dispatched` and `confirmed`, use the `resume` actio
 1. Run `<adapter> -Action resume -SessionId <session> -FileId <file>`. It records the write as unknown for
    this session and returns `probe`.
 2. Read the plugin data `ux-op-id` of the shapes on the test board. Write the values that you found into the
-   observation as the list `marker_op_ids`, and write an empty list when there are none.
+   observation as the list `marker_op_ids`, and write an empty list when there are none. The list holds only
+   the `op_id` values, without the prefix `ux-op-id=` and without null entries.
 3. Run `resume` again with `-ObservationPath <observation>`. The result `none` means that the write is
    present and confirmed. The result `dispatch` releases one more attempt.
 4. `PENPOT_SCOPE_MISMATCH` means that the observation names another file, page, or board than the open write,
@@ -104,6 +105,11 @@ When a session ends between `dispatched` and `confirmed`, use the `resume` actio
    and repeat step 3.
 5. `PENPOT_RESUME_BLOCKED` means that the result cannot be decided. Stop. The owner inspects the board, and
    the decision is recorded with `-Action record -State confirmed` or `failed` and `-OwnerDecision <text>`.
+
+Use `resume` also after a disconnect, and after an error that does not show that Penpot refused the write, such
+as a time limit. Use `-Action record -State failed -ObservationPath <observation>` only for an error that shows a
+refused write, or for a later read that shows the missing shape. The response of the write itself is no basis
+for `failed`, because a `failed` record releases the next dispatch without a probe.
 
 ## 7. SVG export with hash
 
@@ -130,7 +136,8 @@ When a session ends between `dispatched` and `confirmed`, use the `resume` actio
 
 When plugin data is unavailable, add `"tagging": "unavailable"` to the observation and pass it to
 `-Action record -State dispatched`. For `resume`, replace `marker_op_ids` with `read_back`, a list of all
-shapes on the board in the payload form (`name` and `properties`).
+shapes on the board in the payload form (`name` and `properties`). Omit `tagging` unless its value is
+`unavailable`; any other value makes the observation an unknown error.
 
 | Board contents | Result |
 | --- | --- |

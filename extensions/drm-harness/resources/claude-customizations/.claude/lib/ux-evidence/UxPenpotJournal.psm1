@@ -379,9 +379,10 @@ function Resolve-UxPenpotResume {
         The first call records unknown for the calling session, which takes the lock, and releases
         only a read-only probe. The next call of that session evaluates the probe observation: a
         found marker confirms the write, and a missing one releases the single re-dispatch. A marker
-        list with a value that is not an op_id proves neither. When plugin data is unavailable, the board contents are compared with the payload instead. A
-        probe of another file, page, or board is refused, because it says nothing about this write. A
-        block returns no outcome record, so the write stays open until the owner decides.
+        list with a value that is not an op_id proves neither. When plugin data is unavailable, the
+        board contents are compared with the payload instead. A probe of another file, page, or board
+        is refused, because it says nothing about this write. A block returns no outcome record, so
+        the write stays open until the owner decides.
     .PARAMETER Journal
         Records of Read-UxPenpotJournal.
     .PARAMETER FileId

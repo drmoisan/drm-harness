@@ -123,7 +123,7 @@ All other comparisons in the three files use journal records or command-line val
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before.observation-class.<timestamp>.md` and `pass-after.observation-class.<timestamp>.md`; task check `<FEATURE>/evidence/other/task-check.remediation-class.P1-T3.<timestamp>.md`.
   - Acceptance: at least one case of each of M1 to M7 fails before the fix, and the three suites pass after it. The class-check record repeats both tables with the test that proves each cell or the code that makes it impossible. A case that this plan does not name and that records success, closes a write, or releases a dispatch is reported as BLOCKED for the orchestrator.
 
-- [ ] [P1-T4] Add the guidance of N7 and N8 to `UXE/penpot-live-check-runbook.md`, and make the four changed files of `UXE` byte-identical in `UXE-BUNDLE`.
+- [x] [P1-T4] Add the guidance of N7 and N8 to `UXE/penpot-live-check-runbook.md`, and make the four changed files of `UXE` byte-identical in `UXE-BUNDLE`.
   - Section "6. Interrupted write": after a disconnect, or an error that does not show a refused write, use `resume`. Use `failed` only for a refused write or for a later read that shows the missing shape; the response of the write itself is no basis for `failed`.
   - The same section states that `marker_op_ids` holds only the `op_id` values, without the `ux-op-id=` prefix and without null entries. The fallback section states that `tagging` is omitted unless its value is `unavailable`.
   - Test in `UXE-TESTS/UxPenpotRunbook.Tests.ps1`: add the token `-State failed` to the test that checks the runbook tokens. Its other cases stay unchanged.

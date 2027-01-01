@@ -21,7 +21,7 @@ Describe 'Penpot live-check runbook' {
 
     It 'holds the token "<_>"' -ForEach @(
         'claude mcp add', 'codex mcp add', 'https://design.penpot.app/mcp/stream', 'UX workflow test', 'unverified', 'owner_authentication', 'I1', 'I2', 'I3'
-        'PENPOT_RESUME_BLOCKED', '-Action resume', 'not performed', 'source: live', 'data:image/svg+xml;base64,', 'Invoke-UxEvidenceCapture.ps1'
+        'PENPOT_RESUME_BLOCKED', '-Action resume', '-State failed', 'not performed', 'source: live', 'data:image/svg+xml;base64,', 'Invoke-UxEvidenceCapture.ps1'
     ) {
         $script:Text | Should -Match ([regex]::Escape($_))
     }
