@@ -28,8 +28,7 @@ else {
 }
 
 # Pure pathspec classifier for the issue #539 orchestration-bookkeeping staging exemption.
-# Extracted to a dot-sourced sibling so this file stays inside the 500-line cap, following
-# the headroom-split precedent already used on this side by enforce-completion-helpers.ps1.
+# A dot-sourced sibling for the 500-line cap, as enforce-completion-helpers.ps1 is on this side.
 try { . (Join-Path $PSScriptRoot 'enforce-orchestration-preimplementation-gate-helpers.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-orchestration-preimplementation-gate-helpers.ps1' -ErrorRecord $_ }
 
 # Pure mode dispatch and per-mode readiness predicates for issue #554. A new sibling
