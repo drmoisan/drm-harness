@@ -113,7 +113,8 @@ your own initiative; withdrawal is a caller decision made through F6's remove op
 **No planner worktrees.** The planner runs no `git worktree add` for any step. It authors
 `parallel/<slug>-plan` in its own session checkout and reads item text by ref, as the
 **No planner worktrees.** paragraph in the Artifact Home section of the `parallel-plan` skill
-specifies.
+specifies. It records each worktree that the runtime created for a planning child in
+`planner_worktrees[]`, as `## Checkpoint Persistence` states.
 
 **Issue combination (issue #1013).** After every item is prepared and banded, and before cohort
 seeding, run the `## Issue Combination` steps of the `parallel-plan` skill without operator approval:
@@ -150,6 +151,16 @@ Each `items[]` entry carries `issue_num`, `feature_folder`, `kind`, `state`, `co
 (issue #1164). No `epic_worthiness` analogue, no `depends_on` field, and no `wave` field is
 written at any level.
 
+Also record the top-level `planner_worktrees[]` list (issue #1298). After each preparation child, each
+re-plan child (V1 or V2 failure), and each combination re-plan child returns, and before the next
+planning step, read the child's worktree from the completion notification or from
+`git worktree list --porcelain` and append or update one record: `branch` (the checked-out branch, or
+JSON `null` when HEAD is detached), `path` (relative to the main checkout root with forward slashes;
+required when `branch` is `null`; never an absolute path), `purpose` (exactly `preparation`),
+`preparation_status` (`prepared` when the child returned and its item branch is pushed, `in_progress`
+otherwise), `feature_folder`, `item_branch` (optional; the item's pushed branch), and `recorded_at`
+(ISO 8601 UTC). The removal gates read these records, and Run Closing removes the recorded worktrees.
+
 Agent memory commit duty (issue #1273): commit `.claude/agent-memory/` notes on `parallel/<slug>-plan` with the manifest commit and at each halt, after `Invoke-AgentMemoryCommitCheck.ps1` lists the paths, following `## Agent Memory Commit Points` in the `orchestrate` skill. Workers do not commit memory. Ignored mode records "ignored, nothing to commit"; a privacy finding or invalid configuration stages nothing and halts.
 
 ## Completion Requirements
@@ -177,7 +188,8 @@ Do not report completion until:
    members, primary, qualifying pairs with cost and benefit, the threshold, and
    `estimated_savings`, and each not-combined qualifying pair with the reason.
 8. The planner created no worktree: it runs no `git worktree add` for any step, and
-   `parallel/<slug>-plan` is checked out in its own session checkout and pushed.
+   `parallel/<slug>-plan` is checked out in its own session checkout and pushed. Each planning
+   child's worktree has a `planner_worktrees[]` record.
 
 ## Upstream Library Invocation
 

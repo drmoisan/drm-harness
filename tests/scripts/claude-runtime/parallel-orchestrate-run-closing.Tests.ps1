@@ -61,6 +61,13 @@ BeforeAll {
         return ($lines[$start..($end - 1)] -join "`n")
     }
 
+    # One numbered substep of a section, with whitespace collapsed.
+    function Get-SectionStep {
+        param([string] $Section, [int] $Number)
+        $match = [regex]::Match($Section, "(?ms)^$Number\. .*?(?=^\d+\. |\z)")
+        return ($match.Value -replace '\s+', ' ').Trim()
+    }
+
     # The tools: entries of a Markdown file's YAML frontmatter, unquoted.
     function Get-FrontmatterTool {
         param([string] $Text)
@@ -114,10 +121,12 @@ Describe 'parallel-orchestrate skill Run Closing (<Copy> copy)' -ForEach $script
     }
 
     It 'RC2 names <_> in the Run Closing section' -ForEach @(
-        'git worktree list --porcelain', 'git worktree unlock', 'git worktree remove', 'worktree_removed_at',
+        'git worktree list --porcelain', 'Invoke-AgentWorktreeUnlock.ps1', 'git -c core.longpaths=true worktree remove', 'worktree_removed_at',
         'completed_steps', 'parallel-status.md', 'Agent(pr-author)', 'branch:', 'gh pr merge',
-        'cleanup-merged-worktrees', 'deferral'
+        'planner_worktrees', 'deferral'
     ) {
+        # Issue #1298: the lock helper, the long-path removal form, and the planning worktree records
+        # replace the tokens 'git worktree unlock', 'git worktree remove', and 'cleanup-merged-worktrees'.
         $script:Section.Contains($_) | Should -BeTrue -Because "the Run Closing section must name '$_'"
     }
 
@@ -156,6 +165,32 @@ Describe 'parallel-orchestrate skill Run Closing (<Copy> copy)' -ForEach $script
         @($spans | Where-Object { $_ -like 'git commit *' }).Count | Should -BeGreaterThan 0 -Because 'the section must show the commit command'
         $violations | Should -BeNullOrEmpty -Because ($violations -join '; ')
     }
+
+    It 'RC6 substep 4 reads the planning worktree records after the merge is confirmed' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        $step | Should -Match '^4\. \*\*Planning worktrees\.\*\* After the merge of the run-document pull request is confirmed'
+        $step.Contains('`planner_worktrees[]` record of `artifacts/orchestration/parallel-planner-state.json`') | Should -BeTrue
+    }
+
+    It 'RC7 substep 4 resolves named and detached records and skips an unregistered worktree' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        foreach ($token in '`git worktree list --porcelain`', 'named record', 'detached record', 'main checkout root joined with `path`', 'no longer registered') {
+            $step.Contains($token) | Should -BeTrue -Because "substep 4 must name '$token'"
+        }
+    }
+
+    It 'RC8 substep 4 records a deferral naming the path and the code' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        $step | Should -Match 'On any other (helper )?result.*removal.*record a deferral naming the path and the code'
+    }
+
+    It 'RC9 run closing omits <Token>' -ForEach @(@{ Token = '--apply' }, @{ Token = 'Add no hook allow' }, @{ Token = 'scratch worktree' }) {
+        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($Token))
+    }
+
+    It 'RC10 substep 5 reports planning worktrees left in place' {
+        (Get-SectionStep -Section $script:Section -Number 5).Contains('Each planning worktree left in place is also a deferral') | Should -BeTrue
+    }
 }
 
 Describe 'parallel-orchestrator agent Run Closing (<Copy> copy)' -ForEach $script:AgentCopies {
@@ -173,10 +208,12 @@ Describe 'parallel-orchestrator agent Run Closing (<Copy> copy)' -ForEach $scrip
     }
 
     It 'RA3 names <_> in the Run Closing section' -ForEach @(
-        'git worktree list --porcelain', 'git worktree unlock', 'git worktree remove', 'worktree_removed_at',
+        'git worktree list --porcelain', 'Invoke-AgentWorktreeUnlock.ps1', 'git -c core.longpaths=true worktree remove', 'worktree_removed_at',
         'completed_steps', 'parallel-status.md', 'Agent(pr-author)', 'branch:', 'gh pr merge',
-        'cleanup-merged-worktrees', 'deferral'
+        'planner_worktrees', 'deferral'
     ) {
+        # Issue #1298: the lock helper, the long-path removal form, and the planning worktree records
+        # replace the tokens 'git worktree unlock', 'git worktree remove', and 'cleanup-merged-worktrees'.
         $script:Section.Contains($_) | Should -BeTrue -Because "the Run Closing section must name '$_'"
     }
 
@@ -192,5 +229,31 @@ Describe 'parallel-orchestrator agent Run Closing (<Copy> copy)' -ForEach $scrip
 
         # Act / Assert
         $collapsed | Should -Not -Match $script:RemovedAlternativePattern -Because 'artifacts/ is gitignored and Run Closing never stages it'
+    }
+
+    It 'RA6 substep 4 reads the planning worktree records after the merge is confirmed' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        $step | Should -Match '^4\. \*\*Planning worktrees\.\*\* After the merge of the run-document pull request is confirmed'
+        $step.Contains('`planner_worktrees[]` record of `artifacts/orchestration/parallel-planner-state.json`') | Should -BeTrue
+    }
+
+    It 'RA7 substep 4 resolves named and detached records and skips an unregistered worktree' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        foreach ($token in '`git worktree list --porcelain`', 'named record', 'detached record', 'main checkout root joined with `path`', 'no longer registered') {
+            $step.Contains($token) | Should -BeTrue -Because "substep 4 must name '$token'"
+        }
+    }
+
+    It 'RA8 substep 4 records a deferral naming the path and the code' {
+        $step = Get-SectionStep -Section $script:Section -Number 4
+        $step | Should -Match 'On any other (helper )?result.*removal.*record a deferral naming the path and the code'
+    }
+
+    It 'RA9 run closing omits <Token>' -ForEach @(@{ Token = '--apply' }, @{ Token = 'Add no hook allow' }, @{ Token = 'scratch worktree' }) {
+        ($script:Section -replace '\s+', ' ') | Should -Not -Match ([regex]::Escape($Token))
+    }
+
+    It 'RA10 substep 5 reports planning worktrees left in place' {
+        (Get-SectionStep -Section $script:Section -Number 5).Contains('Each planning worktree left in place is also a deferral') | Should -BeTrue
     }
 }
