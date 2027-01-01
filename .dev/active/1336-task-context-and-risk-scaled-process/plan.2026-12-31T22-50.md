@@ -46,7 +46,7 @@
     - Test: `tests/scripts/dev_tools/test_plan_gate_context.py` | `test_plan_route_passes_path_and_runs_g15_after_g14`
   - Existing tests: the docstring assertion is updated because the set grows. `test_plan_gate_inventory.py`, `test_plan_gate_inventory_parity.py`, and `test_plan_gate_guideline_cutoff.py` stay unchanged: they pass no path, an earlier stamp, or tasks that name no code path.
   - Acceptance: the `plan` subcommand reports a G15 finding for a new plan with a missing block, and none for the same text with an earlier stamp.
-- [ ] [P1-T3] Create the TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` and call it after G14 from `evaluatePlanGates`
+- [x] [P1-T3] Create the TypeScript twin `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` and call it after G14 from `evaluatePlanGates`
   - Context:
     - Edit: `extensions/drm-harness/src/lib/validate/plan-gate-context.ts` | `evaluateContextGates`
     - Edit: `extensions/drm-harness/src/lib/validate/plan-gate-discrimination.ts` | `evaluatePlanGates`
