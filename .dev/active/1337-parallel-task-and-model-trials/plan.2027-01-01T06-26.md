@@ -129,7 +129,7 @@
     - Test: `tests/scripts/dev_tools/test_task_trials_checkpoint_key.py` | `test_control_missing_required_key_is_still_reported_with_task_trials`
   - Behavior: a valid object, `null`, a string, and an object with non-boolean flags each give the same errors as no key, in plain mode and under completion. A control removes a required key, which shows that the validator ran. No validator changes.
   - Acceptance: every P3-T4 row of the inventory passes.
-- [ ] [P3-T5] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
+- [x] [P3-T5] [phase-gate] Run the phase gate over the union of the phase's test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
 
 ### Phase 4 — Final QA
 
