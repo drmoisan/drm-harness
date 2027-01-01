@@ -1,11 +1,11 @@
 ---
 name: python-change-budget-router
-description: Budget-first routing contract for Python work. Estimate production-file scope, choose small vs large path, and route direct-mode work of more than 3 production files to the orchestrated large path.
+description: Budget-first routing contract for Python work. Estimate production-file scope, choose direct mode or the orchestrated path, and route direct-mode work of more than 3 production files to the orchestrated path.
 ---
 
 # Python Change Budget Router
 
-Canonical guidance for deciding whether Python work stays on the small path (`python-typed-engineer` direct mode) or escalates to the orchestrated large path through `/orchestrate` (the `orchestrator` agent).
+Canonical guidance for deciding whether Python work stays in direct mode (`python-typed-engineer`) or escalates to the orchestrated path through `/orchestrate` (the `orchestrator` agent).
 
 ## When to Use This Skill
 
@@ -19,8 +19,8 @@ Use this skill when:
 
 1. Estimate rough change budget first based on likely **production Python files** touched.
 2. Route:
-   - `1-3` production files (plus corresponding tests) → **small path** (`python-typed-engineer` direct mode).
-   - More than 3 production files → **large path** (`/orchestrate`, the `orchestrator` agent). The large path has no production-file cap.
+   - `1-3` production files (plus corresponding tests) → `python-typed-engineer` direct mode.
+   - More than 3 production files → the orchestrated path (`/orchestrate`, the `orchestrator` agent). On the orchestrated path, the risk rule of `## Route Decision and Small Path` in the `orchestrate` skill selects the small or large path.
 3. Test files are not counted toward the routing threshold.
 
 ## Direct-Mode Rejection Rule
@@ -40,8 +40,7 @@ When routed through `/orchestrate`, the small path still requires lifecycle scaf
 - promote the potential item to a GitHub issue with `--work-mode minor-audit`,
 - create the active feature folder with `--work-mode minor-audit`,
 - delegate minimal-audit plan creation to `atomic_planner` with `DIRECTIVE: MINIMAL-AUDIT PLAN REQUIRED`,
-- require single-pass `atomic_executor` preflight ending in `PREFLIGHT: ALL CLEAR` (at most one return to the planner),
-- execute Phase 0 only via `atomic_executor` before branching,
+- run preflight and execution in one combined `atomic_executor` delegation, per `## Short-Path Minimal Plan Contract` in the `atomic-plan-contract` skill,
 - run the reduced small-audit after implementation and QC.
 
 Direct invocation of `python-typed-engineer` remains implementation-focused and does not replace orchestrator lifecycle steps.

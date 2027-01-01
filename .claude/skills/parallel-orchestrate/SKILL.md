@@ -499,7 +499,7 @@ because `preferred_overlay.agents` does not include `orchestrator`. The parent p
 spawning without `model` when the admitted item has no `complexity_band` on the orchestrator
 checkpoint.
 
-`route` is never an input to model selection. `route` remains file-count driven and governs only
+`route` is never an input to model selection. `route` governs only
 agents, skills, and MCP tools. A skill whose frontmatter `context` field holds the value `fork`
 inherits the parent model and ignores a model override, so model selection applies to agent
 delegations, not to fork-routed skill invocations.

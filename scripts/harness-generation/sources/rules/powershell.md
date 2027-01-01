@@ -34,9 +34,9 @@ Run the toolchain in order: format → analyze → test. Restart from step 1 if 
 <!-- harness-section: change-budget -->
 ## Change Budget
 
-- Direct-mode scope: 1-3 production PowerShell files (plus corresponding tests). A change that touches more than 3 production PowerShell files belongs on the orchestrated large path: route it through `/orchestrate` (the `orchestrator` agent) per `powershell-change-budget-router`.
-- The orchestrated large path has no production-file cap. Test files are not counted toward the routing threshold.
-- `.claude/hooks/enforce-powershell-batch-budget.ps1` enforces the threshold outside the large path: it denies the 4th distinct production PowerShell file with a routing instruction.
+- Direct-mode scope: 1-3 production PowerShell files (plus corresponding tests). A change that touches more than 3 production PowerShell files belongs on the orchestrated path: route it through `/orchestrate` (the `orchestrator` agent) per `powershell-change-budget-router`.
+- The orchestrated path has no production-file cap. Test files are not counted toward the routing threshold.
+- `.claude/hooks/enforce-powershell-batch-budget.ps1` enforces the threshold unless the checkpoint selects an exempt route: it denies the 4th distinct production PowerShell file with a routing instruction.
 
 <!-- harness-section: design-seams-minimal-di -->
 ## Design Seams (Minimal DI)

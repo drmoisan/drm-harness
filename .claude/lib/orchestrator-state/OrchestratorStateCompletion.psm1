@@ -20,6 +20,7 @@
                 `Get-OrchestratorStateUnconditionalError`
       C1,C2     completion step statuses and blocked_reason
       C3,C4     the route-gated pr_gate and ci_gate contracts
+      RD        the route_decision record, from `OrchestratorStateRouteDecision.psm1`
       C5        mandatory route phases
       C6        the routing contract, from `OrchestratorStateRoutingContract.psm1`
       C7        the preparation terminal contract
@@ -63,6 +64,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateUncond
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateCompletionChecks.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateRoutingContract.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateFastMode.psm1') -Force -ErrorAction Stop
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateRouteDecision.psm1') -Force -ErrorAction Stop
 
 # The two optional keys the M3 leg re-validates, guarded on key presence so an
 # absent key does not emit a spurious "must be a list when present" error.
@@ -418,6 +420,8 @@ function Test-OrchestratorStateCompletionReadiness {
     $errors.AddRange([string[]]@(Get-OrchestratorStateCompletionCiGateError -State $state))
     # Epic fast mode (issue #1246) requires the child CI opt-out.
     $errors.AddRange([string[]]@(Get-OrchestratorStateFastModeChildCiError -State $state))
+    # Recorded risk signals select the route (issue #1336).
+    $errors.AddRange([string[]]@(Get-OrchestratorStateRouteDecisionError -State $state))
     $errors.AddRange([string[]]@(Get-OrchestratorStatePhaseCompletenessError -State $state))
     $errors.AddRange([string[]]@(Get-OrchestratorStateRoutingContractError -State $state))
     $errors.AddRange([string[]]@(Get-OrchestratorStatePreparationTerminalError -State $state))

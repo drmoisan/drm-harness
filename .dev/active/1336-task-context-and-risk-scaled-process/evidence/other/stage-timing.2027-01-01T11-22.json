@@ -1,0 +1,95 @@
+{
+  "issue-num": "1336",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2027-01-01T03:52:12Z",
+      "ended_at": "2027-01-01T03:59:28Z"
+    },
+    {
+      "stage": "S4_feature_documents",
+      "attempt": 1,
+      "started_at": "2027-01-01T03:59:28Z",
+      "ended_at": "2027-01-01T04:04:12Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:04:12Z",
+      "ended_at": "2027-01-01T04:14:08Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:14:08Z",
+      "ended_at": "2027-01-01T04:20:20Z"
+    },
+    {
+      "stage": "S4_plan_revision",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:20:20Z",
+      "ended_at": "2027-01-01T04:25:31Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 2,
+      "started_at": "2027-01-01T04:25:31Z",
+      "ended_at": "2027-01-01T04:29:16Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T04:29:16Z",
+      "ended_at": "2027-01-01T07:06:34Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 2,
+      "started_at": "2027-01-01T07:06:34Z",
+      "ended_at": "2027-01-01T07:49:14Z"
+    },
+    {
+      "stage": "S5_main_sync_check",
+      "attempt": 1,
+      "started_at": "2027-01-01T07:49:14Z",
+      "ended_at": "2027-01-01T08:05:39Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:05:39Z",
+      "ended_at": "2027-01-01T08:23:56Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 1,
+      "started_at": "2027-01-01T08:23:56Z",
+      "ended_at": "2027-01-01T09:29:43Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:29:43Z",
+      "ended_at": "2027-01-01T09:32:39Z"
+    },
+    {
+      "stage": "S9_ci_green_gate",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:32:39Z",
+      "ended_at": "2027-01-01T09:47:22Z"
+    },
+    {
+      "stage": "remediation_cycle_2",
+      "attempt": 1,
+      "started_at": "2027-01-01T09:47:22Z",
+      "ended_at": "2027-01-01T10:55:48Z"
+    },
+    {
+      "stage": "S9_ci_green_gate",
+      "attempt": 2,
+      "started_at": "2027-01-01T10:55:48Z",
+      "ended_at": "2027-01-01T11:22:35Z"
+    }
+  ]
+}
