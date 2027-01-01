@@ -1146,6 +1146,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateIssueA
 ````Current
     ".claude/hooks/enforce-epic-merge-gate-release.ps1",
     ".claude/hooks/enforce-epic-merge-gate-direct.ps1",
+    ".claude/hooks/enforce-epic-merge-gate-direct-planner.ps1",
     ".claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1",
 ````
 
@@ -1172,6 +1173,7 @@ Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'OrchestratorStateIssueA
 ````Current
     ".codex/hooks/enforce-epic-merge-gate-release.ps1",
     ".codex/hooks/enforce-epic-merge-gate-direct.ps1",
+    ".codex/hooks/enforce-epic-merge-gate-direct-planner.ps1",
     ".codex/hooks/enforce-epic-planning-only.ps1",
 ````
 

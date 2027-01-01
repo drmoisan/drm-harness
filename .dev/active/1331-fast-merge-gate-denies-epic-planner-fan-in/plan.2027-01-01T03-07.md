@@ -57,7 +57,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 
 ### Phase 2 — Planner Route, Wiring, and Hook Tests
 
-- [ ] [P2-T1] Create the helper in the four hook folders and list it in both `pack-manifests/core.json` files directly after the leg.
+- [x] [P2-T1] Create the helper in the four hook folders and list it in both `pack-manifests/core.json` files directly after the leg.
   - Behavior: `Get-EpicMergeGateDirectPlannerDetail` evaluates orders 1 to 14 of the spec table and returns the unchanged stage T text, one `stage K<n>` text, or `$null` to admit. It sets `$ErrorActionPreference = 'Stop'` in function scope before it calls a reader, parses with `ConvertFrom-Json -NoEnumerate`, compares ordinally, and sends every git call through `Invoke-DocsOnlyGitExe`. A separate pure function parses the `diff-tree` records. The header states the seven residual risks of `## Risks & Mitigations`.
   - The helper reads no file and contains no `artifacts/` literal and no quoted script name. Update both `core.json` `Current` fences of 0017.
   - Acceptance: the four copies are byte-identical; `test_push_down_claude_pack_manifest_completeness.py`, `test_push_down_codex_and_agents_pack_manifest_completeness.py`, both resource-contract modules, and the ledger and chain suites pass.
