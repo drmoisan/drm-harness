@@ -54,7 +54,7 @@ Recorded in spec `## Contract Changes`; every task uses these forms.
 
 ### Phase 0 — Upstream Contract Verification and Baselines
 
-- [ ] [P0-T1] Verify the wave-0 contracts on this branch and write `<FEATURE>/evidence/other/upstream-contract.<timestamp>.md`.
+- [x] [P0-T1] Verify the wave-0 contracts on this branch and write `<FEATURE>/evidence/other/upstream-contract.<timestamp>.md`.
   - Read `UxWorkflow.psm1`, `UxManifest.psm1`, `UxCommon.psm1`, `UxProfile.psm1`, and `profiles/electron-react-sidecar.json` and `profiles/web-react.json` under `.claude/lib/ux-workflow/`, and, after a fetch, confirm that `UxWorkflow.psm1` also exists on `origin/epic/ux-gated-workflow-integration`. Record: the exported function names; the `entries` and `penpot` field sets; the parameters of `New-UxApprovalManifest` and `Get-UxApplicationProfile` and the four result fields of the latter; the exporting module of `Get-UxByteSha256`, `Test-UxPattern`, and `Test-UxRepositoryPath`; the key set of `evidence_viewports`; the `capture_window_sizes` values of both profiles; that `CORE` lists all eleven files; and the `evidence/` folder of S2. The contracts are already on this branch, so no merge is needed.
   - Acceptance: the artifact holds `Status: VERIFIED` with each item above filled, or `Status: BLOCKED` with the missing item named; on BLOCKED the executor stops and no later task runs.
 - [ ] [P0-T2] Check `.dev/active/1329-ux-visual-evidence-and-design-tools/spec.md` and `## Reconciled Wave-0 Contracts` of this plan against the P0-T1 record.
