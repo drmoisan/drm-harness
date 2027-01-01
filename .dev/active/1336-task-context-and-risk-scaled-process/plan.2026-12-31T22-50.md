@@ -62,7 +62,7 @@
 
 ### Phase 2 — Route Decision Checks
 
-- [ ] [P2-T1] Create `scripts/dev_tools/_orchestrator_state_route_decision.py` with the risk rule and the seven completion checks, call it from the completion gate, and create the corpus `tests/fixtures/orchestrator_state_route_decision/corpus.json`
+- [x] [P2-T1] Create `scripts/dev_tools/_orchestrator_state_route_decision.py` with the risk rule and the seven completion checks, call it from the completion gate, and create the corpus `tests/fixtures/orchestrator_state_route_decision/corpus.json`
   - Context:
     - Edit: `scripts/dev_tools/_orchestrator_state_route_decision.py` | `resolve_route_decision(signals)`
     - Edit: `scripts/dev_tools/_orchestrator_state_route_decision.py` | `validate_route_decision(state)`

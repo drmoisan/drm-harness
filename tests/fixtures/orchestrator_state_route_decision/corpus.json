@@ -1,0 +1,981 @@
+{
+  "description": "Shared corpus of the route_decision risk rule and completion checks (issue #1336), read by Python, TypeScript, and PowerShell.",
+  "omitted_rows": [
+    {
+      "row": "an object with an empty key",
+      "reason": "the PowerShell checkpoint loader cannot parse it"
+    },
+    {
+      "row": "an object with two keys that differ only in case",
+      "reason": "the PowerShell checkpoint loader cannot parse it"
+    }
+  ],
+  "known_signals": [
+    "gate_or_validator_change",
+    "cross_module_contract_change",
+    "security_sensitive_change",
+    "concurrency_or_ordering",
+    "persistent_data_change",
+    "classifier_or_model_logic",
+    "cause_unknown"
+  ],
+  "resolver_cases": [
+    {
+      "id": "all-false",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "small",
+      "reason": "no_floor_signal"
+    },
+    {
+      "id": "only-gate_or_validator_change",
+      "signals": {
+        "gate_or_validator_change": true,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-cross_module_contract_change",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": true,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-security_sensitive_change",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": true,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-concurrency_or_ordering",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": true,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-persistent_data_change",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": true,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-classifier_or_model_logic",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": true,
+        "cause_unknown": false
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "only-cause_unknown",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": true
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "all-true",
+      "signals": {
+        "gate_or_validator_change": true,
+        "cross_module_contract_change": true,
+        "security_sensitive_change": true,
+        "concurrency_or_ordering": true,
+        "persistent_data_change": true,
+        "classifier_or_model_logic": true,
+        "cause_unknown": true
+      },
+      "route": "large",
+      "reason": "floor_signal_present"
+    },
+    {
+      "id": "signals-null",
+      "signals": null,
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "signals-list",
+      "signals": [
+        "gate_or_validator_change",
+        "cross_module_contract_change",
+        "security_sensitive_change",
+        "concurrency_or_ordering",
+        "persistent_data_change",
+        "classifier_or_model_logic",
+        "cause_unknown"
+      ],
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "signals-string",
+      "signals": "small",
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "signals-empty",
+      "signals": {},
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-missing",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-unknown",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false,
+        "file_count": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-whitespace",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false,
+        " ": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-non-ascii",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unkn\u00f6wn": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-case-variant",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "Cause_Unknown": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-zero-width-extra",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": false,
+        "cause_unknown\u200b": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "name-zero-width-replace",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown\u200b": false
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "value-string",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": "false"
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "value-case-variant",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": "FALSE"
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "value-zero",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": 0
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "value-one",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": 1
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "value-null",
+      "signals": {
+        "gate_or_validator_change": false,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": null
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    },
+    {
+      "id": "invalid-beside-true",
+      "signals": {
+        "gate_or_validator_change": true,
+        "cross_module_contract_change": false,
+        "security_sensitive_change": false,
+        "concurrency_or_ordering": false,
+        "persistent_data_change": false,
+        "classifier_or_model_logic": false,
+        "cause_unknown": "false"
+      },
+      "route": "large",
+      "reason": "signals_invalid"
+    }
+  ],
+  "completion_cases": [
+    {
+      "id": "valid-small",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "no_floor_signal"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "valid-large",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "key-absent",
+      "checkpoint": {
+        "route_id": "small"
+      },
+      "errors": []
+    },
+    {
+      "id": "key-null",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": null
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision must be an object."
+      ]
+    },
+    {
+      "id": "key-case-variant",
+      "checkpoint": {
+        "route_id": "small",
+        "Route_Decision": null
+      },
+      "errors": []
+    },
+    {
+      "id": "check-1-list",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": [
+          {
+            "signals": {
+              "gate_or_validator_change": false,
+              "cross_module_contract_change": false,
+              "security_sensitive_change": false,
+              "concurrency_or_ordering": false,
+              "persistent_data_change": false,
+              "classifier_or_model_logic": false,
+              "cause_unknown": false
+            },
+            "route": "small",
+            "reason": "no_floor_signal"
+          }
+        ]
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision must be an object."
+      ]
+    },
+    {
+      "id": "check-1-stops",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": "large"
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision must be an object."
+      ]
+    },
+    {
+      "id": "selected-route-id-wins",
+      "checkpoint": {
+        "route_id": "large",
+        "path_selected": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "selected-path-fallback",
+      "checkpoint": {
+        "path_selected": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small."
+      ]
+    },
+    {
+      "id": "route-id-null",
+      "checkpoint": {
+        "route_id": null,
+        "path_selected": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "route-id-key-case-variant",
+      "checkpoint": {
+        "Route_Id": "large",
+        "path_selected": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small."
+      ]
+    },
+    {
+      "id": "check-2",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {},
+          "route": "small",
+          "reason": "no_floor_signal"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.signals must record every known risk signal, and no other, as true or false."
+      ]
+    },
+    {
+      "id": "check-2-with-5-and-6",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {},
+          "route": "small",
+          "reason": "no_floor_signal",
+          "escalated_from": "large"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.signals must record every known risk signal, and no other, as true or false.",
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small.",
+        "Checkpoint completion validation failed: route_decision.escalated_from must be absent, null, or small."
+      ]
+    },
+    {
+      "id": "check-3",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "small",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.route must be large."
+      ]
+    },
+    {
+      "id": "route-missing",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "reason": "no_floor_signal"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.route must be small."
+      ]
+    },
+    {
+      "id": "route-zero-width",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small\u200b",
+          "reason": "no_floor_signal"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.route must be small."
+      ]
+    },
+    {
+      "id": "check-4",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.reason must be no_floor_signal."
+      ]
+    },
+    {
+      "id": "reason-missing",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.reason must be floor_signal_present."
+      ]
+    },
+    {
+      "id": "reason-zero-width",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present\u200b"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.reason must be floor_signal_present."
+      ]
+    },
+    {
+      "id": "check-5",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small."
+      ]
+    },
+    {
+      "id": "selected-zero-width",
+      "checkpoint": {
+        "route_id": "small\u200b",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "longer-path-allowed",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "no_floor_signal"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "check-6-large",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present",
+          "escalated_from": "large"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.escalated_from must be absent, null, or small."
+      ]
+    },
+    {
+      "id": "check-6-case",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present",
+          "escalated_from": "Small"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.escalated_from must be absent, null, or small."
+      ]
+    },
+    {
+      "id": "escalated-zero-width",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present",
+          "escalated_from": "small\u200b"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.escalated_from must be absent, null, or small."
+      ]
+    },
+    {
+      "id": "escalated-null",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "no_floor_signal",
+          "escalated_from": null
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "check-7",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "no_floor_signal",
+          "escalated_from": "small"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.escalated_from small requires route large."
+      ]
+    },
+    {
+      "id": "escalated-large-accepted",
+      "checkpoint": {
+        "route_id": "large",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present",
+          "escalated_from": "small"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "escalated-small-rejected",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "large",
+          "reason": "floor_signal_present",
+          "escalated_from": "small"
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small."
+      ]
+    },
+    {
+      "id": "extra-field",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": false
+          },
+          "route": "small",
+          "reason": "no_floor_signal",
+          "note": "recorded at intake"
+        }
+      },
+      "errors": []
+    },
+    {
+      "id": "combined-order",
+      "checkpoint": {
+        "route_id": "small",
+        "route_decision": {
+          "signals": {
+            "gate_or_validator_change": false,
+            "cross_module_contract_change": false,
+            "security_sensitive_change": false,
+            "concurrency_or_ordering": false,
+            "persistent_data_change": false,
+            "classifier_or_model_logic": false,
+            "cause_unknown": true
+          },
+          "route": "small",
+          "reason": "none",
+          "escalated_from": false
+        }
+      },
+      "errors": [
+        "Checkpoint completion validation failed: route_decision.route must be large.",
+        "Checkpoint completion validation failed: route_decision.reason must be floor_signal_present.",
+        "Checkpoint completion validation failed: route_decision requires route large, but the selected route is small.",
+        "Checkpoint completion validation failed: route_decision.escalated_from must be absent, null, or small."
+      ]
+    }
+  ]
+}
