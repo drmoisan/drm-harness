@@ -54,13 +54,13 @@ No case is dropped. Each changed assertion is listed in the task-check artifact 
 
 ### Phase 0 — Baselines
 
-- [ ] [P0-T1] Record the static baselines in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md` and `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`
+- [x] [P0-T1] Record the static baselines in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md` and `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`
   - PowerShell: format, analyzer, `Invoke-PoshQCLeakScan`, and `Invoke-HarnessGeneration.ps1 -Check`. Python: Black check, Ruff check, and Pyright for the SEL-PY file.
   - Acceptance: each command has its exit code and finding count. The format step states which files it rewrote; rewrites are reverted.
-- [ ] [P0-T2] Record the test-suite baselines in `<FEATURE>/evidence/baseline/pester.<timestamp>.md` and `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
+- [x] [P0-T2] Record the test-suite baselines in `<FEATURE>/evidence/baseline/pester.<timestamp>.md` and `<FEATURE>/evidence/baseline/pytest.<timestamp>.md`
   - Source: `Invoke-TestCadence.ps1 baseline` for both suites. A suite that reports `ci-merge-base` needs no local run. A suite that reports `local-fallback` gets one full launcher run on the unchanged tree before P1-T1, with the reason code recorded, as `## Phase 0 Requirements` of the contract states.
   - Acceptance: each file has its source (the CI run, or the local run with its reason code), pass and fail counts, and repo-wide coverage. The pester file also has the line coverage of each POSHQC file in `## Write Set`.
-- [ ] [P0-T3] Record a reference report of Pester's own writer in `<FEATURE>/evidence/baseline/reference-coverage.<timestamp>.md`
+- [x] [P0-T3] Record a reference report of Pester's own writer in `<FEATURE>/evidence/baseline/reference-coverage.<timestamp>.md`
   - The reference run of SEL-160 on the unchanged runner already exists; `<FEATURE>/evidence/baseline/selection-before.2027-01-01T15-41.md` records it. Read `SCRATCH/issue-1364-s160-before-coverage.xml` and `SCRATCH/issue-1364-s160-before-junit.xml`. Start no run.
   - Acceptance: the artifact names both files, cites the recorded run, and has the test count and the number of measured and covered lines.
 
