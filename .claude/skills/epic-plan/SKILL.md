@@ -207,8 +207,13 @@ branch:
    Record the entry before the fan-in merge, because the merge gate reads it (issue #1331).
 2. After the branch is merged into the integration branch and pushed, set
    `preparation_status: "fanned_in"`.
-3. Remove the worktree with a plain `git worktree remove <path>` in its own Bash call, without
-   `--force`. When the removal succeeds, set `preparation_status: "removed"`.
+3. Run `.claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1 -WorktreePath <absolute path>` from
+   the main checkout (issue #1298), and proceed only on `AGENT_LOCK_UNLOCKED` or
+   `AGENT_LOCK_NOT_LOCKED`; on any other result leave the worktree in place and record the code in
+   the checkpoint. Then remove the worktree with a plain
+   `git -c core.longpaths=true worktree remove <path>` in its own Bash call, without `--force`. Quote
+   a path that is not a plain word. When the removal succeeds, set
+   `preparation_status: "removed"`.
 4. When a removal gate denies, record the `PLANNER_WORKTREE_<CODE>` code from the deny text in the
    checkpoint and leave the worktree in place. Never detach HEAD or use `--force` to free a branch.
 

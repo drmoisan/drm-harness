@@ -163,6 +163,15 @@ Describe 'worktree cleanup text contract (issue #1298)' {
         }
     }
 
+    Context 'epic-plan removal step' {
+        It 'runs the helper first, proceeds on the two codes, and uses the long-path form' {
+            $text = Get-CleanupFileText -RelativePath '.claude/skills/epic-plan/SKILL.md'
+            $section = $text.Substring($text.IndexOf("`n## Preparation Worktree Records`n", [System.StringComparison]::Ordinal) + 1)
+            $step = Get-CleanupBlock -Text $section -Start '3. ' -End '^(4\. |#)'
+            Assert-CleanupTokenOrder -Text $step -Token $script:Helper, 'only on `AGENT_LOCK_UNLOCKED` or `AGENT_LOCK_NOT_LOCKED`', $script:Removal
+        }
+    }
+
     Context 'D form' {
         BeforeDiscovery {
             # Steps is the number of removal instructions each file carries.
@@ -170,6 +179,7 @@ Describe 'worktree cleanup text contract (issue #1298)' {
                 @{ File = '.claude/skills/parallel-orchestrate/SKILL.md'; Steps = 2 }
                 @{ File = '.claude/agents/parallel-orchestrator.md'; Steps = 2 }
                 @{ File = '.claude/skills/orchestrate/SKILL.md'; Steps = 1 }
+                @{ File = '.claude/skills/epic-plan/SKILL.md'; Steps = 1 }
                 @{ File = '.claude/skills/cleanup-merged-worktrees/SKILL.md'; Steps = 1 }
             )
         }
@@ -197,12 +207,24 @@ Describe 'worktree cleanup text contract (issue #1298)' {
             @{ File = '.claude/skills/parallel-orchestrate/SKILL.md' }
             @{ File = '.claude/agents/parallel-orchestrator.md' }
             @{ File = '.claude/skills/orchestrate/SKILL.md' }
+            @{ File = '.claude/skills/epic-plan/SKILL.md' }
             @{ File = '.claude/skills/cleanup-merged-worktrees/SKILL.md' }
             @{ File = '.claude/skills/parallel-plan/SKILL.md' }
             @{ File = '.claude/agents/parallel-planner.md' }
             @{ File = '.claude/skills/cleanup-merged-worktrees/scripts/cleanup_worktrees_actions_lib.sh' }
         ) {
             Get-CleanupFileText -RelativePath $File | Should -Not -Match 'config\s+(--\S+\s+)*core\.longpaths'
+        }
+    }
+
+    Context 'generated rule' {
+        It 'describes the parallel source, the standalone branch, and the plain-command limit' {
+            $line = @((Get-CleanupFileText -RelativePath '.claude/rules/parallel-orchestration.md') -split "`n" | Where-Object { $_.StartsWith('- The `PreToolUse` worktree-removal gate', [System.StringComparison]::Ordinal) })
+            $line.Count | Should -Be 1
+            foreach ($token in '`planner_worktrees`', '`artifacts/orchestration/parallel-planner-state.json`', 'standalone branch', 'plain', 'policy-level control') {
+                $line[0].Contains($token) | Should -BeTrue -Because "the enforcement text must name $token"
+            }
+            $line[0].Contains('neither gate reads') | Should -BeFalse
         }
     }
 }
