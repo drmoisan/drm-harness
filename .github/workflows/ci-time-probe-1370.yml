@@ -1,5 +1,5 @@
-# Temporary workflow of issue #1370. It runs the PowerShell jobs on a push to the item branch, so that their time, test
-# count, and coverage are measured before the pull request. It is removed before the pull request.
+# Temporary workflow of issue #1370. It compares ways to run the Linux hook suites on a push to the item branch.
+# It is removed before the pull request.
 name: CI time probe 1370
 
 on:
@@ -16,20 +16,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  poshqc:
-    uses: ./.github/workflows/_poshqc.yml
-    with:
-      run-heavy: true
-
-  # Measures the Linux hook suites with other worker counts than the 3 of poshqc-linux-hooks.
-  linux-workers:
-    name: Linux hook suites with ${{ matrix.workers }} workers
+  linux-diagnostic:
+    name: Linux ${{ matrix.mode }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        workers: [2, 4]
+        mode: [direct-1, wrapper-1, child-1, direct-2, direct-4]
 
     steps:
       - name: Check out repository
@@ -41,14 +35,46 @@ jobs:
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
           Install-PoshQCTools
 
-      - name: Print the runner size
+      - name: Run the hook suites
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
         run: |
-          nproc
-          free -m
-
-      - name: Test PowerShell hook suites
-        shell: pwsh
-        run: |
-          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
-          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount ${{ matrix.workers }} -FilesPerBatch 500 -DurationLimitMinutes 18
-          exit $result.ExitCode
+          mkdir -p artifacts/pester
+          lscpu | grep -E 'Model name|Thread|Core|L3'
+          cat > /tmp/part.ps1 <<'EOF'
+          param([int] $Index, [int] $Count)
+          Import-Module Pester -MinimumVersion 6.2.0 -MaximumVersion 6.99.99
+          $files = @(Get-ChildItem tests/scripts/claude-hooks, tests/scripts/codex-hooks -Recurse -File -Filter '*.Tests.ps1' | Sort-Object FullName)
+          $config = New-PesterConfiguration
+          $config.Run.Path = [string[]] @(for ($i = $Index; $i -lt $files.Count; $i += $Count) { $files[$i].FullName })
+          $config.Run.Exit = $true
+          $config.CodeCoverage.Enabled = $false
+          Invoke-Pester -Configuration $config
+          EOF
+          (while true; do date -u +%T; vmstat 1 2 | tail -n 1; ps -eo pid,ppid,ni,pcpu,nlwp,rss,etimes,args --sort=-pcpu | cut -c1-110 | head -n 7; sleep 60; done) > /tmp/sample.txt &
+          sampler=$!
+          start=$(date +%s)
+          status=0
+          case "$MODE" in
+            direct-*)
+              count=${MODE#direct-}
+              pids=()
+              for ((i = 0; i < count; i++)); do
+                pwsh -NoProfile -File /tmp/part.ps1 "$i" "$count" > "/tmp/out-$i.txt" 2>&1 &
+                pids+=($!)
+              done
+              for pid in "${pids[@]}"; do wait "$pid" || status=$?; done
+              ;;
+            wrapper-1)
+              pwsh -NoProfile -Command "Import-Module ./scripts/powershell/PoshQC/PoshQC.psd1; Invoke-PoshQCTest -Root '$PWD' -DisableCoverage -ScanFolders @('tests/scripts/claude-hooks','tests/scripts/codex-hooks')" > /tmp/out-0.txt 2>&1 || status=$?
+              ;;
+            child-1)
+              pwsh -NoProfile -Command "Import-Module ./scripts/powershell/PoshQC/PoshQC.psd1; exit (Invoke-PoshQCParallelTest -Root '$PWD' -TestPath @('tests/scripts/claude-hooks','tests/scripts/codex-hooks') -WorkerCount 1 -FilesPerBatch 500).ExitCode" > /tmp/out-0.txt 2>&1 || status=$?
+              ;;
+          esac
+          kill "$sampler"
+          echo "MODE=$MODE SECONDS=$(( $(date +%s) - start )) STATUS=$status"
+          cat /tmp/sample.txt
+          grep -hE 'Tests completed|Tests Passed' /tmp/out-*.txt
+          exit "$status"
