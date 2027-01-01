@@ -249,6 +249,7 @@
     ".codex/hooks/record-ux-approval.ps1",
     ".codex/hooks/ux-write-boundary-policy.ps1",
     ".codex/hooks/ux-write-boundary-command.ps1",
+    ".codex/hooks/ux-write-boundary-command-scan.ps1",
     ".codex/hooks/enforce-ux-write-boundary.ps1",
     ".codex/lib/discovery-validation/DiscoveryAuthority.psd1",
     ".codex/lib/discovery-validation/DiscoveryAuthority.psm1",
