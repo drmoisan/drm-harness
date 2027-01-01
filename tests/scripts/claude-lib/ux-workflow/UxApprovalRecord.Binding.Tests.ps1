@@ -177,6 +177,21 @@ Describe 'UxApprovalRecord binding' {
             $result.Valid | Should -BeTrue -Because $result.Detail
         }
 
+        It 'reused-fixture-with-allow-fixture-valid' {
+            # Counterpart of reused-fixture-without-allow-fixture: only the switch differs.
+            $script:Run.Record.G3.Remove('fixture')
+            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3 -Override @{ AllowFixture = $true }
+            $result.Valid | Should -BeTrue -Because $result.Detail
+        }
+
+        It 'reused-record-without-fixture-marker-valid' {
+            # Without the switch, a synthetic reused record that has no fixture marker is accepted.
+            $script:Run.Record.G3.Remove('fixture')
+            $script:Foundation.Record.G3.Remove('fixture')
+            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3 -Override @{ AllowFixture = $false }
+            $result.Valid | Should -BeTrue -Because $result.Detail
+        }
+
         It '<Id>' -ForEach @(
             @{ Id = 'entry-hash-differs-from-record'; Arrange = { $script:Entry.manifest_sha256 = 'd' * 64 }; Match = 'another manifest hash' }
             @{ Id = 'manifest-bytes-changed'; Arrange = { $script:Run.File[$script:Foundation.ManifestPath.G3] = 'changed' }; Match = 'unreadable or changed' }
@@ -185,12 +200,22 @@ Describe 'UxApprovalRecord binding' {
             @{ Id = 'record-unparseable'; Arrange = { $script:Run.File[$script:RecordPath] = '{' }; Match = 'not a JSON object' }
             @{ Id = 'gate-differs'; Arrange = { $script:Foundation.Record.G3.gate = 'G2' }; Match = 'another gate' }
             @{ Id = 'workflow-slug-differs'; Arrange = { $script:Foundation.Record.G3.scope.workflow_slug = 'fixture-other' }; Match = 'another workflow' }
+            @{ Id = 'reused-record-malformed'; Arrange = { $script:Foundation.Record.G3.option = '' }; Match = 'is malformed: option must be' }
+            # The outer record has no fixture marker, so only the reused fixture record is rejected.
+            @{ Id = 'reused-fixture-without-allow-fixture'; Arrange = { $script:Run.Record.G3.Remove('fixture') }; Override = @{ AllowFixture = $false }; Match = 'is a test fixture' }
+            @{ Id = 'reused-source-recommendation'; Arrange = { $script:Foundation.Record.G3.source = 'recommendation' }; Match = 'not owner_receipt' }
+            @{ Id = 'reused-source-case-variant'; Arrange = { $script:Foundation.Record.G3.source = 'Owner_Receipt' }; Match = 'not owner_receipt' }
+            @{ Id = 'reused-receipt-absent'; Arrange = { $script:Foundation.Record.G3.Remove('receipt') }; Match = 'no receipt reference' }
+            @{ Id = 'reused-receipt-null'; Arrange = { $script:Foundation.Record.G3.receipt = $null }; Match = 'no receipt reference' }
+            @{ Id = 'reused-evidence-changed'; Arrange = { $script:Run.File['.dev/ux/fixture-foundation/evidence/fixture-G3.md'] = 'changed' }; Match = 'unreadable or changed: ENTRY_HASH_MISMATCH .*fixture-G3\.md' }
+            @{ Id = 'reused-evidence-deleted'; Arrange = { $script:Run.File.Remove('.dev/ux/fixture-foundation/evidence/fixture-G3.md') }; Match = 'unreadable or changed: ENTRY_MISSING .*fixture-G3\.md' }
         ) {
             # Arrange
             & $Arrange
+            $arguments = if ($_.ContainsKey('Override')) { $_.Override } else { @{} }
 
             # Act
-            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3
+            $result = Invoke-UxFixtureRecordCheck -Run $script:Run -Gate G3 -Override $arguments
 
             # Assert
             $result.ReasonCode | Should -BeExactly 'REUSE_INVALID'
