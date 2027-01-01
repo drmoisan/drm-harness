@@ -75,19 +75,19 @@ Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-wor
 - [x] No agent statement, directive, or hash alone produces a receipt or a `Found` result (UX-07, receipt side).
 - [x] A lookup by receipt hash and session returns the receipt under the field names of the upstream approval-record check (`gate`, `option`, `repository`, `workflow_slug`, `receipt_sha256`, `session`, `recorded_at`, `expires_at`) or returns nothing; passed as the receipt lookup of the merged `Test-UxApprovalRecord`, it validates a fixture record that matches its fixture receipt and rejects a record whose session, hash, repository, workflow, option, or expiry does not match (UX-07, receipt side).
 - [x] The returned receipt hash is computed from the stored file bytes, the returned expiry is never later than the creation time plus the receipt lifetime, and the stored receipt and the lookup by gate and option are unchanged.
-- [ ] The preimplementation gate on Claude and on Codex treats `.dev/ux/application-profile.json` and the approval record and approval manifest files under `.dev/ux/<workflow-slug>/approvals/` as record writes, and still treats as implementation writes a code file under `.dev/ux/`, an unknown JSON name, a look-alike folder, and a path with a `..` segment.
-- [ ] The `.dev/ux/` classification gives no approval authority and does not exempt `git add` or `git commit`; the hook help and the execution-environment brief state both limits.
-- [ ] Before G3 is approved, a write to a declared preview or production path is denied on Claude and on Codex; after G3 and before G4 a preview write is allowed and a production write is denied; after G4 a production write is allowed (UX-05).
-- [ ] A call that extends from a preview path into a production path before G4 is denied, and the deny text lists the production path (UX-06).
-- [ ] Claude `Write`, `Edit`, and `NotebookEdit`, Codex `apply_patch`, `Edit`, and `Write`, and Bash write commands with a visible target are covered; a target that cannot be derived on a modelled write command is denied while a run is active.
-- [ ] A visible agent write to the receipt store is denied at all times.
-- [ ] With no `ux-state.json` present and no receipt-store target, ordinary non-UX workflows are unaffected: the boundary hook emits nothing.
-- [ ] An unreadable or invalid `ux-state.json` denies preview and production writes and names the file.
-- [ ] Uncovered paths are documented in the `ux-approve` skill and the hook help, separately from the covered tools, with the stated contract that `ux-orchestrate` carries the text and the coordinator records uncovered events per run (UX-05).
-- [ ] A `ux-approve` command skill ships with model invocation disabled on Claude, generated from its harness source; hooks, library, and skill ship through the `core` pack manifests of both bundles; registrations are edited in the native registration files with equal bundle copies and parity-matrix entries; no generated file is hand-edited and the generator check reports no drift.
-- [ ] The hook help, the skill text, and the execution-environment brief state that the receipt prevents fabrication by assertion, is not cryptographic authentication, does not prevent a process that writes the store directly, and that the controls are policy-level.
-- [ ] Every simulated approval in tests is a labeled fixture, and no test creates a file or reads a real user profile.
-- [ ] Each new PowerShell production file has at least 85% line coverage in the local gate, and new files stay within the 500/700/800 line tiers.
+- [x] The preimplementation gate on Claude and on Codex treats `.dev/ux/application-profile.json` and the approval record and approval manifest files under `.dev/ux/<workflow-slug>/approvals/` as record writes, and still treats as implementation writes a code file under `.dev/ux/`, an unknown JSON name, a look-alike folder, and a path with a `..` segment.
+- [x] The `.dev/ux/` classification gives no approval authority and does not exempt `git add` or `git commit`; the hook help and the execution-environment brief state both limits.
+- [x] Before G3 is approved, a write to a declared preview or production path is denied on Claude and on Codex; after G3 and before G4 a preview write is allowed and a production write is denied; after G4 a production write is allowed (UX-05).
+- [x] A call that extends from a preview path into a production path before G4 is denied, and the deny text lists the production path (UX-06).
+- [x] Claude `Write`, `Edit`, and `NotebookEdit`, Codex `apply_patch`, `Edit`, and `Write`, and Bash write commands with a visible target are covered; a target that cannot be derived on a modelled write command is denied while a run is active.
+- [x] A visible agent write to the receipt store is denied at all times.
+- [x] With no `ux-state.json` present and no receipt-store target, ordinary non-UX workflows are unaffected: the boundary hook emits nothing.
+- [x] An unreadable or invalid `ux-state.json` denies preview and production writes and names the file.
+- [x] Uncovered paths are documented in the `ux-approve` skill and the hook help, separately from the covered tools, with the stated contract that `ux-orchestrate` carries the text and the coordinator records uncovered events per run (UX-05).
+- [x] A `ux-approve` command skill ships with model invocation disabled on Claude, generated from its harness source; hooks, library, and skill ship through the `core` pack manifests of both bundles; registrations are edited in the native registration files with equal bundle copies and parity-matrix entries; no generated file is hand-edited and the generator check reports no drift.
+- [x] The hook help, the skill text, and the execution-environment brief state that the receipt prevents fabrication by assertion, is not cryptographic authentication, does not prevent a process that writes the store directly, and that the controls are policy-level.
+- [x] Every simulated approval in tests is a labeled fixture, and no test creates a file or reads a real user profile.
+- [x] Each new PowerShell production file has at least 85% line coverage in the local gate, and new files stay within the 500/700/800 line tiers.
 - [ ] The new hook suites pass in the Linux hook-suite job and the Windows PowerShell shard jobs, with coverage confirmed by the aggregator (pending integration CI)
 
 ## Non-Goals
