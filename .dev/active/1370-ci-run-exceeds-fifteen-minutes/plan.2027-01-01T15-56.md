@@ -95,7 +95,7 @@ The executor commits and pushes, then ends its run. The orchestrator reads the C
 
 Each test suite runs once. It is repeated only after a fix or a launcher queue timeout, because the machine is shared. A failure or a rewritten file restarts the loop at [P4-T1].
 
-- [ ] [P4-T1] Run the final static checks and record `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/python-static.<timestamp>.md`
+- [x] [P4-T1] Run the final static checks and record `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/python-static.<timestamp>.md`
   - PowerShell: format, analyzer, and leak scan. Python: Black in check mode, Ruff, and Pyright.
   - Acceptance: zero reformatted files and zero findings in both artifacts.
 - [ ] [P4-T2] Run the full Pester suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md`

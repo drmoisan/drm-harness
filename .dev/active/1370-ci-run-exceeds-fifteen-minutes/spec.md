@@ -48,7 +48,7 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 - `Invoke-PoshQCParallelTest` gets `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`. They are used all together and never with `-TestPath`. Any other combination throws before any work.
 - `Initialize-PoshQCParallelCoverage` takes the index and count (defaults 1 and 1) and returns the selected files.
 - The outer manifest is written unchanged to `-ShardFileListPath` before the first child process starts. Its keys stay `shardIndex`, `shardCount`, `all`, and `selected`.
-- Children receive the selected files as the explicit `-ScanFolders` list, as scoped runs do today. A shard holds about 170 files, which is about 13,000 characters. The Windows command-line limit of 32,767 characters is reached at about 410 files; the process start then fails with a clear error. This replaces the research proposal to read the list from the manifest.
+- Children receive the selected files as the explicit `-ScanFolders` list, which each child reads from `artifacts/pester/parallel/test-files.txt`. The child command has no file names, because the probe showed that a long list in the command text makes every test slower. This replaces the research proposal to read the list from the manifest.
 - Without the new parameters, behavior and child arguments do not change.
 
 ### 2. Shard job in `_poshqc.yml`
