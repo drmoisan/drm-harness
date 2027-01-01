@@ -27,6 +27,10 @@ Import-Module (Join-Path $PSScriptRoot '../ux-workflow/UxCommon.psm1') -ErrorAct
 # A write is dispatched once and, after a probe that finds nothing, once more.
 $script:DispatchLimit = 2
 
+# Penpot reads a number back with floating-point noise (120 as 120.0000048), so two numbers that
+# differ by no more than this absolute amount are one value.
+$script:ReadBackNumberTolerance = 0.001
+
 function Read-UxPenpotJournalLine {
     <#
     .SYNOPSIS
@@ -329,6 +333,44 @@ function Get-UxPenpotRecordSource {
     return $last.source
 }
 
+function Test-UxPenpotValueMatch {
+    <#
+    .SYNOPSIS
+        Return true when a value read back from Penpot is the journaled value.
+    .DESCRIPTION
+        Two numbers match within $script:ReadBackNumberTolerance, at any depth of a list or an
+        object. Every other value is compared exactly.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([AllowNull()] [object] $Expected, [AllowNull()] [object] $Actual)
+
+    if ((ConvertTo-UxPenpotCanonicalJson -Value $Expected) -ceq (ConvertTo-UxPenpotCanonicalJson -Value $Actual)) { return $true }
+    $numberTypes = [int], [long], [double], [decimal]
+    if ($null -ne $Expected -and $null -ne $Actual -and $Expected.GetType() -in $numberTypes -and $Actual.GetType() -in $numberTypes) {
+        return [math]::Abs([double] $Expected - [double] $Actual) -le $script:ReadBackNumberTolerance
+    }
+    if ((Test-UxList -Value $Expected) -and (Test-UxList -Value $Actual)) {
+        if ($Expected.Count -ne $Actual.Count) { return $false }
+        for ($index = 0; $index -lt $Expected.Count; $index++) {
+            if (-not (Test-UxPenpotValueMatch -Expected $Expected[$index] -Actual $Actual[$index])) { return $false }
+        }
+        return $true
+    }
+    if ((Test-UxObject -Value $Expected) -and (Test-UxObject -Value $Actual)) {
+        $names, $actualNames = foreach ($table in $Expected, $Actual) {
+            , [string[]]@(if ($table -is [System.Collections.IDictionary]) { $table.PSBase.Keys } else { $table.PSObject.Properties | ForEach-Object { $_.Name } })
+        }
+        if ($names.Count -ne $actualNames.Count) { return $false }
+        foreach ($name in $names) {
+            if (-not (Test-UxField -InputObject $Actual -Name $name)) { return $false }
+            if (-not (Test-UxPenpotValueMatch -Expected (Get-UxField -InputObject $Expected -Name $name) -Actual (Get-UxField -InputObject $Actual -Name $name))) { return $false }
+        }
+        return $true
+    }
+    return $false
+}
+
 function Compare-UxPenpotReadBack {
     <#
     .SYNOPSIS
@@ -337,6 +379,10 @@ function Compare-UxPenpotReadBack {
         The compared items are each property value of a payload shape and, for a create, its name.
         Full needs one separate board shape per payload shape, so an older shape with the same
         name cannot stand in for a missing one.
+
+        Two numbers that differ by 0.001 or less are equal, at any depth of a property, because
+        Penpot reads numbers back with floating-point noise. A change of 0.001 or less therefore
+        cannot be told apart from the old value. Every other value is compared exactly.
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -358,7 +404,7 @@ function Compare-UxPenpotReadBack {
         $itemCount += $names.Count + [int] ($Kind -ceq 'create')
         $holder = $null
         foreach ($candidate in @($free | Where-Object { $_.name -ceq $shape.name })) {
-            $held = @($names | Where-Object { (Test-UxField -InputObject $candidate.properties -Name $_) -and (ConvertTo-UxPenpotCanonicalJson -Value $candidate.properties[$_]) -ceq (ConvertTo-UxPenpotCanonicalJson -Value $shape.properties[$_]) })
+            $held = @($names | Where-Object { (Test-UxField -InputObject $candidate.properties -Name $_) -and (Test-UxPenpotValueMatch -Expected $shape.properties[$_] -Actual $candidate.properties[$_]) })
             $foundCount += $held.Count + [int] ($Kind -ceq 'create')
             if ($held.Count -eq $names.Count) { $holder = $candidate }
         }
