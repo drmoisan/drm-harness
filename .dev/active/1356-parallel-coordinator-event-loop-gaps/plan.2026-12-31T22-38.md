@@ -54,7 +54,7 @@ No test asserts a count of the agent's tools.
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Record the static baselines of PowerShell (format, analyzer), Python (Black, Ruff, Pyright), and TypeScript (format, lint, typecheck of `extensions/drm-harness`) in check mode.
+- [x] [P0-T1] Record the static baselines of PowerShell (format, analyzer), Python (Black, Ruff, Pyright), and TypeScript (format, lint, typecheck of `extensions/drm-harness`) in check mode.
   - Evidence: `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`, `static-python.<timestamp>.md`, and `static-typescript.<timestamp>.md`.
   - Acceptance: each artifact records every command, its exit code, and its finding count, and the working tree is unchanged.
 - [ ] [P0-T2] Capture the `Phase 0 baseline` of pester and pytest with the `baseline` command of `.claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1`.
