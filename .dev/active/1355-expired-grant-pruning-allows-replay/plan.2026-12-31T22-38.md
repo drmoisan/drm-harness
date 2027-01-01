@@ -135,7 +135,7 @@ Existing tests and their disposition:
 - [x] [P1-T2] [expect-fail] Add T15 and T16 to `extensions/drm-harness/test/repo-automation-service-discovery.doctor.test.ts` and record their run on the unchanged source
   - Evidence: `<FEATURE>/evidence/regression-testing/fail-before-doctor.<timestamp>.md`, with `ExpectedExitCode: 1`.
   - Acceptance: T15 and T16 fail because the warning for the invalid grant is missing; every existing case of the file passes.
-- [ ] [P1-T3] Implement items 1 and 2 of `## Design` in `consumeRootGrant` of `extensions/drm-harness/src/discovery-root-grant.ts`
+- [x] [P1-T3] Implement items 1 and 2 of `## Design` in `consumeRootGrant` of `extensions/drm-harness/src/discovery-root-grant.ts`
   - Update the function comment: a refusal by the confirmation writes a latch and removes it, every other refusal writes none. Add a comment at the confirmation that states the ordering reason. State in the comment of `pruneExpiredRootGrants` that the single-use guarantee depends on its removal order; its code does not change.
   - Update the one assertion of `discovery-root-grant.scan.test.ts` that `## Test Plan` names.
   - Acceptance: T1 to T14, `discovery-root-grant.scan.test.ts`, and `discovery-root-grant.test.ts` pass; the passing run is recorded in `<FEATURE>/evidence/regression-testing/pass-after-interleaving.<timestamp>.md`.
