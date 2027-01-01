@@ -130,7 +130,7 @@
 
 ### Phase 4 — Instruction Text, Mirrors, and Ledger
 
-- [ ] [P4-T1] State the context block and G15 in `.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, and `scripts/harness-generation/sources/rules/plan-acceptance-gates.md` with its `.json` description
+- [x] [P4-T1] State the context block and G15 in `.claude/skills/atomic-plan-contract/SKILL.md`, `.agents/skills/atomic-plan-contract/SKILL.md`, and `scripts/harness-generation/sources/rules/plan-acceptance-gates.md` with its `.json` description
   - Context:
     - Edit: `.claude/skills/atomic-plan-contract/SKILL.md` | `## Design-Level Plan Contract (Mandatory)`
     - Edit: `.agents/skills/atomic-plan-contract/SKILL.md` | `## Validator Gate (Mandatory)`

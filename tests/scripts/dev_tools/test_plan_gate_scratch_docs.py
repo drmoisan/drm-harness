@@ -32,24 +32,26 @@ _G10_HEADING = "### G10 — ships as Blocking"
 _REQUIRED_RULE_TOKENS = (
     "| **G10** |",
     _G10_HEADING,
-    "G1 through G14 are the complete shipped set.",
+    "G1 through G15 are the complete shipped set.",
     "G10 exception",
     ENFORCEMENT_TOKEN,
     "### Known false-negative classes — G10",
     "operator-approved scope for issue #932",
     "g10-corpus-measurement.",
 )
-# Issues #964 (G11 through G13) and #1332 (G14) superseded these sentences.
+# Issues #964 (G11 to G13), #1332 (G14), and #1336 (G15) superseded these.
 _SUPERSEDED_RULE_SENTENCES = (
     "G1 through G9 are the complete shipped set.",
     "G1 through G10 are the complete shipped set.",
     "G1 through G13 are the complete shipped set.",
+    "G1 through G14 are the complete shipped set.",
 )
-_SKILL_SHIPPED_SET = "The complete shipped set is therefore G1 through G14."
+_SKILL_SHIPPED_SET = "The complete shipped set is therefore G1 through G15."
 _SKILL_SUPERSEDED = (
     "The complete shipped set is therefore G1 through G9.",
     "The complete shipped set is therefore G1 through G10.",
     "The complete shipped set is therefore G1 through G13.",
+    "The complete shipped set is therefore G1 through G14.",
 )
 
 _SCOPE_REQUIRED_PHRASES = (
@@ -114,7 +116,7 @@ def test_rule_file_bundle_copy_is_byte_identical() -> None:
 
 
 def test_atomic_plan_contract_states_shipped_set_through_g10() -> None:
-    """Both skill copies name the shipped set through G14 and are identical."""
+    """Both skill copies name the shipped set through G15 and are identical."""
 
     # Arrange
     repository = _SKILL_FILE.read_bytes()
