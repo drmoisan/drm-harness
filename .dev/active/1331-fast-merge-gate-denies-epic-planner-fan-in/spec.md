@@ -100,12 +100,12 @@ Bundle folders are below `extensions/drm-harness/resources/claude-customizations
 |---|---|---|
 | 1 | A planner reader was supplied | T |
 | 2 | At least one merge or pull of the command is not a stage A allowlisted source (`Test-EpicMergeGateDirectAllowlisted`) | T |
-| 3 | For every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` does not equal the target branch | T |
+| 3 | Exactly one live worktree has the target root and its branch is the target branch, both by code unit; and for every live worktree, the epic-orchestrator text is absent, or parses as a JSON object whose `integration_branch` does not equal the target branch | T |
 | 4 | Every planner text present beneath a live worktree parses as a JSON object | `stage K1 (planner checkpoint): an epic planner checkpoint is not a readable JSON object.` |
 | 5 | At least one planner checkpoint records a string `integration_branch` equal to the target branch | T |
 | 6 | Exactly one does (DEC-4: identical copies also deny) | `stage K1 (planner checkpoint): more than one epic planner checkpoint names <branch>.` |
 | 7 | `next_step` is a non-blank string and is neither `EPIC_EXECUTION_READY` nor `NON_EPIC_RECOMMENDED` | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
-| 8 | The command has the canonical shape and operand (below) | `stage K3 (shape): a planning fan-in merge is one command of the form git [-C <path>] merge --no-ff [--no-edit] [-m <message> \| -F <file>] <head_sha>.` |
+| 8 | The command has the canonical shape and operand (below) | `stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> \| -F <file>] <head_sha>.` |
 | 9 | No merge is in progress | `stage K4 (merge state): a merge is in progress or could not be excluded.` |
 | 10 | The operand is the pushed head of exactly one `planner_worktrees[]` entry with `purpose` `preparation` and `preparation_status` `prepared` | `stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.` |
 | 11 | That entry's `feature_folder` is valid (below), and exactly one `features[]` entry has the same `feature_folder`, `preparation_status` `prepared`, and `preflight_status` `PREFLIGHT: ALL CLEAR` | `stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.` |
@@ -115,11 +115,16 @@ Bundle folders are below `extensions/drm-harness/resources/claude-customizations
 
 In the table `\|` is a Markdown escape; the literal is `|`. In K2, `<value>` is the recorded string, or `(missing or not a string)`. Order 2 keeps the stage T text for abort, continue, and main sync, as DEC-3 requires.
 
-**Comparison rules.** Property names, strings, and paths are compared ordinally through `Get-EpicMergeGateChildCiOrdinalProperty`. A required string that is absent or another type fails its check. `planner_worktrees` and `features` must be arrays; any other value holds no entry. Recorded branch names are compared with git output only and never become git arguments.
+**Comparison rules.** Property names, strings, and paths are compared by code unit, through `Get-EpicMergeGateChildCiOrdinalProperty` and `Test-EpicMergeGateDirectPlannerText`. The leg selects the target worktree with an operator that compares by culture and after it has normalized backslashes, so order 3 checks the target root and branch again. Two live worktrees with the same normalized root are ambiguous and give the stage T text. A required string that is absent or another type fails its check. `planner_worktrees` and `features` must be arrays; any other value holds no entry. Recorded branch names are compared with git output only and never become git arguments.
 
-**JSON rule.** The helper parses both the epic and the planner texts without array enumeration (`ConvertFrom-Json -NoEnumerate`), because the leg's existing parser unrolls a single-element array into its element. An array root, a scalar, `null`, and blank text are not objects. Only a `$null` reader result means absent.
+**JSON rule.** The helper parses both the epic and the planner texts without array enumeration (`ConvertFrom-Json -NoEnumerate`), because the leg's existing parser unrolls a single-element array into its element. An array root, a scalar, `null`, and blank text are not objects. Only a `$null` reader result means absent. A reader returns an empty string when something exists at the checkpoint path but has no content, for example a zero-length file or a directory; an epic text of that kind fails order 3 and a planner text of that kind fails order 4.
 
-**Operand and shape (order 8).** The command has exactly one merge-like invocation, it is `merge`, and `Get-EpicMergeGateDirectShapeOperand` returns an operand accepted by `Test-EpicMergeGateChildCiObjectId` (a full lowercase object id). Branch names, short ids, several operands, chains, environment prefixes, `pull`, and every other option fail.
+**Operand and shape (order 8).** The command has exactly one merge-like invocation, it is `merge`, and `Get-EpicMergeGateDirectShapeOperand` returns an operand accepted by `Test-EpicMergeGateChildCiObjectId` (a full lowercase object id). Branch names, short ids, several operands, chains, environment prefixes, `pull`, and every other option fail. The raw text must also match one anchored grammar, so that POSIX shells and PowerShell give git the same words:
+- Exactly one `-C` with an absolute value: it starts with one `/` that no second `/` follows, or with a drive letter, a colon, and `/`. A `..` segment fails.
+- Bare word: it starts with an ASCII letter, a digit, `_`, `.`, or `/`; later characters may also be `:`, `@`, `%`, `+`, `=`, or `-`. A comma fails.
+- Quoted word, single or double: at least one character; no control character, no character from U+2018 to U+201E, no U+FFFD, no backslash, and no double quote inside; and the word is not `--%`. A double-quoted word also holds no `$`, backtick, or `!`.
+
+PowerShell treats typographic quotes as quotes and drops `--%`, also when it is quoted. U+FFFD stands for bytes that could not be decoded, so a path with it does not identify a directory. The remaining differences between the shells for accepted characters, with the reason why each is safe, are listed in D2 of `remediation-plan.2027-01-01T15-25.md`.
 
 **Feature folder (order 11).** The value is one active prefix from `Get-DevelopmentDocsKnownRootPrefix -Area active`, for either documentation root, followed by exactly one plain segment that matches `\A[A-Za-z0-9][A-Za-z0-9._-]*\z`. The bare active folder, a nested folder, a trailing slash, a backslash, and a dot segment fail.
 
@@ -152,8 +157,8 @@ No flag. Omitting the reader restores today's behaviour. Reverting ledger entry 
 
 #### Inputs/outputs and formats:
 - **Seams.** The helper performs no file read and holds no `artifacts/` literal and no quoted script name, as in the direct leg. Checkpoint texts arrive through `-ReadEpicCheckpointText` and `-ReadPlannerCheckpointText`; git arrives through `Invoke-DocsOnlyGitExe`.
-- **Claude reader.** Uses `Get-EpicOrchestratorCheckpointContent -Path` with `artifacts/orchestration/epic-planner-state.json` joined to the worktree root. `Get-WorktreeRunCheckpointPath` does not change.
-- **Codex reader.** `$readPlanner` in the entry-point tail, in the form of the existing `$readEpic`.
+- **Claude readers.** The epic and planner readers use `Get-EpicOrchestratorCheckpointContent -Path`. The planner path is the worktree root, a forward slash, and `artifacts/orchestration/epic-planner-state.json`; `Join-Path` is not used, because it changes the separator on Windows and fails for a drive that the host does not have. Each reader returns an empty string when the content is `$null` and something exists at the path. `Get-WorktreeRunCheckpointPath` does not change.
+- **Codex readers.** `$readEpic` and `$readPlanner` in the entry-point tail have the same form, compose their path in the same way, and follow the same rule for a path without content.
 - **Checkpoint contract.** `features[].head_sha` is the full lowercase object id of the pushed, preflight-cleared preparation commit, recorded before the merge. The validators already tolerate the key.
 
 **`epic-plan` skill.** `## Fan-In to the Integration Branch` (Claude) and `## Fan-In` (Codex) keep their headings and state, for each completed child, in this order:
@@ -244,12 +249,11 @@ Unless a criterion names another kind of test, it is verified by rows of the hel
   - This is a policy-level control, not a security control: the planner writes its own record, and any writer in the session can author one.
   - The leg does not fetch, so a remote-tracking ref can be stale. `head_sha` still pins the merged commit.
   - HEAD, the refs, or the checkpoint can change between the hook and the merge.
-  - A `cd` in an earlier call is not visible when `-C` is omitted.
   - K8 examines the net change. A commit that adds a file and a later commit that removes it are not listed, although the merged tree is unaffected.
   - `branch.<name>.mergeOptions` and directory-rename settings can alter the real merge.
-  - A zero-length checkpoint file can read as absent through the existing readers.
+  - If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies the listed branch and git merges in the link target.
 - Mitigations and rollbacks:
-  - The skill requires a fetch, recording before the merge, and an absolute `-C` path.
+  - The skill requires a fetch and recording before the merge. The route itself requires an absolute `-C` path.
   - A damaged planner checkpoint in an unrelated live worktree blocks fan-in at K1; repairing that file restores it.
   - Rollback follows ledger entry 0017.
 
