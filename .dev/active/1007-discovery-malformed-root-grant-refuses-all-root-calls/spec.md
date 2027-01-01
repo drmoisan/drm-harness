@@ -5,7 +5,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2026-12-31T00-05
 - **Status:** Draft
-- **Version:** 0.2
+- **Version:** 0.3 (clarification: the atomic helper's default seams, and the absent-directory tests that run them)
 - **Work Mode:** full-bug
 - **Research:** `.dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/research/research.2026-12-31T00-05.md`
 
@@ -135,9 +135,9 @@ Every refusal raised after the scan appends a deterministic suffix when files we
 Not-yet-valid grants (`issued_at > now`) and current grants are never pruned. Undecodable files are never pruned, because their age is unknown and an older non-atomic hook may still be writing them.
 
 PowerShell `Write-DiscoveryStoreFileAtomic -Path -Text -StagingPath [-CreateNew] [-MoveNoReplace] [-Remove]`:
-1. Create the staging file through `-CreateNew {param($Path, [byte[]]$Bytes)}` (default: `[IO.File]::Open(stage, CreateNew, Write, None)`, write, dispose).
+1. Create the staging file through `-CreateNew {param($Path, [byte[]]$Bytes)}` (default: `[IO.File]::Open(stage, CreateNew, Write, None)`, write, dispose in a `finally`).
 2. Publish through `-MoveNoReplace {param($Source, $Destination)}` (default: `[IO.File]::Move(stage, final, $false)`).
-3. On failure of either step, remove the stage through `-Remove {param($Path)}` best-effort and rethrow the original error.
+3. On failure of either step, remove the stage through `-Remove {param($Path)}` (default: `[IO.File]::Delete(stage)`) best-effort and rethrow the original error. A failure of `-Remove` is written to the verbose stream and never replaces the original error.
 The function declares `SupportsShouldProcess`. `Get-DiscoveryDefaultStore` `WriteText` calls it with `StagingPath = "$Path.staging-$(Get-DiscoveryAuthorizationNonce)"`. The staging name does not end in `.json`, so the consumer never reads a staged file. Paths are built with `/`, and the `.json` and `.staging-` suffixes are lowercase.
 
 #### Error handling and logging updates:
@@ -232,11 +232,12 @@ Seeded from issue:
 - Unit tests (Jest and Pester) for the fixed behavior and boundaries:
   - Jest, all through `MemoryStoreIO`: skipped neighbour (not JSON, not an object, unreadable, envelope-invalid non-selected); selected-malformed refusal; selected-identity with invalid envelope refusal; expired grant and latch pruned; current latched grant not pruned and replay `AUTHORIZATION_CONSUMED`; not-yet-valid grant not pruned; prune failure reported and outcome unchanged; refusal message suffix; staging-name files ignored; grantable check still precedes any store operation.
   - Pester, with scriptblock fakes: order is stage create then move; move failure removes the stage and rethrows; an existing destination throws; create failure removes the stage and rethrows; the stage name does not end in `.json`; `-WhatIf` performs no seam call.
+  - Pester, default seams of `Write-DiscoveryStoreFileAtomic`: the defaults run only against a path in a directory that does not exist, where each one fails and creates nothing; the tests assert that the directory, the final path, and the stage are absent before and after the call. The exact arguments of each default are pinned through the function's syntax tree. No default runs where it could succeed.
 - Edge cases and negative scenarios: empty `root-grants/`; only undecodable files present (refusal `DISCOVERY_HOST_BINDING_REQUIRED` with suffix); `expires_at` exactly equal to `now` (pruned and refused as expired); orphan `.consumed` latch with no grant.
 - Error handling and logging verification: prune failures appear in `pruned.failures`; skip reasons appear in `skipped`; doctor warning fields (`code`, `severity`, `pointer`, `next_action`) are asserted.
-- Coverage impact and targets for changed lines/modules: `discovery-root-grant.ts` and `repo-automation-service-discovery-agent.ts` meet their 90% line and 75% branch entries in `extensions/drm-harness/jest.discovery-coverage.json`; `DiscoveryRootGrant.psm1` meets 85% line coverage (the real `[IO.File]` defaults stay one-line scriptblocks). Per-file figures are compared with the Phase 0 baseline.
+- Coverage impact and targets for changed lines/modules: `discovery-root-grant.ts` and `repo-automation-service-discovery-agent.ts` meet their 90% line and 75% branch entries in `extensions/drm-harness/jest.discovery-coverage.json`; `DiscoveryRootGrant.psm1` meets 85% line coverage (the real `[IO.File]` defaults stay one-line scriptblocks, and the absent-directory tests run them). Per-file figures are compared with the Phase 0 baseline; for PowerShell the compared figure is line coverage.
 - Toolchain commands to run (format, lint, type-check, architecture, unit, contract, integration): per language per the mandatory toolchain loop; task checks use `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest-extension <paths>` and the launcher `pester` suite with `-TestPath` (suite names confirmed against `config/test-cadence.json` by the plan).
-- Manual validation steps (if required): optional live hook run on Windows and Linux writing a grant; not required for acceptance, because the atomic helper is proven through seams.
+- Manual validation steps (if required): optional live hook run on Windows and Linux writing a grant; not required for acceptance, because the atomic helper is proven through seams, the syntax tree of its defaults, and the absent-directory tests.
 - Evidence: fail-before evidence under `<FEATURE>/evidence/regression-testing/`, baseline under `<FEATURE>/evidence/baseline/`, with clock-read timestamps.
 
 ## Acceptance Criteria
@@ -257,7 +258,7 @@ Seeded from issue:
 - [ ] The existing test "rejects a malformed grant in the partition instead of skipping it" is replaced by skip-and-report tests and no longer exists.
 - [ ] Each PowerShell module copy listed under `## File Inventory` (`.claude/lib/discovery-validation/`, `extensions/drm-harness/resources/lib/discovery-validation/`, and `extensions/drm-harness/resources/claude-customizations/.claude/lib/discovery-validation/`) is byte-identical to its `.claude/lib/discovery-validation/` source, and `DiscoveryValidation.Manifest.Tests.ps1`, `test_discovery_publication_contracts.py`, and the push-down resource contract tests pass.
 - [ ] Per-file coverage for `extensions/drm-harness/src/discovery-root-grant.ts` and `extensions/drm-harness/src/repo-automation-service-discovery-agent.ts` meets their 90% line and 75% branch entries in `jest.discovery-coverage.json`, and `DiscoveryRootGrant.psm1` meets 85% line coverage.
-- [ ] No new or changed test creates temporary or real files; Jest tests use `MemoryStoreIO` and Pester tests use scriptblock fakes.
+- [ ] No new or changed test creates temporary or real files; Jest tests use `MemoryStoreIO`, and Pester tests use scriptblock fakes, except that the default seams of `Write-DiscoveryStoreFileAtomic` run against a directory that does not exist, where they create nothing.
 - [ ] Fail-before evidence under `evidence/regression-testing/` shows the skipped-neighbour admission test failing on the pre-fix code with `AUTHORIZATION_RECORD_INVALID`.
 - [ ] `consumeToolAuthorization`, `DiscoveryStartRecord.psm1`, and `repo-automation-service-discovery.ts` are unchanged on the branch.
 - [ ] The full toolchain loop passes for TypeScript and PowerShell in a single clean pass.
@@ -273,6 +274,7 @@ Seeded from issue:
   - Six PowerShell files exceed the direct-mode batch budget.
   - Isolated subagents run the default branch's hook copies, so the writer change is proven by Pester only, not by a live hook run.
   - Pester `Mock` leakage across shard files.
+  - A default-seam test pointed at an existing directory would create a real file.
 - Mitigations and rollbacks:
   - State the contract change in this spec and in both docblocks.
   - Pin replay safety with the current-latched-grant test.
@@ -281,6 +283,7 @@ Seeded from issue:
   - Each PowerShell edit task names all three copies; no new module file is added.
   - Record large-path routing in the checkpoint before the first edit.
   - Inject seams as scriptblock parameters and scope mocks with `-ModuleName` inside `It`/`BeforeEach`.
+  - The default-seam tests assert that their directory is absent before and after the call.
   - Rollback is a revert; no data migration.
 
 ## Rollout & Follow-up
