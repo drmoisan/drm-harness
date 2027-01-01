@@ -4,7 +4,8 @@
     Tests of TestCadenceDiagnostic.psm1 (issue #1244, rule DG): the parallel, lanes, and outliers checks,
     the not-run result, the result fields, the check order, and the absence of clock reads.
 .DESCRIPTION
-    Every JUnit text, policy text, and test-file text is held in memory; no test reads or writes a file.
+    Every JUnit text and policy text is held in memory, and so is every test-file text except those of the
+    TCD-LANES-REPO-FILE rows, which read two committed test files. No test writes a file.
 #>
 
 BeforeAll {
@@ -36,6 +37,15 @@ BeforeAll {
         return @($Text | ForEach-Object { ConvertFrom-TestCadenceJUnit -Text $_ -Runner $Runner })
     }
 
+    function Get-TcdTaggedLaneResult {
+        # Runs the lanes check over one Pester file whose text is given, with the built-in lane policy.
+        param([string] $Text)
+        $content = $Text
+        $junit = ConvertTo-TcdJUnit @(Get-TcdPesterJUnit @(, @('tests/scripts/a.Tests.ps1', 1, 1))) 'pester'
+        return Test-TestCadenceLanes -JUnit $junit -Runner pester -ReadText { param([string] $Path) if ($Path -eq 'tests/scripts/a.Tests.ps1') { $content } }.GetNewClosure()
+    }
+
+    $script:RepositoryRoot = $repositoryRoot
     $script:NoText = { param([string] $Path) $null = $Path; $null }
     $script:TwoShards = @((Get-TcdPesterJUnit @(, @('tests/scripts/a.Tests.ps1', 1, 3))), (Get-TcdPesterJUnit @(, @('tests/scripts/b.Tests.ps1', 2, 4))))
 }
@@ -95,6 +105,49 @@ Describe 'TestCadenceDiagnostic lanes check (DG-3)' {
         $result = Test-TestCadenceLanes -JUnit $junit -Runner pester -ReadText { param([string] $Path) if ($Path -eq 'tests/scripts/a.Tests.ps1') { $text } }.GetNewClosure()
         $result.reason | Should -BeExactly 'DIAGNOSTIC_LANE_IN_UNIT_RUN'
         $result.files[0].lane | Should -BeExactly $Lane
+    }
+
+    It 'TCD-LANES-PESTER-PARSED-TAG reads the tag of the <Case> form' -ForEach @(
+        @{ Case = 'Describe'; Text = "Describe 'x' -Tag 'Integration' { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'Context'; Text = "Describe 'x' { Context 'c' -Tag 'Integration' { It 'y' { } } }"; Lane = 'integration' }
+        @{ Case = 'It'; Text = "Describe 'x' { It 'y' -Tag 'Golden' { } }"; Lane = 'golden' }
+        @{ Case = 'Tags'; Text = "Describe 'x' -Tags 'Integration' { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'colon'; Text = "Describe 'x' -Tag:'Integration' { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'comma list'; Text = "Describe 'x' -Tag 'Slow', 'Integration' { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'array'; Text = "Describe 'x' -Tag @('Slow', 'Integration') { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'continued array'; Text = "Describe 'x' -Tag @('Slow',`n    'Integration') { It 'y' { } }"; Lane = 'integration' }
+        @{ Case = 'lowercase'; Text = "Describe 'x' -Tag 'integration' { It 'y' { } }"; Lane = 'integration' }
+    ) {
+        $result = Get-TcdTaggedLaneResult -Text $Text
+        $result.reason | Should -BeExactly 'DIAGNOSTIC_LANE_IN_UNIT_RUN'
+        $result.files[0].lane | Should -BeExactly $Lane
+    }
+
+    It 'TCD-LANES-PESTER-NOT-A-TAG gives no lane for tag-like text in the <Case> case' -ForEach @(
+        @{ Case = 'data'; Text = "Describe 'x' { It 'y' -ForEach @(@{ Words = @('-Tag', 'Integration') }) { } }" }
+        @{ Case = 'test name'; Text = "Describe 'x' { It 'passes -Tag to the run' -ForEach @(@{ Value = 'Integration' }) { } }" }
+        @{ Case = 'string'; Text = "Describe 'x' { It 'y' { `$text = `"Describe 'z' -Tag 'Integration' { }`" } }" }
+        @{ Case = 'comment'; Text = "# Describe 'z' -Tag 'Integration' { }`nDescribe 'x' { It 'y' { } }" }
+        @{ Case = 'other tag'; Text = "Describe 'x' -Tag 'RepositoryScan' { It 'y' { } }" }
+    ) {
+        $result = Get-TcdTaggedLaneResult -Text $Text
+        $result.reason | Should -BeExactly 'LANES_OK'
+        @($result.files).Count | Should -Be 0
+    }
+
+    It 'TCD-LANES-PESTER-PARSE-FALLBACK classifies a file that does not parse by its text' {
+        $result = Get-TcdTaggedLaneResult -Text "Describe 'x' -Tag 'Integration' { It 'y' {"
+        $result.reason | Should -BeExactly 'DIAGNOSTIC_LANE_IN_UNIT_RUN'
+        $result.files[0].lane | Should -BeExactly 'integration'
+    }
+
+    It 'TCD-LANES-REPO-FILE gives no lane for <Path>' -ForEach @(
+        @{ Path = 'tests/scripts/claude-hooks/test-execution-policy.Tests.ps1' }
+        @{ Path = 'tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1' }
+    ) {
+        $text = Get-Content -Raw -LiteralPath (Join-Path -Path $script:RepositoryRoot -ChildPath $Path)
+        $text | Should -Match '-Tag\b' -Because 'the file holds the tag-like text that the text rule misread'
+        (Get-TcdTaggedLaneResult -Text $text).reason | Should -BeExactly 'LANES_OK'
     }
 
     It 'TCD-LANES-PYTEST-MARKER adds a module marked <Marker>' -ForEach @(@{ Marker = 'integration' }, @{ Marker = 'golden' }) {

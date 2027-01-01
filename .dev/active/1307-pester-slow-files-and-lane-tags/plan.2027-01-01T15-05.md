@@ -73,7 +73,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
 - [ ] [P1-T2] [phase-gate] Run the gate over the [P1-T1] selection, concurrently through `Invoke-PhaseGate.ps1`, and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. Acceptance: static stages, leak scan, and contract checks pass; the gate's own run exits 0 with result `passed` for its commit, zero failures; `check` exits 0.
 
 ### Phase 2 — Classifier, Lane Job, and Brief
-- [ ] [P2-T1] [expect-fail] Add the classifier cases to `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` and the workflow rows to `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1`, and record exactly the expected failures.
+- [x] [P2-T1] [expect-fail] Add the classifier cases to `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` and the workflow rows to `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1`, and record exactly the expected failures.
   - Context:
     - Edit: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TestCadenceDiagnostic lanes check (DG-3)`
     - Edit: `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` | `_poshqc.yml workflow invariants`
