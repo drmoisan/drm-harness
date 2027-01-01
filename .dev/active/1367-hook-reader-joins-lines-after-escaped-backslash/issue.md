@@ -1,0 +1,50 @@
+# hook-reader-joins-lines-after-escaped-backslash (Issue #1367)
+
+- Issue: #1367
+- Issue URL: https://github.com/drmoisan/drm-harness/issues/1367
+- Date captured: 2027-01-01
+- Author: repository owner
+- Last Updated: 2027-01-01
+- Work Mode: full-bug
+
+## Summary
+
+The shared command reader of the enforcement hooks joins two command lines when the first line ends with an escaped backslash. The shell runs them as two separate commands, so a gate can evaluate text that differs from what runs.
+
+## Environment
+
+- OS/version: any host on which the hooks read POSIX command text; found on Linux
+- Python version: not applicable (PowerShell hooks)
+- Command/flags used: not applicable
+- Data source or fixture: command text with two backslashes at the end of a line
+
+## Steps to Reproduce
+
+1. Take command text whose first line ends with two backslashes (an escaped backslash) and whose second line is another command.
+2. Pass it to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1`.
+3. Compare the result with how a POSIX shell reads the same text.
+
+## Expected Behavior
+
+An escaped backslash is a literal character, so the line break after it ends the command. The reader keeps the line break and reports two commands.
+
+## Actual Behavior
+
+The expression `\\\r?\n` matches the second backslash and the line break and replaces both with a space. The reader reports one command, and the second command appears to be operands of the first.
+
+## Logs / Screenshots
+
+- Snippet: `$text = [regex]::Replace($CommandText, '\\\r?\n', ' ')`
+
+## Impact / Severity
+
+- [ ] Blocker
+- [ ] High
+- [x] Medium
+- [ ] Low
+
+Several gates use this reader. The measurement of which gates admit a command because of the fault is in `research/`.
+
+## Source
+
+GitHub issue #1367, filed before orchestration and adopted by this run. Acceptance criteria are in `spec.md`.

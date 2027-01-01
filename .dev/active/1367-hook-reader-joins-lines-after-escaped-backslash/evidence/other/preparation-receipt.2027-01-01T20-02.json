@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1367",
+  "branch": "bug/hook-reader-joins-lines-after-escaped-backslash-1367",
+  "research_path": ".dev/active/1367-hook-reader-joins-lines-after-escaped-backslash/research/research.2027-01-01T19-55.md",
+  "spec_path": ".dev/active/1367-hook-reader-joins-lines-after-escaped-backslash/spec.md",
+  "plan_path": ".dev/active/1367-hook-reader-joins-lines-after-escaped-backslash/plan.2027-01-01T14-28.md",
+  "plan_hash": "37e23f312b01228ea0091c8263b854a8b319ee31",
+  "plan_hash_algorithm": "git blob object id",
+  "base_commit": "245f8a0f1548d5aa8d77c482fc7d5117ca318ae1",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 1,
+  "recorded_at": "2027-01-01T20:02:44Z"
+}
