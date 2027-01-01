@@ -32,10 +32,10 @@ The `## Do Not Do` section of the inputs file applies to every task. `Invoke-Pos
   - Rows: both suites already hold case-variant rows for a signal name (`BUD-SIGNALS-INVALID case`), the route value (`BUD-ROUTE-MISMATCH case`), and the selected route (`BUD-SELECTED-CASE`), and missing-key rows for `route_decision` (`BUD-NO-RECORD`), `route` (`BUD-ROUTE-MISMATCH absent`), and a signal (`BUD-SIGNALS-INVALID missing` and `unknown`). The missing rows are added to the `keeps the cap` cases of both suites: `BUD-NAME-CASE record` (the key is spelled `Route_Decision`), `BUD-NAME-CASE route` (`Route`), and `BUD-NAME-CASE signals` (`Signals`, which also leaves the `signals` key missing).
   - Existing tests: every test that reads `<HOOK>` stays unchanged, because behavior does not change.
   - Acceptance: the six new rows pass against the unchanged hooks and again after the edit, both `RouteDecision` suites pass, a direct analyzer run reports 0 findings in the four copies, and the four copies are byte-identical.
-- [ ] [P1-T2] Write `.dev/engineering/process-reductions/patches/0020-risk-scaled-small-path.patch` again and commit the cycle
+- [x] [P1-T2] Write `.dev/engineering/process-reductions/patches/0020-risk-scaled-small-path.patch` again and commit the cycle
   - Behavior: after the last edit to a listed path, write the patch as `## Stored Patch` of `0020-risk-scaled-small-path.md` states, from the commit that its `## Files Changed` names. That list already holds the four copies and both suites. One commit holds the edits of P1-T1 and the patch, with `reduction: 0020` in its subject.
   - Acceptance: `git apply -R --check` of the patch exits 0, `ProcessReductionChain.Ledger.Tests.ps1` passes, and the committed subject contains `reduction: 0020`.
-- [ ] [P1-T3] [phase-gate] Run the remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T3] [phase-gate] Run the remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Behavior: stages 1 to 6 across the repository. In addition, a direct `Invoke-ScriptAnalyzer` run and a direct `Invoke-Formatter` comparison (the settings `Invoke-PoshQCFormat` uses, no file written) cover every PowerShell file below a dot folder that `git diff --name-only origin/main...HEAD` lists, with `git status --porcelain` recorded beside it for any uncommitted file. The artifact states that the PoshQC analyze and format stages skip these files on Linux.
   - Unit stage, through the launcher:
     - Pester, in coverage mode: every `*.Tests.ps1` file under `tests/scripts/` that a search for `(python|powershell)-batch-budget|enforce-batch-budget-route` matches, plus `PreToolUseDispatch.Parity`, `risk-scaled-route-contract`, `ProcessReductionChain.Ledger`, `ProcessReductionLedger`, `ProcessReductionLedger.Index`, and `PushDownPrivacy.RepoGate`.
@@ -46,7 +46,7 @@ The `## Do Not Do` section of the inputs file applies to every task. `Invoke-Pos
 
 ### Phase 2 — Final Review
 
-- [ ] [P2-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the cycle
+- [x] [P2-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the cycle
   - Behavior: resolve the templates with `resolve_policy_audit_template_asset` and the selectors `template`, `code-review-template`, and `feature-audit-template`. Walk only the rows that the four copies, the two suites, and the patch affect, against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Acceptance: one PASS, FAIL, or N/A row per affected checklist item, rows for the required result of CI1, **Superseded statements**, **Multi-runtime edge values**, and the stored patch; no FAIL row.
 
