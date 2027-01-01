@@ -58,12 +58,12 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 - Child logs are uploaded as a separate artifact only when the job did not succeed. Its name does not match `poshqc-test-results-shard-*`, so the merge job does not read it.
 
 ### 3. Linux hook-suite job
-- The same runner with `-TestPath` for `tests/scripts/claude-hooks` and `tests/scripts/codex-hooks`, 4 workers, no coverage, a duration limit below the job limit, and the same failure form.
+- The same runner with `-TestPath` for `tests/scripts/claude-hooks` and `tests/scripts/codex-hooks`, 3 workers with 500 files per batch (the probe showed no gain from 4 workers), no coverage, a duration limit below the job limit, and the same failure form.
 - The merged JUnit file is copied to its current name, `pester-junit-linux-hooks.xml`. If no merged file exists after a failure, the copy does not hide the original failure.
 - Two effects are accepted: tests run in the PoshQC module session, as the Windows shards do, and a test stops at its first failed assertion.
 
 ### 4. Shard weights
-- `config/poshqc-shard-weights.json` holds the per-file median of the CI JUnit times of runs 53187705660, 53183236543, 53182870088, and 53180129551. These are the newest normal full runs before this change.
+- `config/poshqc-shard-weights.json` holds the per-file median of the CI JUnit times of runs 53211816674 and 53216604426. These are the two newest probe runs with concurrent child processes and six passing shards. Times from runs before this change do not fit, because files that start processes take longer when four processes run at the same time.
 - The values come from the existing `ConvertTo-PoshQCShardWeight`, run once per CI run. The README states how to refresh them.
 
 ### 5. Job time limits
@@ -84,7 +84,7 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 
 ## Assumptions, Constraints, Dependencies
 - Assumption, not verified: the runner works on Windows. The probe must show it.
-- The slowest single file took 333, 395, 632, and 655 seconds in the four runs of section 4. It is the lower bound for its shard until #1307 reduces it. The progress limit of the runner must stay above this time.
+- The slowest single file took 333, 395, 632, and 655 seconds in runs 53187705660, 53183236543, 53182870088, and 53180129551. It is the lower bound for its shard until #1307 reduces it. The progress limit of the runner must stay above this time.
 - A changed file under `scripts/powershell/PoshQC/` and its bundle copy change in the same commit.
 - Overlap with #1307: `_poshqc.yml`, its workflow test, the workflows README, and the execution-environment brief.
 - Overlap with #1368: the PoshQC tool install and possibly the install steps in `_poshqc.yml`.
@@ -110,7 +110,7 @@ If a target is missed, the measurement is reported and the criterion stays open.
 - [x] AC1: With `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`, the runner runs only the selected files of that outer shard, and the unchanged manifest is written before the first child starts. Unit tests show both.
 - [x] AC2: The runner throws before any work when only some of these parameters are given, or when they are combined with `-TestPath`. Unit tests cover these cases.
 - [x] AC3: Without the new parameters, the existing runner tests for behavior and child arguments pass with their assertions unchanged.
-- [x] AC4: The shard job calls the runner with the outer shard, an explicit worker count, and a duration limit below the job limit. The Linux job calls it with both hook-suite folders, no coverage, and 4 workers, and its JUnit file keeps its name. Workflow tests check this.
+- [ ] AC4: The shard job calls the runner with the outer shard, an explicit worker count, and a duration limit below the job limit. The Linux job calls it with both hook-suite folders, no coverage, and 4 workers, and its JUnit file keeps its name. Workflow tests check this.
 - [x] AC5: Both job kinds print the logs of each child that did not exit 0, exit with the runner's exit code, and upload child logs under a separate name only when the job did not succeed. That name does not match `poshqc-test-results-shard-*`. Workflow tests check this.
 - [x] AC6: `config/poshqc-shard-weights.json` holds the per-file medians of the runs named in section 4, and the PoshQC README states how to refresh them.
 - [x] AC7: Every job in the scope of section 5 has `timeout-minutes`. The contract test derives the jobs from `ci.yml`, fails for a job without a limit, and names the `harness-*.yml` exception.
