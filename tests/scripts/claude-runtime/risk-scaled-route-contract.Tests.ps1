@@ -71,6 +71,7 @@ BeforeDiscovery {
         New-RsrRow -Id 'RSR-DIRECT-MODE-LIMIT' -Path '.claude/agents/csharp-typed-engineer.md', '.claude/skills/invoke-csharp-engineer/SKILL.md', "$claudeBundle/.claude-variants/csharp-legacy/agents/csharp-typed-engineer.md", "$claudeBundle/.claude-variants/csharp-legacy/skills/invoke-csharp-engineer/SKILL.md" -Required 'the 1-3 production-file direct-mode budget' -Forbidden 'small-path budget', 'fits the small path'
         New-RsrRow -Id 'RSR-STANDARD-ROUTING' -Path '.agents/skills/invoke-python-engineer/references/standard.md' -Required 'routing to the orchestrated path above it' -Forbidden 'large path'
         New-RsrRow -Id 'RSR-STANDARD-ROUTING' -Path '.agents/skills/invoke-csharp-engineer/references/standard.md' -Required 'production-file direct-mode budget' -Forbidden 'small-path budget'
+        New-RsrRow -Id 'RSR-NO-FILE-COUNT-DRIVEN' -Path '.claude/skills/epic-orchestrate/SKILL.md', '.claude/skills/parallel-orchestrate/SKILL.md' -Required '`route` governs only agents, skills, and MCP tools' -Forbidden 'file-count driven'
     )
 }
 

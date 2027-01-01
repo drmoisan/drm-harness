@@ -194,7 +194,7 @@
   - Scope: the Codex and Copilot sections of the sources (`change-budget-2`, `workflow-2`, `head-2`) are separate and unchanged, so no new per-target section is needed.
   - Existing tests, unchanged because they read other words: `parallel-gate-wording`, `test-cadence-wording`, `claude-architecture-doc`, and `owner-directives-skill-contract`.
   - Acceptance: the named rows that read a source pass, and no sentence is added to these files.
-- [ ] [P4-T7] Correct every other statement the change makes false, in `.claude/skills/execution-environment/SKILL.md`, `.agents/skills/execution-environment/SKILL.md`, `README.md`, `.claude/skills/epic-orchestrate/SKILL.md`, and `.claude/skills/parallel-orchestrate/SKILL.md`, and record the search dispositions
+- [x] [P4-T7] Correct every other statement the change makes false, in `.claude/skills/execution-environment/SKILL.md`, `.agents/skills/execution-environment/SKILL.md`, `README.md`, `.claude/skills/epic-orchestrate/SKILL.md`, and `.claude/skills/parallel-orchestrate/SKILL.md`, and record the search dispositions
   - Context:
     - Edit: `.claude/skills/execution-environment/SKILL.md` | `## Batch Budget`
     - Edit: `.claude/skills/epic-orchestrate/SKILL.md` | `remains file-count driven and`
