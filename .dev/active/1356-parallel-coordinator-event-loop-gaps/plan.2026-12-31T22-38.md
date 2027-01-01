@@ -86,7 +86,7 @@ No test asserts a count of the agent's tools.
   - TypeScript: `accepts event-loop end value %s` and `accepts a stopped item in flight at merge status %s` with the same values.
   - PowerShell, in the structural-check context: `accepts a parallel checkpoint with <Case>` for the two end values and one stopped item. Each case asserts that `Invoke-RoutingContractValidation` has no errors and that `Invoke-OrchestratorOutputValidation`, with a non-empty final message and the real dispatch over the mocked checkpoint seams, returns `Ok` true.
   - Acceptance: every new case passes before any production or text change, because the behavior exists already; no validator or hook source is edited.
-- [ ] [P1-T3] [expect-fail] Run the contract suite against the unchanged skill and agent and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/regression-testing/fail-before.<timestamp>.md`.
+- [x] [P1-T3] [expect-fail] Run the contract suite against the unchanged skill and agent and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/regression-testing/fail-before.<timestamp>.md`.
   - Acceptance: the artifact has a non-zero `EXIT_CODE:` and an equal `ExpectedExitCode:`, lists the failing tests, and that list equals the failing list of [P1-T1]. The skill and agent show no change against the merge base.
 - [ ] [P1-T4] [phase-gate] Run the phase gate inline over the union of the selections of phase 1 and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Acceptance: stages 1 to 4 and 6 are clean, and the unit stage has no failure other than the failing list of [P1-T1], each listed by name as an expected failure that phase 2 makes pass.
