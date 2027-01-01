@@ -1,0 +1,72 @@
+{
+  "fixture": true,
+  "label": "FIXTURE: synthetic Penpot MCP response; not a live result",
+  "source": "fixture",
+  "tool": "execute_code",
+  "ok": true,
+  "error_text": null,
+  "session_id": "fixture-session-0001",
+  "file_id": "fixture-file-0001",
+  "page_id": "fixture-page-0001",
+  "board_id": "fixture-board-0001",
+  "returned_kind": "json",
+  "read_back": [
+    {
+      "name": "fixture-owner-shape",
+      "properties": {
+        "fill": "#000000"
+      }
+    },
+    {
+      "name": "fixture-shape",
+      "properties": {
+        "fill": "#336699",
+        "width": 120
+      }
+    }
+  ],
+  "journal": [
+    {
+      "op_id": null,
+      "state": "scope_verified",
+      "kind": null,
+      "target": {
+        "file_id": "fixture-file-0001",
+        "page_id": "fixture-page-0001",
+        "board_id": "fixture-board-0001"
+      },
+      "session_id": "fixture-session-0001",
+      "source": "fixture",
+      "recorded_at": "2026-12-31T00:00:00Z",
+      "payload": null,
+      "detail": {}
+    },
+    {
+      "op_id": "6769f49c9613019b0a55aec22991b32505ce27a9a6e6ec3a14095d2ed612dc38",
+      "state": "dispatched",
+      "kind": "create",
+      "target": {
+        "file_id": "fixture-file-0001",
+        "page_id": "fixture-page-0001",
+        "board_id": "fixture-board-0001"
+      },
+      "session_id": "fixture-session-0001",
+      "source": "fixture",
+      "recorded_at": "2026-12-31T00:00:00Z",
+      "payload": {
+        "shapes": [
+          {
+            "name": "fixture-shape",
+            "properties": {
+              "fill": "#336699",
+              "width": 120
+            }
+          }
+        ]
+      },
+      "detail": {
+        "tagging": "unavailable"
+      }
+    }
+  ]
+}

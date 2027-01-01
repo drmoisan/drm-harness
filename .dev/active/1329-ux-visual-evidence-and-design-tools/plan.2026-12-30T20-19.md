@@ -103,7 +103,7 @@ Recorded in spec `## Contract Changes`; every task uses these forms.
 
 ### Phase 2 — Penpot Adapter, Templates, and Runbook
 
-- [ ] [P2-T1] Create labeled fixtures under `tests/fixtures/ux-penpot/` and `UXE-TESTS/UxPenpotFixtures.Tests.ps1`.
+- [x] [P2-T1] Create labeled fixtures under `tests/fixtures/ux-penpot/` and `UXE-TESTS/UxPenpotFixtures.Tests.ps1`.
   - Fixtures, one JSON file each with synthetic IDs such as `fixture-file-0001`: connected, configured unauthenticated (a `penpot` tool observed, `ok` false, `returned_kind` `auth_required`), unverified (a `penpot` tool observed and no call result: `ok` absent), scope mismatch, disconnected without session, tab suspended, not configured, unsupported operation (file-access error text), empty export, absent export, interrupted write with marker, interrupted write without marker, concurrent write, unknown error, digest mismatch, fixture guard (`fixture: true` with `source` `live`), and five I3 fallback fixtures with tagging unavailable, one per read-back: full match, no match, partial match, unreadable, and absent.
   - Tests: every fixture parses, carries `"fixture": true`, and carries the label `FIXTURE: synthetic Penpot MCP response; not a live result`; no fixture holds `userToken`; the five I3 read-back fixtures exist.
   - Acceptance: the fixture tests pass in the task check.
