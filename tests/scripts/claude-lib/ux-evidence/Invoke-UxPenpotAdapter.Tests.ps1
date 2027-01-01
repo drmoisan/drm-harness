@@ -1,0 +1,258 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Tests of the entry script Invoke-UxPenpotAdapter.ps1 over labeled synthetic fixtures (issue #1329).
+
+.DESCRIPTION
+    Input files and the journal exist only in the table $fixture, which every mock reads through a
+    plain variable, because $script: inside a mock names the scope of the entry script. No case is
+    a live Penpot result.
+#>
+
+BeforeAll {
+    $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
+    $script:Entry = Join-Path $script:RepoRoot '.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1'
+    foreach ($name in 'UxEvidenceCapture', 'UxPenpotObservation', 'UxPenpotJournal') { Import-Module (Join-Path $script:RepoRoot ".claude/lib/ux-evidence/$name.psm1") -ErrorAction Stop }
+    Import-Module (Join-Path $script:RepoRoot '.claude/lib/ux-workflow/UxCommon.psm1') -ErrorAction Stop
+    . (Join-Path $PSScriptRoot 'UxPenpot.Fixtures.ps1')
+
+    function Invoke-FixtureAdapter {
+        # Run one action in this process with the default write; return its exit code and JSON object.
+        param([string] $Action, [hashtable] $Override = @{}, [string[]] $Without = @())
+        $arguments = @{ Action = $Action; WorkflowSlug = 'demo'; SessionId = 'A'; FileId = 'fixture-file-0001'; PageId = 'fixture-page-0001'; BoardId = 'fixture-board-0001'; Kind = 'create'; PayloadPath = 'payload.json' }
+        foreach ($name in $Override.Keys) { $arguments[$name] = $Override[$name] }
+        foreach ($name in $Without) { $arguments.Remove($name) }
+        $text = & $script:Entry @arguments
+        return [pscustomobject]@{ ExitCode = $global:LASTEXITCODE; Json = ConvertFrom-Json -InputObject ($text -join "`n") -AsHashtable }
+    }
+
+    function Get-FixtureRecord {
+        # Return the journal records as parsed JSON.
+        return @($script:Fixture.Line | ForEach-Object { ConvertFrom-Json -InputObject $_ -AsHashtable })
+    }
+}
+
+AfterAll {
+    Remove-Module -Name UxPenpotJournal, UxPenpotObservation, UxEvidenceCapture, UxCommon -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'Invoke-UxPenpotAdapter' {
+    BeforeEach {
+        $fixture = @{
+            File = @{ 'payload.json' = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $script:PenpotPayload -Depth 6)); 'board.svg' = [System.Text.Encoding]::UTF8.GetBytes($script:PenpotSvg) }
+            Line = [System.Collections.Generic.List[string]]::new()
+        }
+        foreach ($file in 'connected', 'scope-mismatch', 'unknown-error', 'not-configured', 'configured-unauthenticated', 'interrupted-write-with-marker', 'digest-mismatch') {
+            $fixture.File["$file.json"] = [System.IO.File]::ReadAllBytes((Join-Path $script:PenpotFolder "$file.json"))
+        }
+        $script:Fixture = $fixture
+        $read = { $key = [System.IO.Path]::GetFileName($Path); if ($fixture.File.ContainsKey($key)) { return , $fixture.File[$key] } }
+        Mock Read-UxEvidenceBytes $read
+        Mock -ModuleName UxPenpotObservation Read-UxEvidenceBytes $read
+        Mock -ModuleName UxPenpotJournal Read-UxPenpotJournalLine { return , $fixture.Line.ToArray() }
+        Mock -ModuleName UxPenpotJournal Add-UxPenpotJournalLine { $fixture.Line.Add($Line); return $true }
+    }
+
+    AfterEach { $global:LASTEXITCODE = 0 }
+
+    Context 'arguments' {
+        It 'refuses an unknown action' {
+            { Invoke-FixtureAdapter 'delete' } | Should -Throw '*Action*'
+        }
+
+        It 'requires -SessionId for <_>' -ForEach 'next', 'record', 'resume' {
+            { Invoke-FixtureAdapter $_ @{ State = 'planned' } -Without 'SessionId' } | Should -Throw '-SessionId is required*'
+            $script:Fixture.Line.Count | Should -Be 0
+        }
+
+        It 'refuses the input file <Name>' -ForEach @(
+            @{ Name = 'that is absent'; Path = 'absent.json' }
+            @{ Name = 'that is not JSON'; Path = 'board.svg' }
+        ) {
+            { Invoke-FixtureAdapter 'capability' @{ ObservationPath = $Path } } | Should -Throw "-ObservationPath '$Path' is absent or not a JSON object."
+        }
+
+        It 'requires a payload for a write' {
+            { Invoke-FixtureAdapter 'next' -Without 'PayloadPath' } | Should -Throw '-PayloadPath is required*'
+        }
+    }
+
+    Context 'dispatch' {
+        It 'passes <Action> to <Command>' -ForEach @(
+            @{ Action = 'capability'; Command = 'Get-UxPenpotCapability'; Result = [pscustomobject]@{ State = 'mocked'; Code = $null; Reason = $null; ErrorText = ''; Source = 'fixture' }; Field = 'state' }
+            @{ Action = 'next'; Command = 'Get-UxPenpotNextAction'; Result = [pscustomobject]@{ Action = 'mocked'; Code = $null; Message = $null; OpId = $null; Marker = $null }; Field = 'next_action' }
+            @{ Action = 'resume'; Command = 'Resolve-UxPenpotResume'; Result = [pscustomobject]@{ Action = 'mocked'; Code = $null; Message = $null; OpId = $null; Marker = $null; Record = $null }; Field = 'next_action' }
+            @{ Action = 'live-status'; Command = 'Get-UxPenpotLiveCheckStatus'; Result = [pscustomobject]@{ Status = 'mocked'; MissingPrerequisite = $null }; Field = 'status' }
+        ) {
+            $value = $Result
+            Mock $Command { $value }.GetNewClosure()
+            $run = Invoke-FixtureAdapter $Action
+            $run.Json[$Field] | Should -BeExactly 'mocked'
+            $run.ExitCode | Should -Be 0
+            $script:Fixture.Line.Count | Should -Be 0
+        }
+
+        It 'passes the kind, the payload, and the target of next on' {
+            Mock Get-UxPenpotNextAction { $fixture.Call = $PesterBoundParameters; [pscustomobject]@{ Action = 'none'; Code = $null; Message = $null; OpId = $null; Marker = $null } }
+            (Invoke-FixtureAdapter 'next').ExitCode | Should -Be 0
+            $operation = $script:Fixture.Call.Operation
+            "$($script:Fixture.Call.SessionId) $($operation.workflow_slug) $($operation.kind) $($operation.target.board_id) $($operation.payload.shapes[0].name)" | Should -BeExactly 'A demo create fixture-board-0001 fixture-shape'
+        }
+    }
+
+    Context 'capability' {
+        It 'reports <State> with exit <Exit> for <Name>' -ForEach @(
+            @{ Name = 'connected'; State = 'connected'; Exit = 0 }
+            @{ Name = 'configured-unauthenticated'; State = 'configured_unauthenticated'; Exit = 0 }
+            @{ Name = 'not-configured'; State = 'not_configured'; Exit = 1 }
+        ) {
+            $run = Invoke-FixtureAdapter 'capability' @{ ObservationPath = "$Name.json" }
+            $run.Json.state | Should -BeExactly $State
+            $run.ExitCode | Should -Be $Exit
+        }
+    }
+
+    Context 'verify-scope' {
+        It 'records a matching scope once' {
+            $run = Invoke-FixtureAdapter 'verify-scope' @{ ObservationPath = 'connected.json' } -Without 'SessionId'
+            $run.ExitCode | Should -Be 0
+            $run.Json.recorded | Should -BeTrue
+            $records = @(Get-FixtureRecord)
+            $records.Count | Should -Be 1
+            "$($records[0].state) $($records[0].target.board_id) $($records[0].source)" | Should -BeExactly 'scope_verified fixture-board-0001 fixture'
+            $records[0].session_id | Should -BeNullOrEmpty
+        }
+
+        It 'records nothing for a different file' {
+            $run = Invoke-FixtureAdapter 'verify-scope' @{ ObservationPath = 'scope-mismatch.json' }
+            $run.Json.code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 0
+        }
+    }
+
+    Context 'write' {
+        BeforeEach {
+            $null = Invoke-FixtureAdapter 'verify-scope' @{ ObservationPath = 'connected.json' }
+        }
+
+        It 'releases, records, and confirms one write' {
+            $next = Invoke-FixtureAdapter 'next'
+            "$($next.Json.next_action) $($next.Json.marker)" | Should -BeExactly "dispatch ux-op-id=$($script:PenpotOpId)"
+            (Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }).Json.recorded | Should -BeTrue
+            (Invoke-FixtureAdapter 'record' @{ State = 'Confirmed'; ObservationPath = 'connected.json' }).Json.recorded | Should -BeTrue
+            @(Get-FixtureRecord).state -join ' ' | Should -BeExactly 'scope_verified dispatched confirmed'
+            @(Get-FixtureRecord).op_id[1] | Should -BeExactly $script:PenpotOpId
+            $done = Invoke-FixtureAdapter 'next'
+            $done.Json.next_action | Should -BeExactly 'none'
+            $done.ExitCode | Should -Be 0
+        }
+
+        It 'exits with an error for a locked write' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $run = Invoke-FixtureAdapter 'next' @{ SessionId = 'B' }
+            $run.Json.code | Should -BeExactly 'PENPOT_WRITE_LOCKED'
+            $run.ExitCode | Should -Not -Be 0
+        }
+
+        It 'refuses the state unknown' {
+            { Invoke-FixtureAdapter 'record' @{ State = 'unknown' } } | Should -Throw '*State*'
+        }
+
+        It 'refuses a <_> record without a basis' -ForEach 'confirmed', 'Failed' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            { Invoke-FixtureAdapter 'record' @{ State = $_ } } | Should -Throw '*-ObservationPath or -OwnerDecision*'
+            $script:Fixture.Line.Count | Should -Be 2
+        }
+
+        It 'does not confirm from a failed observation' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $run = Invoke-FixtureAdapter 'record' @{ State = 'confirmed'; ObservationPath = 'unknown-error.json' }
+            $run.Json.code | Should -BeExactly 'PENPOT_UNKNOWN_ERROR'
+            $run.Json.message | Should -BeExactly 'fixture: unexpected plugin failure 17'
+            $script:Fixture.Line.Count | Should -Be 2
+        }
+
+        It 'keeps the error text of a failed write and the text of an owner decision' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = 'unknown-error.json' }
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'confirmed'; OwnerDecision = 'fixture: the shape is present' }
+            $records = Get-FixtureRecord
+            $records[2].detail.error_text | Should -BeExactly 'fixture: unexpected plugin failure 17'
+            $records[4].detail.owner_decision | Should -BeExactly 'fixture: the shape is present'
+        }
+
+        It 'copies unavailable tagging into a dispatched record' {
+            $observation = Get-PenpotFixture 'connected' @{ tagging = 'unavailable' }
+            $script:Fixture.File['tagging.json'] = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $observation))
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched'; ObservationPath = 'tagging.json' }
+            (Get-FixtureRecord)[1].detail.tagging | Should -BeExactly 'unavailable'
+        }
+
+        It 'takes the source <_> of the scope for a record without an observation' -ForEach 'live', 'fixture' {
+            $script:Fixture.Line[0] = $script:Fixture.Line[0].Replace('"source":"fixture"', "`"source`":`"$_`"")
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            (Get-FixtureRecord)[1].source | Should -BeExactly $_
+        }
+    }
+
+    Context 'resume' {
+        BeforeEach {
+            $null = Invoke-FixtureAdapter 'verify-scope' @{ ObservationPath = 'connected.json' }
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+        }
+
+        It 'records unknown for the calling session and then confirms a found marker' {
+            $first = Invoke-FixtureAdapter 'resume' @{ SessionId = 'B' }
+            "$($first.Json.next_action) $($first.Json.recorded)" | Should -BeExactly 'probe True'
+            $second = Invoke-FixtureAdapter 'resume' @{ SessionId = 'B'; ObservationPath = 'interrupted-write-with-marker.json' }
+            "$($second.Json.next_action) $($second.ExitCode)" | Should -BeExactly 'none 0'
+            $records = Get-FixtureRecord
+            @($records[2, 3] | ForEach-Object { "$($_.state) $($_.session_id)" }) | Should -BeExactly @('unknown B', 'confirmed B')
+        }
+
+        It 'releases nothing when the returned record cannot be appended' {
+            Mock -ModuleName UxPenpotJournal Add-UxPenpotJournalLine { $false }
+            $run = Invoke-FixtureAdapter 'resume' @{ SessionId = 'B' }
+            $run.Json.code | Should -BeExactly 'PENPOT_WRITE_LOCKED'
+            $run.Json.next_action | Should -BeNullOrEmpty
+            $run.ExitCode | Should -Not -Be 0
+        }
+    }
+
+    Context 'export' {
+        It 'returns the entries and the penpot object and records nothing without an observation' {
+            $run = Invoke-FixtureAdapter 'export' @{ ExportPath = '.dev/ux/demo/evidence/penpot/board.svg' }
+            $run.ExitCode | Should -Be 0
+            $run.Json.entries.kind | Should -BeExactly @('penpot-export', 'penpot-target')
+            $run.Json.penpot.export_path | Should -BeExactly '.dev/ux/demo/evidence/penpot/board.svg'
+            $script:Fixture.Line.Count | Should -Be 0
+        }
+
+        It 'records export_verified once for a successful observation' {
+            (Invoke-FixtureAdapter 'export' @{ ExportPath = 'board.svg'; ObservationPath = 'connected.json' }).Json.recorded | Should -BeTrue
+            @(Get-FixtureRecord).state | Should -BeExactly 'export_verified'
+        }
+
+        It 'returns <Code> and no entry for <Name>' -ForEach @(
+            @{ Name = 'a failed observation'; Override = @{ ExportPath = 'board.svg'; ObservationPath = 'unknown-error.json' }; Code = 'PENPOT_UNKNOWN_ERROR' }
+            @{ Name = 'an absent export'; Override = @{ ExportPath = 'absent.svg'; ObservationPath = 'connected.json' }; Code = 'PENPOT_EXPORT_MISSING' }
+            @{ Name = 'another plugin digest'; Override = @{ ExportPath = 'board.svg'; PluginDigest = '0' * 64 }; Code = 'PENPOT_EXPORT_DIGEST_MISMATCH' }
+        ) {
+            $run = Invoke-FixtureAdapter 'export' $Override
+            $run.Json.code | Should -BeExactly $Code
+            $run.Json.entries.Count | Should -Be 0
+            $run.Json.penpot | Should -BeNullOrEmpty
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 0
+        }
+    }
+
+    It 'reports an unverified live check for an empty journal' {
+        $run = Invoke-FixtureAdapter 'live-status'
+        "$($run.Json.status) $($run.Json.missing_prerequisite) $($run.ExitCode)" | Should -BeExactly 'unverified owner_authentication 0'
+    }
+}

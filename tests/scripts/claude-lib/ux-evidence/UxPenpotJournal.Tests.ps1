@@ -159,6 +159,11 @@ Describe 'UxPenpotJournal' {
             $script:Line.Count | Should -Be 0
         }
 
+        It 'refuses the state <_>' -ForEach 'Confirmed', 'done' {
+            $null = Add-State 'dispatched'
+            { Add-State $_ } | Should -Throw '*is not a journal state*'
+        }
+
         It 'takes the source from the write, then from the scope, then fixture' {
             Get-UxPenpotRecordSource -Journal @() -OperationId 'x' | Should -BeExactly 'fixture'
             $scope = @{ op_id = $null; state = 'scope_verified'; source = 'live' }

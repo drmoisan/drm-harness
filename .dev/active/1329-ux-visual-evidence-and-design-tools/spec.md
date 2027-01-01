@@ -443,6 +443,8 @@ appends an `export_verified` record after the export checks pass.
 observed identifiers equal the target, `verify-scope` appends the `scope_verified` record to the journal;
 otherwise it appends nothing. `resume` passes the observation of `-ObservationPath`, when given, to
 `Resolve-UxPenpotResume` and appends the record that it returns. Output is JSON; a blocking code produces a non-zero exit code.
+Every output holds `action`, `code`, and `message`. `capability` without `-ObservationPath` means that no `penpot`
+tool was observed.
 
 ### Failure codes
 

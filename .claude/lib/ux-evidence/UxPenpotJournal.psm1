@@ -243,7 +243,7 @@ function Get-UxPenpotRecordRefusal {
     .SYNOPSIS
         Return the code that refuses a new record, or null when it may be appended.
     .DESCRIPTION
-        Throws for a record that no correct caller sends: an outcome without an open write, or a new
+        Throws for a record that no correct caller sends: an unlisted state, an outcome without an open write, or a new
         dispatch of a confirmed one.
     #>
     [CmdletBinding()]
@@ -251,6 +251,7 @@ function Get-UxPenpotRecordRefusal {
     param([AllowEmptyCollection()] [object[]] $Journal, [hashtable] $Record)
 
     $state = $Record.state
+    if ($state -cnotin 'scope_verified', 'export_verified', 'planned', 'dispatched', 'unknown', 'confirmed', 'failed') { throw "The record state '$state' is not a journal state." }
     if ($state -cin 'scope_verified', 'export_verified') { return $null }
     if (-not (Test-UxPenpotWrite -Kind $Record.kind -Target $Record.target)) { return 'PENPOT_UNSUPPORTED_OPERATION' }
     if ($state -ceq 'planned') { return $null }
