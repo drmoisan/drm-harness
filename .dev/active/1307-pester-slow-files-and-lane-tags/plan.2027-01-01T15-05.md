@@ -102,7 +102,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
   - Existing suites that exercise `Invoke-PoshQCTest`, in `tests/scripts/powershell/PoshQC/`, all unchanged because both parameters are optional and their defaults keep today's behavior: `PoshQC.Tests.ps1` and the `PoshQC.` suites `Comprehensive`, `Coverage`, `EntryPoints`, `McpTemplateLock`, `RunSettings`, `ScanFolders`, `Shard`, `TestingCommands`, `TestingCoveragePruning`, `TestingDisableCoverage`, `TestingInvokeConfigPaths`, `TestingInvokeSummary`, `TestingLaneExclusion`, `TestingOutputPath`, `TestingSeamDefaults`, `TestingShard`, and `TestingVendoredReport`.
   - Local runner suites, unchanged because the runner modules are not edited and pass neither parameter: `ParallelCoverage`, `ParallelCoverageReport`, `ParallelCoverageSwitch`, `ParallelLimits`, `ParallelSchedule`, and `ParallelScoped`.
   - Acceptance: the new suites, every suite named here, and `test_poshqc_bundled_module_files_match_repo_root_sources` pass.
-- [ ] [P2-T4] Implement DD-3 in `.github/workflows/_poshqc.yml`: the shard exclusion, the lane job, and the aggregator's need, result gate, download, completeness and test-count checks, coverage merge, and lane JUnit upload.
+- [x] [P2-T4] Implement DD-3 in `.github/workflows/_poshqc.yml`: the shard exclusion, the lane job, and the aggregator's need, result gate, download, completeness and test-count checks, coverage merge, and lane JUnit upload.
   - Context:
     - Edit: `.github/workflows/_poshqc.yml` | `poshqc-integration-lane`
     - Edit: `.github/workflows/_poshqc.yml` | `Verify shard completeness`
