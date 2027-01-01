@@ -107,14 +107,14 @@ Unit tests use the injected seams of the existing suites: no temporary files and
 ## Acceptance Criteria
 If a target is missed, the measurement is reported and the criterion stays open. The target does not change. "Merge-base run" is the full CI run on the merge base.
 
-- [ ] AC1: With `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`, the runner runs only the selected files of that outer shard, and the unchanged manifest is written before the first child starts. Unit tests show both.
-- [ ] AC2: The runner throws before any work when only some of these parameters are given, or when they are combined with `-TestPath`. Unit tests cover these cases.
-- [ ] AC3: Without the new parameters, the existing runner tests for behavior and child arguments pass with their assertions unchanged.
-- [ ] AC4: The shard job calls the runner with the outer shard, an explicit worker count, and a duration limit below the job limit. The Linux job calls it with both hook-suite folders, no coverage, and 4 workers, and its JUnit file keeps its name. Workflow tests check this.
-- [ ] AC5: Both job kinds print the logs of each child that did not exit 0, exit with the runner's exit code, and upload child logs under a separate name only when the job did not succeed. That name does not match `poshqc-test-results-shard-*`. Workflow tests check this.
-- [ ] AC6: `config/poshqc-shard-weights.json` holds the per-file medians of the runs named in section 4, and the PoshQC README states how to refresh them.
-- [ ] AC7: Every job in the scope of section 5 has `timeout-minutes`. The contract test derives the jobs from `ci.yml`, fails for a job without a limit, and names the `harness-*.yml` exception.
-- [ ] AC8: The documents in section 6 match the new behavior, and the mirror and brief contract tests pass.
+- [x] AC1: With `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`, the runner runs only the selected files of that outer shard, and the unchanged manifest is written before the first child starts. Unit tests show both.
+- [x] AC2: The runner throws before any work when only some of these parameters are given, or when they are combined with `-TestPath`. Unit tests cover these cases.
+- [x] AC3: Without the new parameters, the existing runner tests for behavior and child arguments pass with their assertions unchanged.
+- [x] AC4: The shard job calls the runner with the outer shard, an explicit worker count, and a duration limit below the job limit. The Linux job calls it with both hook-suite folders, no coverage, and 4 workers, and its JUnit file keeps its name. Workflow tests check this.
+- [x] AC5: Both job kinds print the logs of each child that did not exit 0, exit with the runner's exit code, and upload child logs under a separate name only when the job did not succeed. That name does not match `poshqc-test-results-shard-*`. Workflow tests check this.
+- [x] AC6: `config/poshqc-shard-weights.json` holds the per-file medians of the runs named in section 4, and the PoshQC README states how to refresh them.
+- [x] AC7: Every job in the scope of section 5 has `timeout-minutes`. The contract test derives the jobs from `ci.yml`, fails for a job without a limit, and names the `harness-*.yml` exception.
+- [x] AC8: The documents in section 6 match the new behavior, and the mirror and brief contract tests pass.
 - [ ] AC9: The full local toolchain passes, and the temporary workflow and the failing probe test are not in the pull request diff.
 - [ ] AC10 (CI-dependent): The shard matrix, job names, check names, existing artifact names, and the number of jobs in a full run equal those before the change, compared with a full run of the same event type (38 jobs on `main`, 32 to 38 on a pull request, depending on the harness self-test selection).
 - [ ] AC11 (CI-dependent): The number of discovered tests equals that of the merge-base run, apart from tests that this change adds, and the completeness and count checks pass. The same comparison holds for the Linux job.

@@ -67,7 +67,7 @@ Conventions:
   - Workflows README: the runner in both job kinds, the log artifacts, the time limit of every job with the `harness-*.yml` exception, and the fact that a slow runner leads to a clear failure and a repeat.
   - Brief: edit `.agents/skills/execution-environment/SKILL.md` and run `scripts/harness-generation/Invoke-HarnessGeneration.ps1`; make the `.claude` copy and both bundle copies byte-identical. Change only the shard command in the PowerShell CI entry of `## CI Shape and Required Checks` and the Pester entry of `## Test Runtime`, which says that CI uses `Invoke-PoshQCTest` directly. Keep the phrases that `test_execution_environment_brief_contracts.py` pins, among them "Files in one shard share a process", which stays true for a child process.
   - Acceptance: `test_execution_environment_brief_contracts.py`, `test_poshqc_bundled_parity.py`, both push-down resource contract suites, `HarnessGeneration.RepoGate.Tests.ps1`, `parallel-gate-wording.Tests.ps1`, and `runtime-tier-wording.Tests.ps1` pass unchanged.
-- [ ] [P2-T5] [phase-gate] Run the phase gate over the Phase 2 test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
+- [x] [P2-T5] [phase-gate] Run the phase gate over the Phase 2 test selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
   - Acceptance: every stage passes in one clean pass, with zero failed tests.
 
 ### Phase 3 — CI Probe

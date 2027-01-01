@@ -1,6 +1,6 @@
 # Phase gate P1
 
-Timestamp: 2027-01-01T21-27
+Timestamp: 2027-01-01T21-25
 Command: sh SCRATCH/issue-1370-static.sh; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath <union>; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest tests/scripts/dev_tools/test_poshqc_bundled_parity.py
 EXIT_CODE: 0
 Output Summary: all stages passed in one clean pass; 0 failed tests.
