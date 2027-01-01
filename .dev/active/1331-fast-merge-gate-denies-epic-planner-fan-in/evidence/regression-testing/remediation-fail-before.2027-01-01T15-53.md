@@ -42,3 +42,7 @@ Output Summary:
 | `K3-STOP-PARSING-DOUBLE` | fail | fail | admitted |
 | `aggregate: uses the git calls of the spec table for every row` | fail | fail | reports the rows above |
 | `aggregate: makes no git call beyond the listing for orders 1 to 8` | fail | fail | reports the rows above |
+
+## Second fail-before run of the gate rows
+
+The first form of the gate rows had two defects in its test doubles: the `Test-Path` double read an omitted `-PathType` as "not found", and a mock of `Get-Content -Raw` needs the drive of the path. After the doubles were corrected, both gate suites ran again with the gate files of the commit before [P1-T4]: exit code 1, 19 tests, 10 failures. `GATE-EMPTY-PLANNER`, `GATE-DIRECTORY-PLANNER`, `GATE-EMPTY-EPIC`, `GATE-DIRECTORY-EPIC`, and `GATE-DRIVE-ROOT` failed in both runtimes for the reasons in the table, and the 9 other tests passed.

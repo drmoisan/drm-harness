@@ -32,3 +32,17 @@ Output Summary:
 | `K3-MESSAGE-TAB` | pass | pass |
 | `K3-STOP-PARSING-QUOTED` | pass | pass |
 | `K3-STOP-PARSING-DOUBLE` | pass | pass |
+
+## [P1-T4], reader correction
+
+Command: sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath <the 49 files of the [P1-T4] selection>. Exit code 0, 3515 tests, 0 failures, 0 skipped.
+
+| Row | Claude | Codex |
+|---|---|---|
+| `GATE-EMPTY-PLANNER` | pass | pass |
+| `GATE-DIRECTORY-PLANNER` | pass | pass |
+| `GATE-EMPTY-EPIC` | pass | pass |
+| `GATE-DIRECTORY-EPIC` | pass | pass |
+| `GATE-DRIVE-ROOT` | pass | pass |
+
+Per runtime, 28 of 28 tests that failed before the corrections now pass: 21 fixture rows, 2 aggregate tests, and 5 gate rows.

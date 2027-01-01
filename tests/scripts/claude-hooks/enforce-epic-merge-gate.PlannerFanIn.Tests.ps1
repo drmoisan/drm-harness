@@ -51,7 +51,7 @@ BeforeAll {
     Mock Test-Path -ParameterFilter { [string]$LiteralPath -like '*synthetic-worktrees*' } {
         # A synthetic path exists only when the row lists it; the separators are compared as received.
         $type = $script:PathTypes[[string]$LiteralPath]
-        return ($null -ne $type -and ([string]$PathType -ceq 'Any' -or [string]$PathType -ceq $type))
+        return ($null -ne $type -and (@('', 'Any', $type) -ccontains [string]$PathType))
     }
     Mock Get-EpicMergeGateSessionWorktreeRoot { $script:MainRoot }
     Mock Get-EpicOrchestratorCheckpointContent {

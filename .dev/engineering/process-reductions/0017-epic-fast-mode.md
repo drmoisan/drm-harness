@@ -766,7 +766,7 @@ function ConvertFrom-EpicMergeGateJson {
 ````Current
     $commandText = Get-ClaudeHookToolInputString -ToolInput $payload.Value -Name 'command'
     if (-not $commandText) { return Get-EpicMergeGateAllowDecision }
-    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) Get-EpicOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root) } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) } -ReadPlannerCheckpointText { param($Root) Get-EpicOrchestratorCheckpointContent -Path (Join-Path $Root 'artifacts/orchestration/epic-planner-state.json') }
+    $direct = Get-EpicMergeGateDirectMergeDecision -CommandText $commandText -GetSessionRoot { Get-EpicMergeGateSessionWorktreeRoot } -ReadEpicCheckpointText { param($Root) $p = Get-WorktreeRunCheckpointPath -Kind epic -WorktreeRoot $Root; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } } -ReadChildCheckpointText { param($Root) Get-ChildOrchestratorCheckpointContent -Path (Get-WorktreeRunCheckpointPath -Kind item -WorktreeRoot $Root) } -ReadPlannerCheckpointText { param($Root) $p = "$Root/artifacts/orchestration/epic-planner-state.json"; $t = Get-EpicOrchestratorCheckpointContent -Path $p; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     if ($direct.Applies) { if ($direct.Allowed) { return Get-EpicMergeGateAllowDecision } else { return Get-EpicMergeGateBlockDecision -Reason $direct.Reason } }
 
     # Scope (issue #952): every gh pr merge invocation except a pure --disable-auto, and every gh api
@@ -836,9 +836,9 @@ try { . (Join-Path $PSScriptRoot 'enforce-epic-merge-gate-release.ps1') } catch 
 
 ````Current
     $epicRaw = if (Test-Path -LiteralPath $epicPath -PathType Leaf) { Get-Content -Raw -LiteralPath $epicPath } else { '' }
-    $readEpic = { param($Root) $p = Join-Path $Root 'artifacts/orchestration/epic-orchestrator-state.json'; if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null } }
+    $readEpic = { param($Root) $p = "$Root/artifacts/orchestration/epic-orchestrator-state.json"; $t = if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null }; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     $readChild = { param($Root) $p = Join-Path $Root 'artifacts/orchestration/orchestrator-state.json'; if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null } }
-    $readPlanner = { param($Root) $p = Join-Path $Root 'artifacts/orchestration/epic-planner-state.json'; if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null } }
+    $readPlanner = { param($Root) $p = "$Root/artifacts/orchestration/epic-planner-state.json"; $t = if (Test-Path -LiteralPath $p -PathType Leaf) { Get-Content -Raw -LiteralPath $p } else { $null }; if ($null -eq $t -and (Test-Path -LiteralPath $p)) { '' } else { $t } }
     $decision = Invoke-CodexEpicMergeDecision -PayloadRaw $payloadRaw -ChildCheckpointRaw $childRaw -EpicCheckpointRaw $epicRaw -RepositoryRoot $repositoryRoot -ReadEpicCheckpointText $readEpic -ReadChildCheckpointText $readChild -ReadPlannerCheckpointText $readPlanner
     if ($null -ne $decision) {
 ````

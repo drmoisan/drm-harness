@@ -43,16 +43,31 @@ BeforeAll {
         return $assignments[0].Right.Expression.ScriptBlock.GetScriptBlock()
     }
 
+    function Invoke-PlannerFanInEntryReader {
+        # Run one reader of the entry point. Get-Content is replaced for this block only: a mock of it needs the drive of the path, because -Raw is a provider parameter.
+        param([Parameter(Mandatory)][string] $Name, [Parameter(Mandatory)][string] $Root)
+        $content = {
+            param([switch] $Raw, [string] $LiteralPath)
+            if (-not $Raw -or -not $script:FileTexts.ContainsKey($LiteralPath)) { throw "The row lists no readable file $LiteralPath." }
+            return $script:FileTexts[$LiteralPath]
+        }
+        $result = (Get-PlannerFanInEntryReader -Name $Name).InvokeWithContext(@{ 'Get-Content' = $content }, $null, $Root)
+        $result.Count | Should -Be 1 -Because "the reader $Name returns one value"
+        return $result[0]
+    }
+
     function Invoke-PlannerFanInEntryGate {
         # Run the gate from the main checkout with the readers of the entry point over synthetic paths.
         param([AllowNull()] $PlannerText)
         $planner = "$($script:MainRoot)/artifacts/orchestration/epic-planner-state.json"
         $script:PlannerText = $PlannerText
         $script:PathTypes[$planner] = 'Leaf'
-        $script:FileTexts = @{ $planner = $PlannerText }
+        $script:FileTexts = @{}
+        foreach ($path in $script:PathTypes.Keys) { $script:FileTexts[$path] = $null }
+        $script:FileTexts[$planner] = $PlannerText
         $command = "git -C $($script:IntegrationRoot) merge --no-ff --no-edit $($script:HeadSha)"
         return Invoke-CodexEpicMergeDecision -PayloadRaw (@{ tool_name = 'Bash'; tool_input = @{ command = $command } } | ConvertTo-Json -Compress) -ChildCheckpointRaw '' -EpicCheckpointRaw '' -RepositoryRoot $script:MainRoot `
-            -ReadEpicCheckpointText (Get-PlannerFanInEntryReader -Name 'readEpic') -ReadChildCheckpointText { param($Root) $null = $Root; $null } -ReadPlannerCheckpointText (Get-PlannerFanInEntryReader -Name 'readPlanner')
+            -ReadEpicCheckpointText { param($Root) Invoke-PlannerFanInEntryReader -Name 'readEpic' -Root $Root } -ReadChildCheckpointText { param($Root) $null = $Root; $null } -ReadPlannerCheckpointText { param($Root) Invoke-PlannerFanInEntryReader -Name 'readPlanner' -Root $Root }
     }
 
     function Get-PlannerFanInCheckpoint {
@@ -90,9 +105,8 @@ BeforeAll {
         # A synthetic path exists only when the row lists it; the separators are compared as received.
         $script:ReadPaths.Add([string]$LiteralPath)
         $type = $script:PathTypes[[string]$LiteralPath]
-        return ($null -ne $type -and ([string]$PathType -ceq 'Any' -or [string]$PathType -ceq $type))
+        return ($null -ne $type -and (@('', 'Any', $type) -ccontains [string]$PathType))
     }
-    Mock Get-Content -ParameterFilter { [string]$LiteralPath -like '*synthetic-worktrees*' } { $script:FileTexts[[string]$LiteralPath] }
     Mock Invoke-DocsOnlyGhExe { throw 'The planning fan-in route makes no gh call.' }
     Mock Invoke-DocsOnlyGitExe {
         $answer = switch -CaseSensitive ($GitArgs[0]) {
@@ -108,7 +122,7 @@ BeforeAll {
 }
 
 AfterAll {
-    foreach ($name in 'Get-PlannerFanInCheckpoint', 'Invoke-PlannerFanInGate', 'Get-PlannerFanInEntryReader', 'Invoke-PlannerFanInEntryGate') { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
+    foreach ($name in 'Get-PlannerFanInCheckpoint', 'Invoke-PlannerFanInGate', 'Get-PlannerFanInEntryReader', 'Invoke-PlannerFanInEntryReader', 'Invoke-PlannerFanInEntryGate') { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
 }
 
 Describe 'Codex epic merge gate during the planning fan-in (issue #1331)' {
