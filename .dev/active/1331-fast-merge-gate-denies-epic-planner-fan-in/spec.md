@@ -106,12 +106,13 @@ Bundle folders are below `extensions/drm-harness/resources/claude-customizations
 | 6 | Exactly one does (DEC-4: identical copies also deny) | `stage K1 (planner checkpoint): more than one epic planner checkpoint names <branch>.` |
 | 7 | `next_step` is a non-blank string and is neither `EPIC_EXECUTION_READY` nor `NON_EPIC_RECOMMENDED` | `stage K2 (planning state): next_step <value> does not permit a planning fan-in merge.` |
 | 8 | The command has the canonical shape and operand (below) | `stage K3 (shape): a planning fan-in merge is one command of the form git -C <absolute path> merge --no-ff [--no-edit] [-m <message> \| -F <file>] <head_sha>.` |
-| 9 | No merge is in progress | `stage K4 (merge state): a merge is in progress or could not be excluded.` |
-| 10 | The operand is the pushed head of exactly one `planner_worktrees[]` entry with `purpose` `preparation` and `preparation_status` `prepared` | `stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.` |
-| 11 | That entry's `feature_folder` is valid (below), and exactly one `features[]` entry has the same `feature_folder`, `preparation_status` `prepared`, and `preflight_status` `PREFLIGHT: ALL CLEAR` | `stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.` |
-| 12 | That `features[]` entry records `head_sha` as a string equal to the operand (DEC-1) | `stage K6 (feature): the features[] entry of <branch> does not record head_sha <operand>.` |
-| 13 | HEAD and the operand have exactly one merge base | `stage K7 (merge base): the merge base is missing or not unique.` |
-| 14 | The net change lies inside the permitted paths (below) | `stage K8 (changed paths): <path or reason> is outside the planning fan-in scope.` |
+| 9 | `symbolic-ref -q HEAD` in the target root names the target branch | `stage K4 (checked-out branch): <branch> is not the branch checked out in the target worktree, or this could not be verified.` |
+| 10 | No merge is in progress | `stage K4 (merge state): a merge is in progress or could not be excluded.` |
+| 11 | The operand is the pushed head of exactly one `planner_worktrees[]` entry with `purpose` `preparation` and `preparation_status` `prepared` | `stage K5 (pushed head): <operand> is not the pushed head of exactly one prepared planner_worktrees branch.` |
+| 12 | That entry's `feature_folder` is valid (below), and exactly one `features[]` entry has the same `feature_folder`, `preparation_status` `prepared`, and `preflight_status` `PREFLIGHT: ALL CLEAR` | `stage K6 (feature): the features[] entry of <branch> is not prepared with PREFLIGHT: ALL CLEAR.` |
+| 13 | That `features[]` entry records `head_sha` as a string equal to the operand (DEC-1) | `stage K6 (feature): the features[] entry of <branch> does not record head_sha <operand>.` |
+| 14 | HEAD and the operand have exactly one merge base | `stage K7 (merge base): the merge base is missing or not unique.` |
+| 15 | The net change lies inside the permitted paths (below) | `stage K8 (changed paths): <path or reason> is outside the planning fan-in scope.` |
 
 In the table `\|` is a Markdown escape; the literal is `|`. In K2, `<value>` is the recorded string, or `(missing or not a string)`. Order 2 keeps the stage T text for abort, continue, and main sync, as DEC-3 requires.
 
@@ -126,26 +127,29 @@ In the table `\|` is a Markdown escape; the literal is `|`. In K2, `<value>` is 
 
 PowerShell treats typographic quotes as quotes and drops `--%`, also when it is quoted. U+FFFD stands for bytes that could not be decoded, so a path with it does not identify a directory. The remaining differences between the shells for accepted characters, with the reason why each is safe, are listed in D2 of `remediation-plan.2027-01-01T15-25.md`.
 
-**Feature folder (order 11).** The value is one active prefix from `Get-DevelopmentDocsKnownRootPrefix -Area active`, for either documentation root, followed by exactly one plain segment that matches `\A[A-Za-z0-9][A-Za-z0-9._-]*\z`. The bare active folder, a nested folder, a trailing slash, a backslash, and a dot segment fail.
+**Checked-out branch (order 9).** The leg takes the target branch from git's worktree list. In three states `git -C` uses another worktree than the listed one: a locked worktree whose `.git` file is missing, a worktree whose folder name holds a backslash while another folder exists at the slash form, and a worktree folder replaced by a link. Order 9 therefore reads the branch in the folder in which git merges. The exit code must be 0 and the output, without its line end, must equal `refs/heads/<branch>` by code unit. A detached HEAD gives exit code 1. An additional line or trailing text fails. The later git calls run in the same root.
 
-**Permitted paths (order 14).** A path is permitted when it lies strictly below one of these prefixes and has no empty, `.`, or `..` segment:
+**Feature folder (order 12).** The value is one active prefix from `Get-DevelopmentDocsKnownRootPrefix -Area active`, for either documentation root, followed by exactly one plain segment that matches `\A[A-Za-z0-9][A-Za-z0-9._-]*\z`. The bare active folder, a nested folder, a trailing slash, a backslash, and a dot segment fail.
+
+**Permitted paths (order 15).** A path is permitted when it lies strictly below one of these prefixes and has no empty, `.`, or `..` segment:
 - the entry's own feature folder;
 - either `potential/` prefix from `Get-DevelopmentDocsKnownRootPrefix -Area potential`;
 - `.claude/agent-memory/`.
 
-**Mode checks (order 14).** An entry with mode `120000` (symlink) or `160000` (submodule) on either side fails. Only the statuses `A`, `M`, `D`, and `T` are accepted. Renames are off, so the deletion half of a rename from a production path is listed and denied. The `<path or reason>` text is `an unreadable change list` (git failure or a record that does not parse), `an empty change list`, `<path> (symlink or submodule)`, or `<path>`. The whole list is parsed first; then the first failing entry in git order is named.
+**Mode checks (order 15).** An entry with mode `120000` (symlink) or `160000` (submodule) on either side fails. Only the statuses `A`, `M`, `D`, and `T` are accepted. Renames are off, so the deletion half of a rename from a production path is listed and denied. The `<path or reason>` text is `an unreadable change list` (git failure or a record that does not parse), `an empty change list`, `<path> (symlink or submodule)`, or `<path>`. The whole list is parsed first; then the first failing entry in git order is named.
 
 **Git calls.** All calls go through `Invoke-DocsOnlyGitExe`, and all but the listing run in the target root:
 
 | Stage | Arguments | Passing result |
 |---|---|---|
 | Existing | `worktree list --porcelain` | As today |
+| K4 | `symbolic-ref -q HEAD` | Exit code 0 and exactly `refs/heads/<branch>` |
 | K4 | `rev-parse -q --verify MERGE_HEAD` | Exit code exactly 1 |
 | K5 | `for-each-ref --points-at=<operand> --format=%(refname) refs/remotes/origin/` | Exit code 0 |
 | K7 | `merge-base --all HEAD <operand>` | Exit code 0 and one object id |
 | K8 | `diff-tree -r --raw -z --no-renames --ignore-submodules=none <base> <operand>` | Exit code 0 |
 
-The maximum for an admitted merge is five: the existing listing and one call for each of K4, K5, K7, and K8. Orders 1 to 8 add no git call. The leg still makes no `gh` call and never fetches. K4 requires exit code 1 rather than excluding only -1, because the seam reports a timeout as 124.
+The maximum for an admitted merge is six: the existing listing, two calls for K4, and one call for each of K5, K7, and K8. Orders 1 to 8 add no git call. The leg still makes no `gh` call and never fetches. The `MERGE_HEAD` check requires exit code 1 rather than excluding only -1, because the seam reports a timeout as 124.
 
 #### Error handling and logging updates:
 The route fails closed. A git seam failure, a non-zero exit, and a timeout deny at their stage. A thrown error, including a reader throw, reaches the leg's existing catch and denies with `verification failed with an error: <message>`. The helper sets `$ErrorActionPreference = 'Stop'` in its own function scope before it calls a reader, so a file that exists but cannot be read raises an error instead of reading as absent. No logging is added.
@@ -251,7 +255,6 @@ Unless a criterion names another kind of test, it is verified by rows of the hel
   - HEAD, the refs, or the checkpoint can change between the hook and the merge.
   - K8 examines the net change. A commit that adds a file and a later commit that removes it are not listed, although the merged tree is unaffected.
   - `branch.<name>.mergeOptions` and directory-rename settings can alter the real merge.
-  - If the folder of a listed worktree was replaced by a link to another worktree, the gate verifies the listed branch and git merges in the link target.
 - Mitigations and rollbacks:
   - The skill requires a fetch and recording before the merge. The route itself requires an absolute `-C` path.
   - A damaged planner checkpoint in an unrelated live worktree blocks fan-in at K1; repairing that file restores it.

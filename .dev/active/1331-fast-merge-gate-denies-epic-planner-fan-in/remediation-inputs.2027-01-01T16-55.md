@@ -41,7 +41,7 @@ Required result:
 
 - [x] [P0-T1] For finding N1, add the four denial rows and the changed call counts to `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, add the `symbolic-ref` answer and the expected arguments to `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1`, and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`, and record the failing result under `evidence/regression-testing/`.
 - [x] [P0-T2] For finding N1, add the check to `.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, update its header, copy the file byte for byte to `.codex/hooks/` and to both bundle hook folders, and update the risk list in `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`.
-- [ ] [P0-T3] For finding N1, update the stage table, the git calls table with its maximum, and the residual risks in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` without a change to an acceptance criterion.
+- [x] [P0-T3] For finding N1, update the stage table, the git calls table with its maximum, and the residual risks in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` without a change to an acceptance criterion.
 - [ ] [P0-T4] For finding N1, run the verification commands below, repeat probes L1, L3, and L5 with the real gates of both runtimes, and record the results under `evidence/qa-gates/`.
 
 ## Verification Commands
