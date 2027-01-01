@@ -122,6 +122,50 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @((Get-FixtureWriteTarget -Command 'echo fixture > "out/fixture file.txt"').Target.Operand) | Should -Be @('out/fixture file.txt')
             @((Get-FixtureWriteTarget -Command 'echo "fixture > text" > out/fixture.txt').Target.Operand) | Should -Be @('out/fixture.txt')
         }
+
+        It 'returns the target of an attached redirection: <Form>' -ForEach @(
+            @{ Form = 'the > operator after a word'; Text = 'echo fixture>out/fixture.txt'; Expected = @('out/fixture.txt') }
+            @{ Form = 'the >> operator after a word'; Text = 'echo fixture>>out/fixture.log'; Expected = @('out/fixture.log') }
+            @{ Form = 'a word that ends in a digit'; Text = 'echo fixture2>out/fixture.txt'; Expected = @('out/fixture.txt') }
+            @{ Form = 'two operators in one word'; Text = 'echo fixture>out/fixture-a.txt>out/fixture-b.txt'; Expected = @('out/fixture-a.txt', 'out/fixture-b.txt') }
+            @{ Form = 'a quoted word before the operator'; Text = 'echo "fixture text">out/fixture.txt'; Expected = @('out/fixture.txt') }
+            @{ Form = 'a quoted operand after the operator'; Text = 'echo fixture>"out/fixture file.txt"'; Expected = @('out/fixture file.txt') }
+            @{ Form = 'an escaped backslash before the operator'; Text = 'echo fixture\\>out/fixture.txt'; Expected = @('out/fixture.txt') }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target.Operand) | Should -Be $Expected
+            @($result.Target.Command | Sort-Object -Unique) | Should -Be @('redirection')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'keeps a descriptor prefix at the start of a word' {
+            $result = Get-FixtureWriteTarget -Command 'rm src/fixture-a.ts 2>out/fixture-err.log'
+
+            @($result.Target.Operand) | Should -Be @('out/fixture-err.log', 'src/fixture-a.ts')
+            @($result.Unresolvable).Count | Should -Be 0
+        }
+
+        It 'keeps the operand of rm beside an attached redirection' {
+            $result = Get-FixtureWriteTarget -Command 'rm src/fixture-a.ts>out/fixture.log'
+
+            @($result.Target.Operand) | Should -Be @('out/fixture.log', 'src/fixture-a.ts')
+            @($result.Target.Command) | Should -Be @('redirection', 'rm')
+        }
+
+        It 'returns no target for a > that is not an operator: <Form>' -ForEach @(
+            @{ Form = 'a double-quoted argument'; Text = 'echo "fixture>out/fixture.txt"' }
+            @{ Form = 'a single-quoted argument'; Text = 'echo ''fixture>>out/fixture.txt''' }
+            @{ Form = 'a quoted arrow in a message'; Text = 'git commit -m "fixture -> text"' }
+            @{ Form = 'an escaped operator'; Text = 'echo fixture\>out/fixture.txt' }
+            @{ Form = 'an attached descriptor duplication'; Text = 'echo fixture>&2' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable).Count | Should -Be 0
+            @($result.Uncovered).Count | Should -Be 0
+        }
     }
 
     Context 'operand resolution' {
@@ -166,6 +210,28 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
 
             @($result.Target).Count | Should -Be 0
             @($result.Unresolvable | Where-Object { $_.Command -ceq 'redirection' -and $_.Kind -ceq 'substitution' -and $_.Operand -ceq '' }).Count | Should -Be 1 -Because 'the operand is not in the segment, so the target is not derivable'
+        }
+
+        It 'marks an attached redirection as unresolvable when its operand is <Form>' -ForEach @(
+            @{ Form = 'a variable'; Text = 'echo fixture>$FIXTURE_OUT'; Kind = 'variable'; Operand = '$FIXTURE_OUT' }
+            @{ Form = 'a glob'; Text = 'echo fixture>out/*.txt'; Kind = 'glob'; Operand = 'out/*.txt' }
+            @{ Form = 'absent'; Text = 'echo fixture>'; Kind = 'substitution'; Operand = '' }
+        ) {
+            $result = Get-FixtureWriteTarget -Command $Text
+
+            @($result.Target).Count | Should -Be 0
+            @($result.Unresolvable | Where-Object { $_.Command -ceq 'redirection' -and $_.Kind -ceq $Kind -and $_.Operand -ceq $Operand }).Count | Should -Be 1 -Because 'the attached operator is read as the spaced one is'
+        }
+
+        It 'fails closed for a record without scan text' {
+            $attached = Get-UxWriteBoundaryCommandTarget -Segment @([pscustomobject]@{ Tokens = @('echo', 'fixture>out/fixture.txt'); Fixture = $true }) -Cwd $script:FixtureCwd -ProfilePath $script:FixtureProfile
+            $plain = Get-UxWriteBoundaryCommandTarget -Segment @([pscustomobject]@{ Tokens = @('touch', 'src/fixture.ts'); Fixture = $true }) -Cwd $script:FixtureCwd -ProfilePath $script:FixtureProfile
+
+            @($attached.Target).Count | Should -Be 0
+            @($attached.Unresolvable | Where-Object { $_.Command -ceq 'redirection' -and $_.Kind -ceq 'substitution' -and $_.Operand -ceq '' }).Count | Should -Be 1 -Because 'the quote state of the token is not known'
+            @($attached.Unresolvable).Count | Should -Be 1
+            @($plain.Target.Operand) | Should -Be @('src/fixture.ts')
+            @($plain.Unresolvable).Count | Should -Be 0
         }
 
         It 'resolves an absolute operand after cd' {
