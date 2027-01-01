@@ -36,18 +36,14 @@
     not implemented: the boundary reads gate state from ux-state.json only.
 
 .NOTES
-    Compatible with PowerShell 7+. Tokens arrive with quotes removed, so a quoted operand that is
-    exactly > or >> is read as that operator. An operator is located in the scan text of the
-    segment record (TokenText and MaskedText), so an operator written with no space around it
-    (echo a>b, cat >a<<WORD) is read as the spaced form is, and a > or < in a quoted span or after
-    a backslash is not an operator. The <> operator is read as >. An input operator (<, <<, <<-,
-    <<<) and its word are removed: the word is no target and is no part of an operand. The scanner
-    ends a record at &, so the records of >&word, N>&M, <&N, &>, and &>> are joined again: >& with
-    a descriptor number or - names no file, >& with another word writes that file, and &> and &>>
-    are read both ways (the words after the operand are also read as a command of their own). The
-    >| form stays unresolvable. A record without scan text fails closed: a > inside one of its
-    tokens is unresolvable. The function calls ConvertTo-CommandLineToken of
-    hook-command-scanner.ps1, which every caller loads before this file.
+    Compatible with PowerShell 7+. The tokens of each segment record come from
+    ConvertTo-UxWriteBoundaryCommandUnitToken of ux-write-boundary-command-scan.ps1, which sets each
+    live redirection operator apart and whose help block states the operator scan; every caller
+    loads that file and hook-command-scanner.ps1 before this file. The scanner ends a record at &,
+    so the records of >&word, N>&M, <&N, &>, and &>> are joined again: >& with a descriptor number
+    or - names no file, >& with another word writes that file, and &> and &>> are read both ways
+    (the words after the operand are also read as a command of their own). The >| form stays
+    unresolvable.
 
     The command word is read after the redirections of the segment are removed, so a redirection
     before the command word (>out rm a, env >out rm a) does not hide it. Before the command word,
@@ -322,43 +318,9 @@ function Get-UxWriteBoundaryCommandTarget {
     $unit = [System.Collections.Generic.List[object]]::new()
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
-        $token = [System.Collections.Generic.List[string]]::new()
-        $failClosed = $false
-        $scan = $record.PSObject.Properties['TokenText']
-        $mask = $record.PSObject.Properties['MaskedText']
-        if ($null -ne $scan -and $null -ne $mask -and $scan.Value -is [string] -and $mask.Value -is [string] -and $scan.Value.Length -eq $mask.Value.Length) {
-            # A live operator is the longest of <<<, <<-, <<, <>, >>, <, and > in the masked text outside a
-            # backslash pair. It is set apart by spaces, so an attached operator is tokenized as the spaced
-            # form is. An input operator is written as the marker U+0001, and <> is written as >.
-            $text = [string] $scan.Value
-            $masked = [string] $mask.Value
-            $spaced = [System.Text.StringBuilder]::new()
-            for ($position = 0; $position -lt $masked.Length; $position++) {
-                if ($masked[$position] -ceq '\' -and $position + 1 -lt $masked.Length) {
-                    # A backslash pair is copied; a backslash before a line feed is a line continuation and is dropped.
-                    if ($masked[$position + 1] -cne "`n") { [void] $spaced.Append($text, $position, 2) }
-                    $position++; continue
-                }
-                if ($masked[$position] -cne '>' -and $masked[$position] -cne '<') { [void] $spaced.Append($text[$position]); continue }
-                # Descriptor digits at the start of a word belong to the operator.
-                $before = $position - 1
-                while ($before -ge 0 -and '0123456789'.Contains($text[$before])) { $before-- }
-                if ($before -ge 0 -and -not [char]::IsWhiteSpace($text[$before])) { [void] $spaced.Append(' ') }
-                $operator = [string] $masked[$position]
-                foreach ($candidate in '<<<', '<<-', '<<', '<>', '>>') {
-                    if ([string]::CompareOrdinal($masked, $position, $candidate, 0, $candidate.Length) -eq 0) { $operator = $candidate; break }
-                }
-                [void] $spaced.Append($(if ($operator -ceq '<>') { '>' } elseif ($operator[0] -ceq '<') { [string] [char] 1 } else { $operator }))
-                $position += $operator.Length - 1
-                if ($position + 1 -lt $masked.Length -and -not [char]::IsWhiteSpace($text[$position + 1])) { [void] $spaced.Append(' ') }
-            }
-            foreach ($item in @(ConvertTo-CommandLineToken -Segment $spaced.ToString())) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
-        } else {
-            # No scan text: the quote state of a > inside a token is unknown, so it fails closed.
-            foreach ($item in @($record.Tokens)) { if (-not [string]::IsNullOrEmpty([string] $item)) { $token.Add([string] $item) } }
-            $failClosed = @($token | Where-Object { ($_ -creplace '^(?:[0-9]*|&)>{1,2}', '').Contains('>') }).Count -gt 0
-        }
-        $entry = [pscustomobject]@{ Token = $token; Delimiter = [string] $record.Delimiter; Opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution; RawText = [string] $record.RawText; FailClosed = $failClosed }
+        $scanned = ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record
+        $token = $scanned.Token
+        $entry = [pscustomobject]@{ Token = $token; Delimiter = [string] $record.Delimiter; Opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution; RawText = [string] $record.RawText; FailClosed = $scanned.FailClosed }
         $last = if ($unit.Count -gt 0) { $unit[$unit.Count - 1] } else { $null }
         $operator = if ($null -ne $last -and $last.Token.Count -gt 0) { $last.Token[$last.Token.Count - 1] } else { '' }
         $split = $operator -cmatch '^[0-9]*(?:>{1,2}|\x01)$'

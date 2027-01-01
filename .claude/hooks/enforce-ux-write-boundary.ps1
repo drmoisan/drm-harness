@@ -55,6 +55,7 @@ try { Import-Module (Join-Path $PSScriptRoot '../lib/ux-approval/UxApprovalRecei
 try { Import-Module (Join-Path $PSScriptRoot '../lib/ux-workflow/UxWorkflow.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'UxWorkflow.psm1' -ErrorRecord $_ }
 try { Import-Module (Join-Path $PSScriptRoot '../lib/ux-workflow/UxGateState.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'UxGateState.psm1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1') } catch { Add-HookDependencyFailure -Name 'hook-command-scanner.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-scan.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-scan.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-policy.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-policy.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command.ps1' -ErrorRecord $_ }
 
