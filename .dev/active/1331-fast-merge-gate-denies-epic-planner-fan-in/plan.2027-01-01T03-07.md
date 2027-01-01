@@ -43,7 +43,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
   - Acceptance: the artifact records each command, exit code, and finding count, and `git status --porcelain` is the same before and after the formatter run.
 - [x] [P0-T2] Record the Pester `Phase 0 baseline` with `Invoke-TestCadence.ps1 baseline`, which reads the CI run on the merge base of `origin/main` and `HEAD`.
   - Acceptance: a `ci-baseline.` artifact for `pester` under `<FEATURE>/evidence/baseline/` records pass and fail counts, repository coverage, per-file coverage of the existing leg and gate copies, and elapsed seconds. On `local-fallback`, one local `Invoke-PoshQCParallelTest` run supplies the same values with the reason code.
-- [ ] [P0-T3] Record the pytest `Phase 0 baseline` under `<FEATURE>/evidence/baseline/` with `Invoke-TestCadence.ps1 baseline`.
+- [x] [P0-T3] Record the pytest `Phase 0 baseline` under `<FEATURE>/evidence/baseline/` with `Invoke-TestCadence.ps1 baseline`.
   - Acceptance: a `ci-baseline.` artifact for `pytest` under `<FEATURE>/evidence/baseline/` records pass and fail counts, repository line and branch coverage, and elapsed seconds. On `local-fallback`, one local `pytest -n auto` coverage run supplies the same values with the reason code.
 
 ### Phase 1 — Fail-Before Regression
