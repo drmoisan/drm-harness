@@ -11,12 +11,16 @@
     pull request, no epic or parallel checkpoint records the pull request or the worktree, the
     worktree is registered, unlocked, not in use, and clean, the merge commit is on
     refs/remotes/origin/main, HEAD is an ancestor of the merge commit, and the command is one
-    plain git worktree remove command.
+    plain git worktree remove command. It refuses a target that contains another registered
+    worktree, and a target for which a run checkpoint exists that cannot be read as a JSON object.
 
-    All I/O goes through three seams: Get-StandaloneWorktreeCheckpointText (the checkpoint text),
-    Invoke-StandaloneWorktreeGitExe (git), and Resolve-StandaloneWorktreeRunRecord (one run
-    checkpoint query). Git starts only for a standalone checkpoint that records a merge and only
-    for a plain command. No network process is started.
+    All I/O goes through five seams: Get-StandaloneWorktreeCheckpointText (the checkpoint text),
+    Invoke-StandaloneWorktreeGitExe (git), Resolve-StandaloneWorktreeRunRecord (one run
+    checkpoint query), Get-RemovalGateLiveRoot (the live worktree roots), and
+    Get-RemovalGateStateRead (the presence and text of one state file). The planner adapter uses
+    the last two through Get-RemovalGateStateDefect for a parallel record. Git starts only for a
+    standalone checkpoint that records a merge and only for a plain command. No network process
+    is started.
 
     The branch is a policy-level control, not a security control: a writer in the same session can
     author a checkpoint, and the git checks bound what a checkpoint can authorize.
@@ -95,7 +99,8 @@ function Test-StandaloneWorktreeRunRecorded {
         True unless all four run-record queries report NoTarget.
     .DESCRIPTION
         A status other than NoTarget, a $null result, and a thrown query each count as recorded, so
-        an unreadable or ambiguous run state refuses the removal.
+        an ambiguous run state refuses the removal. The queries treat a checkpoint they cannot read
+        or parse as one without a record; Get-RemovalGateStateDefect covers that case.
     .PARAMETER PrNumber
         The recorded pull request number.
     .PARAMETER WorktreePath
@@ -116,10 +121,113 @@ function Test-StandaloneWorktreeRunRecorded {
     return $false
 }
 
+function Get-RemovalGateStatePresence {
+    <#
+    .SYNOPSIS
+        Report whether a state file is Absent, Present, or Unknown.
+    .DESCRIPTION
+        Only a missing file or directory is Absent. Any other failure, such as a denied or invalid
+        path, is Unknown, which the callers treat as a refusal.
+    .PARAMETER Path
+        The absolute path of the state file.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string] $Path)
+
+    try { $null = [System.IO.File]::GetAttributes($Path); return 'Present' }
+    catch [System.IO.FileNotFoundException], [System.IO.DirectoryNotFoundException] { return 'Absent' }
+    catch { return 'Unknown' }
+}
+
+function Get-RemovalGateStateRead {
+    <#
+    .SYNOPSIS
+        Return the presence and the text of one state file (seam).
+    .PARAMETER Path
+        The absolute path of the state file.
+    .OUTPUTS
+        PSCustomObject with Presence and Text. Text is $null unless the file is present and readable.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)][string] $Path)
+
+    $presence = Get-RemovalGateStatePresence -Path $Path
+    $text = if ($presence -eq 'Present') { Get-WorktreeRunCheckpointText -Path $Path } else { $null }
+    return [pscustomobject]@{ Presence = $presence; Text = $text }
+}
+
+function Get-RemovalGateLiveRoot {
+    <#
+    .SYNOPSIS
+        Return each live worktree root that the record queries examine (seam).
+    .PARAMETER SessionRoot
+        The session root the gate derived.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string] $SessionRoot)
+
+    # The module returns its roots as one array object; the assignment unwraps it.
+    $roots = Get-WorktreeItemLiveRoot -SessionRoot $SessionRoot
+    foreach ($root in @($roots)) { $root }
+}
+
+function Get-RemovalGateStateDefect {
+    <#
+    .SYNOPSIS
+        Return why the state files of this repository cannot be evaluated, or $null when they can.
+    .DESCRIPTION
+        Below each live root a state file must be absent or hold a JSON object. Below a listed root
+        that is not live the record queries read nothing, so a file that is not absent is a defect
+        whatever it holds. A live-root listing that fails or is empty is a defect.
+    .PARAMETER Listing
+        The text or lines of git worktree list --porcelain.
+    .PARAMETER SessionRoot
+        The session root the gate derived.
+    .PARAMETER RelativePath
+        The repository-relative state files to examine below every root.
+    .PARAMETER AdditionalPath
+        One further absolute checkpoint path below artifacts/orchestration of a single worktree.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [AllowNull()][AllowEmptyCollection()][AllowEmptyString()][string[]] $Listing,
+        [Parameter(Mandatory)][string] $SessionRoot,
+        [Parameter(Mandatory)][string[]] $RelativePath,
+        [string] $AdditionalPath
+    )
+
+    $unlisted = 'the live worktree roots could not be listed'
+    try { $live = @(Get-RemovalGateLiveRoot -SessionRoot $SessionRoot | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) } catch { return $unlisted }
+    if ($live.Count -eq 0) { return $unlisted }
+
+    $listed = @((@($Listing) -join "`n") -split '\r?\n' | Where-Object { $_.StartsWith('worktree ', [StringComparison]::Ordinal) } | ForEach-Object { $_.Substring(9) })
+    $files = @(foreach ($root in @($live + $listed)) {
+            foreach ($relative in $RelativePath) { [pscustomobject]@{ Root = $root; Path = ($root -replace '\\', '/').TrimEnd('/') + '/' + $relative } }
+        })
+    if ($AdditionalPath) { $files += [pscustomobject]@{ Root = ($AdditionalPath -replace '/artifacts/orchestration/[^/]+$', ''); Path = $AdditionalPath } }
+
+    foreach ($file in $files) {
+        $state = Get-RemovalGateStateRead -Path $file.Path
+        if ($state.Presence -eq 'Absent') { continue }
+        if (@($live | Where-Object { Test-PlannerWorktreePathEqual -Left $_ -Right $file.Root }).Count -eq 0) {
+            return "the checkpoint '$($file.Path)' lies below a worktree root that the record queries did not examine"
+        }
+        if ($state.Presence -ne 'Present' -or -not (Test-RemovalGateJsonObject -Text $state.Text)) { return "the checkpoint '$($file.Path)' cannot be read as a JSON object" }
+    }
+    return $null
+}
+
 function Add-StandaloneWorktreeFact {
     <#
     .SYNOPSIS
         Collect the one fact the pure decision reports as pending.
+    .DESCRIPTION
+        Listing also keeps the raw listing and the first registered worktree inside the target.
+        RunRecord examines the run checkpoints themselves only when no query found a record.
     .PARAMETER Pending
         Listing, RunRecord, Status, MergeAncestor, or HeadAncestor.
     .PARAMETER Facts
@@ -142,13 +250,20 @@ function Add-StandaloneWorktreeFact {
         'Listing' {
             $listing = Invoke-StandaloneWorktreeGitExe -GitArgs @('-C', $SessionRoot, 'worktree', 'list', '--porcelain')
             $Facts.ListingExitCode = [int] $listing.ExitCode
+            $Facts.ListingText = $listing.Output
             $stanzas = @(ConvertFrom-PlannerWorktreePorcelain -Text $listing.Output | Where-Object { Test-PlannerWorktreePathEqual -Left $_.Root -Right $WorktreePath })
             $Facts.Registered = $stanzas.Count -gt 0
             $Facts.IsMain = @($stanzas | Where-Object { $_.IsMain }).Count -gt 0
             $Facts.InSession = Test-PlannerWorktreePathEnclosure -Outer $WorktreePath -Inner $SessionRoot
+            $Facts.NestedRoot = Get-RemovalGateNestedRoot -Listing $listing.Output -WorktreePath $WorktreePath | Select-Object -First 1
             $Facts.Locked = @($stanzas | Where-Object { $_.Locked }).Count -gt 0
         }
-        'RunRecord' { $Facts.RunRecorded = Test-StandaloneWorktreeRunRecorded -PrNumber $Facts.PrNumber -WorktreePath $WorktreePath -SessionRoot $SessionRoot }
+        'RunRecord' {
+            $Facts.RunRecorded = Test-StandaloneWorktreeRunRecorded -PrNumber $Facts.PrNumber -WorktreePath $WorktreePath -SessionRoot $SessionRoot
+            if (-not $Facts.RunRecorded) {
+                $Facts.RunRecordDetail = Get-RemovalGateStateDefect -Listing $Facts.ListingText -SessionRoot $SessionRoot -RelativePath 'artifacts/orchestration/epic-orchestrator-state.json', 'artifacts/orchestration/parallel-orchestrator-state.json'
+            }
+        }
         'Status' {
             $status = Invoke-StandaloneWorktreeGitExe -GitArgs @('-C', $WorktreePath, 'status', '--porcelain=v1', '--untracked-files=all')
             $Facts.StatusExitCode = [int] $status.ExitCode

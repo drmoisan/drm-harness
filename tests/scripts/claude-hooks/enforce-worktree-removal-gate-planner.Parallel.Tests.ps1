@@ -23,6 +23,8 @@ Describe 'enforce-worktree-removal-gate-planner.ps1 parallel records' {
         # The run seam is mocked directly: naming it in the helper would also mock the adapter seam under test.
         Register-EpicStateBaselineMock -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot' -Surface 'Claude'
         Mock Get-WorktreeRunCheckpointText -ModuleName WorktreeRunResolution -MockWith { $null }
+        Mock Get-RemovalGateStateRead { [pscustomobject]@{ Presence = 'Absent'; Text = $null } }
+        Mock Get-RemovalGateLiveRoot { '/synthetic-worktrees/main' }
 
         $script:Main = '/synthetic-worktrees/main'
         $script:Target = '/synthetic-worktrees/main/.claude/worktrees/plan-a'
@@ -406,10 +408,20 @@ Describe 'enforce-worktree-removal-gate-planner.ps1 parallel records' {
         It 'U6 does not refuse for <Case>' -ForEach @(
             @{ Case = 'a finished item'; Text = '{"route_id":"parallel","items":[{"branch_name":"replan/item-a","merge_status":"merged"}]}' }
             @{ Case = 'a withdrawn item'; Text = '{"route_id":"parallel","items":[{"branch_name":"replan/item-a","state":"withdrawn"}]}' }
-            @{ Case = 'an unparseable checkpoint'; Text = '{broken' }
         ) {
             Use-ParallelScenario -State @(Get-ReadFixture $script:ParallelPath $Text)
             (Get-ParallelRowDecision).Outcome | Should -BeExactly 'Allow'
+        }
+        It 'refuses an unparseable parallel-orchestrator checkpoint of a parallel record' {
+            # This case was a row of 'U6 does not refuse for <Case>'. Finding F2 requires the adapter to refuse
+            # a run checkpoint it cannot read, while the pure U6 fact stays false for unparseable text (AC-4).
+            Use-ParallelScenario -State @(Get-ReadFixture $script:ParallelPath '{broken')
+            Mock Get-RemovalGateStateRead -ParameterFilter { $Path -ceq '/synthetic-worktrees/main/artifacts/orchestration/parallel-orchestrator-state.json' } { [pscustomobject]@{ Presence = 'Present'; Text = '{broken' } }
+            $decision = Get-ParallelRowDecision
+            $decision.Outcome | Should -BeExactly 'Refuse'
+            $decision.Code | Should -BeExactly 'IN_USE'
+            $decision.Detail | Should -BeExactly "the checkpoint '/synthetic-worktrees/main/artifacts/orchestration/parallel-orchestrator-state.json' cannot be read as a JSON object"
+            @(Get-TargetGitCall).Count | Should -Be 0
         }
     }
 

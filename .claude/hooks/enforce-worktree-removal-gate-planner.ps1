@@ -25,6 +25,14 @@
     U5 an epic-orchestrator checkpoint records the worktree;
     U6 a parallel-orchestrator checkpoint records the worktree on an unfinished item.
 
+    A parallel record is refused with the same code in two further cases, which are evaluated only
+    when no earlier step refuses and before git runs on the target:
+    - another registered worktree lies inside the target, because git worktree remove deletes an
+      ignored inner worktree without a check;
+    - an epic or parallel run checkpoint, a planner checkpoint, or the target's own checkpoint
+      exists and cannot be read as a JSON object, or lies below a root the reads did not examine.
+    Both checks use functions of the standalone adapter. They do not apply to an epic record.
+
     A parallel record authorizes only one plain git worktree remove command
     (Test-PlainWorktreeRemovalCommand). For an epic record the command text is not evaluated.
     The adapter never writes a checkpoint and never reads the working directory: the
@@ -104,6 +112,8 @@ function Get-PlannerWorktreeRemovalTargetDecision {
         matches each candidate to the target. When exactly one record names the target, a
         parallel record is refused unless the command is plain and its item_branch is valid;
         then U1 to U6 and the target git checks that the pure decision asks for are collected.
+        For a parallel record that no earlier step refuses, a registered worktree inside the target
+        and a state file that cannot be evaluated refuse before the target git checks.
     .PARAMETER WorktreePath
         The removal target.
     .PARAMETER SessionRoot
@@ -159,6 +169,14 @@ function Get-PlannerWorktreeRemovalTargetDecision {
     # The in-use reads run only after one record names the target and only while no earlier condition holds.
     if ($single -and -not ($facts.U1 -or $facts.U2 -or $facts.U3)) {
         Add-PlannerWorktreeInUseFact -Facts $facts -WorktreePath $WorktreePath -SessionRoot $SessionRoot -MainRoot $mainRoot
+    }
+    if ($single -and $match.Entry.IsParallel -and (Get-PlannerWorktreeRemovalDecision -Facts $facts).Outcome -eq 'Pending') {
+        $nested = Get-RemovalGateNestedRoot -Listing $listing.Output -WorktreePath $WorktreePath | Select-Object -First 1
+        $detail = if ($nested) { "the worktree contains the registered worktree '$nested'" } else {
+            $stateFiles = @('epic-orchestrator-state.json', 'parallel-orchestrator-state.json', 'epic-planner-state.json', 'parallel-planner-state.json' | ForEach-Object { "artifacts/orchestration/$_" })
+            Get-RemovalGateStateDefect -Listing $listing.Output -SessionRoot $SessionRoot -RelativePath $stateFiles -AdditionalPath (($WorktreePath -replace '\\', '/').TrimEnd('/') + '/artifacts/orchestration/orchestrator-state.json')
+        }
+        if ($detail) { return Complete-PlannerWorktreeDecision -Decision (Get-PlannerWorktreeOutcome -Outcome Refuse -Code IN_USE -Detail $detail) }
     }
     return Complete-PlannerWorktreeDecision -Decision (Invoke-PlannerWorktreeTargetGitCheck -Facts $facts -WorktreePath $WorktreePath)
 }

@@ -41,6 +41,14 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 standalone branch' {
             $script:RecordedQuery = $Recorded
         }
 
+        function Use-GateStateRead {
+            # Give one checkpoint path a state read other than the absent baseline.
+            param([string] $StatePath, [AllowNull()] $Text)
+            $script:GateStatePath = $StatePath
+            $script:GateStateText = $Text
+            Mock Get-RemovalGateStateRead -ParameterFilter { $Path -ceq $script:GateStatePath } { [pscustomobject]@{ Presence = 'Present'; Text = $script:GateStateText } }
+        }
+
         function Invoke-StandaloneGateRow {
             # Run the gate for one command and return the decision output.
             param([string] $Command = "git worktree remove $($script:Target)")
@@ -99,6 +107,21 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 standalone branch' {
             $output.permissionDecision | Should -BeExactly 'deny'
             $output.permissionDecisionReason | Should -BeLike '* Standalone worktree: STANDALONE_WORKTREE_COMMAND_NOT_PLAIN: *'
             Should -Invoke Invoke-StandaloneWorktreeGitExe -Times 0 -Exactly
+        }
+
+        It 'denies a standalone worktree that contains a registered worktree' {
+            Use-GateStandaloneScenario -Listing ($script:Listing + @("worktree $($script:Target)/.claude/worktrees/agent-inner", 'branch refs/heads/inner', ''))
+            $output = Invoke-StandaloneGateRow
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenyText.Replace('<TARGET>', $script:Target) + " Standalone worktree: STANDALONE_WORKTREE_IN_USE: the worktree contains the registered worktree '$($script:Target)/.claude/worktrees/agent-inner'.")
+        }
+
+        It 'denies a standalone worktree with a truncated <Kind> checkpoint' -ForEach @(@{ Kind = 'epic' }, @{ Kind = 'parallel' }) {
+            $path = "/synthetic-worktrees/main/artifacts/orchestration/$Kind-orchestrator-state.json"
+            Use-GateStateRead -StatePath $path -Text '{"route_id":'
+            $output = Invoke-StandaloneGateRow
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenyText.Replace('<TARGET>', $script:Target) + " Standalone worktree: STANDALONE_WORKTREE_RUN_RECORDED: the checkpoint '$path' cannot be read as a JSON object.")
         }
 
         It 'appends the planner suffix before the standalone suffix' {
@@ -170,6 +193,14 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 standalone branch' {
         ) {
             Use-GateStandaloneScenario -Checkpoint $null
             (Invoke-StandaloneGateRow -Command $Command).permissionDecisionReason | Should -BeExactly $script:DenyText.Replace('<TARGET>', '/synthetic-worktrees/unrecorded')
+        }
+
+        It 'keeps the deny text for an unrecorded target with a truncated run checkpoint' {
+            Use-GateStandaloneScenario -Checkpoint $null
+            Use-GateStateRead -StatePath '/synthetic-worktrees/main/artifacts/orchestration/parallel-orchestrator-state.json' -Text '{"route_id":'
+            (Invoke-StandaloneGateRow).permissionDecisionReason | Should -BeExactly $script:DenyText.Replace('<TARGET>', $script:Target)
+            Should -Invoke Get-RemovalGateStateRead -Times 0 -Exactly
+            Should -Invoke Get-RemovalGateLiveRoot -Times 0 -Exactly
         }
 
         It 'keeps the deny text for a <Case> checkpoint' -ForEach @(

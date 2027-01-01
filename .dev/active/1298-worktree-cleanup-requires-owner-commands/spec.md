@@ -121,6 +121,10 @@ Each list is complete: the action happens only when every condition in it holds.
    - U4: the target's own orchestrator checkpoint does not parse, or its `next_step` is not `S5_atomic_execution`.
    - U5: an epic-orchestrator checkpoint records the branch or the target path.
    - U6: a parallel-orchestrator checkpoint records the branch or the target path on an unfinished item.
+   - Nested worktree: another registered worktree, including a bare, locked, or prunable one, lies inside the target.
+   - Unreadable state: `epic-orchestrator-state.json`, `parallel-orchestrator-state.json`, `epic-planner-state.json`, or `parallel-planner-state.json` below a live worktree root, or the target's own `orchestrator-state.json`, is not verifiably absent and cannot be read as a JSON object; or one of these files is not verifiably absent below a registered root outside the live set; or the live roots cannot be listed.
+
+   The last two conditions refuse with `PLANNER_WORKTREE_IN_USE` and name the inner worktree or the file. They are evaluated after conditions 1 to 6 and U1 to U6, in this order, and before git runs on the target. They apply to parallel records only; the removal of an epic planner record is unaffected.
 8. `git status --porcelain=v1 --untracked-files=all` in the target exits 0 and prints nothing.
 9. `HEAD` of the target resolves, and is an ancestor of `refs/remotes/origin/<item_branch>` (when recorded) or of `refs/remotes/origin/<branch>`. An error from the first check refuses; it does not fall through to the second.
 
@@ -129,7 +133,7 @@ Each list is complete: the action happens only when every condition in it holds.
 1. Conditions 1, 2, 5, 6, and 8 of the named list.
 2. A `planner_worktrees[]` record of `artifacts/orchestration/parallel-planner-state.json` beneath a live worktree root has `branch` JSON `null` and a safe `path`; the main checkout root joined with `path` equals the target; and the target's entry in the worktree listing has no `branch` line.
 3. Exactly one record names the target across both planner checkpoints and every live root, and exactly one registered worktree has that root.
-4. None of U1 to U6 holds. U5 and U6 compare the target path only, because there is no branch to compare.
+4. None of the in-use conditions of condition 7 of the named list holds, including the nested-worktree and unreadable-state conditions. U5 and U6 compare the target path only, because there is no branch to compare.
 5. `HEAD` of the target resolves, and is an ancestor of `refs/remotes/origin/<item_branch>` (when recorded) or of `refs/remotes/origin/main`. An error from the first check refuses; it does not fall through to the second.
 
 ### Standalone worktree (removal)
@@ -141,9 +145,9 @@ Each list is complete: the action happens only when every condition in it holds.
 5. `pr_gate.pr_number` is a JSON integer above 0.
 6. `pr_merge.merge_commit_sha` is a full lowercase object id, and `pr_merge.target_branch` is exactly `main`.
 7. The target is a registered, non-bare worktree.
-8. The target is not the main checkout, and neither equals nor encloses the session root.
+8. The target is not the main checkout, neither equals nor encloses the session root, and contains no other registered worktree, including a bare, locked, or prunable one.
 9. The target is not locked.
-10. No epic or parallel checkpoint records the PR number or the target path.
+10. No epic or parallel checkpoint records the PR number or the target path, and each `epic-orchestrator-state.json` and `parallel-orchestrator-state.json` below a live worktree root is absent or readable as a JSON object. Below a registered root outside the live set each file is absent. A live-root listing that fails or is empty refuses.
 11. `git status --porcelain=v1 --untracked-files=all` in the target exits 0 and prints nothing.
 12. The merge commit is an ancestor of `refs/remotes/origin/main`.
 13. `HEAD` of the target is an ancestor of the merge commit.
@@ -235,7 +239,7 @@ The following are left out because of a safety limit, or because only the owner 
 **A and C, new pure file `hook-planner-worktree-removal-parallel.ps1`:**
 - `Test-ParallelPlannerWorktreeItemBranch -Value`: true only for a string that fully matches `\A[A-Za-z0-9][A-Za-z0-9._/-]*\z` (case-sensitive), contains no `..`, no `//`, and no `@{`, and does not end with `/`, `.`, or `.lock`.
 - `Get-ParallelPlannerWorktreeCandidateRecord -Text`: parses parallel-planner checkpoint text tolerantly (through `ConvertFrom-PlannerWorktreeJson`) and emits one candidate per `planner_worktrees[]` entry that is an object and is either (a) a named record, `branch` a non-empty string, or (b) a detached record, `branch` JSON `null` and `path` satisfying `Test-PlannerWorktreeRelativePathSafe`. Every other entry is inert. Candidate shape: `Branch` (string, or `$null` for detached), `Record`, `Detached` (bool), `IntegrationBranch` (the record's `item_branch` when present and valid, else `''`), `ItemBranchValid` (false only when `item_branch` is present and fails `Test-ParallelPlannerWorktreeItemBranch`), `Source` = `parallel`.
-- `Get-PlannerWorktreeParallelItemFact -Checkpoint -Branch -TargetPath -BaseRoot`: U6 for one parsed parallel-orchestrator checkpoint. True only when the checkpoint is an object whose `route_id` is exactly `parallel` and whose `items[]` contains an object with `merge_status` absent or not in `{merged, worktree_removed}`, `state` not exactly `withdrawn`, and either `worktree_path` matching the target through `Test-WorktreeRunRecordedPathMatchesTarget` with `-BaseRoot` (main checkout root and the checkpoint's root) or, for a named record only, `branch_name` ordinally equal to the record's `branch`. An unparseable checkpoint, a non-object root, or another `route_id` contributes `false` (the U5 precedent).
+- `Get-PlannerWorktreeParallelItemFact -Checkpoint -Branch -TargetPath -BaseRoot`: U6 for one parsed parallel-orchestrator checkpoint. True only when the checkpoint is an object whose `route_id` is exactly `parallel` and whose `items[]` contains an object with `merge_status` absent or not in `{merged, worktree_removed}`, `state` not exactly `withdrawn`, and either `worktree_path` matching the target through `Test-WorktreeRunRecordedPathMatchesTarget` with `-BaseRoot` (main checkout root and the checkpoint's root) or, for a named record only, `branch_name` ordinally equal to the record's `branch`. An unparseable checkpoint, a non-object root, or another `route_id` contributes `false` (the U5 precedent). For a parallel record, the adapter refuses an unparseable checkpoint and a non-object root separately with `IN_USE` (the unreadable-state condition).
 - `Test-PlainWorktreeRemovalCommand -CommandText`: true only when the whole text is one git invocation of the following form, and false for `$null`, blank text, and everything else. Matching is case-sensitive and covers the whole string, so leading or trailing text, including a trailing line break, is not plain.
   - Form: `git`, then zero or more of `-C <arg>` and `-c core.longpaths=true` in any order, then `worktree remove <arg>`, with nothing else.
   - Separators are spaces or tabs only.
@@ -253,7 +257,7 @@ The following are left out because of a safety limit, or because only the owner 
 - Facts for a matched parallel candidate: `Branch` = the record's branch (detached: `''`); `Label` = `detached worktree '<record path>'` for detached, unset for named; `IntegrationBranch` = the candidate `IntegrationBranch`; `BranchRef` = `main` for detached, unset for named. A parallel candidate whose `ItemBranchValid` is false refuses `NOT_ELIGIBLE` with detail `<label> has an invalid item_branch`. Eligibility (`purpose` exactly `preparation`, `preparation_status` exactly `prepared` or `fanned_in`) is unchanged.
 - For a detached match, U5 and U6 compare the target path only; no branch comparison runs.
 - When the worktree listing fails, the refusal detail names every candidate. A detached candidate contributes its recorded path in place of a branch; with epic candidates only, the text is unchanged.
-- U6 is collected under the same guard as U4 and U5 (single match, single root, U1 to U3 false), from `artifacts/orchestration/parallel-orchestrator-state.json` beneath every live root. U6 is collected for epic and parallel candidates alike.
+- U6 is collected under the same guard as U4 and U5 (single match, single root, U1 to U3 false), from `artifacts/orchestration/parallel-orchestrator-state.json` beneath every live root. U6 is collected for epic and parallel candidates alike. For a parallel record that no earlier step refuses, the adapter then refuses with `IN_USE`, before git runs on the target, a registered worktree inside the target and a state file that cannot be evaluated. An epic record does not reach these two checks.
 - Resulting pushed check order: for a named parallel record with `item_branch`, `refs/remotes/origin/<item_branch>` first (exit 0 allow, exit 1 fall through, other `GIT_FAILED`), then `refs/remotes/origin/<branch>` (exit 0 allow, exit 1 `NOT_PUSHED`, other `GIT_FAILED`); for a detached record, `refs/remotes/origin/<item_branch>` first when present, then `refs/remotes/origin/main`. When the item branch's remote-tracking ref was pruned after the merge, the first check errors and the gate refuses `GIT_FAILED`; that is a deferral, not a lost worktree.
 
 **C, new pure file `hook-standalone-worktree-removal.ps1`:**
@@ -329,9 +333,9 @@ Substep 4 no longer runs `cleanup-worktrees.sh` with `--apply`. The sentence "Ad
 | 4 (S3) | `pr_merge` is not an object, `pr_merge.merge_commit_sha` fails `Test-StandaloneWorktreeObjectId`, or `pr_merge.target_branch` is not exactly `main` | `Refuse NOT_MERGED` |
 | 5 | `git -C <session root> worktree list --porcelain` exits non-zero | `Refuse GIT_FAILED` |
 | 6 (S1) | No non-bare stanza root equals the target | `Refuse NOT_REGISTERED` |
-| 7 (S1) | The target is the main checkout, or equals or encloses the session root | `Refuse IN_USE` |
+| 7 (S1) | The target is the main checkout, or equals or encloses the session root; then: another registered worktree, including a bare, locked, or prunable one, lies inside the target | `Refuse IN_USE`; the second case names the inner worktree |
 | 8 (S1) | The target stanza carries a `locked` line | `Refuse LOCKED` |
-| 9 (S4) | Any of: `Resolve-StandaloneWorktreeRunRecord` for `-Kind epic -RecordField pr_number`, `-Kind parallel -RecordField pr_number` (value: the PR number), `-Kind epic -RecordField worktree_path`, or `-Kind parallel -RecordField worktree_path` (value: the target) returns a status other than `NoTarget`, returns `$null`, or throws | `Refuse RUN_RECORDED` |
+| 9 (S4) | Any of: `Resolve-StandaloneWorktreeRunRecord` for `-Kind epic -RecordField pr_number`, `-Kind parallel -RecordField pr_number` (value: the PR number), `-Kind epic -RecordField worktree_path`, or `-Kind parallel -RecordField worktree_path` (value: the target) returns a status other than `NoTarget`, returns `$null`, or throws; then, only when all four report `NoTarget`: the live roots cannot be listed, a run checkpoint below a live root is not verifiably absent and cannot be read as a JSON object, or a run checkpoint below a registered root outside the live set is not verifiably absent | `Refuse RUN_RECORDED`; the second group names the file |
 | 10 (S5) | `git -C <target> status --porcelain=v1 --untracked-files=all` exits non-zero / prints any line | `Refuse GIT_FAILED` / `Refuse DIRTY` |
 | 11 (S6) | `git -C <target> merge-base --is-ancestor <merge_commit_sha> refs/remotes/origin/main` exits 1 / other non-zero | `Refuse MERGE_NOT_ON_MAIN` / `Refuse GIT_FAILED` |
 | 12 (S7) | `git -C <target> merge-base --is-ancestor HEAD <merge_commit_sha>` exits 0 / 1 / other | `Allow` / `Refuse HEAD_AFTER_MERGE` / `Refuse GIT_FAILED` |

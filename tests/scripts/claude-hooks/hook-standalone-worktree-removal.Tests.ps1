@@ -14,7 +14,7 @@ Describe 'hook-standalone-worktree-removal.ps1' {
     BeforeAll {
         $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
         $script:HelperFile = Join-Path $script:RepoRoot '.claude/hooks/hook-standalone-worktree-removal.ps1'
-        $script:ExpectedFunction = @('ConvertFrom-StandaloneWorktreeCheckpointText', 'Format-StandaloneWorktreeRefusalSentence', 'Get-StandaloneWorktreeDenySuffix', 'Get-StandaloneWorktreeRemovalDecision', 'Test-StandaloneWorktreeNotParallel', 'Test-StandaloneWorktreeObjectId')
+        $script:ExpectedFunction = @('ConvertFrom-StandaloneWorktreeCheckpointText', 'Format-StandaloneWorktreeRefusalSentence', 'Get-RemovalGateNestedRoot', 'Get-StandaloneWorktreeDenySuffix', 'Get-StandaloneWorktreeRemovalDecision', 'Test-RemovalGateJsonObject', 'Test-StandaloneWorktreeNotParallel', 'Test-StandaloneWorktreeObjectId')
         . (Join-Path $script:RepoRoot '.claude/hooks/hook-planner-worktree-removal.ps1')
         . $script:HelperFile
 
@@ -126,6 +126,13 @@ Describe 'hook-standalone-worktree-removal.ps1' {
             (Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ Locked = $stanza.Locked; RunRecorded = $null })).Code | Should -BeExactly 'LOCKED'
             (Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ Locked = $stanza.Locked; IsMain = $true })).Code | Should -BeExactly 'IN_USE'
         }
+        It 'evaluates the nested root between IN_USE and LOCKED' {
+            $inner = '/synthetic-worktrees/standalone-a/inner'
+            $decision = Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ NestedRoot = $inner; Locked = $true; RunRecorded = $null })
+            $decision.Code | Should -BeExactly 'IN_USE'
+            $decision.Detail | Should -BeExactly "the worktree contains the registered worktree '$inner'"
+            (Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ NestedRoot = $inner; IsMain = $true })).Detail | Should -BeExactly 'the target is the main checkout, or is or encloses the session root'
+        }
         It 'requests RunRecord, then refuses RUN_RECORDED' {
             (Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ RunRecorded = $null; StatusExitCode = $null })).Pending | Should -BeExactly 'RunRecord'
             (Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ RunRecorded = $true; StatusExitCode = $null })).Code | Should -BeExactly 'RUN_RECORDED'
@@ -147,6 +154,31 @@ Describe 'hook-standalone-worktree-removal.ps1' {
             $decision = Get-StandaloneWorktreeRemovalDecision -Facts (Get-StandaloneFactFixture @{ HeadAncestorExitCode = $Code })
             $observed = if ($decision.Outcome -eq 'Allow') { 'Allow' } else { "$($decision.Code)$($decision.Pending)" }
             $observed | Should -BeExactly $Outcome
+        }
+    }
+
+    Context 'nested root and JSON object' {
+        It 'nested root excludes the target for <Form>' -ForEach @(@{ Form = 'the plain path'; Path = '/synthetic-worktrees/standalone-a' }, @{ Form = 'a trailing slash'; Path = '/synthetic-worktrees/standalone-a/' }) {
+            $listing = @('worktree /synthetic-worktrees/main', '', 'worktree /synthetic-worktrees/standalone-a', '', 'worktree /synthetic-worktrees/standalone-ab', '')
+            @(Get-RemovalGateNestedRoot -Listing $listing -WorktreePath $Path).Count | Should -Be 0
+            Get-RemovalGateNestedRoot -Listing ($listing + 'worktree /synthetic-worktrees/standalone-a/inner') -WorktreePath $Path | Should -BeExactly '/synthetic-worktrees/standalone-a/inner'
+        }
+        It 'nested root is empty for an empty listing' {
+            @(Get-RemovalGateNestedRoot -Listing @() -WorktreePath '/synthetic-worktrees/standalone-a').Count | Should -Be 0
+            @(Get-RemovalGateNestedRoot -Listing $null -WorktreePath '/synthetic-worktrees/standalone-a').Count | Should -Be 0
+        }
+        It 'JSON object test is <Expected> for <Case>' -ForEach @(
+            @{ Expected = $true; Case = 'an object'; Text = '{"items":[]}' }
+            @{ Expected = $true; Case = 'an empty object'; Text = '{}' }
+            @{ Expected = $false; Case = 'null'; Text = $null }
+            @{ Expected = $false; Case = 'empty text'; Text = '' }
+            @{ Expected = $false; Case = 'blank text'; Text = " `n" }
+            @{ Expected = $false; Case = 'truncated text'; Text = '{"items":[' }
+            @{ Expected = $false; Case = 'an array'; Text = '[{"items":[]}]' }
+            @{ Expected = $false; Case = 'a scalar'; Text = '5' }
+            @{ Expected = $false; Case = 'JSON null'; Text = 'null' }
+        ) {
+            Test-RemovalGateJsonObject -Text $Text | Should -Be $Expected
         }
     }
 

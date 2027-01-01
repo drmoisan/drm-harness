@@ -42,6 +42,14 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             foreach ($key in $Git.Keys) { $script:GitResult[$key] = $Git[$key] }
         }
 
+        function Use-GateStateRead {
+            # Give one checkpoint path a state read other than the absent baseline.
+            param([string] $StatePath, [AllowNull()] $Text)
+            $script:GateStatePath = $StatePath
+            $script:GateStateText = $Text
+            Mock Get-RemovalGateStateRead -ParameterFilter { $Path -ceq $script:GateStatePath } { [pscustomobject]@{ Presence = 'Present'; Text = $script:GateStateText } }
+        }
+
         function Invoke-ParallelPlannerRow {
             # Run the gate for one command and return the decision.
             param([string] $Command = "git worktree remove $($script:Target)")
@@ -165,6 +173,24 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             $script:ParallelText = $script:ParallelNamed.Replace('replan/item-a', 'replan/item-b').Replace('agent-alpha', 'agent-beta')
             $script:ParallelListing = $script:NamedListing
             (Invoke-ParallelPlannerRow).hookSpecificOutput.permissionDecisionReason | Should -BeExactly $script:DenySource.Replace('$worktreePath', $script:Target)
+        }
+        It 'denies a parallel planning worktree that contains a registered worktree' {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing + @("worktree $($script:Target)/.claude/worktrees/agent-inner", 'branch refs/heads/inner', '')
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenySource.Replace('$worktreePath', $script:Target) + " Planner worktree: PLANNER_WORKTREE_IN_USE: the worktree contains the registered worktree '$($script:Target)/.claude/worktrees/agent-inner'.")
+        }
+        It 'denies a parallel planning worktree with <Case>' -ForEach @(
+            @{ Case = 'a truncated parallel checkpoint'; File = '/synthetic-worktrees/main/artifacts/orchestration/parallel-orchestrator-state.json'; Text = '{"route_id":' }
+            @{ Case = 'an unreadable target checkpoint'; File = '/synthetic-worktrees/session/.claude/worktrees/agent-alpha/artifacts/orchestration/orchestrator-state.json'; Text = $null }
+        ) {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing
+            Use-GateStateRead -StatePath $File -Text $Text
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike "* Planner worktree: PLANNER_WORKTREE_IN_USE: the checkpoint '$File' *."
         }
         It 'denies <Flag> for a <Kind> parallel record' -ForEach @(
             @{ Flag = '--force'; Kind = 'named'; Label = "branch 'replan/item-a'" }

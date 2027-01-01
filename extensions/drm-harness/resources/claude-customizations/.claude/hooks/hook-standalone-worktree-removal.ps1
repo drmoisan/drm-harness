@@ -95,6 +95,49 @@ function ConvertFrom-StandaloneWorktreeCheckpointText {
     return $facts
 }
 
+function Test-RemovalGateJsonObject {
+    <#
+    .SYNOPSIS
+        True when checkpoint text parses as a JSON object.
+    .DESCRIPTION
+        Null, blank, truncated, and invalid text, an array, a scalar, and JSON null are not objects.
+    .PARAMETER Text
+        The checkpoint text, or $null.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([AllowNull()] $Text)
+
+    $value = ConvertFrom-PlannerWorktreeJson -Text $Text
+    # The base object is tested, because -is [pscustomobject] also holds for a wrapped scalar or array.
+    return ($null -ne $value -and $value.PSObject.BaseObject -is [System.Management.Automation.PSCustomObject])
+}
+
+function Get-RemovalGateNestedRoot {
+    <#
+    .SYNOPSIS
+        Return the roots of registered worktrees that lie inside a removal target.
+    .DESCRIPTION
+        Reads every worktree line of the porcelain listing, including bare, locked, and prunable
+        entries. The target itself is not returned. git worktree remove deletes the directory of an
+        ignored inner worktree without a check, so the gates refuse a target for which this function
+        returns a root.
+    .PARAMETER Listing
+        The text or lines of git worktree list --porcelain.
+    .PARAMETER WorktreePath
+        The removal target.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([AllowNull()][AllowEmptyCollection()][AllowEmptyString()][string[]] $Listing, [Parameter(Mandatory)][string] $WorktreePath)
+
+    foreach ($line in ((@($Listing) -join "`n") -split '\r?\n')) {
+        if (-not $line.StartsWith('worktree ', [StringComparison]::Ordinal)) { continue }
+        $root = $line.Substring(9)
+        if ((Test-PlannerWorktreePathEnclosure -Outer $WorktreePath -Inner $root) -and -not (Test-PlannerWorktreePathEqual -Left $WorktreePath -Right $root)) { $root }
+    }
+}
+
 function Get-StandaloneWorktreeRemovalDecision {
     <#
     .SYNOPSIS
@@ -105,8 +148,10 @@ function Get-StandaloneWorktreeRemovalDecision {
         each fact only when the decision needs it. An absent CommandPlain fact counts as not plain.
     .PARAMETER Facts
         Hashtable or object with CheckpointPresent, Parsed, NotParallel, CommandPlain, PrNumber,
-        MergeCommitSha, TargetBranch, ListingExitCode, Registered, IsMain, InSession, Locked,
-        RunRecorded, StatusExitCode, StatusOutput, MergeAncestorExitCode, and HeadAncestorExitCode.
+        MergeCommitSha, TargetBranch, ListingExitCode, Registered, IsMain, InSession, NestedRoot,
+        Locked, RunRecorded, RunRecordDetail, StatusExitCode, StatusOutput, MergeAncestorExitCode,
+        and HeadAncestorExitCode. NestedRoot is a registered worktree inside the target, and
+        RunRecordDetail states why the run checkpoints could not be evaluated; both are empty otherwise.
     .OUTPUTS
         PSCustomObject with Outcome (Allow, Refuse, NoRecord, or Pending), Code, Detail, and
         Pending (Listing, RunRecord, Status, MergeAncestor, or HeadAncestor).
@@ -138,12 +183,14 @@ function Get-StandaloneWorktreeRemovalDecision {
     if ($Facts.IsMain -or $Facts.InSession) {
         $result.Code = 'IN_USE'; $result.Detail = 'the target is the main checkout, or is or encloses the session root'; return $result
     }
+    if ($Facts.NestedRoot) { $result.Code = 'IN_USE'; $result.Detail = "the worktree contains the registered worktree '$($Facts.NestedRoot)'"; return $result }
     if ($Facts.Locked) { $result.Code = 'LOCKED'; $result.Detail = 'the worktree is locked'; return $result }
 
     if ($null -eq $Facts.RunRecorded) { $result.Outcome = 'Pending'; $result.Pending = 'RunRecord'; return $result }
     if ($Facts.RunRecorded) {
         $result.Code = 'RUN_RECORDED'; $result.Detail = "an epic or parallel checkpoint records pull request $($Facts.PrNumber) or the worktree, or could not be resolved"; return $result
     }
+    if ($Facts.RunRecordDetail) { $result.Code = 'RUN_RECORDED'; $result.Detail = $Facts.RunRecordDetail; return $result }
 
     if ($null -eq $Facts.StatusExitCode) { $result.Outcome = 'Pending'; $result.Pending = 'Status'; return $result }
     if ($Facts.StatusExitCode -ne 0) { $result.Code = 'GIT_FAILED'; $result.Detail = "git status exited $($Facts.StatusExitCode)"; return $result }
