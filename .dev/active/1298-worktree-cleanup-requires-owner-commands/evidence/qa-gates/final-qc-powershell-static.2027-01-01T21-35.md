@@ -14,3 +14,5 @@ Output Summary: no drift.
 Command: Invoke-PoshQCLeakScan -Root <item worktree>
 EXIT_CODE: 0
 Output Summary: 1057 files, 82 findings, 80 exempt, 2 allowlisted, 0 failures.
+
+Confirmation pass after the two test-file changes: every step above ran again with exit 0, zero findings, and no rewritten file.

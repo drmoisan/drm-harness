@@ -3,7 +3,7 @@ Command: read evidence/baseline/ci-baseline.{pester,pytest}, artifacts/pester/po
 EXIT_CODE: 0
 Output Summary:
 - Baseline source: ci-merge-base for pester and pytest (CI run 53187705660). The local run is therefore not judged for new failures or per-file drops; S9 compares the CI run of the PR head with that CI run.
-- pester: baseline 37853 passed, 0 failed, line 97.3%; local final 38593 passed, 0 failed, line 97.23%.
+- pester: baseline 37853 passed, 0 failed, line 97.3%; local final 38594 passed, 0 failed, line 97.23%.
 - pytest: baseline 17699 passed, 0 failed, line 98.02%, branch 95.56%; local final 17694 passed, 0 failed, 7 skipped, line 98.02%, branch 95.56%. The cause of the lower local pass count was not established beyond the 7 local skips; this branch removes no Python test and has no local failure.
 - bats (local baseline): 816 passed before, 819 after; 0 failed in both.
 - Edited PowerShell files, baseline to final, with uncovered changed lines:
