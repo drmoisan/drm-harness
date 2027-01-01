@@ -106,7 +106,7 @@ No test asserts a count of the agent's tools.
   - `SCRATCH/issue-1356-tight.py` holds a draft of this text and may serve as a starting point. It predates the current event table: take every row from `spec.md`, and add the blocked case, which the draft lacks.
   - Keep each backticked command on one line. In a sentence with a write verb, do not place a backticked token that contains a slash directly after that verb, "to", "into", or "under", because the permission contract test reads it as a write target.
   - Acceptance: T4, T5, T9, T10, T12, T15, T16, T18, T19, T21, T22, and T23 pass, and `test_parallel_orchestrator_permission_contracts.py` passes.
-- [ ] [P2-T3] Align the other sections of `.claude/skills/parallel-orchestrate/SKILL.md` and copy the file byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md`.
+- [x] [P2-T3] Align the other sections of `.claude/skills/parallel-orchestrate/SKILL.md` and copy the file byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/skills/parallel-orchestrate/SKILL.md`.
   - `max_concurrency` slot filling: a stopped item does not count toward the cap.
   - Kickoff element 1: add the D3 child instruction. The element count stays five, and the section contains no merge command.
   - Merge step 2: replace the sentence that lets the item wait for its child with a pointer to the event table; keep the turn-gap, check-off, and concurrent-review fragments that the reader selection pins.
