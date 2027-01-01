@@ -431,11 +431,13 @@ _BUNDLES = {
 _STAGING_STEPS = tuple(
     (f"{prefix}/skills/orchestrate/SKILL.md", heading, number, following)
     for root, heading, number, following in (
-        (".claude", "## Pre-Feature-Review Commit", 2, "`Agent(commit-message)`"),
+        (".claude", "## Pre-Feature-Review Commit", 3, "`Agent(commit-message)`"),
         (".agents", "## Pre-Review Commit", 1, "`collect_commit_context`"),
     )
     for prefix in (root, _BUNDLES[root])
 )
+# Issue #1334 added the phase-gate check as step 2 of the Claude section.
+_STEP_COUNTS = {"## Pre-Feature-Review Commit": 6, "## Pre-Review Commit": 5}
 # The CLI is not pushed down, so the skill names it without an invocation form;
 # test_skill_bundle_contract_repo.py rejects an invocation of an unbundled script.
 _TIER_COMMAND = (
@@ -520,10 +522,10 @@ def test_staging_step_states_tier_check_conditions(
 def test_staging_step_numbering_unchanged(
     path: str, heading: str, number: int, following: str
 ) -> None:
-    """The section keeps five steps, and the next step is the commit-message step."""
+    """The section keeps its step count, and the commit-message step comes next."""
 
     steps = _steps(path, heading)
-    assert list(steps) == [1, 2, 3, 4, 5]
+    assert list(steps) == list(range(1, _STEP_COUNTS[heading] + 1))
     assert following in steps[number + 1]
 
 

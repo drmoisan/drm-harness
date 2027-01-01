@@ -290,3 +290,108 @@ Describe 'ParallelDrift.psm1' {
         $result['newly_conflicting_pairs'][0] | Should -Be @(445, 446)
     }
 }
+
+Describe 'ParallelDrift scheduling mode (issue #1294)' {
+    BeforeAll {
+        # The base truth table plus the committed-minute tolerance member.
+        $script:MinuteConfig = Get-TestConfig
+        $script:MinuteConfig['conflict_tolerance'] = Get-OrdinalTable -Pair @(
+            'tolerance_percent', 100,
+            'weights', (Get-OrdinalTable -Pair @('same_file', 90, 'possible_overlap', 20, 'append_only', 10, 'module', 10, 'contract', 90)),
+            'band_durations', (Get-OrdinalTable -Pair @('C1', 30, 'C2', 45, 'C3', 90, 'C4', 180)),
+            'default_band', 'C1',
+            'append_only_paths', @('**/CHANGELOG.md'))
+
+        # A drifting item and a peer that writes the shared surface; a null estimate is omitted.
+        function Get-SharedSurfaceItem {
+            param([object] $ObservedEstimate = 60, [object] $PeerEstimate = 90)
+            $drifter = Get-TestItem -ItemKey 446 -Radius (Get-TestRadius -Path @('src/a.py'))
+            $drifter['complexity_band'] = 'C2'
+            $peerRadius = Get-TestRadius -Path @('.claude/settings.json', 'src/b.py')
+            $peerRadius['shared_surfaces'] = @('.claude/settings.json')
+            $peer = Get-TestItem -ItemKey 445 -Radius $peerRadius
+            $peer['complexity_band'] = 'C3'
+            if ($null -ne $ObservedEstimate) { $drifter['estimated_minutes'] = $ObservedEstimate }
+            if ($null -ne $PeerEstimate) { $peer['estimated_minutes'] = $PeerEstimate }
+            return @($drifter, $peer)
+        }
+
+        # Recompute the shared-surface escape under a mode. The function returns its pair
+        # array as one object, so the comma keeps it intact through this helper.
+        function Get-ModePair {
+            param([object[]] $Item, [string] $Mode, [object] $RemediationMinutes = 30)
+            $pairs = Get-ParallelDriftNewConflictPair -Item $Item -DriftingItemKey 446 -ObservedPath @('.claude/settings.json') -Edge @() `
+                -Config $script:MinuteConfig -ComputedAt '2026-09-27T10-00' -Mode $Mode -RemediationMinutes $RemediationMinutes
+            return , $pairs
+        }
+    }
+
+    It 'AC-15: tolerates a write-write shared surface within the benefit under speed_first only' {
+        $item = Get-SharedSurfaceItem
+
+        $fast = Get-ModePair -Item $item -Mode 'speed_first'
+        $safe = Get-ModePair -Item $item -Mode 'safety_first'
+        $default = Get-ParallelDriftNewConflictPair -Item $item -DriftingItemKey 446 -ObservedPath @('.claude/settings.json') -Edge @() `
+            -Config $script:MinuteConfig -ComputedAt '2026-09-27T10-00'
+
+        $fast.Count | Should -Be 0
+        $safe.Count | Should -Be 1
+        $safe[0] | Should -Be @(445, 446)
+        $default.Count | Should -Be 1
+    }
+
+    It 'reports the pair under speed_first when the remediation minutes exceed the benefit' {
+        $pairs = Get-ModePair -Item (Get-SharedSurfaceItem) -Mode 'speed_first' -RemediationMinutes 61
+
+        $pairs.Count | Should -Be 1
+    }
+
+    It 'reads item estimates before bands under speed_first' {
+        $short = Get-ModePair -Item (Get-SharedSurfaceItem -ObservedEstimate 20) -Mode 'speed_first'
+        $banded = Get-ModePair -Item (Get-SharedSurfaceItem -ObservedEstimate $null -PeerEstimate $null) -Mode 'speed_first'
+
+        # Estimate 20 < 30 is an edge; bands C2 (45) and C3 (90) give a benefit of 45 >= 30.
+        $short.Count | Should -Be 1
+        $banded.Count | Should -Be 0
+    }
+
+    It 'Get-ParallelDriftSchedulingInput reads <Label>' -ForEach @(
+        @{ Label = 'speed_first'; Pair = @('scheduling_mode', 'speed_first', 'duration_estimates', @{ remediation_minutes = 42 }); Mode = 'speed_first'; Minutes = 42 }
+        @{ Label = 'an absent mode and block'; Pair = @(); Mode = 'safety_first'; Minutes = $null }
+        @{ Label = 'a differently cased mode'; Pair = @('scheduling_mode', 'Speed_First'); Mode = 'safety_first'; Minutes = $null }
+        @{ Label = 'a boolean remediation value'; Pair = @('duration_estimates', @{ remediation_minutes = $true }); Mode = 'safety_first'; Minutes = $null }
+        @{ Label = 'a zero remediation value'; Pair = @('duration_estimates', @{ remediation_minutes = 0 }); Mode = 'safety_first'; Minutes = $null }
+        @{ Label = 'a non-object block'; Pair = @('duration_estimates', @(42)); Mode = 'safety_first'; Minutes = $null }
+    ) {
+        $result = Get-ParallelDriftSchedulingInput -State (Get-OrdinalTable -Pair $Pair)
+
+        $result['Mode'] | Should -BeExactly $Mode
+        $result['RemediationMinutes'] | Should -Be $Minutes
+    }
+
+    It 'Get-ParallelDriftItemEstimate reads a positive integer and nothing else' {
+        $item = @(
+            (Get-OrdinalTable -Pair @('issue_num', 1, 'estimated_minutes', 25)),
+            (Get-OrdinalTable -Pair @('issue_num', 2, 'estimated_minutes', $true)),
+            (Get-OrdinalTable -Pair @('issue_num', 3, 'estimated_minutes', 0)),
+            (Get-OrdinalTable -Pair @('issue_num', 4, 'estimated_minutes', '25')),
+            (Get-OrdinalTable -Pair @('issue_num', 5))
+        )
+
+        Get-ParallelDriftItemEstimate -Item $item -ItemKey 1 | Should -Be 25
+        foreach ($key in 2..5) { Get-ParallelDriftItemEstimate -Item $item -ItemKey $key | Should -BeNullOrEmpty }
+        Get-ParallelDriftItemEstimate -Item $item -ItemKey 9 | Should -BeNullOrEmpty
+    }
+
+    It 'Get-ParallelDriftResult passes the checkpoint mode to the recomputation' {
+        $item = Get-SharedSurfaceItem
+        $state = Get-TestState -Item $item
+        $state['scheduling_mode'] = 'speed_first'
+        $state['duration_estimates'] = Get-OrdinalTable -Pair @('remediation_minutes', 30)
+
+        $result = Get-ParallelDriftResult -State $state -Config $script:MinuteConfig -ItemKey 446 -ChangedPath @('.claude/settings.json') `
+            -At '2026-09-27T10-00' -ComputedAt '2026-09-27T10-05'
+
+        $result['result'] | Should -BeExactly 'no_new_conflict'
+    }
+}

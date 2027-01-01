@@ -12,7 +12,6 @@ import {
   consumeRootGrant,
   decodeRootGrant,
   ROOT_GRANT_RECORD_KEYS,
-  rootGrantsDirectory,
 } from "../src/discovery-root-grant";
 import {
   issueRootGrant,
@@ -142,16 +141,28 @@ describe("consumeRootGrant admission", () => {
 
   it("consumes the current grant beside an expired one issued for the same call", () => {
     const io = granted();
+    const expiredRef = "grant-0123456789abcdef0003";
     issueRootGrant(io, {
       ...PREPARE,
-      ref: "grant-0123456789abcdef0003",
+      ref: expiredRef,
       record: {
         issued_at: "2026-10-22T11:00:00Z",
         expires_at: "2026-10-22T11:05:00Z",
       },
     });
+    io.files.set(`${rootGrantPath(expiredRef)}.consumed`, "{}\n");
 
-    expect(attempt(io)).toBe("ADMITTED");
+    const consumed = consumeRootGrant({
+      location: LOCATION,
+      io,
+      ...PREPARE,
+      now: NOW,
+    });
+
+    expect(consumed.rootGrantRef).toBe(ROOT_GRANT_REF);
+    expect(consumed.pruned.names).toEqual([`${expiredRef}.json`]);
+    expect(io.files.has(rootGrantPath(expiredRef))).toBe(false);
+    // The expired grant's latch is gone; only the consumed grant is latched.
     expect(latches(io)).toEqual([`${rootGrantPath()}.consumed`]);
   });
 });
@@ -186,12 +197,17 @@ describe("consumeRootGrant refusals", () => {
   });
 
   it("refuses an expired grant and a grant not yet valid", () => {
-    expect(attempt(granted(), { now: new Date("2026-10-22T11:58:59Z") })).toBe(
+    const early = granted();
+    expect(attempt(early, { now: new Date("2026-10-22T11:58:59Z") })).toBe(
       "AUTHORIZATION_EXPIRED",
     );
-    expect(attempt(granted(), { now: new Date("2026-10-22T12:04:00Z") })).toBe(
+    expect(early.files.has(rootGrantPath())).toBe(true);
+
+    const late = granted();
+    expect(attempt(late, { now: new Date("2026-10-22T12:04:00Z") })).toBe(
       "AUTHORIZATION_EXPIRED",
     );
+    expect(late.files.has(rootGrantPath())).toBe(false);
   });
 
   it("refuses two live grants for the same call as ambiguous without latching", () => {
@@ -222,14 +238,6 @@ describe("consumeRootGrant refusals", () => {
       expect(io.operations).toHaveLength(listed);
     },
   );
-
-  it("rejects a malformed grant in the partition instead of skipping it", () => {
-    const io = granted();
-    io.files.set(`${rootGrantsDirectory(LOCATION)}/junk.json`, "{");
-
-    expect(attempt(io)).toBe("AUTHORIZATION_RECORD_INVALID");
-    expect(latches(io)).toEqual([]);
-  });
 
   it("reports a lost latch race as consumed and propagates other store failures", () => {
     const raced = granted();

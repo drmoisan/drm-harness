@@ -34,7 +34,7 @@ P1 is deterministic and would have reported all five recorded cases. The effect 
 
 ### P1: Tier check after staging
 
-The existing staging step is extended: step 2 of `## Pre-Feature-Review Commit` in the Claude `orchestrate` skill and step 1 of `## Pre-Review Commit` in the Codex `orchestrate` skill. No step is added or renumbered. The check runs directly after `git add -A`, because it reads only tracked and staged files.
+The existing staging step is extended: step 3 of `## Pre-Feature-Review Commit` in the Claude `orchestrate` skill (step 2 before the merge of issue #1334, which added the phase-gate check as step 2) and step 1 of `## Pre-Review Commit` in the Codex `orchestrate` skill. This change adds or renumbers no step. The check runs directly after `git add -A`, because it reads only tracked and staged files.
 
 Command: `python -m scripts.dev_tools.check_quality_tiers --repo-root <worktree>`, run through Poetry. When the worktree environment lacks `yaml`, it is run from the main checkout with an absolute `--repo-root`.
 

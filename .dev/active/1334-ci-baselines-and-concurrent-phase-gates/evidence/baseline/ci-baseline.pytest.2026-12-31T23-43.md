@@ -1,0 +1,393 @@
+Timestamp: 2026-12-31T23-43
+Command: Invoke-TestCadence.ps1 baseline -Format evidence -Suite pytest
+EXIT_CODE: 0
+Output Summary:
+- merge base: 4b22c27b750af71025c8acc0ffd8bb72f7852fc8
+- pytest: source ci-merge-base; reason CI_BASELINE_OK; detail ; run id 53053650425; passed 17158; failed 0; repository line 98; repository branch 95.49
+  - .claude/lib/docs/python/docs_python_native/__init__.py: line ; branch 
+  - .claude/lib/docs/python/docs_python_native/architecture.py: line 100; branch 97.37
+  - .claude/lib/docs/python/docs_python_native/call_sites.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/cli.py: line 99.29; branch 98.44
+  - .claude/lib/docs/python/docs_python_native/cli_argparse.py: line 100; branch 99.12
+  - .claude/lib/docs/python/docs_python_native/cli_click.py: line 98.51; branch 96.43
+  - .claude/lib/docs/python/docs_python_native/cli_typer.py: line 99.48; branch 95.83
+  - .claude/lib/docs/python/docs_python_native/facts.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/imports.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/module_names.py: line 98.11; branch 94.44
+  - .claude/lib/docs/python/docs_python_native/protocol.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/public_api.py: line 98.11; branch 96.88
+  - .claude/lib/docs/python/docs_python_native/route_model.py: line 100; branch 
+  - .claude/lib/docs/python/docs_python_native/route_sites.py: line 100; branch 98.44
+  - .claude/lib/docs/python/docs_python_native/routes.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/source.py: line 97.35; branch 92.86
+  - .claude/lib/docs/python/docs_python_native/walk.py: line 97.44; branch 90
+  - .claude/lib/docs/python/run_docs_python_native.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/__init__.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation.py: line 97.92; branch 95.65
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation_context.py: line 98.4; branch 95.16
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_render_text.py: line 95.74; branch 92
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_rules.py: line 98.68; branch 96.05
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_filesystem.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_store.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/agent_output.py: line 99.29; branch 98.53
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/__init__.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_access.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_interop.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration_input.py: line 98.53; branch 93.33
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_declarations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_tokens.py: line 98.98; branch 97.92
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependencies.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_dotnet.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_node.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_python.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_values.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_inventory.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_projects.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/emitter.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/event_subscriptions.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/filesystem_access.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/findings.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/input_capture.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/inventory.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/__init__.py: line ; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_office.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_patterns.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/pipeline.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry_access.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/solution_input.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/source_text.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_reference_syntax.py: line 98.39; branch 97.37
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_references.py: line 98.12; branch 94.83
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/ui_callbacks.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/xml_input.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/build_identity.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/catalog.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/claim_rules.py: line 99.22; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/cli.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/cli_arguments.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/cli_commands.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/completion_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/completion_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/configuration.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_population.py: line 98.26; branch 92
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_scope_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/decision_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/dimension_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/doctor.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/domain_profile.py: line 99.51; branch 98.78
+  - packages/discovery-runtime/src/drm_harness_discovery/domain_profile_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/draft_contracts.py: line 99.17; branch 97.37
+  - packages/discovery-runtime/src/drm_harness_discovery/draft_scenarios.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/evidence_linking.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/evidence_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_results.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/findings.py: line 100; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host.py: line 96.24; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_baseline.py: line 96.3; branch 90
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_reads.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_store.py: line 90; branch 83.33
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_local.py: line 99.32; branch 97.5
+  - packages/discovery-runtime/src/drm_harness_discovery/gherkin.py: line 99.32; branch 98.28
+  - packages/discovery-runtime/src/drm_harness_discovery/init_flow.py: line 98.53; branch 94.44
+  - packages/discovery-runtime/src/drm_harness_discovery/init_io.py: line 97.86; branch 94
+  - packages/discovery-runtime/src/drm_harness_discovery/init_models.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/init_projection.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/io.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_capture.py: line 96.67; branch 90.91
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_conversion.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_v1.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_filesystem.py: line 98.61; branch 94.44
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_io.py: line 99.26; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_plan.py: line 98.6; branch 96.88
+  - packages/discovery-runtime/src/drm_harness_discovery/operation_grants.py: line 96.15; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/operations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_entry_rules.py: line 98.56; branch 94.64
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_metrics.py: line 100; branch 91.07
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_models.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_target_rules.py: line 100; branch 98
+  - packages/discovery-runtime/src/drm_harness_discovery/parsing.py: line 97.09; branch 97.67
+  - packages/discovery-runtime/src/drm_harness_discovery/path_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/path_policy.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/profile_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/profile_v2.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/protected_records.py: line 96.4; branch 96.15
+  - packages/discovery-runtime/src/drm_harness_discovery/reference_links.py: line 100; branch 97.06
+  - packages/discovery-runtime/src/drm_harness_discovery/references.py: line 98.84; branch 97.62
+  - packages/discovery-runtime/src/drm_harness_discovery/rendering.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/report_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/report_rendering.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/repository_binding.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/repository_reader.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/resources.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/revision_rules.py: line 99.47; branch 98.15
+  - packages/discovery-runtime/src/drm_harness_discovery/runtime_claim_rules.py: line 97.83; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/schema_validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service.py: line 99.18; branch 96.67
+  - packages/discovery-runtime/src/drm_harness_discovery/service_bootstrap.py: line 95.5; branch 82.14
+  - packages/discovery-runtime/src/drm_harness_discovery/service_contracts.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_finalization.py: line 95.45; branch 87.5
+  - packages/discovery-runtime/src/drm_harness_discovery/service_inspection.py: line 99.17; branch 97.06
+  - packages/discovery-runtime/src/drm_harness_discovery/service_mutations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_preparation.py: line 95; branch 95
+  - packages/discovery-runtime/src/drm_harness_discovery/service_reports.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_request_rules.py: line 97.33; branch 96.55
+  - packages/discovery-runtime/src/drm_harness_discovery/service_selection.py: line 99.14; branch 98
+  - packages/discovery-runtime/src/drm_harness_discovery/service_serialization.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_inventory_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_io.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_loading.py: line 100; branch 98.31
+  - packages/discovery-runtime/src/drm_harness_discovery/source_read_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/source_reads.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/source_snapshots.py: line 98.68; branch 96.15
+  - packages/discovery-runtime/src/drm_harness_discovery/transport_manifest.py: line 97.39; branch 93.75
+  - packages/discovery-runtime/src/drm_harness_discovery/validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/validation_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/validation_operation.py: line 100; branch 100
+  - scripts/dev_tools/__init__.py: line ; branch 
+  - scripts/dev_tools/_blast_radius_aggregate.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_combination.py: line 100; branch 95.83
+  - scripts/dev_tools/_blast_radius_conflicts.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_extraction.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_glob.py: line 98.28; branch 96.43
+  - scripts/dev_tools/_blast_radius_guards.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_mergeable.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_normalization.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_scheduling.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_thresholds.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_token_shapes.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_validation.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_write_intent.py: line 98.02; branch 95.24
+  - scripts/dev_tools/_codex_discovery_routing.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_launch_binding.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_resolution.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_wave_barrier.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_blocked_reason.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_codex_model_routing.py: line 93.68; branch 83.33
+  - scripts/dev_tools/_orchestrator_state_codex_topology.py: line 100; branch 95.83
+  - scripts/dev_tools/_orchestrator_state_complexity.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_concurrent_review.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_feature_folder_record.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_human_interaction.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_issue_adoption.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_light_cycle.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_model_routing.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_model_routing_gate.py: line 98.57; branch 92.11
+  - scripts/dev_tools/_orchestrator_state_pr_creation_readiness.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_preparation_terminal.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_promotion_tools.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_remediation_loop.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_route_gates.py: line 94.55; branch 87.5
+  - scripts/dev_tools/_orchestrator_state_routing.py: line 93.33; branch 85.71
+  - scripts/dev_tools/_orchestrator_state_step_status.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_cli_io.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_scheduling.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_shape.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_kickoff_tables.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_mutation_entries.py: line 100; branch 
+  - scripts/dev_tools/_parallel_mutation_errors.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_mutation_models.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_cohort_barrier.py: line 99.08; branch 98.21
+  - scripts/dev_tools/_parallel_orchestrator_state_drift.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_mode_completion.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_mutations.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_planner_state_routing.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_common.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_records.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_structures.py: line 100; branch 100
+  - scripts/dev_tools/agentic_sync.py: line 98.02; branch 94.12
+  - scripts/dev_tools/agentic_sync_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/agentic_sync_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/atomic_executor/__init__.py: line 100; branch 
+  - scripts/dev_tools/atomic_executor/cli.py: line 93.44; branch 82.69
+  - scripts/dev_tools/atomic_executor/cli_copilot_runtime.py: line 82.13; branch 69.32
+  - scripts/dev_tools/atomic_executor/cli_execute_one_task.py: line 89.47; branch 76.09
+  - scripts/dev_tools/atomic_executor/cli_preflight.py: line 100; branch 98.78
+  - scripts/dev_tools/atomic_executor/cli_task_runtime.py: line 98.84; branch 94.23
+  - scripts/dev_tools/atomic_executor/cli_workspace.py: line 89.52; branch 79.41
+  - scripts/dev_tools/atomic_executor/copilot_runner.py: line 100; branch 
+  - scripts/dev_tools/atomic_executor/copilot_throttling.py: line 90.91; branch 73.08
+  - scripts/dev_tools/atomic_executor/feature_resolver.py: line 98.36; branch 96.15
+  - scripts/dev_tools/atomic_executor/plan_discovery.py: line 100; branch 91.67
+  - scripts/dev_tools/atomic_executor/plan_parser.py: line 93.78; branch 85.11
+  - scripts/dev_tools/atomic_executor/prompt_builder.py: line 100; branch 100
+  - scripts/dev_tools/atomic_executor/pytest_expectations.py: line 77.56; branch 63.41
+  - scripts/dev_tools/atomic_executor/qc_runner.py: line 93.58; branch 81.82
+  - scripts/dev_tools/atomic_executor/qc_runner_expectations.py: line 100; branch 97.14
+  - scripts/dev_tools/atomic_executor/qc_runner_loop.py: line 83.64; branch 73.53
+  - scripts/dev_tools/atomic_executor/qc_runner_process.py: line 61.29; branch 25
+  - scripts/dev_tools/atomic_executor/qc_toolchain.py: line 100; branch 
+  - scripts/dev_tools/build_discovery_runtime.py: line 100; branch 100
+  - scripts/dev_tools/check_python_coverage_thresholds.py: line 96.72; branch 85.71
+  - scripts/dev_tools/check_quality_tiers.py: line 100; branch 92.86
+  - scripts/dev_tools/clean_devcontainer.py: line 94.44; branch 90
+  - scripts/dev_tools/codex_native_converter/__init__.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/__main__.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/_pipeline_traces.py: line 95.83; branch 80
+  - scripts/dev_tools/codex_native_converter/_reporting_topology.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/classifier.py: line 96.88; branch 94.12
+  - scripts/dev_tools/codex_native_converter/classifier_claude.py: line 93.02; branch 90
+  - scripts/dev_tools/codex_native_converter/cli.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/engine.py: line 98.97; branch 96.88
+  - scripts/dev_tools/codex_native_converter/intermediate_state.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/inventory.py: line 97.78; branch 95
+  - scripts/dev_tools/codex_native_converter/mapping.py: line 96.43; branch 92.31
+  - scripts/dev_tools/codex_native_converter/models.py: line 98.75; branch 
+  - scripts/dev_tools/codex_native_converter/models_intermediate.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/parser.py: line 90.91; branch 78.95
+  - scripts/dev_tools/codex_native_converter/pipeline.py: line 98.77; branch 95
+  - scripts/dev_tools/codex_native_converter/reporting.py: line 95.31; branch 100
+  - scripts/dev_tools/codex_native_converter/rewrites.py: line 90.24; branch 80
+  - scripts/dev_tools/codex_native_converter/rewrites_detection.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/section_intent.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/validation.py: line 98.28; branch 96.88
+  - scripts/dev_tools/collect_commit_context.py: line 99.19; branch 95
+  - scripts/dev_tools/compute_blast_radius.py: line 100; branch 100
+  - scripts/dev_tools/compute_complexity_floor.py: line 100; branch 100
+  - scripts/dev_tools/copy_research_to_issue.py: line 100; branch 100
+  - scripts/dev_tools/discovery/__init__.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/__init__.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/__main__.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/cli.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/dotnet_inventory.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/emitter.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/inventory.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/models.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/pipeline.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/source_text.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/stack_cli.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/vsto_office.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/vsto_patterns.py: line 100; branch 100
+  - scripts/dev_tools/discovery/completion_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/coverage_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/domain_profile.py: line 100; branch 
+  - scripts/dev_tools/discovery/domain_profile_models.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_cli.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_flow.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_models.py: line 100; branch 
+  - scripts/dev_tools/discovery/io.py: line 100; branch 
+  - scripts/dev_tools/discovery/parity_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/profile_cli.py: line 100; branch 100
+  - scripts/dev_tools/discovery/rendering.py: line 100; branch 
+  - scripts/dev_tools/discovery_build_identity.py: line 100; branch 100
+  - scripts/dev_tools/epic_kickoff_contract.py: line 92.81; branch 85.94
+  - scripts/dev_tools/epic_planner_git_integrity.py: line 100; branch 100
+  - scripts/dev_tools/epic_planner_launch_evidence.py: line 92.31; branch 89.13
+  - scripts/dev_tools/epic_planner_readiness.py: line 100; branch 93.18
+  - scripts/dev_tools/epic_wave_computation.py: line 100; branch 100
+  - scripts/dev_tools/fix_all.py: line 84.15; branch 70.31
+  - scripts/dev_tools/fix_all_branches.py: line 100; branch 100
+  - scripts/dev_tools/fix_all_branches_extra.py: line 100; branch 100
+  - scripts/dev_tools/fix_all_runtime.py: line 98.8; branch 95.45
+  - scripts/dev_tools/format_json.py: line 100; branch 100
+  - scripts/dev_tools/generate_acceptance_scenarios.py: line 100; branch 
+  - scripts/dev_tools/generate_codex_agent_variants.py: line 95.28; branch 90.91
+  - scripts/dev_tools/json_config.py: line 99.19; branch 97.73
+  - scripts/dev_tools/markdown_label_formatter.py: line 100; branch 100
+  - scripts/dev_tools/new_active_feature_folder.py: line 100; branch 
+  - scripts/dev_tools/new_active_feature_folder_docs.py: line 98.75; branch 90
+  - scripts/dev_tools/new_active_feature_folder_flow.py: line 91.88; branch 90.32
+  - scripts/dev_tools/new_active_feature_folder_io.py: line 97.39; branch 90
+  - scripts/dev_tools/new_active_feature_folder_markdown.py: line 96.97; branch 76.09
+  - scripts/dev_tools/new_active_feature_folder_models.py: line 98.63; branch 92.86
+  - scripts/dev_tools/new_potential_bug_entry.py: line 95.1; branch 100
+  - scripts/dev_tools/orchestration_handoff_adapters.py: line 100; branch 100
+  - scripts/dev_tools/orchestration_handoff_contract.py: line 98.7; branch 94.57
+  - scripts/dev_tools/orchestration_handoff_contract_support.py: line 92.13; branch 81.58
+  - scripts/dev_tools/parallel_cohort_computation.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_detection.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_detection_cli.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_halt.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_resolution.py: line 100; branch 
+  - scripts/dev_tools/parallel_kickoff_contract.py: line 100; branch 100
+  - scripts/dev_tools/parallel_lane_assertion.py: line 100; branch 100
+  - scripts/dev_tools/parallel_manifest_contract.py: line 100; branch 100
+  - scripts/dev_tools/parallel_mutation_abandon_cli.py: line 100; branch 100
+  - scripts/dev_tools/parallel_mutation_protocol.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_commands.py: line 99.1; branch 95
+  - scripts/dev_tools/plan_gate_coverage.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_discrimination.py: line 99.26; branch 98.08
+  - scripts/dev_tools/plan_gate_document.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_observability.py: line 97.12; branch 91.94
+  - scripts/dev_tools/plan_gate_scratch.py: line 100; branch 100
+  - scripts/dev_tools/plan_progress_report.py: line 99.02; branch 96.15
+  - scripts/dev_tools/potential_to_issue.py: line 99.31; branch 97.5
+  - scripts/dev_tools/potential_to_issue_adapters.py: line 100; branch 100
+  - scripts/dev_tools/potential_to_issue_content.py: line 97.06; branch 82.14
+  - scripts/dev_tools/potential_to_issue_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/pr_context/__init__.py: line 100; branch 
+  - scripts/dev_tools/pr_context/autoclose.py: line 100; branch 100
+  - scripts/dev_tools/pr_context/collector.py: line 93.53; branch 84
+  - scripts/dev_tools/pr_context/collector_documents.py: line 96.67; branch 90.91
+  - scripts/dev_tools/pr_context/feature_docs.py: line 94.58; branch 88.64
+  - scripts/dev_tools/pr_context/git.py: line 100; branch 90
+  - scripts/dev_tools/pr_context/github.py: line 93.43; branch 81.33
+  - scripts/dev_tools/pr_context/models.py: line 99.21; branch 92.86
+  - scripts/dev_tools/pr_context/render.py: line 83.7; branch 73.91
+  - scripts/dev_tools/pr_context/render_feature_excerpts.py: line 86.84; branch 76.32
+  - scripts/dev_tools/pr_context/render_pr_helpers.py: line 96.21; branch 95.45
+  - scripts/dev_tools/pr_context/summary_helpers.py: line 91.36; branch 81.43
+  - scripts/dev_tools/pr_context/verification_evidence.py: line 100; branch 93.75
+  - scripts/dev_tools/prompt_mode_contract.py: line 97.73; branch 96.15
+  - scripts/dev_tools/push_down_claude_blast_radius_derive.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_derive_core.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_derive_manifests.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_overlay.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_customizations.py: line 93.67; branch 87.5
+  - scripts/dev_tools/push_down_claude_destination_writes.py: line 99.01; branch 92.86
+  - scripts/dev_tools/push_down_claude_exclusion_filter.py: line 99; branch 93.75
+  - scripts/dev_tools/push_down_claude_filesystem.py: line 96.46; branch 92.86
+  - scripts/dev_tools/push_down_claude_gitignore_merge.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_pack_selection.py: line 93.98; branch 83.33
+  - scripts/dev_tools/push_down_claude_routing_merge.py: line 100; branch 100
+  - scripts/dev_tools/push_down_codex_and_agents_customizations.py: line 98.2; branch 88.89
+  - scripts/dev_tools/push_down_codex_filesystem.py: line 93.48; branch 87.5
+  - scripts/dev_tools/push_down_codex_pack_selection.py: line 98.99; branch 95.24
+  - scripts/dev_tools/push_down_copilot_customizations.py: line 95.38; branch 83.33
+  - scripts/dev_tools/push_down_copilot_customizations_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/push_down_copilot_customizations_rewrites.py: line 98.25; branch 90
+  - scripts/dev_tools/push_down_exclusion_manifest.py: line 100; branch 100
+  - scripts/dev_tools/quality_tiers_contract.py: line 100; branch 100
+  - scripts/dev_tools/resolve_codex_deployment.py: line 100; branch 100
+  - scripts/dev_tools/resolve_codex_topology.py: line 100; branch 100
+  - scripts/dev_tools/resolve_delegation_model.py: line 100; branch 100
+  - scripts/dev_tools/resolve_execute_plan_prompt.py: line 95.35; branch 91.67
+  - scripts/dev_tools/resolve_file_prompt.py: line 92.9; branch 85.19
+  - scripts/dev_tools/resolve_hard_lock_prompt.py: line 97.62; branch 97.06
+  - scripts/dev_tools/schema_loading.py: line 100; branch 100
+  - scripts/dev_tools/skill_bundle_contract.py: line 96.45; branch 95
+  - scripts/dev_tools/skill_bundle_contract_cli.py: line 93.1; branch 77.27
+  - scripts/dev_tools/tk_dialog_helpers.py: line 42.42; branch 53.33
+  - scripts/dev_tools/validate_discovery_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/validate_discovery_profile.py: line 100; branch 100
+  - scripts/dev_tools/validate_discovery_schema_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/validate_epic_orchestrator_state.py: line 98.46; branch 96.77
+  - scripts/dev_tools/validate_epic_planner_state.py: line 100; branch 99.21
+  - scripts/dev_tools/validate_evidence_locations.py: line 100; branch 100
+  - scripts/dev_tools/validate_json.py: line 79.59; branch 57.89
+  - scripts/dev_tools/validate_orchestration_artifacts.py: line 97.99; branch 92.86
+  - scripts/dev_tools/validate_orchestration_review_artifacts.py: line 100; branch 90
+  - scripts/dev_tools/validate_orchestrator_state.py: line 99.53; branch 99
+  - scripts/dev_tools/validate_orchestrator_state_cli.py: line 96.97; branch 100
+  - scripts/dev_tools/validate_parallel_orchestrator_state.py: line 97.78; branch 94.12
+  - scripts/dev_tools/validate_parallel_planner_state.py: line 100; branch 100
+  - scripts/dev_tools/validate_policy_audit_artifact.py: line 90.4; branch 85.14
+Result JSON: {"schema_version":1,"command":"baseline","exit_code":0,"errors":[],"merge_base":"4b22c27b750af71025c8acc0ffd8bb72f7852fc8","suites":[{"suite":"pytest","source":"ci-merge-base","reason":"CI_BASELINE_OK","detail":null,"run_id":53053650425,"tests_passed":17158,"tests_failed":0,"repo_line_coverage":98.0,"repo_branch_coverage":95.49,"files":[{"path":".claude/lib/docs/python/docs_python_native/__init__.py","line_coverage":null,"branch_coverage":null},{"path":".claude/lib/docs/python/docs_python_native/architecture.py","line_coverage":100.0,"branch_coverage":97.37},{"path":".claude/lib/docs/python/docs_python_native/call_sites.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/cli.py","line_coverage":99.29,"branch_coverage":98.44},{"path":".claude/lib/docs/python/docs_python_native/cli_argparse.py","line_coverage":100.0,"branch_coverage":99.12},{"path":".claude/lib/docs/python/docs_python_native/cli_click.py","line_coverage":98.51,"branch_coverage":96.43},{"path":".claude/lib/docs/python/docs_python_native/cli_typer.py","line_coverage":99.48,"branch_coverage":95.83},{"path":".claude/lib/docs/python/docs_python_native/facts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/imports.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/module_names.py","line_coverage":98.11,"branch_coverage":94.44},{"path":".claude/lib/docs/python/docs_python_native/protocol.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/public_api.py","line_coverage":98.11,"branch_coverage":96.88},{"path":".claude/lib/docs/python/docs_python_native/route_model.py","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/python/docs_python_native/route_sites.py","line_coverage":100.0,"branch_coverage":98.44},{"path":".claude/lib/docs/python/docs_python_native/routes.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/source.py","line_coverage":97.35,"branch_coverage":92.86},{"path":".claude/lib/docs/python/docs_python_native/walk.py","line_coverage":97.44,"branch_coverage":90.0},{"path":".claude/lib/docs/python/run_docs_python_native.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation.py","line_coverage":97.92,"branch_coverage":95.65},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation_context.py","line_coverage":98.4,"branch_coverage":95.16},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_render_text.py","line_coverage":95.74,"branch_coverage":92.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_rules.py","line_coverage":98.68,"branch_coverage":96.05},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_store.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/agent_output.py","line_coverage":99.29,"branch_coverage":98.53},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_access.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_interop.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration_input.py","line_coverage":98.53,"branch_coverage":93.33},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_declarations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_tokens.py","line_coverage":98.98,"branch_coverage":97.92},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependencies.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_dotnet.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_node.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_python.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_values.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_inventory.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_projects.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/emitter.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/event_subscriptions.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/filesystem_access.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/findings.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/input_capture.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/inventory.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/__init__.py","line_coverage":null,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_office.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_patterns.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/pipeline.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry_access.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/solution_input.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/source_text.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_reference_syntax.py","line_coverage":98.39,"branch_coverage":97.37},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_references.py","line_coverage":98.12,"branch_coverage":94.83},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/ui_callbacks.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/xml_input.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/build_identity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/catalog.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/claim_rules.py","line_coverage":99.22,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli_arguments.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli_commands.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/completion_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/completion_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/configuration.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_population.py","line_coverage":98.26,"branch_coverage":92.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_scope_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/decision_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/dimension_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/doctor.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/domain_profile.py","line_coverage":99.51,"branch_coverage":98.78},{"path":"packages/discovery-runtime/src/drm_harness_discovery/domain_profile_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/draft_contracts.py","line_coverage":99.17,"branch_coverage":97.37},{"path":"packages/discovery-runtime/src/drm_harness_discovery/draft_scenarios.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/evidence_linking.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/evidence_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_results.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/findings.py","line_coverage":100.0,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host.py","line_coverage":96.24,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_baseline.py","line_coverage":96.3,"branch_coverage":90.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_reads.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_store.py","line_coverage":90.0,"branch_coverage":83.33},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_local.py","line_coverage":99.32,"branch_coverage":97.5},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gherkin.py","line_coverage":99.32,"branch_coverage":98.28},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_flow.py","line_coverage":98.53,"branch_coverage":94.44},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_io.py","line_coverage":97.86,"branch_coverage":94.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_projection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_capture.py","line_coverage":96.67,"branch_coverage":90.91},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_conversion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_v1.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_filesystem.py","line_coverage":98.61,"branch_coverage":94.44},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_io.py","line_coverage":99.26,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_plan.py","line_coverage":98.6,"branch_coverage":96.88},{"path":"packages/discovery-runtime/src/drm_harness_discovery/operation_grants.py","line_coverage":96.15,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/operations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_entry_rules.py","line_coverage":98.56,"branch_coverage":94.64},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_metrics.py","line_coverage":100.0,"branch_coverage":91.07},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_target_rules.py","line_coverage":100.0,"branch_coverage":98.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parsing.py","line_coverage":97.09,"branch_coverage":97.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/path_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/path_policy.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/profile_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/profile_v2.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/protected_records.py","line_coverage":96.4,"branch_coverage":96.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/reference_links.py","line_coverage":100.0,"branch_coverage":97.06},{"path":"packages/discovery-runtime/src/drm_harness_discovery/references.py","line_coverage":98.84,"branch_coverage":97.62},{"path":"packages/discovery-runtime/src/drm_harness_discovery/rendering.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/report_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/report_rendering.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/repository_binding.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/repository_reader.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/resources.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/revision_rules.py","line_coverage":99.47,"branch_coverage":98.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/runtime_claim_rules.py","line_coverage":97.83,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/schema_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service.py","line_coverage":99.18,"branch_coverage":96.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_bootstrap.py","line_coverage":95.5,"branch_coverage":82.14},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_contracts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_finalization.py","line_coverage":95.45,"branch_coverage":87.5},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_inspection.py","line_coverage":99.17,"branch_coverage":97.06},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_mutations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_preparation.py","line_coverage":95.0,"branch_coverage":95.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_reports.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_request_rules.py","line_coverage":97.33,"branch_coverage":96.55},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_selection.py","line_coverage":99.14,"branch_coverage":98.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_serialization.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_inventory_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_loading.py","line_coverage":100.0,"branch_coverage":98.31},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_read_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_reads.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_snapshots.py","line_coverage":98.68,"branch_coverage":96.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/transport_manifest.py","line_coverage":97.39,"branch_coverage":93.75},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation_operation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/__init__.py","line_coverage":null,"branch_coverage":null},{"path":"scripts/dev_tools/_blast_radius_aggregate.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_combination.py","line_coverage":100.0,"branch_coverage":95.83},{"path":"scripts/dev_tools/_blast_radius_conflicts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_extraction.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_glob.py","line_coverage":98.28,"branch_coverage":96.43},{"path":"scripts/dev_tools/_blast_radius_guards.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_mergeable.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_normalization.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_scheduling.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_thresholds.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_token_shapes.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_write_intent.py","line_coverage":98.02,"branch_coverage":95.24},{"path":"scripts/dev_tools/_codex_discovery_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_launch_binding.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_resolution.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_wave_barrier.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_blocked_reason.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_codex_model_routing.py","line_coverage":93.68,"branch_coverage":83.33},{"path":"scripts/dev_tools/_orchestrator_state_codex_topology.py","line_coverage":100.0,"branch_coverage":95.83},{"path":"scripts/dev_tools/_orchestrator_state_complexity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_concurrent_review.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_feature_folder_record.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_human_interaction.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_issue_adoption.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_light_cycle.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_model_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_model_routing_gate.py","line_coverage":98.57,"branch_coverage":92.11},{"path":"scripts/dev_tools/_orchestrator_state_pr_creation_readiness.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_preparation_terminal.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_promotion_tools.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_remediation_loop.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_route_gates.py","line_coverage":94.55,"branch_coverage":87.5},{"path":"scripts/dev_tools/_orchestrator_state_routing.py","line_coverage":93.33,"branch_coverage":85.71},{"path":"scripts/dev_tools/_orchestrator_state_step_status.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_cli_io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_scheduling.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_shape.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_kickoff_tables.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_mutation_entries.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/_parallel_mutation_errors.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_mutation_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_cohort_barrier.py","line_coverage":99.08,"branch_coverage":98.21},{"path":"scripts/dev_tools/_parallel_orchestrator_state_drift.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_mode_completion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_mutations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_planner_state_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_common.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_records.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_structures.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/agentic_sync.py","line_coverage":98.02,"branch_coverage":94.12},{"path":"scripts/dev_tools/agentic_sync_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/agentic_sync_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/atomic_executor/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/atomic_executor/cli.py","line_coverage":93.44,"branch_coverage":82.69},{"path":"scripts/dev_tools/atomic_executor/cli_copilot_runtime.py","line_coverage":82.13,"branch_coverage":69.32},{"path":"scripts/dev_tools/atomic_executor/cli_execute_one_task.py","line_coverage":89.47,"branch_coverage":76.09},{"path":"scripts/dev_tools/atomic_executor/cli_preflight.py","line_coverage":100.0,"branch_coverage":98.78},{"path":"scripts/dev_tools/atomic_executor/cli_task_runtime.py","line_coverage":98.84,"branch_coverage":94.23},{"path":"scripts/dev_tools/atomic_executor/cli_workspace.py","line_coverage":89.52,"branch_coverage":79.41},{"path":"scripts/dev_tools/atomic_executor/copilot_runner.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/atomic_executor/copilot_throttling.py","line_coverage":90.91,"branch_coverage":73.08},{"path":"scripts/dev_tools/atomic_executor/feature_resolver.py","line_coverage":98.36,"branch_coverage":96.15},{"path":"scripts/dev_tools/atomic_executor/plan_discovery.py","line_coverage":100.0,"branch_coverage":91.67},{"path":"scripts/dev_tools/atomic_executor/plan_parser.py","line_coverage":93.78,"branch_coverage":85.11},{"path":"scripts/dev_tools/atomic_executor/prompt_builder.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/atomic_executor/pytest_expectations.py","line_coverage":77.56,"branch_coverage":63.41},{"path":"scripts/dev_tools/atomic_executor/qc_runner.py","line_coverage":93.58,"branch_coverage":81.82},{"path":"scripts/dev_tools/atomic_executor/qc_runner_expectations.py","line_coverage":100.0,"branch_coverage":97.14},{"path":"scripts/dev_tools/atomic_executor/qc_runner_loop.py","line_coverage":83.64,"branch_coverage":73.53},{"path":"scripts/dev_tools/atomic_executor/qc_runner_process.py","line_coverage":61.29,"branch_coverage":25.0},{"path":"scripts/dev_tools/atomic_executor/qc_toolchain.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/build_discovery_runtime.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/check_python_coverage_thresholds.py","line_coverage":96.72,"branch_coverage":85.71},{"path":"scripts/dev_tools/check_quality_tiers.py","line_coverage":100.0,"branch_coverage":92.86},{"path":"scripts/dev_tools/clean_devcontainer.py","line_coverage":94.44,"branch_coverage":90.0},{"path":"scripts/dev_tools/codex_native_converter/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/__main__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/_pipeline_traces.py","line_coverage":95.83,"branch_coverage":80.0},{"path":"scripts/dev_tools/codex_native_converter/_reporting_topology.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/classifier.py","line_coverage":96.88,"branch_coverage":94.12},{"path":"scripts/dev_tools/codex_native_converter/classifier_claude.py","line_coverage":93.02,"branch_coverage":90.0},{"path":"scripts/dev_tools/codex_native_converter/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/engine.py","line_coverage":98.97,"branch_coverage":96.88},{"path":"scripts/dev_tools/codex_native_converter/intermediate_state.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/inventory.py","line_coverage":97.78,"branch_coverage":95.0},{"path":"scripts/dev_tools/codex_native_converter/mapping.py","line_coverage":96.43,"branch_coverage":92.31},{"path":"scripts/dev_tools/codex_native_converter/models.py","line_coverage":98.75,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/models_intermediate.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/parser.py","line_coverage":90.91,"branch_coverage":78.95},{"path":"scripts/dev_tools/codex_native_converter/pipeline.py","line_coverage":98.77,"branch_coverage":95.0},{"path":"scripts/dev_tools/codex_native_converter/reporting.py","line_coverage":95.31,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/rewrites.py","line_coverage":90.24,"branch_coverage":80.0},{"path":"scripts/dev_tools/codex_native_converter/rewrites_detection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/section_intent.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/validation.py","line_coverage":98.28,"branch_coverage":96.88},{"path":"scripts/dev_tools/collect_commit_context.py","line_coverage":99.19,"branch_coverage":95.0},{"path":"scripts/dev_tools/compute_blast_radius.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/compute_complexity_floor.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/copy_research_to_issue.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/__init__.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/__main__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/dotnet_inventory.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/emitter.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/inventory.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/pipeline.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/source_text.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/stack_cli.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/vsto_office.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/vsto_patterns.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/completion_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/coverage_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/domain_profile.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/domain_profile_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_cli.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_flow.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/io.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/parity_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/profile_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/rendering.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery_build_identity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/epic_kickoff_contract.py","line_coverage":92.81,"branch_coverage":85.94},{"path":"scripts/dev_tools/epic_planner_git_integrity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/epic_planner_launch_evidence.py","line_coverage":92.31,"branch_coverage":89.13},{"path":"scripts/dev_tools/epic_planner_readiness.py","line_coverage":100.0,"branch_coverage":93.18},{"path":"scripts/dev_tools/epic_wave_computation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all.py","line_coverage":84.15,"branch_coverage":70.31},{"path":"scripts/dev_tools/fix_all_branches.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all_branches_extra.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all_runtime.py","line_coverage":98.8,"branch_coverage":95.45},{"path":"scripts/dev_tools/format_json.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/generate_acceptance_scenarios.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/generate_codex_agent_variants.py","line_coverage":95.28,"branch_coverage":90.91},{"path":"scripts/dev_tools/json_config.py","line_coverage":99.19,"branch_coverage":97.73},{"path":"scripts/dev_tools/markdown_label_formatter.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/new_active_feature_folder.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/new_active_feature_folder_docs.py","line_coverage":98.75,"branch_coverage":90.0},{"path":"scripts/dev_tools/new_active_feature_folder_flow.py","line_coverage":91.88,"branch_coverage":90.32},{"path":"scripts/dev_tools/new_active_feature_folder_io.py","line_coverage":97.39,"branch_coverage":90.0},{"path":"scripts/dev_tools/new_active_feature_folder_markdown.py","line_coverage":96.97,"branch_coverage":76.09},{"path":"scripts/dev_tools/new_active_feature_folder_models.py","line_coverage":98.63,"branch_coverage":92.86},{"path":"scripts/dev_tools/new_potential_bug_entry.py","line_coverage":95.1,"branch_coverage":100.0},{"path":"scripts/dev_tools/orchestration_handoff_adapters.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/orchestration_handoff_contract.py","line_coverage":98.7,"branch_coverage":94.57},{"path":"scripts/dev_tools/orchestration_handoff_contract_support.py","line_coverage":92.13,"branch_coverage":81.58},{"path":"scripts/dev_tools/parallel_cohort_computation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_detection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_detection_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_halt.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_resolution.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/parallel_kickoff_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_lane_assertion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_manifest_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_mutation_abandon_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_mutation_protocol.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_commands.py","line_coverage":99.1,"branch_coverage":95.0},{"path":"scripts/dev_tools/plan_gate_coverage.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_discrimination.py","line_coverage":99.26,"branch_coverage":98.08},{"path":"scripts/dev_tools/plan_gate_document.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_observability.py","line_coverage":97.12,"branch_coverage":91.94},{"path":"scripts/dev_tools/plan_gate_scratch.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_progress_report.py","line_coverage":99.02,"branch_coverage":96.15},{"path":"scripts/dev_tools/potential_to_issue.py","line_coverage":99.31,"branch_coverage":97.5},{"path":"scripts/dev_tools/potential_to_issue_adapters.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/potential_to_issue_content.py","line_coverage":97.06,"branch_coverage":82.14},{"path":"scripts/dev_tools/potential_to_issue_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/pr_context/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/pr_context/autoclose.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/pr_context/collector.py","line_coverage":93.53,"branch_coverage":84.0},{"path":"scripts/dev_tools/pr_context/collector_documents.py","line_coverage":96.67,"branch_coverage":90.91},{"path":"scripts/dev_tools/pr_context/feature_docs.py","line_coverage":94.58,"branch_coverage":88.64},{"path":"scripts/dev_tools/pr_context/git.py","line_coverage":100.0,"branch_coverage":90.0},{"path":"scripts/dev_tools/pr_context/github.py","line_coverage":93.43,"branch_coverage":81.33},{"path":"scripts/dev_tools/pr_context/models.py","line_coverage":99.21,"branch_coverage":92.86},{"path":"scripts/dev_tools/pr_context/render.py","line_coverage":83.7,"branch_coverage":73.91},{"path":"scripts/dev_tools/pr_context/render_feature_excerpts.py","line_coverage":86.84,"branch_coverage":76.32},{"path":"scripts/dev_tools/pr_context/render_pr_helpers.py","line_coverage":96.21,"branch_coverage":95.45},{"path":"scripts/dev_tools/pr_context/summary_helpers.py","line_coverage":91.36,"branch_coverage":81.43},{"path":"scripts/dev_tools/pr_context/verification_evidence.py","line_coverage":100.0,"branch_coverage":93.75},{"path":"scripts/dev_tools/prompt_mode_contract.py","line_coverage":97.73,"branch_coverage":96.15},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive_core.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive_manifests.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_overlay.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_customizations.py","line_coverage":93.67,"branch_coverage":87.5},{"path":"scripts/dev_tools/push_down_claude_destination_writes.py","line_coverage":99.01,"branch_coverage":92.86},{"path":"scripts/dev_tools/push_down_claude_exclusion_filter.py","line_coverage":99.0,"branch_coverage":93.75},{"path":"scripts/dev_tools/push_down_claude_filesystem.py","line_coverage":96.46,"branch_coverage":92.86},{"path":"scripts/dev_tools/push_down_claude_gitignore_merge.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_pack_selection.py","line_coverage":93.98,"branch_coverage":83.33},{"path":"scripts/dev_tools/push_down_claude_routing_merge.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_codex_and_agents_customizations.py","line_coverage":98.2,"branch_coverage":88.89},{"path":"scripts/dev_tools/push_down_codex_filesystem.py","line_coverage":93.48,"branch_coverage":87.5},{"path":"scripts/dev_tools/push_down_codex_pack_selection.py","line_coverage":98.99,"branch_coverage":95.24},{"path":"scripts/dev_tools/push_down_copilot_customizations.py","line_coverage":95.38,"branch_coverage":83.33},{"path":"scripts/dev_tools/push_down_copilot_customizations_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_copilot_customizations_rewrites.py","line_coverage":98.25,"branch_coverage":90.0},{"path":"scripts/dev_tools/push_down_exclusion_manifest.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/quality_tiers_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_codex_deployment.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_codex_topology.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_delegation_model.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_execute_plan_prompt.py","line_coverage":95.35,"branch_coverage":91.67},{"path":"scripts/dev_tools/resolve_file_prompt.py","line_coverage":92.9,"branch_coverage":85.19},{"path":"scripts/dev_tools/resolve_hard_lock_prompt.py","line_coverage":97.62,"branch_coverage":97.06},{"path":"scripts/dev_tools/schema_loading.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/skill_bundle_contract.py","line_coverage":96.45,"branch_coverage":95.0},{"path":"scripts/dev_tools/skill_bundle_contract_cli.py","line_coverage":93.1,"branch_coverage":77.27},{"path":"scripts/dev_tools/tk_dialog_helpers.py","line_coverage":42.42,"branch_coverage":53.33},{"path":"scripts/dev_tools/validate_discovery_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_discovery_profile.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_discovery_schema_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_epic_orchestrator_state.py","line_coverage":98.46,"branch_coverage":96.77},{"path":"scripts/dev_tools/validate_epic_planner_state.py","line_coverage":100.0,"branch_coverage":99.21},{"path":"scripts/dev_tools/validate_evidence_locations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_json.py","line_coverage":79.59,"branch_coverage":57.89},{"path":"scripts/dev_tools/validate_orchestration_artifacts.py","line_coverage":97.99,"branch_coverage":92.86},{"path":"scripts/dev_tools/validate_orchestration_review_artifacts.py","line_coverage":100.0,"branch_coverage":90.0},{"path":"scripts/dev_tools/validate_orchestrator_state.py","line_coverage":99.53,"branch_coverage":99.0},{"path":"scripts/dev_tools/validate_orchestrator_state_cli.py","line_coverage":96.97,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_parallel_orchestrator_state.py","line_coverage":97.78,"branch_coverage":94.12},{"path":"scripts/dev_tools/validate_parallel_planner_state.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_policy_audit_artifact.py","line_coverage":90.4,"branch_coverage":85.14}]}]}

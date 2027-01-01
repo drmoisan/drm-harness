@@ -34,12 +34,30 @@
     (validate-orchestrator-output-owner-pass-down.ps1, issue #1157) follows it and is active only
     when the checkpoint, its ledger, or a linked parent holds a directive source.
 
+    Pause (issue #1333), for every artifact type: a stop while a running child agent of the
+    stopping agent exists is allowed on every stop, before any checkpoint is resolved or read, with
+    the note ORCHESTRATOR_STOP_PAUSED:. Completion is not evaluated. The evidence is a
+    background_tasks entry of the payload with type subagent and status running whose
+    agent-<id>.meta.json, beside the parent transcript, has a parentAgentId equal to agent_id
+    (subagentstop-running-child.ps1). A checkpoint field is never evidence, and missing, malformed,
+    or unreadable evidence gives the full check.
+
+    Valid halt (issue #1333), for orchestrator-state: a checkpoint with a string blocked_reason
+    other than none, no structural error, and no completion claim
+    (Test-OrchestratorOutputRecordedHalt). Its routing failure blocks once; the re-entered stop is
+    allowed with the note ORCHESTRATOR_STOP_HALTED:, which states that the run is halted, not
+    complete. An owner-directive error on a valid halt still blocks on every stop. A
+    human_interaction halt without a completion claim follows the same block-once rule and note.
+    A routing failure that is not a valid halt blocks on every stop, and so does a
+    human_interaction halt with a completion claim.
+
 .NOTES
     Reads the SubagentStop envelope from stdin through Read-SubagentStopEnvelope
     (subagentstop-envelope.ps1); the assistant text comes from the helper's
     AssistantText. A non-repairable condition blocks once: when StopHookActive is
-    set, the re-entered stop is allowed. Exits 0 to allow termination; a block is
-    written to stderr with exit 2 through Exit-SubagentStopBlock. Filesystem reads
+    set, the re-entered stop is allowed. A repairable condition blocks on every stop. Exits 0 to allow termination; a block is
+    written to stderr with exit 2 through Exit-SubagentStopBlock. The hook writes no
+    file and never changes the checkpoint. Filesystem reads
     go through Get-CheckpointFileContent so tests can mock the boundary without
     writing temporary files. The routing sibling, the resolution sibling, the E1
     helper, and the modules are guarded loads: a failure is recorded and blocks
@@ -64,6 +82,7 @@ Set-StrictMode -Version Latest
 
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-resolution.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-resolution.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'subagentstop-target-worktree.ps1') } catch { Add-HookDependencyFailure -Name 'subagentstop-target-worktree.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'subagentstop-running-child.ps1') } catch { Add-HookDependencyFailure -Name 'subagentstop-running-child.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-target.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-target.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-routing.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-routing.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'validate-orchestrator-output-rejection.ps1') } catch { Add-HookDependencyFailure -Name 'validate-orchestrator-output-rejection.ps1' -ErrorRecord $_ }
@@ -226,6 +245,12 @@ function Invoke-OrchestratorOutputValidation {
         Returns a hashtable with keys:
           - Ok:      $true to allow termination, $false to block.
           - Message: error message when blocking; $null on success.
+          - Note:    optional stderr text of an allowed stop: the paused note, the halted
+                     note, or the session-worktree fallback note.
+        After the envelope check, an attributed running child agent allows the stop as a pause on
+        every stop, before the target worktree is resolved. A decision with Repairable $false
+        blocks once and is released when StopHookActive is set; when it also carries Halted
+        $true, the release has the halted note.
         SessionRoot is the calling process's path, used only to find the repository
         when the run checkpoint is resolved.
     #>
@@ -253,6 +278,11 @@ function Invoke-OrchestratorOutputValidation {
     $envelope = if ($PSBoundParameters.ContainsKey('InputText')) { Read-SubagentStopEnvelope -InputText $InputText } else { Read-SubagentStopEnvelope }
     if (-not $envelope.IsValid) { $decision = @{ Ok = $false; Repairable = $false; Message = ('{0} payload anomaly - {1}' -f 'orchestrator hook:', (Get-SubagentStopEnvelopeAnomalyReason -Anomaly $envelope.Anomaly)) } }
     else {
+        # Issue #1333: a stop while an attributed child agent runs is a pause, so completion is not evaluated.
+        $runningChild = @(Get-SubagentStopRunningChildId -Envelope $envelope.Envelope)
+        if ($runningChild.Count -gt 0) {
+            return @{ Ok = $true; Message = $null; Note = ('ORCHESTRATOR_STOP_PAUSED: {0} child agent(s) launched by this agent are still running; completion was not evaluated.' -f $runningChild.Count) }
+        }
         $agentOutput = $envelope.AssistantText
         # Issue #1145: the orchestrator-state worktree comes from the delegation prompt; seams are forwarded only when bound.
         $targetArguments = @{ ArtifactType = $ArtifactType; Envelope = $envelope.Envelope; AgentOutput = ([string]$agentOutput); CheckpointPath = $CheckpointPath; SessionRoot = $SessionRoot }
@@ -267,7 +297,11 @@ function Invoke-OrchestratorOutputValidation {
     if ($decision.Ok) { return @{ Ok = $true; Message = $null; Note = $note } }
     if ($note) { $decision.Message = $decision.Message + "`n" + $note }
     if (-not $decision.Repairable) {
-        if ($envelope.StopHookActive) { return @{ Ok = $true; Message = $null } }
+        if ($envelope.StopHookActive) {
+            $released = @{ Ok = $true; Message = $null }
+            if ($decision.ContainsKey('Halted') -and $decision['Halted']) { $released['Note'] = 'ORCHESTRATOR_STOP_HALTED: the checkpoint records a halt and an earlier stop was blocked; the run is halted, not complete.' }
+            return $released
+        }
         if (-not $decision.Message.Contains('to the operator and halt.')) { $decision.Message = $decision.Message + "`n" + $script:SubagentStopReportAndHaltLine }
     }
     return @{ Ok = $false; Message = $decision.Message }
@@ -283,6 +317,11 @@ function Get-OrchestratorOutputBlockDecision {
         the condition (message content, its checkpoint, or its runbook) and $false when it cannot
         (a registration argument, an internal evaluation failure, or a state it may not clear).
         The caller applies the re-entry policy to that flag.
+        For orchestrator-state, a routing failure on a valid recorded halt, and a human_interaction
+        halt without a completion claim, are returned with Repairable $false and Halted $true. The
+        routing decision of a halt is returned after the owner-directive and relay checks, which
+        take precedence, and before the feature-folder probe. A human_interaction halt with a
+        completion claim is Repairable $true.
         An unresolved parallel-orchestrator-state checkpoint (status NoTarget) is allowed when the
         output ends with a valid PARALLEL_MUTATION_REJECTED: <code> line and no live worktree holds
         contradicting parallel checkpoint text (Get-OrchestratorOutputRejectionDecision, issue #1012);
@@ -368,7 +407,13 @@ function Get-OrchestratorOutputBlockDecision {
         param($Path) Test-OrchestratorOutputRunbookFile -Path (Resolve-OrchestratorOutputRunbookPath -WorktreeRoot $resolution.WorktreeRoot -RunbookPath $Path)
     }
     if (-not $hiResult.Ok) {
-        return @{ Ok = $false; Repairable = $hiResult.Repairable; Message = $hiResult.Message }
+        $hiDecision = @{ Ok = $false; Repairable = $hiResult.Repairable; Message = $hiResult.Message }
+        # Issue #1333: a halt response never releases a checkpoint that also claims completion.
+        if (-not $hiResult.Repairable -and $ArtifactType -ceq 'orchestrator-state') {
+            $hiDecision['Repairable'] = Test-OrchestratorOutputCompletionClaim -Checkpoint $checkpoint
+            $hiDecision['Halted'] = -not $hiDecision['Repairable']
+        }
+        return $hiDecision
     }
 
     # Delegate to the portable routing-contract validation, dispatched on
@@ -380,16 +425,21 @@ function Get-OrchestratorOutputBlockDecision {
         $routingArgs['Invoker'] = $RoutingInvoker
     }
     $routingResult = Invoke-RoutingContractValidation @routingArgs
+    $haltDecision = $null
     if ($routingResult.HasErrors) {
         # The in-process validation (issue #475) covers both the completion check
         # and the model-routing check in one call. Surface a model-routing gate
         # failure under its own block reason (its errors name model_routing_receipts
         # or complexity_assessments); otherwise fall back to the routing-contract
         # block reason for a generic completion/routing failure.
-        if ($routingResult.ErrorText -match 'model_routing_receipts|complexity_assessments') {
-            return @{ Ok = $false; Repairable = $true; Message = "MODEL_ROUTING_BLOCKED: $($routingResult.ErrorText)" }
-        }
-        return @{ Ok = $false; Repairable = $true; Message = "ROUTING_CONTRACT_BLOCKED: $($routingResult.ErrorText)" }
+        $routingToken = if ($routingResult.ErrorText -match 'model_routing_receipts|complexity_assessments') { 'MODEL_ROUTING_BLOCKED:' } else { 'ROUTING_CONTRACT_BLOCKED:' }
+        $routingDecision = @{ Ok = $false; Repairable = $true; Message = "$routingToken $($routingResult.ErrorText)" }
+        if (-not (Test-OrchestratorOutputRecordedHalt -Checkpoint $checkpoint -ArtifactType $ArtifactType)) { return $routingDecision }
+        # Issue #1333: a valid halt blocks once. The decision is held until the owner-directive checks
+        # below have run, because the orchestrator can repair those records.
+        $routingDecision['Repairable'] = $false
+        $routingDecision['Halted'] = $true
+        $haltDecision = $routingDecision
     }
 
     # Issue #1139: the owner-directive rules, for every type, only when the parsed checkpoint has a
@@ -405,6 +455,8 @@ function Get-OrchestratorOutputBlockDecision {
         $passDown = Get-OrchestratorOutputOwnerPassDownDecision -ArtifactType $ArtifactType -CheckpointText $file.Content -WorktreeRoot ([string]$resolution.WorktreeRoot) -SessionRoot $SessionRoot
         if ($null -ne $passDown) { return $passDown }
     }
+    # The checks below verify completion requirements, which a halted run does not claim to meet.
+    if ($null -ne $haltDecision) { return $haltDecision }
 
     # Issue #992: a waived new_active_feature_folder must name a folder committed in HEAD of the run
     # worktree. The validators only see the declared record, so the hook probes git once.

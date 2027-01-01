@@ -7,7 +7,10 @@
     failure with Add-HookDependencyFailure, so a missing or broken copy of this file blocks the
     hook instead of failing open. It defines Test-OrchestratorCheckpointStructure and
     Invoke-RoutingContractValidation, moved unchanged from the main hook file to keep that file
-    under the 500-line cap.
+    under the 500-line cap. It also defines the two checkpoint predicates that decide how a routing
+    failure re-enters (issue #1333): Test-OrchestratorOutputCompletionClaim reports whether a
+    checkpoint claims completion, and Test-OrchestratorOutputRecordedHalt reports whether it records
+    a valid halt.
 
     The default Invoker of Invoke-RoutingContractValidation resolves
     ../lib/orchestrator-state/OrchestratorStateCompletion.psm1 from $PSScriptRoot, which is the
@@ -59,6 +62,73 @@ function Test-OrchestratorCheckpointStructure {
     }
 
     return @{ ExitCode = 0; Output = '' }
+}
+
+function Test-OrchestratorOutputCompletionClaim {
+    <#
+    .SYNOPSIS
+        Returns $true when a checkpoint claims completion.
+    .DESCRIPTION
+        The terms are those of Test-CompletionAsserted in enforce-completion-consistency.ps1:
+        next_step complete, S12_complete in completed_steps, or step8_status, step9_status, or
+        step10_status completed. String fields are trimmed and compared without case. That entry
+        hook cannot be dot-sourced alone, so the terms are restated here and a parity test compares
+        the two functions.
+    .PARAMETER Checkpoint
+        The parsed checkpoint, or $null.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory = $true)] [AllowNull()] [object] $Checkpoint)
+
+    if ($null -eq $Checkpoint) { return $false }
+    $names = @($Checkpoint.PSObject.Properties.Name)
+    $claims = [ordered]@{ next_step = 'complete'; step8_status = 'completed'; step9_status = 'completed'; step10_status = 'completed' }
+    foreach ($name in $claims.Keys) {
+        if ($names -contains $name -and ([string]$Checkpoint.$name).Trim() -eq $claims[$name]) { return $true }
+    }
+    if ($names -contains 'completed_steps') {
+        foreach ($step in $Checkpoint.completed_steps) {
+            if (([string]$step) -eq 'S12_complete') { return $true }
+        }
+    }
+    return $false
+}
+
+function Test-OrchestratorOutputRecordedHalt {
+    <#
+    .SYNOPSIS
+        Returns $true when an orchestrator-state checkpoint records a valid halt.
+    .DESCRIPTION
+        A valid halt has a string blocked_reason other than none, no error from
+        Get-OrchestratorStateUnconditionalError (required keys, status and blocked_reason
+        vocabularies, and optional record shapes), and no completion claim. Every other artifact
+        type, and any exception, returns $false, so the caller keeps its block-always decision.
+        The value type is tested here because the unconditional check accepts null and a
+        one-element array that holds a valid reason. The check judges structure, not truth.
+    .PARAMETER Checkpoint
+        The parsed checkpoint, or $null.
+    .PARAMETER ArtifactType
+        The hook's artifact type.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory = $true)] [AllowNull()] [object] $Checkpoint,
+        [Parameter(Mandatory = $true)] [AllowEmptyString()] [string] $ArtifactType
+    )
+
+    if ($ArtifactType -cne 'orchestrator-state') { return $false }
+    try {
+        $reason = @($Checkpoint.PSObject.Properties | Where-Object { $_.Name -ceq 'blocked_reason' })
+        if ($reason.Count -eq 0 -or $reason[0].Value -isnot [string] -or $reason[0].Value -ceq 'none') { return $false }
+        if (Test-OrchestratorOutputCompletionClaim -Checkpoint $Checkpoint) { return $false }
+        return (@(Get-OrchestratorStateUnconditionalError -State $Checkpoint).Count -eq 0)
+    }
+    catch {
+        Write-Debug "recorded-halt check failed: $($_.Exception.Message)"
+        return $false
+    }
 }
 
 function Invoke-RoutingContractValidation {

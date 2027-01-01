@@ -45,6 +45,10 @@ from scripts.dev_tools._parallel_state_common import (
     is_string_list,
     item_context,
 )
+from scripts.dev_tools._parallel_state_scheduling_fields import (
+    hard_reason_rule_applies,
+    validate_scheduling_fields,
+)
 
 # Issue #1164: a tolerated overlap never carries a hard reason (issue #722); a
 # cost ordering is re-tested while a correctness ordering carries a reason; and
@@ -392,12 +396,16 @@ def _overlap_pair(
     return errors, (first, second)
 
 
-def _reason_errors(reasons: object, entry_context: str) -> list[str]:
+def _reason_errors(
+    reasons: object, entry_context: str, *, reject_hard: bool = True
+) -> list[str]:
     """Check a tolerated overlap's ``reasons``: non-empty, in the enum, never hard.
 
     Args:
         reasons (object): The deserialized ``reasons`` value.
         entry_context (str): The error prefix naming the entry.
+        reject_hard (bool): Whether a hard reason is an error; False under
+            ``scheduling_mode: speed_first`` (issue #1294).
 
     Returns:
         list[str]: One error naming the first broken rule, or an empty list.
@@ -408,7 +416,7 @@ def _reason_errors(reasons: object, entry_context: str) -> list[str]:
     if not entries or any(entry not in VALID_EDGE_REASONS for entry in entries):
         rule = f"must be a non-empty list drawn from {', '.join(VALID_EDGE_REASONS)}"
     # A hard reason is always an edge, so it can never be tolerated (issue #722).
-    elif any(entry in HARD_EDGE_REASONS for entry in entries):
+    elif reject_hard and any(entry in HARD_EDGE_REASONS for entry in entries):
         rule = "must not contain a hard reason"
     else:
         return []
@@ -416,7 +424,7 @@ def _reason_errors(reasons: object, entry_context: str) -> list[str]:
 
 
 def _validate_tolerated_overlaps(
-    overlaps: object, issue_nums: set[int], context: str
+    overlaps: object, issue_nums: set[int], context: str, *, reject_hard: bool = True
 ) -> tuple[list[str], set[tuple[int, int]]]:
     """Validate ``tolerated_overlaps[]`` and collect its canonical pairs.
 
@@ -424,6 +432,7 @@ def _validate_tolerated_overlaps(
         overlaps (object): The deserialized ``tolerated_overlaps`` value.
         issue_nums (set[int]): The declared ``items[].issue_num`` values.
         context (str): The checkpoint error prefix.
+        reject_hard (bool): Whether a hard reason is an error.
 
     Returns:
         tuple[list[str], set[tuple[int, int]]]: The errors in entry order and
@@ -442,7 +451,11 @@ def _validate_tolerated_overlaps(
         record = cast("dict[str, object]", entry)
         endpoint_errors, pair = _overlap_pair(record, entry_context, issue_nums)
         errors.extend(endpoint_errors)
-        errors.extend(_reason_errors(record.get("reasons"), entry_context))
+        errors.extend(
+            _reason_errors(
+                record.get("reasons"), entry_context, reject_hard=reject_hard
+            )
+        )
         errors.extend(_estimate_errors(record, entry_context))
         if pair is not None:
             pairs.add(pair)
@@ -553,7 +566,10 @@ def validate_scheduling_decisions(
     Every check is presence-gated, so a checkpoint without the fields yields no
     error (B10.2). Returns edge estimate errors, tolerated-overlap errors, one
     both-lists error per shared unordered pair in ascending order, item
-    access-list errors, then precedence ``kind`` and ``reason`` errors.
+    access-list errors, precedence ``kind`` and ``reason`` errors, then the
+    scheduling-mode field errors (issue #1294). The tolerated-overlap
+    hard-reason rule applies only when ``scheduling_mode`` is absent or
+    ``safety_first``.
 
     Args:
         state (dict[str, object]): The parsed checkpoint mapping.
@@ -567,7 +583,10 @@ def validate_scheduling_decisions(
     overlap_pairs: set[tuple[int, int]] = set()
     if "tolerated_overlaps" in state:
         overlap_errors, overlap_pairs = _validate_tolerated_overlaps(
-            state["tolerated_overlaps"], issue_nums, context
+            state["tolerated_overlaps"],
+            issue_nums,
+            context,
+            reject_hard=hard_reason_rule_applies(state),
         )
         errors.extend(overlap_errors)
     # A pair is either an edge or tolerated, never both (spec Data & State).
@@ -578,4 +597,5 @@ def validate_scheduling_decisions(
     )
     errors.extend(_access_list_errors(state.get("items"), context))
     errors.extend(_precedence_errors(state.get("precedence"), context))
+    errors.extend(validate_scheduling_fields(state, context))
     return errors
