@@ -121,7 +121,7 @@ No test asserts a count of the agent's tools.
 
 ### Phase 3 — Final QA
 
-- [ ] [P3-T1] Run the final static loop for PowerShell, Python, and TypeScript, including `Invoke-PoshQCLeakScan` and the `-Check` run of `scripts/harness-generation/Invoke-HarnessGeneration.ps1`; on a rewrite or a failure, fix it and restart.
+- [x] [P3-T1] Run the final static loop for PowerShell, Python, and TypeScript, including `Invoke-PoshQCLeakScan` and the `-Check` run of `scripts/harness-generation/Invoke-HarnessGeneration.ps1`; on a rewrite or a failure, fix it and restart.
   - Evidence: `<FEATURE>/evidence/qa-gates/final-static-powershell.<timestamp>.md`, `final-static-python.<timestamp>.md`, and `final-static-typescript.<timestamp>.md`; the PowerShell artifact also records the leak scan and the generator check.
   - Acceptance: every step exits 0 with zero findings, and `git status --porcelain` is the same before and after the loop.
 - [ ] [P3-T2] Run the full pester and pytest gates once each in coverage mode through `.claude/skills/test-execution-policy/scripts/run-test-suite.sh`.
