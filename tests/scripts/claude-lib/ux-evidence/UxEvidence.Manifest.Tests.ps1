@@ -41,6 +41,8 @@ Describe 'UxEvidence manifest' {
         It 'holds-the-same-file-set' {
             $repository = Get-LibraryFile -Root $script:RepoRoot
             $repository | Should -Contain '.claude/lib/ux-evidence/UxEvidenceCapture.psm1'
+            $repository | Should -Contain '.claude/lib/ux-evidence/templates/preview-guidance.md'
+            $repository | Should -Contain '.claude/lib/ux-evidence/penpot-live-check-runbook.md'
             Get-LibraryFile -Root $script:BundleRoot | Should -BeExactly $repository
         }
     }
