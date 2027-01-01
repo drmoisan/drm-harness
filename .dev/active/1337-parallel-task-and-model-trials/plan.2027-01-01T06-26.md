@@ -32,7 +32,7 @@
 
 ### Phase 1 — Trial Rules
 
-- [ ] [P1-T1] Create `scripts/dev-tools/TaskTrialPlan.psm1`, the pure plan reader, with its tests
+- [x] [P1-T1] Create `scripts/dev-tools/TaskTrialPlan.psm1`, the pure plan reader, with its tests
   - Context:
     - Edit: `scripts/dev-tools/TaskTrialPlan.psm1` | `ConvertFrom-TaskTrialPlan, Get-TaskTrialWriteSet, Format-TaskTrialSlice, Get-TaskTrialNextStep`
     - Match: `scripts/harness-generation/HarnessGeneration.psm1` | `Get-HarnessBundlePath`
