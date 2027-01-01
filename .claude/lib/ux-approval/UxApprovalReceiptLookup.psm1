@@ -323,4 +323,119 @@ function Get-UxApprovalLookupSha256 {
     return [System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($Byte)).ToLowerInvariant()
 }
 
-Export-ModuleMember -Function @('Find-UxApprovalReceipt')
+function Get-UxApprovalReceiptByHash {
+    <#
+    .SYNOPSIS
+        Return the stored receipt with one hash and session as the S3-named object, or null (DD-14).
+    .DESCRIPTION
+        The request is refused with null when -ReceiptSha256 is not 64 lowercase hexadecimal
+        characters, -Session is empty, -WorkflowSlug is not kebab-case, or -Repository differs from
+        the repository key of -RepositoryRoot. The function then reads
+        <store root>/<repository key>/<WorkflowSlug>/<gate>.<ReceiptSha256>.json for the gates G1 to
+        G4, in that order, through -ByteReader, and returns the first candidate whose bytes have that
+        hash, that is not malformed, and whose gate, repository, workflow, and session match. It
+        reads no other path, lists no directory, writes nothing, and raises no terminating error.
+        It has no clock: expiry at the current time and replay are checked by Test-UxApprovalRecord
+        and Find-UxApprovalReceipt. A hash alone is not consent: a receipt is returned only when a
+        receipt file with those bytes exists in the store.
+    .PARAMETER Repository
+        The repository value of the UX run, which is the repository key of -RepositoryRoot.
+    .PARAMETER ByteReader
+        Scriptblock that takes a path and returns its raw bytes, or null when it is absent or unreadable.
+    .PARAMETER StoreRoot
+        The store root; by default it is derived from the profile seam.
+    .PARAMETER ProfileResolver
+        Scriptblock that returns the user profile path, for the default store root.
+    .OUTPUTS
+        PSCustomObject with exactly the string properties gate, option, repository, workflow_slug,
+        receipt_sha256, session, recorded_at, and expires_at (the effective expiry), or null.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $ReceiptSha256,
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $Session,
+        [Parameter(Mandatory)] [string] $RepositoryRoot,
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $Repository,
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $WorkflowSlug,
+        [Parameter(Mandatory)] [scriptblock] $ByteReader,
+        [string] $StoreRoot,
+        [scriptblock] $ProfileResolver
+    )
+
+    try {
+        if ($ReceiptSha256 -cnotmatch '^[0-9a-f]{64}\z' -or [string]::IsNullOrEmpty($Session)) { return $null }
+        if ($WorkflowSlug -cnotmatch '^[a-z0-9]+(?:-[a-z0-9]+)*\z') { return $null }
+        $key = Get-UxApprovalRepositoryKey -RepositoryRoot $RepositoryRoot
+        if ($Repository -cne $key) { return $null }
+        $canonical = Get-UxApprovalLookupCanonicalRoot -Path $RepositoryRoot
+        $directory = (Resolve-UxApprovalLookupStoreRoot -RepositoryRoot $RepositoryRoot -ProfileResolver $ProfileResolver -StoreRoot $StoreRoot) + '/' + $key + '/' + $WorkflowSlug
+        foreach ($gate in 'G1', 'G2', 'G3', 'G4') {
+            $raw = & $ByteReader "$directory/$gate.$ReceiptSha256.json"
+            if ($null -eq $raw) { continue }
+            $byte = [byte[]]@($raw)
+            $sha256 = Get-UxApprovalLookupSha256 -Byte $byte
+            if ($sha256 -cne $ReceiptSha256) { continue }
+            $receipt = ConvertFrom-UxApprovalReceiptByte -Byte $byte
+            if (Get-UxApprovalReceiptDefect -Receipt $receipt -FileNameId $ReceiptSha256 -ByteSha256 $sha256) { continue }
+            $expected = [ordered]@{ gate = $gate; repository_sha256 = $key; repository_root = $canonical; workflow = $WorkflowSlug; session_id = $Session }
+            if (@($expected.Keys | Where-Object { $receipt[$_] -cne $expected[$_] }).Count -gt 0) { continue }
+            return [pscustomobject]@{
+                gate           = [string] $receipt['gate']
+                option         = [string] $receipt['option']
+                repository     = [string] $receipt['repository_sha256']
+                workflow_slug  = [string] $receipt['workflow']
+                receipt_sha256 = [string] $sha256
+                session        = [string] $receipt['session_id']
+                recorded_at    = [string] $receipt['created_at']
+                expires_at     = (Get-UxApprovalEffectiveExpiry -Receipt $receipt).ToString('yyyy-MM-ddTHH:mm:ss.fffffffZ', [cultureinfo]::InvariantCulture)
+            }
+        }
+        return $null
+    } catch {
+        # DD-14 rule 4: an error from the reader, the parser, or the store-root derivation gives null.
+        Write-Debug "Get-UxApprovalReceiptByHash returned null after an error: $($_.Exception.Message)"
+        return $null
+    }
+}
+
+function Get-UxApprovalReceiptLookup {
+    <#
+    .SYNOPSIS
+        Return the scriptblock that is passed as -ReceiptLookup to Test-UxApprovalRecord and Get-UxResumptionReport.
+    .DESCRIPTION
+        The scriptblock takes receipt_sha256 and session, by position, and returns the result of
+        Get-UxApprovalReceiptByHash for those two values and the values bound here.
+    .PARAMETER Repository
+        The repository value of the UX run, which is the repository key of -RepositoryRoot.
+    .PARAMETER ByteReader
+        Scriptblock that takes a path and returns its raw bytes, or null when it is absent or unreadable.
+    .PARAMETER StoreRoot
+        The store root; by default it is derived from the profile seam.
+    .PARAMETER ProfileResolver
+        Scriptblock that returns the user profile path, for the default store root.
+    .OUTPUTS
+        Scriptblock with param($ReceiptSha256, $Session).
+    #>
+    [CmdletBinding()]
+    [OutputType([scriptblock])]
+    param(
+        [Parameter(Mandatory)] [string] $RepositoryRoot,
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $Repository,
+        [Parameter(Mandatory)] [AllowNull()] [AllowEmptyString()] [string] $WorkflowSlug,
+        [Parameter(Mandatory)] [scriptblock] $ByteReader,
+        [string] $StoreRoot,
+        [scriptblock] $ProfileResolver
+    )
+
+    $bound = @{ RepositoryRoot = $RepositoryRoot; Repository = $Repository; WorkflowSlug = $WorkflowSlug; ByteReader = $ByteReader }
+    if ($PSBoundParameters.ContainsKey('StoreRoot')) { $bound.StoreRoot = $StoreRoot }
+    if ($PSBoundParameters.ContainsKey('ProfileResolver')) { $bound.ProfileResolver = $ProfileResolver }
+    $byHash = Get-Command -Name Get-UxApprovalReceiptByHash -CommandType Function
+    return {
+        param($ReceiptSha256, $Session)
+        & $byHash -ReceiptSha256 ([string] $ReceiptSha256) -Session ([string] $Session) @bound
+    }.GetNewClosure()
+}
+
+Export-ModuleMember -Function @('Find-UxApprovalReceipt', 'Get-UxApprovalReceiptByHash', 'Get-UxApprovalReceiptLookup')
