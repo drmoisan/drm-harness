@@ -90,6 +90,28 @@ function Read-UxAdapterJson {
     return $value
 }
 
+function Get-UxObservationRefusal {
+    <#
+    .SYNOPSIS
+        Return the code and message that refuse an observation as the basis of a record. Code is null when it is accepted.
+    .DESCRIPTION
+        An outcome or an export needs a successful observation of the whole target. A failed outcome also accepts an
+        error, whose observation may leave identifiers null but may not name another file, page, or board.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([hashtable] $Observation, [hashtable] $Target, [switch] $AllowFailure)
+
+    $result = ConvertTo-UxPenpotClassification -Observation $Observation
+    if (-not $AllowFailure) {
+        if ($result.Ok) { return Test-UxPenpotScope -Observation $Observation -Target $Target }
+        return [pscustomobject]@{ Code = $result.Code; Message = $result.ErrorText }
+    }
+    $different = @('file_id', 'page_id', 'board_id' | Where-Object { $null -ne $Observation[$_] -and "$($Observation[$_])" -cne $Target[$_] })
+    if ($different) { return [pscustomobject]@{ Code = 'PENPOT_SCOPE_MISMATCH'; Message = "The observed $($different -join ', ') differs from the target." } }
+    return [pscustomobject]@{ Code = $null; Message = $null }
+}
+
 $required = @{ 'verify-scope' = @('ObservationPath'); next = @('SessionId', 'Kind'); record = @('SessionId', 'Kind', 'State'); resume = @('SessionId', 'FileId'); export = @('ExportPath') }[$Action]
 foreach ($name in $required) {
     if (-not $PSBoundParameters[$name]) { throw "-$name is required for the action $Action." }
@@ -137,9 +159,10 @@ switch ($Action) {
         if ($recordState -cin 'confirmed', 'failed' -and $null -eq $observation -and -not (Test-UxNonEmptyString -Value $OwnerDecision)) { throw "A $State record needs -ObservationPath or -OwnerDecision." }
         $output.recorded = $false
         $output.op_id = Get-UxPenpotOperationId -WorkflowSlug $WorkflowSlug -Target $target -Kind $Kind -Payload $payload
-        if ($recordState -ceq 'confirmed' -and $null -ne $observation -and -not $seen.Ok) {
-            $output.code = $seen.Code
-            $output.message = $seen.ErrorText
+        $refusal = if ($recordState -cin 'confirmed', 'failed' -and $null -ne $observation) { Get-UxObservationRefusal -Observation $observation -Target $target -AllowFailure:($recordState -ceq 'failed') }
+        if ($refusal -and $refusal.Code) {
+            $output.code = $refusal.Code
+            $output.message = $refusal.Message
         } else {
             $source = if ($null -ne $observation) { $seen.Source } else { Get-UxPenpotRecordSource -Journal (Read-UxPenpotJournal -WorkflowSlug $WorkflowSlug) -OperationId $output.op_id }
             $detail = if ($null -ne $observation) { $seen.Detail } else { @{} }
@@ -168,9 +191,10 @@ switch ($Action) {
         $output.entries = @()
         $output.penpot = $null
         $output.recorded = $false
-        if ($null -ne $observation -and -not $seen.Ok) {
-            $output.code = $seen.Code
-            $output.message = $seen.ErrorText
+        $refusal = if ($null -ne $observation) { Get-UxObservationRefusal -Observation $observation -Target $target }
+        if ($refusal -and $refusal.Code) {
+            $output.code = $refusal.Code
+            $output.message = $refusal.Message
             break
         }
         $export = New-UxPenpotExportEntry -ExportPath $ExportPath -Target $target -PluginDigest $PluginDigest

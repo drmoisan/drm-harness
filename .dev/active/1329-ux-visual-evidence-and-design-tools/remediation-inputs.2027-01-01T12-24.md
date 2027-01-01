@@ -74,7 +74,7 @@ Required result:
 ## Light Fix Tasks
 
 - [x] [P0-T1] Fix finding F1 in `.claude/lib/ux-evidence/UxPenpotJournal.psm1`; add cases to `tests/scripts/claude-lib/ux-evidence/UxPenpotJournal.Tests.ps1` for a probe with another file, page, and board, for the `read_back` fallback, and for a correct probe afterwards, each failing before the fix; state the rule in the resume section of `spec.md` and in section 6 of `.claude/lib/ux-evidence/penpot-live-check-runbook.md`.
-- [ ] [P0-T2] Fix finding F2 in `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`; add cases to `tests/scripts/claude-lib/ux-evidence/Invoke-UxPenpotAdapter.Tests.ps1` for `confirmed`, `failed`, and `export` with an observation of another target, each failing before the fix; state the rule in the adapter entry section of `spec.md`.
+- [x] [P0-T2] Fix finding F2 in `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`; add cases to `tests/scripts/claude-lib/ux-evidence/Invoke-UxPenpotAdapter.Tests.ps1` for `confirmed`, `failed`, and `export` with an observation of another target, each failing before the fix; state the rule in the adapter entry section of `spec.md`.
 - [ ] [P0-T3] Fix finding F3 in `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`; add cases to `tests/scripts/claude-lib/ux-evidence/Invoke-UxPenpotAdapter.Tests.ps1` for a suspended tab and for no session, with `next` giving `probe` afterwards, each failing before the fix; state the rule in the adapter entry section of `spec.md`; then refresh the bundle copies below `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-evidence/` and run the task check with format, lint, and coverage for the three findings.
 
 ## Do Not Do

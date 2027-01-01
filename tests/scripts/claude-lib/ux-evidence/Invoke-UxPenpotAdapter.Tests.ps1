@@ -28,6 +28,13 @@ BeforeAll {
         return [pscustomobject]@{ ExitCode = $global:LASTEXITCODE; Json = ConvertFrom-Json -InputObject ($text -join "`n") -AsHashtable }
     }
 
+    function Add-FixtureObservation {
+        # Store the connected fixture, or the fixture -Name, with replaced fields as observation.json.
+        param([hashtable] $Override, [string] $Name = 'connected')
+        $observation = Get-PenpotFixture $Name $Override
+        $script:Fixture.File['observation.json'] = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $observation))
+    }
+
     function Get-FixtureRecord {
         # Return the journal records as parsed JSON.
         return @($script:Fixture.Line | ForEach-Object { ConvertFrom-Json -InputObject $_ -AsHashtable })
@@ -185,6 +192,31 @@ Describe 'Invoke-UxPenpotAdapter' {
             $records[4].detail.owner_decision | Should -BeExactly 'fixture: the shape is present'
         }
 
+        It 'refuses a <State> record from the fixture <Name> with <Field> "<Value>" and keeps the write open' -ForEach @(
+            @{ State = 'confirmed'; Name = 'connected'; Field = 'file_id'; Value = 'fixture-file-0002' }
+            @{ State = 'confirmed'; Name = 'connected'; Field = 'board_id'; Value = 'fixture-board-0002' }
+            @{ State = 'confirmed'; Name = 'connected'; Field = 'board_id'; Value = $null }
+            @{ State = 'failed'; Name = 'unknown-error'; Field = 'file_id'; Value = 'fixture-file-0002' }
+            @{ State = 'failed'; Name = 'unknown-error'; Field = 'page_id'; Value = 'fixture-page-0002' }
+            @{ State = 'failed'; Name = 'unknown-error'; Field = 'board_id'; Value = 'fixture-board-0002' }
+        ) {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            Add-FixtureObservation @{ $Field = $Value } $Name
+            $run = Invoke-FixtureAdapter 'record' @{ State = $State; ObservationPath = 'observation.json' }
+            $run.Json.code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $run.Json.message | Should -BeLike "*$Field*"
+            $run.Json.recorded | Should -BeFalse
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 2
+            (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
+        It 'records a failed write whose observation names no identifier' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            Add-FixtureObservation @{ file_id = $null; page_id = $null; board_id = $null } 'unknown-error'
+            (Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = 'observation.json' }).Json.recorded | Should -BeTrue
+        }
+
         It 'copies unavailable tagging into a dispatched record' {
             $observation = Get-PenpotFixture 'connected' @{ tagging = 'unavailable' }
             $script:Fixture.File['tagging.json'] = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $observation))
@@ -235,6 +267,20 @@ Describe 'Invoke-UxPenpotAdapter' {
         It 'records export_verified once for a successful observation' {
             (Invoke-FixtureAdapter 'export' @{ ExportPath = 'board.svg'; ObservationPath = 'connected.json' }).Json.recorded | Should -BeTrue
             @(Get-FixtureRecord).state | Should -BeExactly 'export_verified'
+        }
+
+        It 'refuses an observation with <Field> "<Value>"' -ForEach @(
+            @{ Field = 'file_id'; Value = 'fixture-file-0002' }
+            @{ Field = 'board_id'; Value = 'fixture-board-0002' }
+            @{ Field = 'board_id'; Value = $null }
+        ) {
+            Add-FixtureObservation @{ $Field = $Value }
+            $run = Invoke-FixtureAdapter 'export' @{ ExportPath = 'board.svg'; ObservationPath = 'observation.json' }
+            $run.Json.code | Should -BeExactly 'PENPOT_SCOPE_MISMATCH'
+            $run.Json.entries.Count | Should -Be 0
+            $run.Json.penpot | Should -BeNullOrEmpty
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 0
         }
 
         It 'returns <Code> and no entry for <Name>' -ForEach @(

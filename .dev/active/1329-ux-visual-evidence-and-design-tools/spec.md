@@ -443,6 +443,10 @@ with an observation that is not classified as success is refused with the code o
 appends nothing. `export` takes `-ExportPath`, `-PluginDigest`, and optionally the observation of the export
 call: an observation that is not a success gives its code and no entry, and with a successful one the action
 appends an `export_verified` record after the export checks pass.
+`confirmed` and `export` with a successful observation need the identifiers of the target in it: when one
+differs or is absent, the action gives `PENPOT_SCOPE_MISMATCH`, appends nothing, and returns no entry. `failed` is
+refused in the same way for an observation that names another file, page, or board; an identifier that is
+null in it is no difference.
 `-SessionId` is required for the actions that read or write the lock: `next`, `record`, and `resume`. When the
 observed identifiers equal the target, `verify-scope` appends the `scope_verified` record to the journal;
 otherwise it appends nothing. `resume` passes the observation of `-ObservationPath`, when given, to
