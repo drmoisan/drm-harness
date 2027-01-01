@@ -207,11 +207,48 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): Bash write commands' {
         @{ Outcome = 'gives no output for'; Command = 'a quoted argument that holds >'; PathKind = 'production'; Text = 'echo "fixture>src/main/fixture.ts"' }
         @{ Outcome = 'gives no output for'; Command = 'cat behind env with the unset option'; PathKind = 'production'; Text = 'env -u FIXTURE_NAME cat src/main/fixture.ts' }
         @{ Outcome = 'gives no output for'; Command = 'touch behind env with the unset option'; PathKind = 'other'; Text = 'env -u FIXTURE_NAME touch docs/fixture.md' }
+        @{ Outcome = 'denies'; Command = 'rm after the reserved word then'; PathKind = 'production'; Text = 'if true; then rm src/main/fixture.ts; fi' }
+        @{ Outcome = 'denies'; Command = 'touch after the reserved word do'; PathKind = 'production'; Text = 'for fixture in a; do touch src/main/fixture.ts; done' }
+        @{ Outcome = 'denies'; Command = 'rm after a leading redirection with a descriptor'; PathKind = 'production'; Text = '2>/dev/null rm -rf src/main/fixture-folder' }
+        @{ Outcome = 'gives no output for'; Command = 'touch after the reserved word then'; PathKind = 'other'; Text = 'if true; then touch docs/fixture.md; fi' }
+        @{ Outcome = 'gives no output for'; Command = 'cat after the reserved word then'; PathKind = 'production'; Text = 'if true; then cat src/main/fixture.ts; fi' }
+        @{ Outcome = 'gives no output for'; Command = 'a loop header that names rm'; PathKind = 'production'; Text = 'for fixture in rm src/main/fixture.ts; do true; done' }
+        @{ Outcome = 'denies'; Command = 'rm after an appending assignment'; PathKind = 'production'; Text = 'FIXTURE+=1 rm src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm after a subscript assignment'; PathKind = 'production'; Text = 'FIXTURE[0]=1 rm src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm behind sudo with backslashes before both names'; PathKind = 'production'; Text = '\sudo -u fixture-user \rm -rf src/main/fixture-folder' }
+        @{ Outcome = 'denies'; Command = 'rm after a line continuation'; PathKind = 'production'; Text = "true && \`n rm src/main/fixture.ts" }
+        @{ Outcome = 'denies'; Command = 'rm behind exec'; PathKind = 'production'; Text = 'exec rm src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm behind exec with the name option'; PathKind = 'production'; Text = 'exec -a fixture-name rm src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm behind nice with the adjustment option'; PathKind = 'production'; Text = 'nice -n 5 rm -rf src/main/fixture-folder' }
+        @{ Outcome = 'denies'; Command = 'rm behind builtin'; PathKind = 'production'; Text = 'builtin rm src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'ls behind exec'; PathKind = 'production'; Text = 'exec ls src/main' }
+        @{ Outcome = 'denies'; Command = 'the descriptor-join operator before a file name'; PathKind = 'production'; Text = 'echo fixture >&src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'the descriptor-join operator before a file name'; PathKind = 'other'; Text = 'echo fixture >&docs/fixture.log' }
+        @{ Outcome = 'denies'; Command = 'mv with the target directory option'; PathKind = 'production'; Text = 'mv -t src/main/fixture-folder docs/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'cp with an inline target directory'; PathKind = 'production'; Text = 'cp --target-directory=src/main/fixture-folder docs/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'cp with an attached target directory'; PathKind = 'production'; Text = 'cp -tsrc/main/fixture-folder docs/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'cp with a cluster that ends in the target directory option'; PathKind = 'production'; Text = 'cp -rt src/main/fixture-folder docs/fixture-folder' }
+        @{ Outcome = 'denies'; Command = 'cp with an abbreviated target directory option'; PathKind = 'production'; Text = 'cp --target=src/main/fixture-folder docs/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'sed with an inline long script option'; PathKind = 'production'; Text = 'sed -i --expression=s/fixture-a/fixture-b/ src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'sed with an attached script option'; PathKind = 'production'; Text = 'sed -i -es/fixture-a/fixture-b/ src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'sed with an abbreviated in-place option'; PathKind = 'production'; Text = 'sed --in s/fixture-a/fixture-b/ src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'cp from a production path into an other folder by option'; PathKind = 'other'; Text = 'cp -t docs src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'cp with a suffix value that holds the letter t'; PathKind = 'other'; Text = 'cp -Stmp src/main/fixture.ts docs/fixture.ts' }
     ) {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'preview')
 
         if ($Outcome -ceq 'denies') { $run.Reason.StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4:', [System.StringComparison]::Ordinal) | Should -BeTrue }
         else { $run.Output | Should -BeNullOrEmpty }
+    }
+
+    It 'AC-35 denies <Form> under a file-name pattern' -ForEach @(
+        @{ Form = 'a heredoc operator after the operand'; Text = "cat >src/main/fixture.ts<<FIXTURE`nfixture text`nFIXTURE" }
+        @{ Form = 'an attached input redirection'; Text = 'cat >src/main/fixture.ts<fixture-in.txt' }
+        @{ Form = 'an attached here-string beside tee'; Text = 'tee src/main/fixture.ts<<<fixture' }
+    ) {
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'preview' -ProductionPattern @('src/main/*.ts'))
+
+        $run.Reason.StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4:', [System.StringComparison]::Ordinal) | Should -BeTrue
     }
 
     It 'AC-36 denies <Kind>' -ForEach @(
@@ -222,6 +259,8 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): Bash write commands' {
         @{ Kind = 'an attached redirection to a variable'; Text = 'echo fixture>$FIXTURE_OUT' }
         @{ Kind = 'an option of a prefix word that is not modelled'; Text = 'sudo -s rm -rf src/main/fixture-folder' }
         @{ Kind = 'a relative operand behind env with the directory option'; Text = 'env -C src rm fixture.ts' }
+        @{ Kind = 'a variable operand after the reserved word then'; Text = 'if true; then rm $FIXTURE_DIR/fixture.ts; fi' }
+        @{ Kind = 'a variable after the descriptor-join operator'; Text = 'echo fixture >&$FIXTURE_FD' }
     ) {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'production')
 
@@ -286,6 +325,8 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): receipt store and reason codes
         @{ Tool = 'Bash with a ~/ operand'; StateCase = 'with a run'; NoRun = $false; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture > ~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with a ~/ operand'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'touch ~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with an attached redirection'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture>~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
+        @{ Tool = 'Bash with rm after a reserved word'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'if true; then rm -rf ~/.drm-harness/ux-approval; fi' }; cwd = '/synthetic-worktrees/fixture-app' } }
+        @{ Tool = 'Bash with the descriptor-join operator'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture >&~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
     ) {
         $harness = if ($NoRun) { Get-FixtureHarness -NoRun } else { Get-FixtureHarness -Scope 'production' }
 
