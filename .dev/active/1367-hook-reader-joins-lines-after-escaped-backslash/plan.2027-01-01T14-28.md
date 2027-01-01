@@ -112,7 +112,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
   - `GC-09` binds 42 for `gh pr merge 42 BS LF --merge` and binds no number for `gh pr view 42`.
   - `GC-10` keeps recognizing `pwsh -NoProfile -Command "poetry BS LF install"` at the Poetry gate.
   - Acceptance: every gate and runtime in the gate table has its rows, and the file has at most 500 lines and no formatter change or analyzer finding.
-- [ ] [P1-T3] Record the failing run of the two new test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
+- [x] [P1-T3] Record the failing run of the two new test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
   - Run only the two new files, before any production edit. Record the failing and passing titles from the shard results and `ExpectedExitCode:` equal to the non-zero launcher exit code.
   - Acceptance: every row of every `[expect-fail]` ID fails on an assertion, not on a load or mock error, and every unmarked ID passes. A deviation is corrected in the tests and the run is repeated before P1-T4.
 - [ ] [P1-T4] Apply the fix to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
