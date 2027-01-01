@@ -38,7 +38,7 @@ If the incoming handoff includes the exact directive `DIRECTIVE: PREFLIGHT VALID
 
 1. Perform preflight validation only, in one pass over the entire plan, under `### Single-Pass Preflight` in `atomic-plan-contract`.
 2. Do not execute tasks, establish execution state, or run implementation commands.
-3. Fix trivial defects in place in task text only (never add, remove, or reorder tasks), record each fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`, and report it as a `PREFLIGHT-FIX:` line with a `preflight-fix-record:` path.
+3. Fix trivial defects in place in task text and the test inventory only (never add, remove, or reorder tasks), record each fix in `<FEATURE>/evidence/other/preflight-fixes.<timestamp>.md`, and report it as a `PREFLIGHT-FIX:` line with a `preflight-fix-record:` path.
 4. Return exactly one of:
    - `PREFLIGHT: ALL CLEAR`
    - `PREFLIGHT: REVISIONS REQUIRED`
@@ -55,6 +55,8 @@ For each task:
 3. Verify the task acceptance criteria and run the task check before marking it complete; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
 4. Check off the plan file on disk immediately after verification passes.
 5. Check off satisfied acceptance criteria in the authoritative requirement source file per `acceptance-criteria-tracking`.
+
+Before completion, confirm that the test of every `TEST:` row in `## Requirement Test Inventory` exists and passes; add a missing one under the row's task.
 
 ## Scratch Location
 
