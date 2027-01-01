@@ -61,6 +61,11 @@
     relative operand of the same segment unresolvable. An option that the table does not hold
     before a modelled command word, and every env split-string option, is unresolvable, so the
     call is denied while a run is active.
+
+    The target directory of cp and mv is read from -t and --target-directory in the separate,
+    attached (-tdir), clustered (-rt dir), inline (--target-directory=dir), and abbreviated
+    (--target=dir) spellings. The sed script options and the in-place option are read in their
+    attached (-es/a/b/), inline (--expression=s/a/b/), and abbreviated (--in) spellings.
 #>
 
 $script:UxWriteBoundaryCommandPrefixWord = @('sudo', 'command', 'nohup', 'time', 'env', 'exec', 'nice', 'builtin')
@@ -425,20 +430,28 @@ function Get-UxWriteBoundaryCommandTarget {
         if (-not $script:UxWriteBoundaryCommandValueOption.ContainsKey($word)) { continue }
 
         if ($word -ceq 'sed') {
-            $inPlace = @($argument | Where-Object { $_ -cmatch '^(-i|--in-place)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' }).Count -gt 0
+            $inPlace = @($argument | Where-Object { $_ -cmatch '^(-i|--i)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' }).Count -gt 0
             if (-not $inPlace) { continue }
         }
         $operandList = @(Get-UxWriteBoundaryCommandOperand -Argument $argument -ValueOption $script:UxWriteBoundaryCommandValueOption[$word])
         if ($word -ceq 'sed') {
-            $scriptByOption = @($argument | Where-Object { @('-e', '-f', '--expression', '--file') -ccontains $_ }).Count -gt 0
+            $scriptByOption = @($argument | Where-Object { @('-e', '-f', '--expression', '--file') -ccontains $_ -or $_ -cmatch '^--(?:e|fi)[a-z-]*=' -or $_ -cmatch '^-[A-Za-dghjkm-z]*[ef].+$' }).Count -gt 0
             if (-not $scriptByOption -and $operandList.Count -gt 0) { $operandList = @($operandList | Select-Object -Skip 1) }
         }
-        if ($word -ceq 'cp') {
+        if ($word -ceq 'cp' -or $word -ceq 'mv') {
+            # The target directory option: a short cluster that ends in t, or a long option whose name is a
+            # prefix of target-directory; the folder is attached, inline, or the next token.
             $targetDirectory = $null
-            for ($index = 0; $index -lt $argument.Length - 1; $index++) {
-                if (@('-t', '--target-directory') -ccontains $argument[$index]) { $targetDirectory = $argument[$index + 1] }
+            for ($index = 0; $index -lt $argument.Length -and $argument[$index] -cne '--'; $index++) {
+                $folder = $null
+                if ($argument[$index] -cmatch '^-[A-RT-Za-su-z]*t(?<rest>.*)$') { $folder = $Matches['rest'] }
+                elseif ($argument[$index] -cmatch '^--(?<name>[a-z-]+)(?:=(?<rest>.*))?$' -and 'target-directory'.StartsWith($Matches['name'], [System.StringComparison]::Ordinal)) { $folder = [string] $Matches['rest'] }
+                if ($null -eq $folder) { continue }
+                if ($folder.Length -gt 0) { $targetDirectory = $folder } elseif ($index + 1 -lt $argument.Length) { $targetDirectory = $argument[$index + 1] }
             }
-            if ($null -ne $targetDirectory) { $operandList = @($targetDirectory) }
+            # For cp the folder is the only target; for mv it is a target beside the sources.
+            if ($word -ceq 'mv') { if ($null -ne $targetDirectory -and $operandList -cnotcontains $targetDirectory) { $operandList = @($operandList) + $targetDirectory } }
+            elseif ($null -ne $targetDirectory) { $operandList = @($targetDirectory) }
             elseif ($operandList.Count -ge 2) { $operandList = @($operandList[$operandList.Count - 1]) }
             else { $operandList = @() }
         }
