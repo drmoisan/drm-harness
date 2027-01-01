@@ -8,8 +8,8 @@
 .DESCRIPTION
     enforce-orchestration-preimplementation-gate-foreign.ps1 ships on four surfaces: the Claude and
     Codex hook trees and their two bundled push-down payloads. These rows compare SHA256 hashes, so
-    a byte-order-mark or line-ending difference is detected, and read the pack manifests and the
-    dot-source statement as text. The suite loads no hook, registers no mock, and writes no file.
+    a byte-order-mark or line-ending difference is detected, and read the pack manifests, the
+    dot-source statement, and the four execution-environment brief copies as text. The suite loads no hook, registers no mock, and writes no file.
 #>
 
 BeforeDiscovery {
@@ -30,6 +30,12 @@ BeforeDiscovery {
             @{ Surface = 'Claude'; File = $file; Root = '.claude/hooks'; BundleRoot = "$claudeBundle/.claude/hooks" }
             @{ Surface = 'Codex'; File = $file; Root = '.codex/hooks'; BundleRoot = "$codexBundle/.codex/hooks" }
         })
+    $script:BriefRow = @(
+        @{ Brief = '.agents/skills/execution-environment/SKILL.md' }
+        @{ Brief = '.claude/skills/execution-environment/SKILL.md' }
+        @{ Brief = "$claudeBundle/.claude/skills/execution-environment/SKILL.md" }
+        @{ Brief = "$codexBundle/.agents/skills/execution-environment/SKILL.md" }
+    )
 }
 
 Describe 'preimplementation gate foreign-repository sibling surface parity (issue #1292)' {
@@ -86,5 +92,18 @@ Describe 'preimplementation gate foreign-repository sibling surface parity (issu
 
         # Assert
         $bundle | Should -Be $source
+    }
+
+    It 'states the issue #1292 exit, the staging boundary, and this suite in each brief copy (<Brief>)' -ForEach $script:BriefRow {
+        # Act
+        $text = Get-Content -Raw -LiteralPath (Get-RepositoryFilePath -RelativePath $Brief)
+        $bullet = @($text -split "`r?`n" | Where-Object { $_.StartsWith('- Preimplementation gate classification and bookkeeping leg (#1160)', [System.StringComparison]::Ordinal) })
+        $contractSection = [regex]::Match($text, '(?ms)^## Contract Tests That Pin Mirrored Files\r?$.*?(?=^## |\z)').Value
+
+        # Assert
+        $bullet.Count | Should -Be 1
+        $bullet[0].Contains('Test-OrchestrationGateForeignRepositoryCommand') | Should -BeTrue -Because 'the #1160 bullet must name the issue #1292 exit'
+        $bullet[0].Contains('hyphen-continued') | Should -BeTrue -Because 'the #1160 bullet must state the staging boundary'
+        $contractSection.Contains("$($script:GateStem)-foreign.Parity.Tests.ps1") | Should -BeTrue -Because 'the contract-test section must list this suite'
     }
 }
