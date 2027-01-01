@@ -1,0 +1,89 @@
+{
+  "issue-num": "1337",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2027-01-01T11:27:59Z",
+      "ended_at": "2027-01-01T11:34:50Z"
+    },
+    {
+      "stage": "S4_feature_documents",
+      "attempt": 1,
+      "started_at": "2027-01-01T11:34:50Z",
+      "ended_at": "2027-01-01T11:42:38Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2027-01-01T11:42:38Z",
+      "ended_at": "2027-01-01T11:52:26Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T11:52:26Z",
+      "ended_at": "2027-01-01T11:58:15Z"
+    },
+    {
+      "stage": "S4_plan_revision",
+      "attempt": 1,
+      "started_at": "2027-01-01T11:58:15Z",
+      "ended_at": "2027-01-01T12:03:57Z"
+    },
+    {
+      "stage": "S4_preflight",
+      "attempt": 2,
+      "started_at": "2027-01-01T12:03:57Z",
+      "ended_at": "2027-01-01T12:06:40Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T12:06:40Z",
+      "ended_at": "2027-01-01T15:31:27Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:31:27Z",
+      "ended_at": "2027-01-01T15:37:32Z"
+    },
+    {
+      "stage": "remediation.cycle_1",
+      "attempt": 1,
+      "started_at": "2027-01-01T15:37:32Z",
+      "ended_at": "2027-01-01T16:35:51Z"
+    },
+    {
+      "stage": "remediation.cycle_1.reaudit",
+      "attempt": 1,
+      "started_at": "2027-01-01T16:35:51Z",
+      "ended_at": "2027-01-01T16:41:20Z"
+    },
+    {
+      "stage": "remediation.cycle_2",
+      "attempt": 1,
+      "started_at": "2027-01-01T16:41:20Z",
+      "ended_at": "2027-01-01T17:43:41Z"
+    },
+    {
+      "stage": "remediation.cycle_2.reaudit",
+      "attempt": 1,
+      "started_at": "2027-01-01T17:43:41Z",
+      "ended_at": "2027-01-01T17:48:26Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T17:48:26Z",
+      "ended_at": "2027-01-01T17:49:56Z"
+    },
+    {
+      "stage": "S9_ci_green_gate",
+      "attempt": 1,
+      "started_at": "2027-01-01T17:49:56Z",
+      "ended_at": null
+    }
+  ]
+}

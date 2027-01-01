@@ -35,7 +35,7 @@ Tasks in S5 run one at a time and on one model, even when two tasks are independ
 - [x] After a merge conflict or a failed task, the work is completed in sequence and no committed work is lost.
 - [x] A task with a complexity floor signal never runs on the faster model.
 - [x] Each trial's report shows time, queue time, usage, conflicts, fallbacks, and rework, and marks missing figures as `not recorded`.
-- [ ] The pull request tells the owner that an enforcement hook changed, and why. PR-dependent: checked after the pull request exists and before the merge.
+- [x] The pull request tells the owner that an enforcement hook changed, and why. PR-dependent: checked after the pull request exists and before the merge.
 
 `spec.md` names the tests that verify these criteria.
 

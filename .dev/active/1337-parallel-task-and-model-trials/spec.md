@@ -438,12 +438,12 @@ Both trials ship off. Rollback is to omit the kickoff lines; the leg then has no
 - [x] AC-11: Each trial produces a comparison report with time, queue time, usage, conflicts, fallbacks, and rework. Pester unit tests render a record for each trial with trial and non-trial delegations, and show a missing figure as `not recorded`.
 - [x] AC-12: The checkpoint validators accept a checkpoint with `task_trials`. Python, Pester, and Jest tolerance tests cover valid and malformed values.
 - [x] AC-13: Mirrored files match their sources, and the new hook is in the pack manifest. The parity, manifest, and brief contract tests pass.
-- [ ] AC-14: The pull request description states the preimplementation gate change. PR-dependent: verified by reading the pull request body after the pull request exists and before the merge.
+- [x] AC-14: The pull request description states the preimplementation gate change. PR-dependent: verified by reading the pull request body after the pull request exists and before the merge.
 - [x] AC-15: Normal tasks before and between trials run from their own slice, and a trial starts only after every earlier task and phase gate is closed. Pester unit tests cover the accepted and refused task lists and the preamble of each kind of slice. A skill contract test requires the order, the check-off by the orchestrator, and the master plan for the remaining tasks.
 
 ## Definition of Done
 
-- [ ] Every acceptance criterion is checked with evidence under `<FEATURE>/evidence/`.
+- [x] Every acceptance criterion is checked with evidence under `<FEATURE>/evidence/`.
 - [x] The full toolchain passes in one clean pass, and coverage meets the repository thresholds.
 - [x] The orchestrate skill, the brief, and all copies are updated.
 - [x] No setting or permission was changed, and no live trial was run.
