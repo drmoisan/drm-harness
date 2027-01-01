@@ -218,7 +218,7 @@
 
 ### Phase 5 — Final QA
 
-- [ ] [P5-T1] Run format, lint, and type checks for each language and write one static artifact per language in `<FEATURE>/evidence/qa-gates/`
+- [x] [P5-T1] Run format, lint, and type checks for each language and write one static artifact per language in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: after `Invoke-PhaseGate.ps1 check` exits 0, each step exits 0 with zero findings and no rewritten file; a rewrite restarts the loop.
 - [ ] [P5-T2] Run the full `pytest` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: zero failures; line and branch coverage for the repository and each changed file; the five evidence fields of `### Runtime Tiers`.
