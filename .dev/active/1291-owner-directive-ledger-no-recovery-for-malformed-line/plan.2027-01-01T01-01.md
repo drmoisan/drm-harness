@@ -123,7 +123,7 @@
   - `-Check` exits 0 with no drift, and no generated target was edited by hand.
   - Outside `FEATURE`, the paths that `git status --porcelain` lists after the task and did not list immediately before it are exactly the six generated targets and the two Codex bundle copies. The second listing is read before the task commit. Edits of earlier tasks are in both listings, or in neither once committed, and do not count.
   - Each Codex bundle copy has the SHA-256 digest of its `.agents` source.
-- [ ] [P3-T5] Create `WORDING-TESTS` (`tests/scripts/claude-runtime/owner-directive-ledger-warning-wording.Tests.ps1`), which reads each tracked copy by section and collapses whitespace before it compares:
+- [x] [P3-T5] Create `WORDING-TESTS` (`tests/scripts/claude-runtime/owner-directive-ledger-warning-wording.Tests.ps1`), which reads each tracked copy by section and collapses whitespace before it compares:
   - `states the non-blocking warning and the recovery procedure in Coordinator Ledger of <Copy>` and `states the stderr warning in Claude Pass-Down Hook of <Copy>`, for the four owner-directives copies.
   - `states the non-blocking warning in the scope section of <Copy>` and `states the non-blocking warning in the Enforcement bullet of <Copy>`, for the rule source, `.claude/rules/orchestrator-state.md`, and its bundle copy.
   - `states the non-blocking warning in the pass-down bullet of <Copy>`, for the four brief copies.
