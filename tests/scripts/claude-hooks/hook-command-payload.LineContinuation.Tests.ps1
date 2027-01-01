@@ -2,7 +2,7 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 <#
 .SYNOPSIS
-    Line-continuation reading of the shared command reader (issue #1367, rows LC-01 to LC-19).
+    Line-continuation reading of the shared command reader (issue #1367, rows LC-01 to LC-21).
 
 .DESCRIPTION
     Drives ConvertTo-CommandLineNormalizedText and Read-CommandLineInvocationSegment from
@@ -11,9 +11,13 @@
 
     - R1: an odd run joins the lines with one space, and an even run leaves the text unchanged;
     - R2: a closed single-quoted span is copied unchanged;
-    - R3: text that holds '<<' keeps the join that the reader had before issue #1367, for every
-      run length and quoting. In other text, a word-start '#' anywhere, or an unclosed quote up
-      to the end of the text, applies R1 inside single quotes as well.
+    - R3: text that holds '<<', or a backslash directly before CRLF anywhere, keeps the join that
+      the reader had before issue #1367, for every run length and quoting. In other text, a
+      word-start '#' anywhere, or an unclosed quote up to the end of the text, applies R1 inside
+      single quotes as well.
+
+    The rows of R1, R2, and the fallback therefore use LF only. LC-20 holds the same contexts with
+    CRLF, and LC-21 holds texts with one run before LF and one run before CRLF.
 
     Every row runs against the Claude and the Codex copy. Each line break is composed as an
     escape sequence, so checkout line endings cannot change a case. Pure string cases: no
@@ -33,14 +37,31 @@ BeforeDiscovery {
     # Rows of one context: the text before and after a run, for each run length and line break.
     # Joined states whether the run loses its last backslash and its break becomes one space.
     $newRow = {
-        param([string] $Name, [string] $Before, [string] $After, [int[]] $Count, [bool] $Joined)
+        param([string] $Name, [string] $Before, [string] $After, [int[]] $Count, [bool] $Joined, [string[]] $BreakName = @('LF'))
         foreach ($length in $Count) {
-            foreach ($break in $breaks) {
+            foreach ($break in @($breaks | Where-Object { $BreakName -ccontains $_.Name })) {
                 $expected = if ($Joined) { $Before + ('\' * ($length - 1)) + ' ' + $After } else { $Before + ('\' * $length) + $break.Text + $After }
                 @{
                     Case     = "$Name, $length before $($break.Name)"
                     Text     = $Before + ('\' * $length) + $break.Text + $After
                     Expected = $expected
+                }
+            }
+        }
+    }
+
+    # Rows of one context with two runs, for each pair of run lengths and both orders of the breaks.
+    # Every run loses its last backslash and its break becomes one space.
+    $newMixedRow = {
+        param([string] $Name, [string] $Before, [string] $After)
+        foreach ($order in @(0, 1), @(1, 0)) {
+            foreach ($first in 1..4) {
+                foreach ($second in 1..4) {
+                    @{
+                        Case     = "$Name, $first before $($breaks[$order[0]].Name) and $second before $($breaks[$order[1]].Name)"
+                        Text     = $Before + ('\' * $first) + $breaks[$order[0]].Text + 'm' + ('\' * $second) + $breaks[$order[1]].Text + $After
+                        Expected = $Before + ('\' * ($first - 1)) + ' m' + ('\' * ($second - 1)) + ' ' + $After
+                    }
                 }
             }
         }
@@ -130,15 +151,22 @@ BeforeDiscovery {
     $script:OddUnclosed = @(foreach ($context in $unclosed) { & $newRow @context -Count 1, 3 -Joined $true })
     $script:EvenUnclosed = @(foreach ($context in $unclosed) { & $newRow @context -Count 2, 4 -Joined $false })
     $script:ClosedFirst = @(foreach ($context in $closedFirst) { & $newRow @context -Count 1, 2, 3, 4 -Joined $false })
-    $script:OperatorRows = @(foreach ($context in $operator) { & $newRow @context -Count 1, 2, 3, 4 -Joined $true })
+    $script:OperatorRows = @(foreach ($context in $operator) { & $newRow @context -Count 1, 2, 3, 4 -Joined $true -BreakName 'LF', 'CRLF' })
+    $carriage = @($unquoted; $doubleQuoted) + $notOpened + $singleQuoted + $insideWord + $unclosed + $closedFirst + $fallback + @(
+        @{ Name = 'next command'; Before = 'echo a'; After = 'git status' }
+        @{ Name = 'sh -c payload'; Before = 'sh -c ''echo a '; After = 'git status''' }
+    )
+    $script:CarriageRows = @(foreach ($context in $carriage) { & $newRow @context -Count 1, 2, 3, 4 -Joined $true -BreakName 'CRLF' })
+    $mixed = @($unquoted; $doubleQuoted; $singleQuoted[0]; $unclosed) + @($fallback | Where-Object { $_.Name -like 'hash after a line break*' })
+    $script:MixedRows = @(foreach ($context in $mixed) { & $newMixedRow @context })
     $script:AllRows = @(
         $script:OddUnquoted + $script:EvenUnquoted + $script:OddDoubleQuoted + $script:EvenDoubleQuoted + $script:SingleQuoted +
         $script:NotOpened + $script:OddFallback + $script:EvenFallback + $script:HashInsideWord + $script:OddUnclosed +
-        $script:EvenUnclosed + $script:ClosedFirst + $script:OperatorRows
+        $script:EvenUnclosed + $script:ClosedFirst + $script:OperatorRows + $script:CarriageRows + $script:MixedRows
     )
 
     $script:SecondCommand = @(& $newRow -Name 'next command' -Before 'echo a' -After 'git status' -Count 2, 4 -Joined $false)
-    $script:NestedOdd = @(& $newRow -Name 'sh -c payload' -Before 'sh -c ''echo a ' -After 'b''' -Count 1 -Joined $true)
+    $script:NestedOdd = @(& $newRow -Name 'sh -c payload' -Before 'sh -c ''echo a ' -After 'b''' -Count 1 -Joined $true -BreakName 'LF', 'CRLF')
     $script:NestedEven = @(& $newRow -Name 'sh -c payload' -Before 'sh -c ''echo a ' -After 'git status''' -Count 2 -Joined $false)
 
     $script:UnaffectedRows = @(
@@ -205,7 +233,7 @@ Describe 'hook-command-payload line continuation, <Runtime> copy (issue #1367)' 
         }
     }
 
-    Context 'R3 heredoc text and fallback to parity' {
+    Context 'R3 heredoc text and fallback to parity before LF' {
         It 'LC-08 joins an odd run under a fallback trigger: <Case>' -ForEach $script:OddFallback {
             ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
         }
@@ -231,6 +259,16 @@ Describe 'hook-command-payload line continuation, <Runtime> copy (issue #1367)' 
         }
 
         It 'LC-19 joins every run in text that holds a heredoc operator or a shift: <Case>' -ForEach $script:OperatorRows {
+            ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
+        }
+    }
+
+    Context 'R3 and R4 text with a backslash directly before CRLF' {
+        It 'LC-20 keeps the earlier join of every run before CRLF: <Case>' -ForEach $script:CarriageRows {
+            ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
+        }
+
+        It 'LC-21 keeps the earlier join of every run in text with LF and CRLF runs: <Case>' -ForEach $script:MixedRows {
             ConvertTo-CommandLineNormalizedText -CommandText $Text | Should -BeExactly $Expected
         }
     }

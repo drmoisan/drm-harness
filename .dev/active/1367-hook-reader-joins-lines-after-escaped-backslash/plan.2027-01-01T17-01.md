@@ -88,7 +88,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
 
 ### Phase 1 — Regression Tests and Fix
 
-- [ ] [P1-T1] [expect-fail] Extend the CRLF cases in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1` and `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
+- [x] [P1-T1] [expect-fail] Extend the CRLF cases in `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1` and `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`
   - Move the CRLF rows of `LC-01` to `LC-13` and `LC-18` into `LC-20` with today's output as the expected value. Those IDs keep their LF rows. Add `LC-21` and `GC-13`, include `LC-20` and `LC-21` in the idempotency rows of `LC-14`, and keep the CRLF row without a backslash in `LC-15`. Update the file help.
   - The expected value of each row is composed as in `LC-19`: no reader call and no regular expression computes it.
   - Acceptance: each context of `LC-20` has rows for one to four backslashes, and both files have at most 500 lines and no formatter change or analyzer finding.

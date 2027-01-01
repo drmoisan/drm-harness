@@ -2,14 +2,15 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 <#
 .SYNOPSIS
-    Gate behavior for a command on the line after an escaped backslash (issue #1367, rows GC-01 to GC-12).
+    Gate behavior for a command on the line after an escaped backslash (issue #1367, rows GC-01 to GC-13).
 
 .DESCRIPTION
     A POSIX shell runs the line after 'echo a \\' as its own command. Each gate that reads
     commands through the shared reader must therefore recognize a governed command there. Every
     gate has the faulty text (GC-01, GC-04, GC-05, GC-07), a control with one real continuation
     (GC-02, GC-06, GC-09, GC-10), and a control without a governed command (GC-03). GC-08, GC-11,
-    and GC-12 are heredoc texts that the gates deny before and after the fix.
+    and GC-12 are heredoc texts that the gates deny before and after the fix. GC-13 is a text with
+    runs before CRLF and LF that keeps its recognition because its lines are joined as before.
 
     The spellings are ones that the gates admitted before the fix. Each hook is dot-sourced only
     in the BeforeAll of the Describe that holds its rows, and its mocks follow the dot-source.
@@ -86,6 +87,10 @@ Describe 'pre-implementation gate, <Runtime> copy (issue #1367)' -ForEach $scrip
 
     It 'GC-03 does not recognize an ungoverned command after an escaped backslash' {
         Test-ImplementationCommand -Command "echo a \\`ngit status" | Should -BeFalse
+    }
+
+    It 'GC-13 recognizes the governed command in text with runs before CRLF and before LF' {
+        Test-ImplementationCommand -Command "git -C /tmp/w\\`r`ncommit \`r`ngit -C /tmp/w commit -m x\\`ncommit" | Should -BeTrue
     }
 }
 
