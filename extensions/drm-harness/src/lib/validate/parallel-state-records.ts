@@ -42,6 +42,10 @@ import {
   itemContext,
   pythonRepr,
 } from "./parallel-state-shared";
+import {
+  hardReasonRuleApplies,
+  validateSchedulingFields,
+} from "./parallel-state-scheduling-fields";
 
 /** Operations that act on one tracked item and therefore need a resolving key. */
 const OPS_REQUIRING_ITEM_KEY: readonly string[] = ["add", "remove", "requeue"];
@@ -450,9 +454,15 @@ function overlapPair(
  *
  * @param reasons The candidate `reasons` value.
  * @param entryContext Context prefix naming this entry.
+ * @param rejectHard Whether a hard reason is an error; false under
+ * `scheduling_mode: speed_first` (issue #1294).
  * @returns At most one error.
  */
-function reasonErrors(reasons: unknown, entryContext: string): string[] {
+function reasonErrors(
+  reasons: unknown,
+  entryContext: string,
+  rejectHard = true,
+): string[] {
   const entries: unknown[] = Array.isArray(reasons) ? reasons : [];
   let rule: string;
   // Shape and enum membership are checked first: an unknown reason is reported
@@ -463,7 +473,10 @@ function reasonErrors(reasons: unknown, entryContext: string): string[] {
   ) {
     rule = `must be a non-empty list drawn from ${VALID_EDGE_REASONS.join(", ")}`;
     // A hard reason is always an edge, so it can never be tolerated (issue #722).
-  } else if (entries.some((entry) => isEnumMember(HARD_EDGE_REASONS, entry))) {
+  } else if (
+    rejectHard &&
+    entries.some((entry) => isEnumMember(HARD_EDGE_REASONS, entry))
+  ) {
     rule = "must not contain a hard reason";
   } else {
     return [];
@@ -477,12 +490,14 @@ function reasonErrors(reasons: unknown, entryContext: string): string[] {
  * @param overlaps The candidate `tolerated_overlaps` value.
  * @param issueNums Resolvable primary keys.
  * @param context Surface prefix.
+ * @param rejectHard Whether a hard reason is an error.
  * @returns The errors in entry and field order, and the canonical pair keys.
  */
 function validateToleratedOverlaps(
   overlaps: unknown,
   issueNums: ReadonlySet<number>,
   context: string,
+  rejectHard = true,
 ): { errors: string[]; pairs: Set<string> } {
   const pairs = new Set<string>();
   if (!Array.isArray(overlaps)) {
@@ -498,7 +513,7 @@ function validateToleratedOverlaps(
     }
     const endpoint = overlapPair(entry, entryContext, issueNums);
     errors.push(...endpoint.errors);
-    errors.push(...reasonErrors(entry["reasons"], entryContext));
+    errors.push(...reasonErrors(entry["reasons"], entryContext, rejectHard));
     errors.push(...estimateErrors(entry, entryContext));
     if (endpoint.pair !== null) {
       pairs.add(pairKey(endpoint.pair[0], endpoint.pair[1]));
@@ -621,8 +636,10 @@ function precedenceErrors(precedence: unknown, context: string): string[] {
  * @param issueNums Resolvable primary keys.
  * @param context Surface prefix, for example `Parallel checkpoint`.
  * @returns Edge estimate errors, tolerated-overlap errors, one both-lists error
- * per shared unordered pair in ascending order, item access-list errors, then
- * precedence `kind` and `reason` errors.
+ * per shared unordered pair in ascending order, item access-list errors,
+ * precedence `kind` and `reason` errors, then the scheduling-mode field errors
+ * (issue #1294). The tolerated-overlap hard-reason rule applies only when
+ * `scheduling_mode` is absent or `safety_first`.
  */
 export function validateSchedulingDecisions(
   state: Record<string, unknown>,
@@ -637,6 +654,7 @@ export function validateSchedulingDecisions(
       state["tolerated_overlaps"],
       issueNums,
       context,
+      hardReasonRuleApplies(state),
     );
     errors.push(...overlaps.errors);
     overlapPairs = overlaps.pairs;
@@ -654,5 +672,6 @@ export function validateSchedulingDecisions(
   }
   errors.push(...accessListErrors(state["items"], context));
   errors.push(...precedenceErrors(state["precedence"], context));
+  errors.push(...validateSchedulingFields(state, context));
   return errors;
 }

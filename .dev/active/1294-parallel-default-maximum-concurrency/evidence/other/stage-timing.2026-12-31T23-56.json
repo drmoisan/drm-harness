@@ -1,0 +1,119 @@
+[
+  {
+    "stage": "S2_research",
+    "attempt": 1,
+    "started_at": "2026-12-31T00:37:39Z",
+    "ended_at": "2026-12-31T00:50:15Z"
+  },
+  {
+    "stage": "S2b_feature_documents",
+    "attempt": 1,
+    "started_at": "2026-12-31T00:50:15Z",
+    "ended_at": "2026-12-31T00:58:24Z"
+  },
+  {
+    "stage": "S4_atomic_planning",
+    "attempt": 1,
+    "started_at": "2026-12-31T00:58:24Z",
+    "ended_at": "2026-12-31T01:44:25Z"
+  },
+  {
+    "stage": "halted_preflight_round_limit",
+    "attempt": 1,
+    "started_at": "2026-12-31T01:44:25Z",
+    "ended_at": "2026-12-31T01:50:27Z"
+  },
+  {
+    "stage": "S4_atomic_planning",
+    "attempt": 2,
+    "started_at": "2026-12-31T01:50:27Z",
+    "ended_at": "2026-12-31T01:53:20Z"
+  },
+  {
+    "stage": "S4_preflight",
+    "attempt": 1,
+    "started_at": "2026-12-31T01:53:20Z",
+    "ended_at": "2026-12-31T01:57:52Z"
+  },
+  {
+    "stage": "S4_atomic_planning",
+    "attempt": 3,
+    "started_at": "2026-12-31T01:58:26Z",
+    "ended_at": "2026-12-31T02:01:23Z"
+  },
+  {
+    "stage": "S4_preflight",
+    "attempt": 2,
+    "started_at": "2026-12-31T02:01:23Z",
+    "ended_at": "2026-12-31T02:04:09Z"
+  },
+  {
+    "stage": "S4_atomic_planning",
+    "attempt": 4,
+    "started_at": "2026-12-31T02:04:45Z",
+    "ended_at": "2026-12-31T02:12:08Z"
+  },
+  {
+    "stage": "S4_preflight",
+    "attempt": 3,
+    "started_at": "2026-12-31T02:12:08Z",
+    "ended_at": "2026-12-31T02:16:36Z"
+  },
+  {
+    "stage": "S5_atomic_execution",
+    "attempt": 1,
+    "started_at": "2026-12-31T02:16:36Z",
+    "ended_at": "2026-12-31T16:40:38Z"
+  },
+  {
+    "stage": {
+      "stage": "S5_atomic_execution",
+      "attempt": 2
+    },
+    "attempt": 1,
+    "started_at": "2026-12-31T16:40:38Z",
+    "ended_at": "2026-12-31T19:43:55Z"
+  },
+  {
+    "stage": {
+      "stage": "S5_atomic_execution",
+      "attempt": 3
+    },
+    "attempt": 1,
+    "started_at": "2026-12-31T19:43:55Z",
+    "ended_at": "2026-12-31T23:23:48Z"
+  },
+  {
+    "stage": {
+      "stage": "S6_pre_review_commit",
+      "attempt": 1
+    },
+    "attempt": 1,
+    "started_at": "2026-12-31T23:23:48Z",
+    "ended_at": "2026-12-31T23:24:30Z"
+  },
+  {
+    "stage": {
+      "stage": "S8_create_pr",
+      "attempt": 1
+    },
+    "attempt": 1,
+    "started_at": "2026-12-31T23:24:30Z",
+    "ended_at": "2026-12-31T23:27:00Z"
+  },
+  {
+    "stage": {
+      "stage": "S7_feature_review",
+      "attempt": 1
+    },
+    "attempt": 1,
+    "started_at": "2026-12-31T23:27:00Z",
+    "ended_at": "2026-12-31T23:55:06Z"
+  },
+  {
+    "stage": "S9_ci_green",
+    "attempt": 1,
+    "started_at": "2026-12-31T23:27:00Z",
+    "ended_at": "2026-12-31T23:55:06Z"
+  }
+]

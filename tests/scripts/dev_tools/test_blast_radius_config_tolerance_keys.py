@@ -24,6 +24,7 @@ from scripts.dev_tools._blast_radius_scheduling import (
     CONFIG_CONFLICT_TOLERANCE,
     config_conflict_tolerance,
 )
+from scripts.dev_tools._blast_radius_speed_first import speed_first_config
 from scripts.dev_tools._blast_radius_write_intent import (
     config_path_roots,
     config_write_intent_extraction,
@@ -74,6 +75,14 @@ BUNDLED_RESOURCES = "extensions/drm-harness/resources/**"
 
 # The committed conflict_tolerance value in integer minutes (issue #1164, spec
 # section B3).
+# The committed speed_first regenerated-file patterns, in committed order.
+COMMITTED_REGENERATED_PATHS: tuple[str, ...] = (
+    "poetry.lock",
+    "package-lock.json",
+    "**/package-lock.json",
+    ".claude/rules/**",
+    ".github/instructions/**",
+)
 COMMITTED_CONFLICT_TOLERANCE: dict[str, object] = {
     "tolerance_percent": 100,
     "weights": {
@@ -93,6 +102,12 @@ COMMITTED_CONFLICT_TOLERANCE: dict[str, object] = {
         "quality-tiers.yml",
         BUNDLED_RESOURCES,
     ],
+    # The speed-first pricing member (issue #1294).
+    "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": list(COMMITTED_REGENERATED_PATHS),
+    },
     "combination_threshold_percent": 400,
 }
 
@@ -126,6 +141,19 @@ def test_committed_conflict_tolerance_reads_cleanly(label: str, path: Path) -> N
         "quality-tiers.yml",
     ), label
     assert tolerance.combination_threshold_percent == 400, label
+
+
+@pytest.mark.parametrize(("label", "path"), COPIES, ids=COPY_IDS)
+def test_committed_speed_first_member_reads_cleanly(label: str, path: Path) -> None:
+    """AC-10: speed_first_config reads the committed member as 15, 60, five paths."""
+    config = load_config_file(path)
+
+    speed = speed_first_config(config)
+
+    assert speed.merge_pass_minutes == 15, label
+    assert speed.remediation_minutes == 60, label
+    # The reader returns the patterns ordinally sorted.
+    assert speed.regenerated_paths == tuple(sorted(COMMITTED_REGENERATED_PATHS)), label
 
 
 @pytest.mark.parametrize(("label", "path"), COPIES, ids=COPY_IDS)

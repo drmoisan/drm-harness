@@ -141,3 +141,55 @@ Describe 'Blast-radius historical runs' {
         }
     }
 }
+
+# Issue #1294: the fixtures that carry an optional speed_first section are
+# replayed under both scheduling modes; the BEFORE and AFTER fixtures above are
+# unchanged. The pinned sections were derived by the Python entry point, so
+# equality here is member-set equality between the two runtimes.
+$modeRunCase = @(
+    Get-ChildItem -Path $historicalDirectory -Filter '*.json' | Sort-Object Name | ForEach-Object {
+        $content = Get-Content -Path $_.FullName -Raw | ConvertFrom-Json -AsHashtable -DateKind String
+        if ($content.ContainsKey('speed_first')) {
+            foreach ($mode in @('safety_first', 'speed_first')) {
+                @{ Run = $_.BaseName; RunPath = $_.FullName; Mode = $mode }
+            }
+        }
+    }
+)
+
+Describe 'Blast-radius historical runs under a scheduling mode (issue #1294)' {
+    # The discovery-time case list reaches the run phase only through -ForEach.
+    It 'replays the harness-learnings run under both modes' -ForEach @(@{ RunName = @($modeRunCase | ForEach-Object { $_['Run'] }) }) {
+        @($RunName | Where-Object { $_ -eq 'harness-learnings-2026-11-09' }).Count | Should -Be 2
+    }
+
+    foreach ($case in $modeRunCase) {
+        It "matches the pinned $($case['Mode']) section for $($case['Run'])" -ForEach @($case) {
+            # Arrange: one scheduling item per recorded radius with its band and
+            # estimated minutes, and the fixture's embedded configuration.
+            $fixture = Read-HistoricalRun -Path $RunPath
+            $pinned = $fixture[$Mode]
+            $item = @($fixture['items'] | ForEach-Object {
+                    @{
+                        key               = [int]$_['issue_num']
+                        radius            = $_['radius']
+                        band              = $_['complexity_band']
+                        estimated_minutes = $_['estimated_minutes']
+                    }
+                })
+
+            # Act
+            $result = Get-BlastRadiusConflictEdge -Item $item -Config $fixture['config'] -Relation $script:ConflictRelation -Mode $Mode
+
+            # Assert: the edges and tolerated overlaps with every recorded field.
+            $edgeFormat = '{0}-{1}|{2}|{3}|{4}|{5}|{6}'
+            @($result['edges'] | ForEach-Object { $edgeFormat -f $_['a'], $_['b'], $_['reason'], $_['hard'], $_['cost'], $_['benefit'], $_['cost_class'] }) |
+                Should -Be @($pinned['edges'] | ForEach-Object { $edgeFormat -f $_['a'], $_['b'], $_['reason'], $_['hard'], $_['cost'], $_['benefit'], $_['cost_class'] }) -Because "$Run $Mode"
+            @($result['edges']).Count | Should -Be $pinned['edge_count'] -Because "$Run $Mode"
+            $toleratedFormat = '{0}-{1}|{2}|{3}|{4}|{5}'
+            @($result['tolerated_overlaps'] | ForEach-Object { $toleratedFormat -f $_['a'], $_['b'], (@($_['reasons']) -join ','), $_['cost'], $_['benefit'], $_['cost_class'] }) |
+                Should -Be @($pinned['tolerated_overlaps'] | ForEach-Object { $toleratedFormat -f $_['a'], $_['b'], (@($_['reasons']) -join ','), $_['cost'], $_['benefit'], $_['cost_class'] }) -Because "$Run $Mode"
+            @($result['tolerated_overlaps']).Count | Should -Be $pinned['tolerated_count'] -Because "$Run $Mode"
+        }
+    }
+}

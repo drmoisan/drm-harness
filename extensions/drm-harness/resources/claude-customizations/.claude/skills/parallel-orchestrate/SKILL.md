@@ -67,8 +67,9 @@ Consumption rules:
   so it does not drift when an item's folder moves from `.dev/active/` to
   `.dev/completed/`.
 - Read `mode` (`closed` or `open`, defaulting to `closed`), `max_concurrency` (an integer from 1
-  through 32, defaulting to 4), and each item's identity and state: `feature_folder`, `kind`,
-  `state`, and `blast_radius`.
+  through 32, defaulting to 32, the schema maximum, since issue #1294), the optional
+  `scheduling_mode` (manifest invariant M10; absent reads `safety_first`), and each item's identity
+  and state: `feature_folder`, `kind`, `state`, and `blast_radius`.
 - The manifest is read-only to `parallel-orchestrator`. It is static input authored by
   `parallel-planner`: never write it, rewrite it, or back-fill a field into it.
 - The manifest carries no `depends_on` key at any level and no top-level `integration_branch` key.
@@ -86,6 +87,20 @@ Consumption rules:
   `validate_parallel_manifest_text` in `scripts/dev_tools/parallel_manifest_contract.py` remains the
   repository authority and the parity reference. Manifest validation is deliberately not an MCP
   artifact type.
+
+### Scheduling mode (issue #1294)
+
+`speed_first` is the default for a new run: `/parallel-plan` resolves the mode with the helper's
+`scheduling-mode` subcommand and records it as `scheduling_mode` on the planner checkpoint, the
+manifest, and `parallel-scheduling.json`. An owner directive of class `scheduling` or the
+`/parallel-plan` flag `--scheduling safety-first` selects `safety_first`, and `safety_first` applies
+the pre-#1294 rule unchanged (hard classes, per-path weights, band-duration gain, and the aggregate
+cap). This skill never re-resolves the mode for a running run: it copies the recorded
+`scheduling_mode` into the orchestrator checkpoint, and `/parallel-add` admission, the `-Mode`
+argument of the helper's `test-precedence` and `reuse-edges` subcommands, and drift detection use
+that recorded value. A
+checkpoint, manifest, or durable record without `scheduling_mode` is read as `safety_first`, so a
+run planned before issue #1294 keeps its behavior.
 
 ## Cohort Consumption and Ordering
 

@@ -326,6 +326,13 @@ module.exports = {
       lines: 85,
       branches: 75,
     },
+    // `parallel-state-scheduling-fields.ts` holds the issue #1294 scheduling-mode
+    // field validators called from `parallel-state-records.ts`; it sits behind
+    // the same per-file gate.
+    "./src/lib/validate/parallel-state-scheduling-fields.ts": {
+      lines: 85,
+      branches: 75,
+    },
     "./src/lib/validate/parallel-orchestrator-state-cohort-barrier.ts": {
       lines: 85,
       branches: 75,
