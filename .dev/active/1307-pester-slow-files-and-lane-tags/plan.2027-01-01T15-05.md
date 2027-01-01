@@ -112,7 +112,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
     - Test: `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` | `WF12-AGGREGATOR-VERIFIES-LANE-COMPLETENESS`
   - `.github/workflows/README.md`: a row 29 for `poshqc / PowerShell QC integration lane` (not in the ruleset; skipped at job level), one lane sentence below the table, and the ruleset text restated as the single required context `CI Required Gate`. `config/poshqc-shard-weights.json`: remove only the four entries of the suffix-classified lane files, which leave the shards.
   - Discovery in the completeness step runs over the lane manifest's `all`, and the test count includes the lane JUnit. Acceptance: every row of `PoshQcWorkflow.Tests.ps1`, `CiChangeScopeWorkflow.Tests.ps1`, `CiRequiredGateWorkflow.Tests.ps1`, and `PoshQC.RunSettings.Tests.ps1` passes, the last three unedited.
-- [ ] [P2-T5] Update the brief for R14 in `.agents/skills/execution-environment/SKILL.md`, run the generator, and copy the source to the `codex-and-agents-customizations` bundle.
+- [x] [P2-T5] Update the brief for R14 in `.agents/skills/execution-environment/SKILL.md`, run the generator, and copy the source to the `codex-and-agents-customizations` bundle.
   - Context:
     - Edit: `.agents/skills/execution-environment/SKILL.md` | `## CI Shape and Required Checks`
     - Edit: `.agents/skills/execution-environment/SKILL.md` | `## Runtime-Tiered Test Cadence`
