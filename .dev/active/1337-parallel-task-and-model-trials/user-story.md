@@ -30,11 +30,11 @@ Tasks in S5 run one at a time and on one model, even when two tasks are independ
 
 ## Acceptance Criteria
 
-- [ ] Without a kickoff line, neither trial runs and the run behaves as it does today.
-- [ ] Tasks that share a file, a generated output, or a dependency are not run in parallel.
-- [ ] After a merge conflict or a failed task, the work is completed in sequence and no committed work is lost.
-- [ ] A task with a complexity floor signal never runs on the faster model.
-- [ ] Each trial's report shows time, queue time, usage, conflicts, fallbacks, and rework, and marks missing figures as `not recorded`.
+- [x] Without a kickoff line, neither trial runs and the run behaves as it does today.
+- [x] Tasks that share a file, a generated output, or a dependency are not run in parallel.
+- [x] After a merge conflict or a failed task, the work is completed in sequence and no committed work is lost.
+- [x] A task with a complexity floor signal never runs on the faster model.
+- [x] Each trial's report shows time, queue time, usage, conflicts, fallbacks, and rework, and marks missing figures as `not recorded`.
 - [ ] The pull request tells the owner that an enforcement hook changed, and why. PR-dependent: checked after the pull request exists and before the merge.
 
 `spec.md` names the tests that verify these criteria.

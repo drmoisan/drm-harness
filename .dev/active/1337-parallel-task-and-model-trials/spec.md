@@ -415,33 +415,33 @@ Both trials ship off. Rollback is to omit the kickoff lines; the leg then has no
 
 ## Acceptance Criteria
 
-- [ ] AC-1: Both trials are off by default. Pester unit tests show that an absent `task_trials`, JSON `false`, `null`, a string, a number, and a malformed object each make `Check` and `Slice` exit 3 and call no writer.
-- [ ] AC-2: A disabled run behaves as today. Pester gate tests show the same decision with each disabled value as with no key, and the same deny text when the key is absent. A skill contract test shows that the trial section applies only when the key is present.
-- [ ] AC-3: Trial A refuses tasks that share a file, a generated output, or a dependency. Pester unit tests cover each Trial A refusal code and one accepted group.
-- [ ] AC-4: Trial A refuses a task that exceeds the production-file limit, counting bundle copies. Pester unit tests cover the limit and the first value above it.
-- [ ] AC-5: When one executor fails and the other succeeds, `Settle` lists the successful branch for merging and the failed task as a fallback. Pester unit tests with an injected process runner cover this, a dirty worktree, a branch without commits, and an undeclared write.
-- [ ] AC-6: A failed merge or an interruption falls back to sequential execution without losing committed work. A skill contract test requires the conditional abort, the kept earlier merge, the kept trial branch, sequential completion, and the recovery rules, and confirms that the section gives no reset, rebase, forced-push, or branch-deletion command. Pester unit tests show that `Settle -Resume` decides merged tasks from Git, and that it works when no worktree or branch exists.
-- [ ] AC-7: Trial B is never used when a complexity floor signal applies. Pester unit tests read the floor signals from the routing catalog, set each one in turn, and expect `TRIAL_FLOOR_SIGNAL`. Missing, extra, and non-boolean signals are also refused.
-- [ ] AC-8: Trial B accepts a routine task only when its resolved model is faster than the normal one. Pester unit tests cover an accepted documentation task, an accepted bundle-copy task, a non-routine task, and a model that is not faster.
-- [ ] AC-9: The gate leg allows a Write, a `git -C` commit, and a launcher command in a listed trial worktree when every condition holds. Pester gate tests cover each call type.
-- [ ] AC-10: The gate leg keeps the deny when any condition fails. Pester tests negate each condition separately, check the suffix code, and show that a reader error leaves today's deny text. They deny a command chained with a session-root segment in each order.
-- [ ] AC-11: Each trial produces a comparison report with time, queue time, usage, conflicts, fallbacks, and rework. Pester unit tests render a record for each trial with trial and non-trial delegations, and show a missing figure as `not recorded`.
-- [ ] AC-12: The checkpoint validators accept a checkpoint with `task_trials`. Python, Pester, and Jest tolerance tests cover valid and malformed values.
-- [ ] AC-13: Mirrored files match their sources, and the new hook is in the pack manifest. The parity, manifest, and brief contract tests pass.
+- [x] AC-1: Both trials are off by default. Pester unit tests show that an absent `task_trials`, JSON `false`, `null`, a string, a number, and a malformed object each make `Check` and `Slice` exit 3 and call no writer.
+- [x] AC-2: A disabled run behaves as today. Pester gate tests show the same decision with each disabled value as with no key, and the same deny text when the key is absent. A skill contract test shows that the trial section applies only when the key is present.
+- [x] AC-3: Trial A refuses tasks that share a file, a generated output, or a dependency. Pester unit tests cover each Trial A refusal code and one accepted group.
+- [x] AC-4: Trial A refuses a task that exceeds the production-file limit, counting bundle copies. Pester unit tests cover the limit and the first value above it.
+- [x] AC-5: When one executor fails and the other succeeds, `Settle` lists the successful branch for merging and the failed task as a fallback. Pester unit tests with an injected process runner cover this, a dirty worktree, a branch without commits, and an undeclared write.
+- [x] AC-6: A failed merge or an interruption falls back to sequential execution without losing committed work. A skill contract test requires the conditional abort, the kept earlier merge, the kept trial branch, sequential completion, and the recovery rules, and confirms that the section gives no reset, rebase, forced-push, or branch-deletion command. Pester unit tests show that `Settle -Resume` decides merged tasks from Git, and that it works when no worktree or branch exists.
+- [x] AC-7: Trial B is never used when a complexity floor signal applies. Pester unit tests read the floor signals from the routing catalog, set each one in turn, and expect `TRIAL_FLOOR_SIGNAL`. Missing, extra, and non-boolean signals are also refused.
+- [x] AC-8: Trial B accepts a routine task only when its resolved model is faster than the normal one. Pester unit tests cover an accepted documentation task, an accepted bundle-copy task, a non-routine task, and a model that is not faster.
+- [x] AC-9: The gate leg allows a Write, a `git -C` commit, and a launcher command in a listed trial worktree when every condition holds. Pester gate tests cover each call type.
+- [x] AC-10: The gate leg keeps the deny when any condition fails. Pester tests negate each condition separately, check the suffix code, and show that a reader error leaves today's deny text. They deny a command chained with a session-root segment in each order.
+- [x] AC-11: Each trial produces a comparison report with time, queue time, usage, conflicts, fallbacks, and rework. Pester unit tests render a record for each trial with trial and non-trial delegations, and show a missing figure as `not recorded`.
+- [x] AC-12: The checkpoint validators accept a checkpoint with `task_trials`. Python, Pester, and Jest tolerance tests cover valid and malformed values.
+- [x] AC-13: Mirrored files match their sources, and the new hook is in the pack manifest. The parity, manifest, and brief contract tests pass.
 - [ ] AC-14: The pull request description states the preimplementation gate change. PR-dependent: verified by reading the pull request body after the pull request exists and before the merge.
-- [ ] AC-15: Normal tasks before and between trials run from their own slice, and a trial starts only after every earlier task and phase gate is closed. Pester unit tests cover the accepted and refused task lists and the preamble of each kind of slice. A skill contract test requires the order, the check-off by the orchestrator, and the master plan for the remaining tasks.
+- [x] AC-15: Normal tasks before and between trials run from their own slice, and a trial starts only after every earlier task and phase gate is closed. Pester unit tests cover the accepted and refused task lists and the preamble of each kind of slice. A skill contract test requires the order, the check-off by the orchestrator, and the master plan for the remaining tasks.
 
 ## Definition of Done
 
 - [ ] Every acceptance criterion is checked with evidence under `<FEATURE>/evidence/`.
-- [ ] The full toolchain passes in one clean pass, and coverage meets the repository thresholds.
-- [ ] The orchestrate skill, the brief, and all copies are updated.
-- [ ] No setting or permission was changed, and no live trial was run.
+- [x] The full toolchain passes in one clean pass, and coverage meets the repository thresholds.
+- [x] The orchestrate skill, the brief, and all copies are updated.
+- [x] No setting or permission was changed, and no live trial was run.
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Independence rule for shared, generated, and dependent files (AC-3)
-- [ ] One executor fails while another succeeds (AC-5)
-- [ ] Trial flags on, off, and invalid (AC-1, AC-2)
+- [x] Independence rule for shared, generated, and dependent files (AC-3)
+- [x] One executor fails while another succeeds (AC-5)
+- [x] Trial flags on, off, and invalid (AC-1, AC-2)
 
 All tests use injected readers and process runners. They create no temporary files, worktrees, or Git commits.
