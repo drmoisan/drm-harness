@@ -6,7 +6,7 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-01
 - **Status:** Draft
-- **Version:** 0.8 (Revision 0.8: the DD-14 suite in `## Proposed File Inventory` is named `UxApprovalReceipt.Seam.Tests.ps1`, and DD-14 records the optional `-ProfileResolver` parameter of the two by-hash lookup functions; no acceptance criterion is added or changed. Version 0.7 aligns the spec with the revised plan: the read-only accessor `Get-UxApprovalReceiptPolicy` in DD-14 and `## API / CLI Surface`, the line bound of the Codex gate file in DD-15, and one existing gate suite added to `## Proposed File Inventory`; no acceptance criterion is added or changed and no identifier is renumbered. Version 0.6 added coordinator decisions CD-1 and CD-2, DD-14 to DD-16, and AC-67 to AC-86)
+- **Version:** 0.9 (Revision 0.9: `## Proposed File Inventory` names the four part files that execution split from their parent suites under AC-57 and notes that the promotion record is on the integration base; no acceptance criterion is added or changed. Revision 0.8: the DD-14 suite in `## Proposed File Inventory` is named `UxApprovalReceipt.Seam.Tests.ps1`, and DD-14 records the optional `-ProfileResolver` parameter of the two by-hash lookup functions; no acceptance criterion is added or changed. Version 0.7 aligns the spec with the revised plan: the read-only accessor `Get-UxApprovalReceiptPolicy` in DD-14 and `## API / CLI Surface`, the line bound of the Codex gate file in DD-15, and one existing gate suite added to `## Proposed File Inventory`; no acceptance criterion is added or changed and no identifier is renumbered. Version 0.6 added coordinator decisions CD-1 and CD-2, DD-14 to DD-16, and AC-67 to AC-86)
 - **Work Mode:** full-feature
 - **Research:** `research/2026-12-30-ux-approval-capture-and-write-boundaries-research.md` (cited below as "research") and `research/2026-12-30-claude-user-prompt-submit-origin-research.md` (cited below as "origin research"; it supersedes OQ-2, OQ-3, and OQ-11 of the first)
 
@@ -692,7 +692,7 @@ Registration and distribution edits:
 
 Records committed by the promotion step (edited by no task):
 
-- `.dev/potential/promoted/2026-12-30-ux-approval-capture-and-write-boundaries.md`: the promotion record of this feature. The promotion step committed it on this branch before planning. It is outside the feature folder, it is part of the branch diff against the integration branch, and no plan task creates, edits, or removes it.
+- `.dev/potential/promoted/2026-12-30-ux-approval-capture-and-write-boundaries.md`: the promotion record of this feature. The promotion step committed it on this branch before planning. It is outside the feature folder, it is part of the branch diff against the integration branch, and no plan task creates, edits, or removes it. Revision 0.9 correction: the record is already on the integration base, so it does not appear in the branch diff against the integration branch, and its absence from that diff is expected.
 
 Batch budget: the PowerShell production files exceed the direct-mode cap (`## Batch Budget` of the brief), so the item checkpoint selects the `large` route before the first production edit.
 
@@ -718,6 +718,10 @@ Tests (mirrored under `tests/`):
 | `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | DD-15 on the Codex gate: `apply_patch` add, update, and move-to markers for exempt and non-exempt paths, a mixed patch, and staging commands. |
 | `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Parity.Tests.ps1` | DD-15: byte identity and line bound of the helper in every location, `core.json` listings, the guarded dot-source in both gates, gate bundle equality, and the brief item in every copy. |
 | `tests/scripts/claude-hooks/ux-write-boundary-path-match.Tests.ps1` | DD-16: the boundary-case table, malformed patterns, and uncollapsed dot segments. Runs against both twin copies of the policy file. |
+| `tests/scripts/claude-hooks/enforce-ux-write-boundary.Targets.Tests.ps1` | Part file split from the parent suite `tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1` at a `Describe` boundary under AC-57. It holds cases that this inventory assigns to the parent: file tool path fields, Bash write commands, and the receipt store and reason codes. |
+| `tests/scripts/claude-hooks/record-ux-approval.StateAndWorktree.Tests.ps1` | Part file split from the parent suite `tests/scripts/claude-hooks/record-ux-approval.Tests.ps1` at a `Describe` boundary under AC-57. It holds cases that this inventory assigns to the parent: the state existence seam and state read, the worktree rule of DD-6, and the store location. |
+| `tests/scripts/codex-hooks/enforce-ux-write-boundary.Targets.Tests.ps1` | Part file split from the parent suite `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1` at a `Describe` boundary under AC-57. It holds cases that this inventory assigns to the parent: `apply_patch`, `Edit`, and `Write` targets, shell write commands, and the receipt store, reason codes, and transport. |
+| `tests/scripts/codex-hooks/record-ux-approval.StateAndWorktree.Tests.ps1` | Part file split from the parent suite `tests/scripts/codex-hooks/record-ux-approval.Tests.ps1` at a `Describe` boundary under AC-57. It holds cases that this inventory assigns to the parent: the state existence seam and state read, the worktree rule of DD-6, the store location, and the library imports. |
 
 Existing test files edited (each is in this inventory; the edit is the one its plan task states):
 
