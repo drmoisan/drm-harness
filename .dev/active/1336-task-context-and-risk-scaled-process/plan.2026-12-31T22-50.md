@@ -28,7 +28,7 @@
 
 ### Phase 1 — Context Block Rule G15
 
-- [ ] [P1-T1] Create the G15 evaluator in `scripts/dev_tools/plan_gate_context.py` with the block grammar, code-task rule, findings, and cutoff of section 1, and the shared corpus `tests/fixtures/plan_gate_context/corpus.json`
+- [x] [P1-T1] Create the G15 evaluator in `scripts/dev_tools/plan_gate_context.py` with the block grammar, code-task rule, findings, and cutoff of section 1, and the shared corpus `tests/fixtures/plan_gate_context/corpus.json`
   - Context:
     - Edit: `scripts/dev_tools/plan_gate_context.py` | `evaluate_context_gates(report, text, *, plan_path=None, cutoff=PLAN_CONTEXT_CUTOFF)`
     - Edit: `tests/fixtures/plan_gate_context/corpus.json` | `cases`
