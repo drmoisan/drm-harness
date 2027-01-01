@@ -92,6 +92,7 @@ Describe 'Codex hook dependency-failure behaviour (issue #786)' {
             '.codex/hooks/enforce-powershell-batch-budget.ps1'              = 'POWERSHELL_LARGE_PATH_REQUIRED:'
             '.codex/hooks/enforce-promotion-mcp-only.ps1'                   = 'PROMOTION_MCP_ONLY_BLOCKED:'
             '.codex/hooks/enforce-python-batch-budget.ps1'                  = 'PYTHON_LARGE_PATH_REQUIRED:'
+            '.codex/hooks/enforce-ux-write-boundary.ps1'                    = 'UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_INTERNAL_ERROR:'
             '.codex/hooks/enforce-worktree-poetry-venv.ps1'                 = 'WORKTREE_VENV_BLOCKED:'
             '.codex/hooks/enforce-test-execution-policy.ps1'                = 'TEST_EXECUTION_POLICY_BLOCKED:'
             '.codex/hooks/invoke-pretooluse-dispatch.ps1'                   = 'HOOK_DISPATCH_BLOCKED:'
