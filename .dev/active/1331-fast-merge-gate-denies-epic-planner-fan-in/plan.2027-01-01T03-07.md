@@ -98,7 +98,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 
 ### Phase 4 — Final QA
 
-- [ ] [P4-T1] Run the final static stages in order and record `<FEATURE>/evidence/qa-gates/final-static.<timestamp>.md`: PoshQC format and analyze, Black, Ruff, and Pyright, `Invoke-HarnessGeneration.ps1 -Check`, and the Codex agent variant generator check. Restart from this task after any failure or rewrite in this phase.
+- [x] [P4-T1] Run the final static stages in order and record `<FEATURE>/evidence/qa-gates/final-static.<timestamp>.md`: PoshQC format and analyze, Black, Ruff, and Pyright, `Invoke-HarnessGeneration.ps1 -Check`, and the Codex agent variant generator check. Restart from this task after any failure or rewrite in this phase.
   - Acceptance: the artifact records zero findings and no drift, and `git status --porcelain` is the same before and after the formatter run.
 - [ ] [P4-T2] Run the full Pester gate once with coverage, compare it with the [P0-T2] baseline, and record `<FEATURE>/evidence/qa-gates/final-pester.<timestamp>.md`.
   - Acceptance: the artifact records zero failures, the fields of `### Runtime Tiers`, line coverage of at least 85% for the `.claude` and `.codex` copies of the helper, leg, and gate, and a baseline, post-change, and changed-line table without a drop. With a CI baseline, the drop comparison is the CI-to-CI comparison at S9 and the table says so.
