@@ -5,7 +5,7 @@ ExpectedExitCode: 1
 Output Summary:
 - Run before any production edit, against the unfixed reader in both runtimes: 1101 passed, 428 failed, 0 skipped.
 - Every row of every [expect-fail] ID failed: LC-02, LC-03, LC-05, LC-06, LC-09, LC-10, LC-12, LC-13, LC-16, LC-18, GC-01, GC-04, GC-05, GC-07.
-- Every row of every control ID passed: LC-01, LC-04, LC-07, LC-08, LC-11, LC-14, LC-15, LC-17, GC-02, GC-03, GC-06, GC-08, GC-09, GC-10, and the three baseline mock interception probes (four rows).
+- Every row of every control ID passed: LC-01, LC-04, LC-07, LC-08, LC-11, LC-14, LC-15, LC-17, GC-02, GC-03, GC-06, GC-08, GC-09, GC-10, and the three baseline mock interception probe rows.
 - Each of the 428 failure messages is an assertion message that starts with "Expected"; none is a load or mock error.
 - Tested files: the copies in the item worktree. The shard logs and results are under its artifacts/pester/parallel/.
 
