@@ -213,7 +213,7 @@
 - [x] [P4-T10] Create the ledger entry `.dev/engineering/process-reductions/0020-risk-scaled-small-path.md`, its `README.md` index row, and, last, its stored patch under `patches/`
   - Behavior: use the next free number if 0020 is taken. Add the entry test `RSR-LEDGER-ENTRY` before the patch is written. The entry names the removed Phase-0-only run, the removed separate small-path preflight, and the skipped research and specification, states the gaps of sections 2.4 and 7, and carries the revert steps and signals of the ledger format. The patch covers every changed path except the ledger folder, the feature folder, and promotion records, and uses the options of entry 0019. The commit subject carries the reduction number.
   - Acceptance: `ProcessReductionChain.Ledger.Tests.ps1` and the other `ProcessReduction*` suites pass. If a later task changes a covered file, the report of P4-T9 and the patch are written again in the same commit as that change.
-- [ ] [P4-T11] [phase-gate] Run the inline phase gate over the union of the Phase 4 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P4.<timestamp>.md`
+- [x] [P4-T11] [phase-gate] Run the inline phase gate over the union of the Phase 4 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P4.<timestamp>.md`
   - Acceptance: one clean pass of stages 1 to 6 and the unit stage, with the ledger suites in the union, and no overlapping work.
 
 ### Phase 5 — Final QA
