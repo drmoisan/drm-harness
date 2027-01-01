@@ -124,6 +124,8 @@ foreach ($subModuleName in @(
         'PoshQC.Analyzer.psm1',
         'PoshQC.Shard.psm1',
         'PoshQC.CoverageMerge.psm1',
+        'PoshQC.ParallelSchedule.psm1',
+        'PoshQC.ParallelCoverage.psm1',
         'PoshQC.Parallel.psm1',
         'PoshQC.Testing.psm1'
     )) {

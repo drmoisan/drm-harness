@@ -210,6 +210,13 @@ Pester tags appended to Filter.ExcludeTag for this invocation (issue #1158). Emp
 .PARAMETER ExcludeTestFileSuffix
 Test file-name suffixes (case-insensitive) removed from the enumerated test files before sharding (issue #1158).
 When a file is removed and ShardCount is 0, Run.Path becomes the kept file list. Empty keeps today's enumeration.
+.PARAMETER DisableCoverage
+Run the tests without coverage (issue #1364): no coverage population, no coverage report, and no Koverage copy.
+.PARAMETER CoveragePointPath
+Points file of a concurrent run (issue #1364). Only Invoke-PoshQCParallelTest uses it. Pester's own coverage is then
+off, and the run is traced over these points instead. Requires CoverageHitPath.
+.PARAMETER CoverageHitPath
+File that receives the executed commands of a run with CoveragePointPath.
 .PARAMETER WriteVendoredCoverageReport
 Injectable seam that writes vendored-coverage-exemptions.json beside the coverage output file when the coverage
 population carries exemptions (issue #1049). Defaults to Write-PoshQCVendoredCoverageReport.
@@ -228,6 +235,9 @@ function Invoke-PoshQCTest {
         [string] $ShardFileListPath,
         [string] $TestResultPath,
         [string] $CoverageOutputPath,
+        [switch] $DisableCoverage,
+        [string] $CoveragePointPath,
+        [string] $CoverageHitPath,
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
         [scriptblock] $WriteShardFileList = { param([string] $Path, [string] $Json) Set-Content -LiteralPath $Path -Value $Json -Encoding utf8 },
@@ -374,6 +384,9 @@ function Invoke-PoshQCTest {
 
     $ErrorActionPreference = 'Stop'
 
+    if ([bool] $CoveragePointPath -ne [bool] $CoverageHitPath) {
+        throw 'CoveragePointPath and CoverageHitPath must be used together.'
+    }
     if (-not $Root) {
         $Root = $PWD.ProviderPath
     }
@@ -390,6 +403,7 @@ function Invoke-PoshQCTest {
 
     $settings = & $LoadSettings $SettingsPath
     $config = & $BuildConfiguration $settings
+    if (($DisableCoverage -or $CoveragePointPath) -and $config.CodeCoverage) { $config.CodeCoverage.Enabled = $false }
     # Issue #1048: per-invocation output paths, applied before EnsureResultPath and ExpandCoveragePaths so the
     # relative-to-root resolution and directory creation also apply to them.
     if (-not [string]::IsNullOrWhiteSpace($TestResultPath)) { $config.TestResult.OutputPath = $TestResultPath }
@@ -501,7 +515,11 @@ function Invoke-PoshQCTest {
         $config.Run.Path = [string[]] @(Select-PoshQCShardTestFile -RootPath $Root -TestFile @($testFiles) -ShardIndex $ShardIndex -ShardCount $ShardCount -ShardFileListPath $ShardFileListPath -WriteShardFileList $WriteShardFileList)
     }
 
-    $pesterResult = & $InvokePester $config
+    $pesterResult = if ($CoveragePointPath) {
+        Invoke-PoshQCTracedPester -Config $config -PointPath $CoveragePointPath -HitPath $CoverageHitPath -InvokePester $InvokePester
+    } else {
+        & $InvokePester $config
+    }
 
     $shouldEmitKoverageCopy = -not $DisableKoverageCopy
     if ($shouldEmitKoverageCopy -and $coverageEnabled -and $coverageOutputPath) {
