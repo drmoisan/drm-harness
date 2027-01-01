@@ -170,7 +170,7 @@
     - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-ORCH-ESCALATION-STEPS`
   - Behavior: in the agent source, replace the file counts of the Small path and Large path bullets, the sentence above them that makes the file estimate the first action, startup step 5, and the checkpoint key list of the Claude sections only. The `orchestrate` skill owns the signal table, the record duty before route selection, the small-path steps, section 4.3, and the gaps of sections 2.4 and 7. The rule section, added for the Claude target only, states the key, the seven checks, and that an absent key is valid.
   - Acceptance: the named source rows pass; the Codex sections of the agent source are unchanged.
-- [ ] [P4-T5] State the risk rule and remove the Phase-0-only run in the Claude text of `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` and the three `*-change-budget-router.substitutions.json` files beside it, and correct OB-1 of the three router standards
+- [x] [P4-T5] State the risk rule and remove the Phase-0-only run in the Claude text of `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` and the three `*-change-budget-router.substitutions.json` files beside it, and correct OB-1 of the three router standards
   - Context:
     - Edit: `scripts/harness-generation/sources/skills/feature-promotion-lifecycle.substitutions.json` | `substitutions`
     - Edit: `scripts/harness-generation/sources/skills/python-change-budget-router.substitutions.json` | `substitutions`
