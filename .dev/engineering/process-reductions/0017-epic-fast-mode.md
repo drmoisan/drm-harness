@@ -33,6 +33,10 @@ Every path the #1246 units change, with mirrors, bundle copies, the pinned hash 
 - `.codex/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
 - `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
 - `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-epic-merge-gate-direct.ps1`, byte-identical copy (created)
+- `.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, source (created)
+- `.codex/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
+- `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
+- `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/enforce-epic-merge-gate-direct-planner.ps1`, byte-identical copy (created)
 - `.claude/hooks/enforce-epic-merge-gate.ps1`, source
 - `extensions/drm-harness/resources/claude-customizations/.claude/hooks/enforce-epic-merge-gate.ps1`, byte-identical copy
 - `.codex/hooks/enforce-epic-merge-gate.ps1`, source
@@ -91,6 +95,14 @@ Every path the #1246 units change, with mirrors, bundle copies, the pinned hash 
 - `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, source (created)
 - `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, source (created)
 - `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`, source (created, contract test)
+- `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, source (created)
+- `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, source (created)
+- `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Seam.Tests.ps1`, source (created)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`, source (created, contract test)
+- `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1`, source (created)
+- `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-without-pr-gate.json`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-missing-feature-review-receipt.json`, source (created)
 - `tests/fixtures/orchestrator_state_fast_mode/fast-child-malformed-pr-gate.json`, source (created)
@@ -2182,7 +2194,7 @@ PINNED_FROZEN_SURFACE_HASHES: tuple[tuple[str, str], ...] = (
 2. Re-copy mirrors and bundles: copy each source listed in `## Files Changed` to every byte-identical copy listed with it, including the hook, library, and skill bundle copies and `extensions/drm-harness/resources/feature-templates/epic/epic.md`.
 3. Regenerate Codex variants: run `scripts/harness-generation/Invoke-HarnessGeneration.ps1` (write), which regenerates `.claude/skills/epic-plan/SKILL.md`, `.claude/rules/orchestrator-state.md`, `.claude/skills/execution-environment/SKILL.md`, and their bundle copies, then `Invoke-HarnessGeneration.ps1 -Check` and the Codex generator `--check`; no Codex agent variant changes.
 4. Restore pinned hashes: the block for `tests/scripts/dev_tools/parallel_orchestrator_surface_expectations.py` restores the `.claude/skills/epic-orchestrate/SKILL.md` digest of `PINNED_FROZEN_SURFACE_HASHES` and removes the `RE-BASELINED by issue #1246` paragraph.
-5. Restore contract-test literals: remove `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1` and `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`; the blocks restore the rows added to the existing completion-consistency, fan-in, and manifest suites.
+5. Restore contract-test literals: remove `tests/scripts/claude-runtime/fast-mode-skill-contract.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Parity.Tests.ps1`, and the planner fan-in suites of issue #1331 (`enforce-epic-merge-gate-direct-planner.*`, `enforce-epic-merge-gate.PlannerFanIn.Tests.ps1`, and `enforce-epic-merge-gate-planner-fan-in.Tests.ps1`) with their cases helper and fixture; the blocks restore the rows added to the existing completion-consistency, fan-in, and manifest suites.
 6. Run the contract tests: run `test_parallel_orchestrator_surface_contracts.py`, `child-ci-opt-out-skill-contract.Tests.ps1`, `tests/scripts/harness-generation/HarnessGeneration.RepoGate.Tests.ps1`, the five ledger tests under `tests/scripts/dev-tools/`, and the push-down resource contract and pack-manifest tests.
 
 ## Revert Signals

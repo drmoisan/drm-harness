@@ -74,7 +74,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
   - Acceptance: the tests `keeps NUL separators and a non-ASCII path` and `keeps a path that contains a line feed as one record` pass for both copies.
 - [x] [P2-T5] Extend `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1` with the wiring rows that the inventory assigns to [P2-T5].
   - Acceptance: each suite passes with at least `INCIDENT-ADMIT`, one K-stage denial, and the absent-reader or absent-file row, and asserts the exact denial text.
-- [ ] [P2-T6] Create the sibling parity suite `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`, and add the helper, fixture, cases helper, and Phase 1 and Phase 2 suites to `## Files Changed` and the revert steps of 0017.
+- [x] [P2-T6] Create the sibling parity suite `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`, and add the helper, fixture, cases helper, and Phase 1 and Phase 2 suites to `## Files Changed` and the revert steps of 0017.
   - The suite checks byte identity of the helper and the leg, both manifest listings, one guarded dot-source per gate placed after the leg line, the 700-line bounds, the seam rules, and the seven header risks. A new suite leaves the leg suites unmodified (AC-19).
   - Acceptance: the suite and the five ledger suites under `tests/scripts/dev-tools/` pass.
 - [ ] [P2-T7] [phase-gate] Commit any remaining change of the phase under the commit rule, run the phase gate, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
