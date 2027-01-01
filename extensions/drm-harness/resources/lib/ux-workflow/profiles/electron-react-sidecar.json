@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile_id": "electron-react-sidecar",
+  "description": "Electron application with a React renderer and a sidecar process.",
+  "production_paths": [
+    "src/main/**",
+    "src/preload/**",
+    "src/renderer/**",
+    "sidecar/**"
+  ],
+  "preview_paths": ["previews/**", ".storybook/**", "mocks/**"],
+  "boundary_checks": ["http", "ipc", "sidecar_lifecycle"],
+  "capture_window_sizes": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "narrow", "width": 390, "height": 844 }
+  ]
+}

@@ -99,10 +99,13 @@ VIRTUAL_RESOURCE_PAIRS: tuple[tuple[Path, Path], ...] = (
 DISCOVERY_VALIDATION_LIB_RELATIVE_DIR = Path(".codex/lib/discovery-validation")
 EPIC_WAVE_LIB_RELATIVE_DIR = Path(".codex/lib/epic-wave")
 DEVELOPMENT_DOCS_LIB_RELATIVE_DIR = Path(".codex/lib/development-docs")
+UX_WORKFLOW_LIB_RELATIVE_DIR = Path(".codex/lib/ux-workflow")
 VIRTUAL_RESOURCE_DIRECTORIES: tuple[tuple[Path, Path], ...] = (
     (DISCOVERY_VALIDATION_LIB_RELATIVE_DIR, Path("lib/discovery-validation")),
     (EPIC_WAVE_LIB_RELATIVE_DIR, Path("lib/epic-wave")),
     (DEVELOPMENT_DOCS_LIB_RELATIVE_DIR, Path("lib/development-docs")),
+    (UX_WORKFLOW_LIB_RELATIVE_DIR, Path("lib/ux-workflow")),
+    (UX_WORKFLOW_LIB_RELATIVE_DIR / "profiles", Path("lib/ux-workflow/profiles")),
 )
 VIRTUAL_ROOT_FOLDERS: tuple[Path, ...] = (
     ROUTING_CONFIG_RELATIVE_PATH.parent,
