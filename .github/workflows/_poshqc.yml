@@ -223,6 +223,7 @@ jobs:
         shell: pwsh
         run: |
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          lscpu | Select-String 'Model name'
           $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount 3 -FilesPerBatch 500 -DurationLimitMinutes 12
           # Issue #1370: print both logs of each child that did not exit 0. A stopped child has no exit code.
           foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {

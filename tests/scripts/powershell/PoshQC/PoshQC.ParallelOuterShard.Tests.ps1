@@ -81,7 +81,7 @@ BeforeAll {
 }
 
 Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
-    It 'OS01-OUTER-SELECTION gives every child the selected files as its list, and batches and workers follow them' {
+    It 'OS01-OUTER-SELECTION gives every child the list file with the selected files, and batches and workers follow them' {
         $run = & $script:NewRun
         $seams = $run.Seams
         $outer = $script:Outer
@@ -93,13 +93,15 @@ Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
         $run.State.Prepared.TestPath.Count | Should -Be 0
         $result.WorkerCount | Should -Be 2 -Because 'the shard has two files'
         $run.State.Commands.Count | Should -Be 2
+        $listPath = & $script:OutputPath 'parallel/test-files.txt'
+        $run.State.Written[$listPath] | Should -BeExactly "tests/b.Tests.ps1`ntests/d.Tests.ps1"
         foreach ($index in 1, 2) {
             $run.State.Commands[$index - 1] | Should -Match " -ShardIndex $index -ShardCount 2 "
-            $run.State.Commands[$index - 1] | Should -Match ([regex]::Escape(" -ExcludeTag @('Golden') -ScanFolders @('tests/b.Tests.ps1', 'tests/d.Tests.ps1')") + '$')
+            $run.State.Commands[$index - 1] | Should -Match ([regex]::Escape(" -ExcludeTag @('Golden') -ScanFolders ([IO.File]::ReadAllLines('$listPath'))") + '$')
         }
     }
 
-    It 'OS02-MANIFEST-BEFORE-START writes the unchanged manifest to <Case> before the first child starts' -ForEach @(
+    It 'OS02-MANIFEST-BEFORE-START writes the unchanged manifest to <Case> and the list file before the first child starts' -ForEach @(
         @{ Case = 'a path relative to the root'; Rooted = $false }
         @{ Case = 'an absolute path'; Rooted = $true }
     ) {
@@ -112,7 +114,7 @@ Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
         $null = Invoke-PoshQCParallelTest @seams @outer
 
         $run.State.Written[$expected] | Should -BeExactly $script:ManifestText
-        (& $script:GetWork $run.State) | Should -BeLike 'prepare,write shard-files.json,start,start,*'
+        (& $script:GetWork $run.State) | Should -BeLike 'prepare,write shard-files.json,write test-files.txt,start,start,*'
     }
 
     It 'OS03-INCOMPLETE-REJECTED throws before any seam is called when only <_> is given' -ForEach @(
@@ -185,7 +187,8 @@ Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
         $failedResult.ExitCode | Should -Be 1
         $failedResult.Shards[1].ExitCode | Should -Be 3
         $failedResult.Shards[1].LogPath | Should -BeExactly (Join-Path $script:Root 'artifacts/pester/parallel/shard-2/shard.log')
-        ($failed.State.Written.Keys -join ',') | Should -BeExactly ([IO.Path]::GetFullPath((& $script:OutputPath 'shard-files.json')))
+        $expected = @([IO.Path]::GetFullPath((& $script:OutputPath 'shard-files.json')); & $script:OutputPath 'parallel/test-files.txt')
+        (@($failed.State.Written.Keys | Sort-Object) -join ',') | Should -BeExactly (@($expected | Sort-Object) -join ',')
     }
 
     It 'OS09-REGISTRY-BEFORE-START prepares the registry key once, before the first child starts' {
@@ -197,7 +200,7 @@ Describe 'Invoke-PoshQCParallelTest outer shard (issue #1370)' {
 
         $null = Invoke-PoshQCParallelTest @seams @outer
 
-        (& $script:GetWork $state) | Should -BeLike '*registry,start,start,*'
+        (& $script:GetWork $state) | Should -BeLike '*registry,write test-files.txt,start,start,*'
         @($state.Events | Where-Object { $_ -eq 'registry' }).Count | Should -Be 1
     }
 

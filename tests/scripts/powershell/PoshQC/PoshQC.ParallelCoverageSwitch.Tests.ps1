@@ -78,7 +78,7 @@ BeforeAll {
 }
 
 Describe 'Invoke-PoshQCParallelTest coverage on request (issue #1364)' {
-    It 'CS01-SCOPED-NO-COVERAGE runs a selection without coverage work and writes only the merged JUnit report' {
+    It 'CS01-SCOPED-NO-COVERAGE runs a selection without coverage work and writes only the list file and the merged JUnit report' {
         # Arrange: no worker writes a coverage file.
         $run = & $script:NewRun
         $seams = $run.Seams
@@ -93,7 +93,8 @@ Describe 'Invoke-PoshQCParallelTest coverage on request (issue #1364)' {
             $command | Should -Not -Match 'CoveragePointPath|CoverageOutputPath'
         }
         $result.ExitCode | Should -Be 0
-        ($run.State.Written.Keys -join ',') | Should -BeExactly (& $script:OutputPath 'pester-junit.xml')
+        $expected = @((& $script:OutputPath 'parallel/test-files.txt'), (& $script:OutputPath 'pester-junit.xml'))
+        (@($run.State.Written.Keys | Sort-Object) -join ',') | Should -BeExactly (@($expected | Sort-Object) -join ',')
     }
 
     It 'CS02-SCOPED-DELETES-OLD-FIRST deletes both old coverage files before any coverage work or worker, <Case>' -ForEach @(
@@ -121,7 +122,8 @@ Describe 'Invoke-PoshQCParallelTest coverage on request (issue #1364)' {
         $result = Invoke-PoshQCParallelTest @seams -TestPath @('tests') -Coverage
 
         $result.ExitCode | Should -Be 0
-        $run.State.Written.Count | Should -Be 3
+        $run.State.Written.Count | Should -Be 4 -Because 'the run writes the list file and three merged files'
+        $run.State.Written.Keys | Should -Contain (& $script:OutputPath 'parallel/test-files.txt')
         foreach ($leaf in 'powershell-coverage.xml', 'powershell-coverage.koverage.xml') {
             $report = [xml] $run.State.Written[(& $script:OutputPath $leaf)]
             (@($report.SelectNodes('//line') | ForEach-Object { "$($_.nr):$($_.ci)" }) -join ' ') | Should -BeExactly '1:1 2:1 3:0' -Because 'each worker executed one of the three commands'
@@ -135,7 +137,7 @@ Describe 'Invoke-PoshQCParallelTest coverage on request (issue #1364)' {
         $run.State.ExitCode = 1
         $result = Invoke-PoshQCParallelTest @seams -TestPath @('tests') -Coverage
         $result.ExitCode | Should -Be 1
-        $run.State.Written.Count | Should -Be 0
+        ($run.State.Written.Keys -join ',') | Should -BeExactly (& $script:OutputPath 'parallel/test-files.txt') -Because 'no merged file is written'
         @($run.State.Events | Where-Object { $_ -like 'remove *' }).Count | Should -Be 2
     }
 
@@ -189,7 +191,7 @@ Describe 'Invoke-PoshQCParallelTest coverage on request (issue #1364)' {
         $run.State.Files.Remove('2/coverage-hits.tsv')
         $result = Invoke-PoshQCParallelTest @seams -TestPath @('tests') -Coverage
         $result.ExitCode | Should -Be 1
-        $run.State.Written.Count | Should -Be 0
+        ($run.State.Written.Keys -join ',') | Should -BeExactly (& $script:OutputPath 'parallel/test-files.txt') -Because 'no merged file is written'
         ($run.State.Log -join "`n") | Should -Match 'Shard 2 wrote no Hits output'
     }
 

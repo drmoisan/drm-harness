@@ -1,5 +1,5 @@
-# Temporary workflow of issue #1370. It compares ways to run the Linux hook suites on a push to the item branch.
-# It is removed before the pull request.
+# Temporary workflow of issue #1370. It measures the PowerShell jobs, and worker and batch values of the Linux hook
+# suites, on a push to the item branch. It is removed before the pull request.
 name: CI time probe 1370
 
 on:
@@ -16,14 +16,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  linux-diagnostic:
-    name: Linux ${{ matrix.mode }}
+  poshqc:
+    uses: ./.github/workflows/_poshqc.yml
+    with:
+      run-heavy: true
+
+  linux-workers:
+    name: Linux ${{ matrix.workers }} workers, batch ${{ matrix.batch }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        mode: [direct-1, wrapper-1, child-1, direct-2, direct-4]
+        include:
+          - workers: 2
+            batch: 500
+          - workers: 4
+            batch: 500
+          - workers: 4
+            batch: 50
 
     steps:
       - name: Check out repository
@@ -35,46 +46,12 @@ jobs:
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
           Install-PoshQCTools
 
-      - name: Run the hook suites
-        shell: bash
-        env:
-          MODE: ${{ matrix.mode }}
+      - name: Show the processor
+        run: lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core'
+
+      - name: Test PowerShell hook suites
+        shell: pwsh
         run: |
-          mkdir -p artifacts/pester
-          lscpu | grep -E 'Model name|Thread|Core|L3'
-          cat > /tmp/part.ps1 <<'EOF'
-          param([int] $Index, [int] $Count)
-          Import-Module Pester -MinimumVersion 6.2.0 -MaximumVersion 6.99.99
-          $files = @(Get-ChildItem tests/scripts/claude-hooks, tests/scripts/codex-hooks -Recurse -File -Filter '*.Tests.ps1' | Sort-Object FullName)
-          $config = New-PesterConfiguration
-          $config.Run.Path = [string[]] @(for ($i = $Index; $i -lt $files.Count; $i += $Count) { $files[$i].FullName })
-          $config.Run.Exit = $true
-          $config.CodeCoverage.Enabled = $false
-          Invoke-Pester -Configuration $config
-          EOF
-          (while true; do date -u +%T; vmstat 1 2 | tail -n 1; ps -eo pid,ppid,ni,pcpu,nlwp,rss,etimes,args --sort=-pcpu | cut -c1-110 | head -n 7; sleep 60; done) > /tmp/sample.txt &
-          sampler=$!
-          start=$(date +%s)
-          status=0
-          case "$MODE" in
-            direct-*)
-              count=${MODE#direct-}
-              pids=()
-              for ((i = 0; i < count; i++)); do
-                pwsh -NoProfile -File /tmp/part.ps1 "$i" "$count" > "/tmp/out-$i.txt" 2>&1 &
-                pids+=($!)
-              done
-              for pid in "${pids[@]}"; do wait "$pid" || status=$?; done
-              ;;
-            wrapper-1)
-              pwsh -NoProfile -Command "Import-Module ./scripts/powershell/PoshQC/PoshQC.psd1; Invoke-PoshQCTest -Root '$PWD' -DisableCoverage -ScanFolders @('tests/scripts/claude-hooks','tests/scripts/codex-hooks')" > /tmp/out-0.txt 2>&1 || status=$?
-              ;;
-            child-1)
-              pwsh -NoProfile -Command "Import-Module ./scripts/powershell/PoshQC/PoshQC.psd1; exit (Invoke-PoshQCParallelTest -Root '$PWD' -TestPath @('tests/scripts/claude-hooks','tests/scripts/codex-hooks') -WorkerCount 1 -FilesPerBatch 500).ExitCode" > /tmp/out-0.txt 2>&1 || status=$?
-              ;;
-          esac
-          kill "$sampler"
-          echo "MODE=$MODE SECONDS=$(( $(date +%s) - start )) STATUS=$status"
-          cat /tmp/sample.txt
-          grep -hE 'Tests completed|Tests Passed' /tmp/out-*.txt
-          exit "$status"
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -TestPath @('tests/scripts/claude-hooks', 'tests/scripts/codex-hooks') -WorkerCount ${{ matrix.workers }} -FilesPerBatch ${{ matrix.batch }} -DurationLimitMinutes 18
+          exit $result.ExitCode
