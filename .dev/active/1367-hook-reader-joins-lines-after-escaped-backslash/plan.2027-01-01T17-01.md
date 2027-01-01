@@ -82,7 +82,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Record the baseline figures of the changed files in `FEATURE/evidence/baseline/changed-file-coverage.<timestamp>.md`
+- [x] [P0-T1] Record the baseline figures of the changed files in `FEATURE/evidence/baseline/changed-file-coverage.<timestamp>.md`
   - Take them from `FEATURE/evidence/baseline/ci-baseline.pester.2027-01-01T20-10.md`; run no suite. Cover the measured `.claude/hooks/` and `.codex/hooks/` copies of the five changed files.
   - Acceptance: the artifact names the source `ci-merge-base`, the repo-wide line coverage, and one line-coverage figure for each of the nine measured copies, and cites the reused static baseline and tier record.
 
