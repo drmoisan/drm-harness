@@ -93,7 +93,7 @@
   - Behavior: every key lookup (`route_decision` and its fields, the signal names, `route_id`, and `path_selected`) and every string value comparison uses `[string]::Equals` with `Ordinal`. Do not reuse `Get-CheckpointObjectOrdinalMember` or `Get-OrchestratorStateSelectedRouteId` for them: the first compares with `-ceq`, which treats a zero-width character as absent, and the second ignores key case. A present `route_id` of null selects no route. Add the module to `<RES>/claude-customizations/pack-manifests/core.json` and copy both modules to `<RES>/claude-customizations/.claude/lib/orchestrator-state/`.
   - Existing tests: the manifest test is updated because the module set grows. `OrchestratorStateCompletion.Tests.ps1`, `OrchestratorStateFastMode.Tests.ps1`, `test_push_down_claude_pack_manifest_completeness.py`, `test_push_down_pack_manifest_dependency_closure.py`, and `test_push_down_claude_resource_contracts.py` stay unchanged and pass.
   - Acceptance: every corpus case passes in PowerShell, and the listed push-down tests pass.
-- [ ] [P2-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 2 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
+- [x] [P2-T4] [phase-gate] Run the concurrent phase gate over the union of the Phase 2 selections and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`
   - Acceptance: as P1-T4.
 
 ### Phase 3 — Hooks
