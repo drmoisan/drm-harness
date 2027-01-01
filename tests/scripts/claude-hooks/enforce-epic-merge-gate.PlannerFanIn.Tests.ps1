@@ -1,0 +1,83 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Planning fan-in rows of the Claude epic merge gate (issue #1331).
+
+.DESCRIPTION
+    Runs the incident layout through the Claude gate: the epic planner checkpoint lies in the main
+    checkout, the integration branch is checked out in a sibling worktree, no epic checkpoint exists,
+    and the command is the canonical fan-in merge of a prepared child. The checkpoint texts and the
+    git answers are in memory; no row starts a process or writes a file.
+#>
+
+BeforeAll {
+    . (Join-Path (Resolve-Path "$PSScriptRoot/../../..").Path '.claude/hooks/enforce-epic-merge-gate.ps1')
+    . (Join-Path $PSScriptRoot 'EpicStateIsolation.Baseline.Helpers.ps1')
+    Register-EpicStateBaselineMock -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' -Surface 'Claude'
+    Register-EpicStateBaselineMock -Seam 'Get-ChildOrchestratorCheckpointContent', 'Get-EpicOrchestratorCheckpointContent', 'Get-ParallelOrchestratorCheckpointContent' -Surface 'Codex'
+
+    $script:MainRoot = '/synthetic-worktrees/main'
+    $script:IntegrationRoot = '/synthetic-worktrees/integration'
+    $script:HeadSha = 'a' * 40
+    $script:DenyPrefix = 'EPIC_MERGE_GATE_BLOCKED: EPIC_FAST_MERGE_NOT_VERIFIED: '
+    $script:StageT = 'stage T (target): the target worktree is on epic/demo-integration, which matches the integration branch pattern, but no epic checkpoint resolves for it.'
+
+    function Get-PlannerFanInCheckpoint {
+        # Build the planner checkpoint of the incident layout.
+        param([string] $NextStep = 'P5_fan_in')
+        $folder = '.dev/active/101-demo'
+        return ([ordered]@{
+                integration_branch = 'epic/demo-integration'
+                next_step          = $NextStep
+                planner_worktrees  = @(@{ branch = 'feature/demo-101'; purpose = 'preparation'; preparation_status = 'prepared'; feature_folder = $folder })
+                features           = @(@{ feature_folder = $folder; preparation_status = 'prepared'; preflight_status = 'PREFLIGHT: ALL CLEAR'; head_sha = $script:HeadSha })
+            } | ConvertTo-Json -Depth 6 -Compress)
+    }
+
+    function Invoke-PlannerFanInGate {
+        # Run the gate from the main checkout with a planner text beneath it, or $null for an absent file.
+        param([AllowNull()] $PlannerText)
+        $script:PlannerText = $PlannerText
+        $script:ReadPaths = [System.Collections.Generic.List[string]]::new()
+        $command = "git -C $($script:IntegrationRoot) merge --no-ff --no-edit $($script:HeadSha)"
+        return (Invoke-EpicMergeGateDecision -ToolInputRaw (@{ tool_input = @{ command = $command } } | ConvertTo-Json -Compress)).hookSpecificOutput
+    }
+
+    Mock Get-EpicMergeGateSessionWorktreeRoot { $script:MainRoot }
+    Mock Get-EpicOrchestratorCheckpointContent {
+        $normalized = $Path.Replace([char]92, '/')
+        $script:ReadPaths.Add($normalized)
+        if ($normalized -ceq "$($script:MainRoot)/artifacts/orchestration/epic-planner-state.json") { return $script:PlannerText }
+        return $null
+    }
+    Mock Invoke-DocsOnlyGhExe { throw 'The planning fan-in route makes no gh call.' }
+    Mock Invoke-DocsOnlyGitExe {
+        $answer = switch -CaseSensitive ($GitArgs[0]) {
+            'worktree' { 0, "worktree $($script:MainRoot)`nHEAD $('c' * 40)`nbranch refs/heads/main`n`nworktree $($script:IntegrationRoot)`nHEAD $('c' * 40)`nbranch refs/heads/epic/demo-integration`n" }
+            'rev-parse' { 1, '' }
+            'for-each-ref' { 0, 'refs/remotes/origin/feature/demo-101' }
+            'merge-base' { 0, ('b' * 40) }
+            'diff-tree' { 0, (":000000 100644 $('0' * 40) $('d' * 40) A" + [char]0 + '.dev/active/101-demo/plan.md' + [char]0) }
+            default { -1, '' }
+        }
+        return [pscustomobject]@{ ExitCode = [int]$answer[0]; Output = [string]$answer[1] }
+    }
+}
+
+AfterAll {
+    foreach ($name in 'Get-PlannerFanInCheckpoint', 'Invoke-PlannerFanInGate') { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
+}
+
+Describe 'Claude epic merge gate during the planning fan-in (issue #1331)' {
+    It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }
+
+    It 'INCIDENT-ADMIT admits the canonical fan-in merge of a prepared child (AC-1)' {
+        # Act
+        $decision = Invoke-PlannerFanInGate -PlannerText (Get-PlannerFanInCheckpoint)
+
+        # Assert
+        $decision.permissionDecision | Should -BeExactly 'allow' -Because $decision.permissionDecisionReason
+    }
+}

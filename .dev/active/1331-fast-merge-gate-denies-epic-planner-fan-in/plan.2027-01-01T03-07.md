@@ -48,7 +48,7 @@ The plan holds 23 tasks and more than 250 lines. The fix spans two runtimes with
 
 ### Phase 1 — Fail-Before Regression
 
-- [ ] [P1-T1] [expect-fail] Create both gate suites, `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`, with the incident row `INCIDENT-ADMIT`, and record that it fails on the unchanged hooks (AC-1).
+- [x] [P1-T1] [expect-fail] Create both gate suites, `tests/scripts/claude-hooks/enforce-epic-merge-gate.PlannerFanIn.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-planner-fan-in.Tests.ps1`, with the incident row `INCIDENT-ADMIT`, and record that it fails on the unchanged hooks (AC-1).
   - Row: the planner checkpoint lies in the main checkout, the integration branch is checked out in a sibling worktree, and the canonical fan-in merge of a prepared child runs through `Invoke-EpicMergeGateDecision` or `Invoke-CodexEpicMergeDecision`. Expected result: allow.
   - The suites register the baseline mocks of `EpicStateIsolation.Baseline.Helpers.ps1` and the interception probe. The Codex suite passes `-ReadPlannerCheckpointText` only when the function exposes it, so the pre-fix failure is the stage T denial and not a parameter-binding error.
   - Acceptance: `<FEATURE>/evidence/regression-testing/incident-fail-before.<timestamp>.md` shows `INCIDENT-ADMIT` failing in both suites with the stage T text as the actual reason; every other test of both suites, and the `enforce-gate-suites.EpicStateIsolation.*` suites, pass.
