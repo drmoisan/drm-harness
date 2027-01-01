@@ -96,17 +96,16 @@ function Get-UxObservationRefusal {
         Return the code and message that refuse an observation as the basis of a record. Code is null when it is accepted.
     .DESCRIPTION
         An outcome or an export needs a successful observation of the whole target. A failed outcome also accepts an
-        error, whose observation may leave identifiers null but may not name another file, page, or board.
+        error, whose observation may leave identifiers null but may not name another file, page, or board. A disconnect
+        is never accepted, because the write may have been applied before it.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param([hashtable] $Observation, [hashtable] $Target, [switch] $AllowFailure)
 
     $result = ConvertTo-UxPenpotClassification -Observation $Observation
-    if (-not $AllowFailure) {
-        if ($result.Ok) { return Test-UxPenpotScope -Observation $Observation -Target $Target }
-        return [pscustomobject]@{ Code = $result.Code; Message = $result.ErrorText }
-    }
+    if ($result.Ok -and -not $AllowFailure) { return Test-UxPenpotScope -Observation $Observation -Target $Target }
+    if (-not $AllowFailure -or $result.Code -ceq 'PENPOT_DISCONNECTED') { return [pscustomobject]@{ Code = $result.Code; Message = $result.ErrorText } }
     $different = @('file_id', 'page_id', 'board_id' | Where-Object { $null -ne $Observation[$_] -and "$($Observation[$_])" -cne $Target[$_] })
     if ($different) { return [pscustomobject]@{ Code = 'PENPOT_SCOPE_MISMATCH'; Message = "The observed $($different -join ', ') differs from the target." } }
     return [pscustomobject]@{ Code = $null; Message = $null }

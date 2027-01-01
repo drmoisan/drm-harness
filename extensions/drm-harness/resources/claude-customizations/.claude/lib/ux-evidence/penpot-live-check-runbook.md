@@ -99,7 +99,10 @@ When a session ends between `dispatched` and `confirmed`, use the `resume` actio
    observation as the list `marker_op_ids`, and write an empty list when there are none.
 3. Run `resume` again with `-ObservationPath <observation>`. The result `none` means that the write is
    present and confirmed. The result `dispatch` releases one more attempt.
-4. `PENPOT_RESUME_BLOCKED` means that the result cannot be decided. Stop. The owner inspects the board, and
+4. `PENPOT_SCOPE_MISMATCH` means that the observation names another file, page, or board than the open write,
+   or leaves one of them out. Nothing is recorded, and the write stays open. Read the board of the open write
+   and repeat step 3.
+5. `PENPOT_RESUME_BLOCKED` means that the result cannot be decided. Stop. The owner inspects the board, and
    the decision is recorded with `-Action record -State confirmed` or `failed` and `-OwnerDecision <text>`.
 
 ## 7. SVG export with hash

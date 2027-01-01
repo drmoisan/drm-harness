@@ -51,7 +51,7 @@ Describe 'Invoke-UxPenpotAdapter' {
             File = @{ 'payload.json' = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $script:PenpotPayload -Depth 6)); 'board.svg' = [System.Text.Encoding]::UTF8.GetBytes($script:PenpotSvg) }
             Line = [System.Collections.Generic.List[string]]::new()
         }
-        foreach ($file in 'connected', 'scope-mismatch', 'unknown-error', 'not-configured', 'configured-unauthenticated', 'interrupted-write-with-marker', 'digest-mismatch') {
+        foreach ($file in 'connected', 'scope-mismatch', 'unknown-error', 'not-configured', 'configured-unauthenticated', 'interrupted-write-with-marker', 'digest-mismatch', 'tab-suspended', 'disconnected-no-session', 'unsupported-operation') {
             $fixture.File["$file.json"] = [System.IO.File]::ReadAllBytes((Join-Path $script:PenpotFolder "$file.json"))
         }
         $script:Fixture = $fixture
@@ -209,6 +209,24 @@ Describe 'Invoke-UxPenpotAdapter' {
             $run.ExitCode | Should -Not -Be 0
             $script:Fixture.Line.Count | Should -Be 2
             (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
+        It 'keeps the write open for a failed record from the fixture <_>' -ForEach 'tab-suspended', 'disconnected-no-session' {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            $run = Invoke-FixtureAdapter 'record' @{ State = 'failed'; ObservationPath = "$_.json" }
+            $run.Json.code | Should -BeExactly 'PENPOT_DISCONNECTED'
+            $run.Json.recorded | Should -BeFalse
+            $run.ExitCode | Should -Not -Be 0
+            $script:Fixture.Line.Count | Should -Be 2
+            (Invoke-FixtureAdapter 'next').Json.next_action | Should -BeExactly 'probe'
+        }
+
+        It 'records a failed write from <Name>' -ForEach @(
+            @{ Name = 'an unsupported operation'; Basis = @{ ObservationPath = 'unsupported-operation.json' } }
+            @{ Name = 'an owner decision'; Basis = @{ OwnerDecision = 'fixture: the shape is absent' } }
+        ) {
+            $null = Invoke-FixtureAdapter 'record' @{ State = 'dispatched' }
+            (Invoke-FixtureAdapter 'record' (@{ State = 'failed' } + $Basis)).Json.recorded | Should -BeTrue
         }
 
         It 'records a failed write whose observation names no identifier' {
