@@ -23,7 +23,7 @@
 
 ### Phase 0 — Baselines
 
-- [ ] [P0-T1] Record the static baselines for PowerShell, Python, and TypeScript in `<FEATURE>/evidence/baseline/static-baseline.<timestamp>.md`
+- [x] [P0-T1] Record the static baselines for PowerShell, Python, and TypeScript in `<FEATURE>/evidence/baseline/static-baseline.<timestamp>.md`
   - Acceptance: the artifact holds, for each format, lint, and type-check step, the command, exit code, and finding count. It includes the direct analyzer and formatter results for the gate file, as `## Rules for Every Task` requires.
 - [ ] [P0-T2] Record the `Phase 0 baseline` of the four suites in `<FEATURE>/evidence/baseline/ci-baseline.<timestamp>.md` and `<FEATURE>/evidence/baseline/jest-baseline.<timestamp>.md`
   - `pester` and `pytest`: `Invoke-TestCadence.ps1 baseline` on the merge base of `origin/main` and `HEAD`. Only a `local-fallback` result permits one local run, with its reason code.
