@@ -41,6 +41,7 @@
 
 try { . (Join-Path $PSScriptRoot 'hook-planner-worktree-removal.ps1') } catch { Add-HookDependencyFailure -Name 'hook-planner-worktree-removal.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'hook-planner-worktree-removal-parallel.ps1') } catch { Add-HookDependencyFailure -Name 'hook-planner-worktree-removal-parallel.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'enforce-worktree-removal-gate-standalone.ps1') } catch { Add-HookDependencyFailure -Name 'enforce-worktree-removal-gate-standalone.ps1' -ErrorRecord $_ }
 try { Import-Module (Join-Path $PSScriptRoot '../lib/worktree-resolution/WorktreeItemResolution.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'WorktreeItemResolution.psm1' -ErrorRecord $_ }
 
 function Get-PlannerWorktreeCheckpointText {
