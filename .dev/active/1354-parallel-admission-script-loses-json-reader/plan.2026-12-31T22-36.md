@@ -75,7 +75,7 @@
   - Run 2: `assess -Branch origin/bug/owner-directive-ledger-no-recovery-for-malformed-line-1291 -FeatureFolder .dev/active/1291-owner-directive-ledger-no-recovery-for-malformed-line`.
   - Record each run in its own command block, with absolute paths replaced by `MAIN`.
   - Acceptance: both exit 0 with one JSON object and no `is not recognized` text; Run 1 reports `result` `open`; any staleness verdict in Run 2 is acceptable; the checkpoint hash is unchanged. The `git fetch` that `assess` performs updates remote-tracking refs only.
-- [ ] [P1-T7] [phase-gate] Run the Phase 1 gate inline (stages 1 to 6, not concurrently) and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T7] [phase-gate] Run the Phase 1 gate inline (stages 1 to 6, not concurrently) and record `.dev/active/1354-parallel-admission-script-loses-json-reader/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Unit union: the non-integration files of `tests/scripts/claude-lib/parallel-admission/`, `tests/scripts/claude-runtime/parallel-scheduling-rule-wording.Tests.ps1`, and `tests/scripts/dev_tools/test_push_down_claude_resource_contracts.py` (reads the bundle).
   - Acceptance: one clean pass with zero analyzer findings introduced and zero failing tests; the artifact records the union and the rule that produced it.
 
