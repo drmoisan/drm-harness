@@ -107,6 +107,7 @@
     ".claude/hooks/enforce-epic-merge-gate-regeneration.ps1",
     ".claude/hooks/hook-planner-worktree-removal.ps1",
     ".claude/hooks/enforce-worktree-removal-gate-planner.ps1",
+    ".claude/hooks/hook-standalone-worktree-removal.ps1",
     ".claude/hooks/hook-planner-worktree-removal-parallel.ps1",
     ".claude/hooks/hook-command-heredoc.ps1",
     ".claude/hooks/hook-command-invocation.ps1",
