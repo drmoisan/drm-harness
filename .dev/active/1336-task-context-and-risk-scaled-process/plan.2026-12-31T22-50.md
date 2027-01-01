@@ -222,7 +222,7 @@
   - Acceptance: after `Invoke-PhaseGate.ps1 check` exits 0, each step exits 0 with zero findings and no rewritten file; a rewrite restarts the loop.
 - [x] [P5-T2] Run the full `pytest` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: zero failures; line and branch coverage for the repository and each changed file; the five evidence fields of `### Runtime Tiers`.
-- [ ] [P5-T3] Run the full `pester` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
+- [x] [P5-T3] Run the full `pester` gate once with coverage and record it in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: zero failures; line coverage for the repository and each changed file; the five evidence fields; `PATH` includes the worktree's `.venv/bin`.
 - [x] [P5-T4] Run the full `jest` and `jest-extension` gates once each with coverage and record one artifact per suite in `<FEATURE>/evidence/qa-gates/`
   - Acceptance: zero failures and no threshold error; line and branch coverage for the repository and each changed file; the five evidence fields.
@@ -275,10 +275,10 @@ Test aliases: `CTX[x]` is corpus case x in `test_context_corpus_case` and in the
 - R-035 | 1.5 The contract states that the executor starts from the block, and the Match-row language rule | P4-T1, P4-T3 | TEST: `TCC-START-FROM-BLOCK`, `TCC-MATCH-LANGUAGE`
 - R-036 | 1.5 The contract states what G15 cannot detect | P4-T1 | TEST: `TCC-LIMITS`
 - R-037 | 1.5 The rule file and both contracts state the set G1 through G15 and the same cutoff as the validators | P4-T1, P4-T8 | TEST: `test_rule_file_states_g15_section`, `test_context_cutoff_is_identical_in_rule_file_and_both_validators`
-- R-038 | 2.1 The signal set is the seven names, equal in three runtimes | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[known-names]`
+- R-038 | 2.1 The signal set is the seven names, equal in three runtimes | P2-T1, P2-T2, P2-T3 | TEST: `test_route_known_names`, `holds exactly the signal names of the corpus`, `RD-KNOWN-NAMES`
 - R-039 | 2.1 The model-policy signals stay unchanged | P2-T1 | TEST: `test_model_policy_signals_are_unchanged`
 - R-040 | 2.2 All false gives small and no_floor_signal | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[all-false]`
-- R-041 | 2.2 Each signal alone and all signals give large and floor_signal_present | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[only-each-signal]`, `ROUTE[all-true]`
+- R-041 | 2.2 Each signal alone and all signals give large and floor_signal_present | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[only-gate_or_validator_change]`, `ROUTE[only-cross_module_contract_change]`, `ROUTE[only-security_sensitive_change]`, `ROUTE[only-concurrency_or_ordering]`, `ROUTE[only-persistent_data_change]`, `ROUTE[only-classifier_or_model_logic]`, `ROUTE[only-cause_unknown]`, `ROUTE[all-true]`
 - R-042 | 2.2 Null, a list, a string, and an empty object are invalid | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[signals-null]`, `ROUTE[signals-list]`, `ROUTE[signals-string]`, `ROUTE[signals-empty]`
 - R-043 | 2.2 A missing, unknown, whitespace-only, non-ASCII, or case-variant name is invalid | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[name-missing]`, `ROUTE[name-unknown]`, `ROUTE[name-whitespace]`, `ROUTE[name-non-ascii]`, `ROUTE[name-case-variant]`
 - R-044 | 2.2 A name with a zero-width suffix is invalid, added to or replacing a known name | P2-T1, P2-T2, P2-T3 | TEST: `ROUTE[name-zero-width-extra]`, `ROUTE[name-zero-width-replace]`
