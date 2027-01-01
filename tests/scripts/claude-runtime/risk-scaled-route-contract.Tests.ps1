@@ -42,6 +42,10 @@ BeforeDiscovery {
         New-RsrRow -Id 'RSR-BOOTSTRAP' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Section '## Short-Path Minimal Plan Contract' -Required 'the plan holds Phase 0 only, the run stops when that phase is complete, and a resume adds the remaining phases to the same file'
         New-RsrRow -Id 'RSR-NO-PHASE0-ONLY' -Path '.claude/skills/atomic-plan-contract/SKILL.md' -Forbidden 'Execute plan Phase 0 only', 'execute Phase 0 only', 'run Phase 0 only,'
         New-RsrRow -Id 'RSR-STANDARD-SMALL-PATH' -Path '.agents/skills/atomic-plan-contract/references/standard.md' -Required 'either an explicit handoff task to the small-path implementation engineer or the atomic tasks that the plan executor runs, with acceptance criteria in both forms', 'either a placeholder for constrained small-path implementation or the atomic tasks that the plan executor runs', 'a manual-bootstrap plan may hold only Phase 0 until the run resumes'
+        New-RsrRow -Id 'RSR-EXEC-ESCALATION' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'Finish the task in hand, or revert its uncommitted edits', 'Commit finished tasks and leave every other task unchecked, including a phase gate that is still running', '`plan-path: <path>` and the line `ROUTE-ESCALATION: <signal> at [P#-T#]`'
+        New-RsrRow -Id 'RSR-EXEC-ONE-STOP' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'After execution begins, do not block, with one permitted stop', 'takes precedence over `## Persistence Across Turns` and `## Completion Requirements`'
+        New-RsrRow -Id 'RSR-SMALL-COMBINED' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'or of a small-path plan'
+        New-RsrRow -Id 'TCC-START-FROM-BLOCK' -Path "$sources/agents/atomic-executor.md", '.claude/agents/atomic-executor.md' -Section '## Blocking Protocol' -Required 'start each code task from its `Context:` block'
     )
 }
 

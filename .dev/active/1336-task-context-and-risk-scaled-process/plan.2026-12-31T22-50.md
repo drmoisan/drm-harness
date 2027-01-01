@@ -153,7 +153,7 @@
   - Standard: OB-4 states the second block as an implementation block that holds either the handoff to the small-path implementation engineer or the atomic tasks that the plan executor runs, with acceptance criteria in both forms. OB-5 states Phase 1 as either the placeholder or those atomic tasks, and lets a manual-bootstrap plan hold only Phase 0 until the run resumes. Every other duty of OB-4 and OB-5 stays, and the Claude section contradicts none of them.
   - Existing tests, unchanged because the heading and its cadence reference stay: `test-cadence-wording.Tests.ps1` and the `runtime-tier-wording.json` rows. The `.agents` `SKILL.md` keeps its three sections (section 7), which satisfy the restated OB-4 and OB-5.
   - Acceptance: the named rows pass, the standard passes `Get-HarnessSkillContractViolation` with no violation, and both "For short-path/minimal-audit plans" paragraphs are unchanged.
-- [ ] [P4-T3] State the combined small-path run and the escalation stop in the Claude-only `blocking-protocol` section of `scripts/harness-generation/sources/agents/atomic-executor.md`
+- [x] [P4-T3] State the combined small-path run and the escalation stop in the Claude-only `blocking-protocol` section of `scripts/harness-generation/sources/agents/atomic-executor.md`
   - Context:
     - Edit: `scripts/harness-generation/sources/agents/atomic-executor.md` | `## Blocking Protocol`
     - Match: `.claude/hooks/validate-executor-output.ps1` | `Test-ExecutorRouteEscalation`
