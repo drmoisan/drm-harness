@@ -48,7 +48,7 @@ The size report `<FEATURE>/evidence/other/net-size.*.md` stays as it is. Section
     - Test: `tests/scripts/claude-runtime/risk-scaled-route-contract.Tests.ps1` | `RSR-LEDGER-ENTRY`
   - Behavior: `## Files Changed` gains the two `<MEM>` files and `config/orchestration-routing.json`, each marked `source`, and the two config copies, each marked as a bundle copy of it. The `Required` list of the existing `RSR-LEDGER-ENTRY` row gains the full repository-relative paths of these five files. After the last edit to a listed path, write `patches/0020-risk-scaled-small-path.patch` again as that entry's `## Stored Patch` states, from the commit that `## Files Changed` names. One commit holds the edits of P1-T1 to P1-T4, with `reduction: 0020` in its subject.
   - Acceptance: `git apply -R --check` of the stored patch exits 0, `ProcessReductionChain.Ledger.Tests.ps1` and the `RSR-LEDGER-ENTRY` row pass, and the committed subject contains `reduction: 0020`.
-- [ ] [P1-T5] [phase-gate] Run the remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T5] [phase-gate] Run the remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Behavior: stages 1 to 6 across the repository. The unit stage runs, through the launcher, the union of the tests that read a repository copy of a changed file:
     - Pester, in coverage mode: `<SUITE>`, `docs-authoring-roles.Registration`, `ProcessReductionChain.Ledger`, `ProcessReductionLedger`, `ProcessReductionLedger.Index`, `HarnessGeneration.RepoGate`, `PushDownPrivacy.RepoGate`, `ModelRouting.Parity`, `CodexDeployment.GeneratedFamilies.Parity`, `CodexDiscoveryRouting`, `enforce-model-routing-receipt`, `OrchestratorStateRoutingMatrix`, and `legacy-codex-hook-contracts` (`.Tests.ps1` files under `tests/scripts/`).
     - pytest, under `tests/scripts/dev_tools/`: `test_orchestration_routing_config_parity.py`, `test_push_down_claude_resource_contracts.py`, `test_push_down_claude_pack_manifest_completeness.py`, `test_push_down_claude_customizations.py`, `test_push_down_claude_config_carriage.py`, `test_push_down_codex_and_agents_resource_contracts.py`, `test_codex_model_policy_config_parity.py`, `test_codex_topology_policy_config_parity.py`, `test_codex_discovery_routing.py`, `test_compute_complexity_floor.py`, and `test_resolve_delegation_model.py`.
@@ -57,7 +57,7 @@ The size report `<FEATURE>/evidence/other/net-size.*.md` stays as it is. Section
 
 ### Phase 2 — Final Review
 
-- [ ] [P2-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the cycle
+- [x] [P2-T1] Write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` for the cycle
   - Behavior: resolve the templates with `resolve_policy_audit_template_asset` and the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Acceptance: one PASS, FAIL, or N/A row per checklist item, one row per required result of F1 and one for the route descriptions, the rows **Superseded statements** and **Multi-runtime edge values**, and a row that the stored patch matches the listed files; no FAIL row.
 
