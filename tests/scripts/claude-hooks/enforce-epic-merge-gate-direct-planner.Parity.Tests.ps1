@@ -125,6 +125,19 @@ Describe 'planning fan-in helper parity and seam contracts (#1331)' {
         Get-PlannerParityScriptLiteral -Text $helper | Should -BeNullOrEmpty -Because 'the helper names no script or module file'
     }
 
+    It 'reads properties only through its own ordinal lookup' {
+        # Arrange
+        $text = Get-PlannerParityText -RelativePath ".claude/hooks/$($script:HelperLeaf)"
+        $tree = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref] $null, [ref] $null)
+
+        # Act
+        $calls = @($tree.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() })
+
+        # Assert
+        @($calls | Where-Object { $_ -eq 'Get-EpicMergeGateChildCiOrdinalProperty' }).Count | Should -Be 0 -Because 'the shared lookup ignores invisible characters in names'
+        @($calls | Where-Object { $_ -ceq 'Get-EpicMergeGateDirectPlannerProperty' }).Count | Should -BeGreaterThan 0
+    }
+
     It 'flags a quoted script name in in-memory text (negative case)' {
         @(Get-PlannerParityScriptLiteral -Text "`$x = 'other.ps1'").Count | Should -Be 1
     }

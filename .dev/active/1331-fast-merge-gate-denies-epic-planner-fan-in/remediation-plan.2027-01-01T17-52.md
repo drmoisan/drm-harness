@@ -110,7 +110,7 @@ Behavior that the merge base already has, and that stays out of scope: the share
 
 ### Phase 1 — Corrections
 
-- [ ] [P1-T1] [expect-fail] Add the rows below to `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, two row keys to `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, and one test to `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`.
+- [x] [P1-T1] [expect-fail] Add the rows below to `tests/fixtures/epic_merge_gate_direct_planner/decision-table.json`, two row keys to `tests/scripts/claude-hooks/EpicMergeGateDirectPlanner.Cases.Helpers.ps1`, and one test to `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Parity.Tests.ps1`.
   - `CASES`: `Get-EpicMergeGateDirectPlannerTableDefect` knows both keys, and `Initialize-EpicMergeGateDirectPlannerCase` applies them. `planner_text_edit` (`find`, `replace`) changes the serialized default planner text by an ordinal replacement and throws when `find` is absent. `planner_extra_texts` adds `{root, text}` checkpoints beside the default one.
   - Parity test: `reads properties only through its own ordinal lookup` asserts that no function of `HELPER` calls `Get-EpicMergeGateChildCiOrdinalProperty`.
   - "X key" is the exact key plus U+200B, or U+00AD where stated. Where both keys occur, the X key comes first. T rows at order 3 record 0 planner reads, K1 rows the reads up to the failing root, and every other row 4.

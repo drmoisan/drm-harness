@@ -40,7 +40,7 @@ function Get-EpicMergeGateDirectPlannerTableDefect {
     param([Parameter(Mandatory)][System.Collections.IDictionary] $Table)
 
     $known = @('id', 'requirement', 'expect', 'planner_reads', 'value', 'command', 'session_root', 'target', 'target_root', 'operand', 'base',
-        'no_planner_reader', 'epic_texts', 'planner_texts', 'planner_edits', 'planner_reader_error', 'epic_reader_error',
+        'no_planner_reader', 'epic_texts', 'planner_texts', 'planner_edits', 'planner_text_edit', 'planner_extra_texts', 'planner_reader_error', 'epic_reader_error',
         'head_ref', 'merge_head', 'refs', 'merge_base', 'diff', 'changes', 'worktree_listing')
     $codes = @($Table.reasons.Keys) + @('ADMIT', 'NONE')
     $entries = @($Table.entries)
@@ -98,6 +98,12 @@ function Initialize-EpicMergeGateDirectPlannerCase {
     $planners = @{}
     if ($entry.Contains('planner_texts')) { foreach ($item in @($entry.planner_texts)) { $planners[$item.root] = $item.text } }
     else { $planners[$defaults.planner_root] = ($checkpoint | ConvertTo-Json -Depth 10 -Compress) }
+    if ($entry.Contains('planner_text_edit')) {
+        $text, $find = $planners[$defaults.planner_root], $entry.planner_text_edit.find
+        if ($text.IndexOf($find, [System.StringComparison]::Ordinal) -lt 0) { throw "The planner text of $Id does not contain $find." }
+        $planners[$defaults.planner_root] = $text.Replace($find, $entry.planner_text_edit.replace, [System.StringComparison]::Ordinal)
+    }
+    foreach ($item in @($entry.planner_extra_texts | Where-Object { $null -ne $_ })) { $planners[$item.root] = $item.text }
     $epics = @{}
     foreach ($item in @($entry.epic_texts | Where-Object { $null -ne $_ })) { $epics[$item.root] = $item.text }
     $changes = -join @(foreach ($change in @(& $pick 'changes')) {
