@@ -26,7 +26,7 @@
 
 - `Test-EpicMergeGateDirectPlannerPlainText`: a string, not blank, equal to its own `Trim()`, with only U+0020 to U+007E. Used for `integration_branch` and `next_step`.
 - `Test-EpicMergeGateDirectPlannerReadableName`: a string, not blank, equal to its own `Trim()`, without U+FFFD. Used for recorded branches and folders, because `ADMIT-NON-ASCII-BRANCH` must stay admitted.
-- `Near match` means equality with `StringComparison.InvariantCultureIgnoreCase`. It is used only to count further entries, so it can only add a denial.
+- `Near match` means equality with `StringComparison.InvariantCultureIgnoreCase`. It is used only to count further entries, so it can only add a denial. Before this comparison, `ConvertTo-EpicMergeGateDirectPath` of the leg resolves backslashes, repeated and trailing slashes, and dot segments. (Preflight addition.)
 
 ### D3. Strict JSON (A4)
 
@@ -45,7 +45,7 @@ Values that are written during planning: `READY_NEXT_STEP` and `NON_EPIC_NEXT_ST
 
 - Order 11: every `planner_worktrees[]` element is an object with a readable `branch`; otherwise K5. Exactly one entry is a near match of the matched branch, whatever its purpose and status; otherwise K5. An entry for another branch keeps its present effect, because a child can be abandoned and redone.
 - Order 12: every `features[]` element is an object whose `feature_folder` is missing, null, blank, or a readable name; otherwise K6. Exactly one entry has a last path segment that is a near match of the matched folder's last segment, after a backslash becomes `/` and trailing slashes are removed; otherwise K6. That entry must still record the exact folder.
-- Order 12: when that entry has a `branch_name` that is not null, it must equal the matched `branch` by code unit; otherwise K6. `branch_name` is the key that `_validate_branch_and_paths` reads. The Codex dialect keeps the child on that branch, and the Claude dialect does not require the key.
+- Order 12: when that entry has a `branch_name` that is not null, it must equal the matched `branch` by code unit; otherwise K6. `branch_name` is the key that `_validate_branch_and_paths` reads. The Codex dialect keeps the child on that branch, and the Claude dialect does not require the key. No other entry may record the matched branch, because the validator requires unique values. (Preflight addition.)
 - Order 14: the exact output, without `Trim()`, must match a full lowercase object id of 40 or 64 characters, anchored with `\A` and `\z`.
 
 The validator already rejects non-object elements and repeated branches or folders, so these rules refuse no valid record. K5 and K6 keep their texts.
@@ -103,9 +103,9 @@ Behavior that the merge base already has, and that stays out of scope: the share
 
 ### Phase 0 — Reset and Static Baseline
 
-- [ ] [P0-T1] In `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md`, clear the boxes of AC-3, AC-6, AC-11, and AC-15.
+- [x] [P0-T1] In `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md`, clear the boxes of AC-3, AC-6, AC-11, and AC-15.
   - Acceptance: exactly these four boxes change; AC-1, AC-20, and AC-27 stay unchecked; no acceptance-criteria text changes.
-- [ ] [P0-T2] Record the PowerShell static baseline (formatter check and analyzer, run directly over the PowerShell files of `## Write Set`) in `<FEATURE>/evidence/baseline/remediation-static-baseline.<timestamp>.md`.
+- [x] [P0-T2] Record the PowerShell static baseline (formatter check and analyzer, run directly over the PowerShell files of `## Write Set`) in `<FEATURE>/evidence/baseline/remediation-static-baseline.<timestamp>.md`.
   - Acceptance: both results have exit code 0, and the file cites `<FEATURE>/evidence/baseline/ci-baseline.pester.2027-01-01T11-18.md` and `ci-baseline.pytest.2027-01-01T11-18.md` as the existing `Phase 0 baseline`. No test suite runs in this phase.
 
 ### Phase 1 — Corrections
@@ -139,6 +139,9 @@ Behavior that the merge base already has, and that stays out of scope: the share
     | `K6-NULL-BESIDE`, `K6-SCALAR-BESIDE`, `K6-FOLDER-NUMBER-BESIDE`, `K6-FOLDER-UNDECODED-BESIDE` | such an element after the valid entry | K6-PREP |
     | `K6-FOLDER-TRAILING-BESIDE`, `-CASE-BESIDE`, `-BACKSLASH-BESIDE`, `-OTHER-ROOT-BESIDE` | second feature, not prepared, whose folder differs in that way | K6-PREP |
     | `K6-BRANCH-CONFLICT`, `K6-BRANCH-NUMBER` | `branch_name` names another branch; is a number | K6-PREP |
+    | `T-EPIC-BRANCH-SLASH`, `T-EPIC-BRANCH-BACKSLASH`, `K1-TWO-SLASH` (preflight additions) | the target with a trailing slash; with a backslash; an extra planner with a trailing slash | T, T, K1-TWO |
+    | `K5-SAME-BRANCH-QUALIFIED` (preflight addition) | second entry, `fanned_in`, whose branch is the matched branch after `refs/heads/` | K5 |
+    | `K6-FOLDER-DOT-BESIDE`, `K6-BRANCH-SHARED` (preflight additions) | second feature, not prepared, whose folder ends in `/.`; second feature for another folder whose `branch_name` is the matched branch | K6-PREP |
     | `K7-EXTRA-LINE`, `K7-SPACE` | the base followed by a further LF; the base after a space | K7 |
 
   - Existing rows that A3 and A5 change, each from or to a denial: `O5-NUMBER` and `O5-INVISIBLE` become K1-READ with 1 read; `ADMIT-NEXT-STEP-CASE` becomes `K2-READY-CASE` with K2. No other existing row changes.
@@ -163,7 +166,7 @@ Behavior that the merge base already has, and that stays out of scope: the share
 - [ ] [P2-T1] Probe the real `.claude/hooks/enforce-epic-merge-gate.ps1` and `.codex/hooks/enforce-epic-merge-gate.ps1` against a scratch repository below `SCRATCH`, and record the table in `<FEATURE>/evidence/qa-gates/ambiguous-state-verification.<timestamp>.md`.
   - Setup: a bare origin, a main checkout, a prepared and pushed child, and integration worktrees, as in `<FEATURE>/evidence/qa-gates/branch-check-verification.2027-01-01T17-44.md`. Each probe runs against the corrected tree and against the reviewed head named in the requirements source, extracted below `SCRATCH`.
   - Probes: the valid merge, plain and with a quoted path and message; P1 to P7 of `code-review.2027-01-01T15-25.md`; L1, L3, L5, and Z1 to Z4 of `code-review.2027-01-01T17-52.md`; and one state for each group: A3 epic, A3 planner, near match in an epic and in a second planner, repeated name in a planner and in an epic text, near-terminal `next_step`, malformed element in each list, second entry for the branch, near-duplicate folder, and `branch_name` conflict.
-  - Acceptance: both runtimes admit the valid merge in both forms, and git completes it in the scratch repository. Both runtimes deny every other probe at the stage that the spec names: T for P1, P6, Z3, and Z4; K1 for P7; K2 for Z1; K3 for P2 to P5; K4 for L1, L3, and L5; K6 for Z2. K7 is not probed here, because git does not produce such output; its rows are the evidence.
+  - Acceptance: both runtimes admit the valid merge in both forms, and git completes it in the scratch repository. Both runtimes deny every other probe at the stage that the spec names: T for P1, P2 with its second worktree listed, P6, Z3, and Z4; K1 for P7; K2 for Z1; K3 for P2 without that worktree and for P3 to P5; K4 for L1, L3, and L5; K6 for Z2. K7 is not probed here, because git does not produce such output; its rows are the evidence.
 - [ ] [P2-T2] Set the boxes of AC-3, AC-6, AC-11, and AC-15 in `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` from the results of [P1-T4] and [P2-T1], and record the status in `<FEATURE>/evidence/other/remediation-ac-status.<timestamp>.md`.
   - Acceptance: each of the four boxes is checked only with a named passing test in the evidence. AC-1, AC-20, and AC-27 stay unchecked and are listed as pending-CI.
 - [ ] [P2-T3] Record the merge-base behavior named below the sweep table in `<FEATURE>/evidence/other/follow-up.<timestamp>.md`, with a reference to both existing follow-up files.
@@ -206,6 +209,9 @@ Behavior that the merge base already has, and that stays out of scope: the share
 - R-028 | No git call is added | P1-T2 | TEST: `uses the git calls of the spec table for every row` in both helper suites
 - R-029 | The helper keeps its size bound and its header risks | P1-T2 | TEST: `meets the seam and size rules` and `states each residual risk in the helper header`
 - R-030 | The real gates admit the valid merge and deny all earlier probes | P2-T1 | NO-TEST: needs real git repositories, which unit tests may not create; the probe table of P2-T1 is the evidence
+- PF-001 | Sweep: a near match written with slashes, a backslash, or a dot segment is counted | P1-T1, P1-T2 | TEST: `T-EPIC-BRANCH-SLASH`, `T-EPIC-BRANCH-BACKSLASH`, `K1-TWO-SLASH`, and `K6-FOLDER-DOT-BESIDE` in both helper suites
+- PF-002 | Sweep: a second entry that records the matched branch in qualified form gives K5 | P1-T1, P1-T2 | TEST: `K5-SAME-BRANCH-QUALIFIED` in both helper suites
+- PF-003 | Sweep: a second features entry that records the matched branch gives K6 | P1-T1, P1-T2 | TEST: `K6-BRANCH-SHARED` in both helper suites
 
 ## Write Set
 

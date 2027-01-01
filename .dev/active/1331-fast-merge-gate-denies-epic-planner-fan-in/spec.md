@@ -222,19 +222,19 @@ Unless a criterion names another kind of test, it is verified by rows of the hel
 
 - [ ] AC-1 Incident layout: with the planner checkpoint in the main checkout and the integration branch in a sibling worktree, the canonical fan-in merge of a prepared child is admitted. The regression row fails before the change and passes after it, and both results are recorded under `evidence/`.
 - [x] AC-2 An admitted merge is covered for each permitted path class (feature folder, potential folder, agent memory), for both documentation roots, and for an epic whose planner state does not record `fast_mode`.
-- [x] AC-3 Denied with the unchanged stage T text: no planner checkpoint; no planner checkpoint that names the target branch; a `-C` path at another integration worktree that no planner checkpoint names.
+- [ ] AC-3 Denied with the unchanged stage T text: no planner checkpoint; no planner checkpoint that names the target branch; a `-C` path at another integration worktree that no planner checkpoint names.
 - [x] AC-4 Denied at K1: planner text that is blank, malformed, a scalar, or an array root, including a single-element array that holds a valid object.
 - [x] AC-5 Denied at K1: two planner checkpoints that name the same branch, including identical copies.
-- [x] AC-6 Denied at K2: `next_step` equal to `EPIC_EXECUTION_READY` or `NON_EPIC_RECOMMENDED`, missing, or not a string.
+- [ ] AC-6 Denied at K2: `next_step` equal to `EPIC_EXECUTION_READY` or `NON_EPIC_RECOMMENDED`, missing, or not a string.
 - [x] AC-7 Denied at K3: a multi-head merge that names one unlisted ref, a `pull` of a child branch, a branch-name or short-id operand, a chained command, an environment prefix, a missing `--no-ff`, and any option outside the canonical form.
 - [x] AC-8 Denied at K4: a merge in progress, a failed seam, and a timed-out `MERGE_HEAD` check.
 - [x] AC-9 Denied at K5: an unlisted child branch, an operand that is not a pushed head, an entry with another `purpose` or `preparation_status`, two matching entries, and a failed `for-each-ref` call.
 - [x] AC-10 Denied at K6 with the preparation text: no matching `features[]` entry or more than one, a child that is not `prepared`, a `preflight_status` other than `PREFLIGHT: ALL CLEAR`, and a bare, nested, trailing-slash, backslash, or dot-segment feature folder.
-- [x] AC-11 Denied at K6 with the `head_sha` text: a `head_sha` that is missing, not a string, or different from the operand.
+- [ ] AC-11 Denied at K6 with the `head_sha` text: a `head_sha` that is missing, not a string, or different from the operand.
 - [x] AC-12 Denied at K7: no merge base, more than one merge base, and a failed `merge-base` call.
 - [x] AC-13 Denied at K8: a path outside the permitted prefixes, another child's feature folder, a rename from a production path, a symlink or submodule mode on either side, an empty diff, an unparseable record, and a failed `diff-tree` call.
 - [x] AC-14 A thrown error from either reader, and a non-terminating read error from either reader, denies with the existing verification-error text.
-- [x] AC-15 An epic-orchestrator checkpoint that is malformed in any live worktree keeps the stage T denial, and one or more that name the branch keep the decision made today, when a valid planner checkpoint is also present.
+- [ ] AC-15 An epic-orchestrator checkpoint that is malformed in any live worktree keeps the stage T denial, and one or more that name the branch keep the decision made today, when a valid planner checkpoint is also present.
 - [x] AC-16 With a valid planner checkpoint present, `merge --abort`, `merge --continue`, and a main-sync merge in the integration worktree keep the stage T text.
 - [x] AC-17 A merge whose target is `main` or another branch outside the integration pattern keeps its present decision, and the planner reader is not called.
 - [x] AC-18 The git calls of an admitted merge match the Git calls table and do not exceed its stated maximum, and a denial at orders 1 to 8 makes no git call beyond the worktree listing.
