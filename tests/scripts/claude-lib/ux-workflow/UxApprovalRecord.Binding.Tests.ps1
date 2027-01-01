@@ -50,42 +50,42 @@ Describe 'UxApprovalRecord binding' {
         }
 
         # Edit changes the record after its receipt was built, Receipt changes only the receipt.
-        It '<Id>' -ForEach @(
-            @{ Id = 'fixture-not-allowed'; Code = 'FIXTURE_NOT_ALLOWED'; Override = @{ AllowFixture = $false } }
-            @{ Id = 'source-recommendation'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'recommendation' } }
-            @{ Id = 'source-directive'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'directive' } }
-            @{ Id = 'source-validator'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'validator' } }
-            @{ Id = 'source-hash_only'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'hash_only' } }
-            @{ Id = 'source-case-variant'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'Owner_Receipt' } }
-            @{ Id = 'scope-mismatch-repository'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedRepository = 'fixture-owner/fixture-other' } }
-            @{ Id = 'scope-mismatch-repository-case-variant'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedRepository = 'Fixture-owner/fixture-app' } }
-            @{ Id = 'scope-mismatch-workflow-slug'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedWorkflowSlug = 'fixture-other' } }
-            @{ Id = 'gate-mismatch-expected'; Code = 'GATE_MISMATCH'; Override = @{ ExpectedGate = 'G2' } }
-            @{ Id = 'gate-mismatch-manifest-name'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G2-1.manifest.json' } }
-            @{ Id = 'manifest-name-sequence-zero'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G1-0.manifest.json' } }
-            @{ Id = 'manifest-name-without-sequence'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G1.manifest.json' } }
-            @{ Id = 'option-mismatch-revised'; Code = 'OPTION_MISMATCH'; Edit = @{ candidate_lineage = @('fixture-option-b-r1') }; Override = @{ ExpectedOption = 'fixture-option-b-r1' } }
-            @{ Id = 'option-mismatch-combined'; Code = 'OPTION_MISMATCH'; Edit = @{ candidate_lineage = @('fixture-option-a', 'fixture-option-b') }; Override = @{ ExpectedOption = 'fixture-option-a-b' } }
-            @{ Id = 'option-mismatch-case-variant'; Code = 'OPTION_MISMATCH'; Override = @{ ExpectedOption = 'Fixture-option-b' } }
-            @{ Id = 'receipt-reference-missing-absent'; Code = 'RECEIPT_REFERENCE_MISSING'; Edit = @{ receipt = '$REMOVED' } }
-            @{ Id = 'receipt-reference-missing-null'; Code = 'RECEIPT_REFERENCE_MISSING'; Edit = @{ receipt = $null } }
-            @{ Id = 'receipt-not-found'; Code = 'RECEIPT_NOT_FOUND'; Override = @{ ReceiptLookup = { $null } } }
-            @{ Id = 'receipt-mismatch-gate'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ gate = 'G2' } }
-            @{ Id = 'receipt-mismatch-option'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ option = 'fixture-option-a' } }
-            @{ Id = 'receipt-mismatch-option-case-variant'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ option = 'Fixture-option-b' } }
-            @{ Id = 'receipt-mismatch-repository'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ repository = 'fixture-owner/fixture-other' } }
-            @{ Id = 'receipt-mismatch-workflow_slug'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ workflow_slug = 'fixture-other' } }
-            @{ Id = 'receipt-mismatch-receipt_sha256'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ receipt_sha256 = 'e' * 64 } }
-            @{ Id = 'receipt-mismatch-session'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ session = 'fixture-session-9' } }
-            @{ Id = 'receipt-mismatch-recorded_at'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ recorded_at = '2026-12-31T00:00:01Z' } }
-            @{ Id = 'receipt-mismatch-expires_at'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ expires_at = '2026-12-31T00:30:01Z' } }
-            @{ Id = 'expired-approved-at-equals-expires'; Code = 'RECEIPT_EXPIRED'; Edit = @{ approved_at = '2026-12-31T00:30:00Z' } }
-            @{ Id = 'at-record-time-after-expiry'; Code = 'RECEIPT_EXPIRED'; Clock = '2026-12-31T00:30:01Z'; Override = @{ AtRecordTime = $true } }
-            @{ Id = 'at-record-time-clock-equals-expires'; Code = 'RECEIPT_EXPIRED'; Clock = '2026-12-31T00:30:00Z'; Override = @{ AtRecordTime = $true } }
-            @{ Id = 'manifest-missing'; Code = 'MANIFEST_MISSING'; File = @{ '.dev/ux/fixture-checkout/approvals/G1-1.manifest.json' = $null } }
-            @{ Id = 'manifest-hash-mismatch'; Code = 'MANIFEST_HASH_MISMATCH'; Edit = @{ manifest_sha256 = 'd' * 64 } }
-            @{ Id = 'manifest-stale-entry-changed'; Code = 'MANIFEST_STALE'; File = @{ '.dev/ux/fixture-checkout/evidence/fixture-G1.md' = 'changed' } }
-            @{ Id = 'manifest-stale-penpot-missing'; Code = 'MANIFEST_STALE'; File = @{ '.dev/ux/fixture-checkout/evidence/fixture-G1.png' = $null } }
+        It '<RejectionId>' -ForEach @(
+            @{ RejectionId = 'fixture-not-allowed'; Code = 'FIXTURE_NOT_ALLOWED'; Override = @{ AllowFixture = $false } }
+            @{ RejectionId = 'source-recommendation'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'recommendation' } }
+            @{ RejectionId = 'source-directive'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'directive' } }
+            @{ RejectionId = 'source-validator'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'validator' } }
+            @{ RejectionId = 'source-hash_only'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'hash_only' } }
+            @{ RejectionId = 'source-case-variant'; Code = 'SOURCE_NOT_OWNER_RECEIPT'; Edit = @{ source = 'Owner_Receipt' } }
+            @{ RejectionId = 'scope-mismatch-repository'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedRepository = 'fixture-owner/fixture-other' } }
+            @{ RejectionId = 'scope-mismatch-repository-case-variant'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedRepository = 'Fixture-owner/fixture-app' } }
+            @{ RejectionId = 'scope-mismatch-workflow-slug'; Code = 'SCOPE_MISMATCH'; Override = @{ ExpectedWorkflowSlug = 'fixture-other' } }
+            @{ RejectionId = 'gate-mismatch-expected'; Code = 'GATE_MISMATCH'; Override = @{ ExpectedGate = 'G2' } }
+            @{ RejectionId = 'gate-mismatch-manifest-name'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G2-1.manifest.json' } }
+            @{ RejectionId = 'manifest-name-sequence-zero'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G1-0.manifest.json' } }
+            @{ RejectionId = 'manifest-name-without-sequence'; Code = 'GATE_MISMATCH'; Override = @{ ManifestPath = '.dev/ux/fixture-checkout/approvals/G1.manifest.json' } }
+            @{ RejectionId = 'option-mismatch-revised'; Code = 'OPTION_MISMATCH'; Edit = @{ candidate_lineage = @('fixture-option-b-r1') }; Override = @{ ExpectedOption = 'fixture-option-b-r1' } }
+            @{ RejectionId = 'option-mismatch-combined'; Code = 'OPTION_MISMATCH'; Edit = @{ candidate_lineage = @('fixture-option-a', 'fixture-option-b') }; Override = @{ ExpectedOption = 'fixture-option-a-b' } }
+            @{ RejectionId = 'option-mismatch-case-variant'; Code = 'OPTION_MISMATCH'; Override = @{ ExpectedOption = 'Fixture-option-b' } }
+            @{ RejectionId = 'receipt-reference-missing-absent'; Code = 'RECEIPT_REFERENCE_MISSING'; Edit = @{ receipt = '$REMOVED' } }
+            @{ RejectionId = 'receipt-reference-missing-null'; Code = 'RECEIPT_REFERENCE_MISSING'; Edit = @{ receipt = $null } }
+            @{ RejectionId = 'receipt-not-found'; Code = 'RECEIPT_NOT_FOUND'; Override = @{ ReceiptLookup = { $null } } }
+            @{ RejectionId = 'receipt-mismatch-gate'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ gate = 'G2' } }
+            @{ RejectionId = 'receipt-mismatch-option'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ option = 'fixture-option-a' } }
+            @{ RejectionId = 'receipt-mismatch-option-case-variant'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ option = 'Fixture-option-b' } }
+            @{ RejectionId = 'receipt-mismatch-repository'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ repository = 'fixture-owner/fixture-other' } }
+            @{ RejectionId = 'receipt-mismatch-workflow_slug'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ workflow_slug = 'fixture-other' } }
+            @{ RejectionId = 'receipt-mismatch-receipt_sha256'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ receipt_sha256 = 'e' * 64 } }
+            @{ RejectionId = 'receipt-mismatch-session'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ session = 'fixture-session-9' } }
+            @{ RejectionId = 'receipt-mismatch-recorded_at'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ recorded_at = '2026-12-31T00:00:01Z' } }
+            @{ RejectionId = 'receipt-mismatch-expires_at'; Code = 'RECEIPT_MISMATCH'; Receipt = @{ expires_at = '2026-12-31T00:30:01Z' } }
+            @{ RejectionId = 'expired-approved-at-equals-expires'; Code = 'RECEIPT_EXPIRED'; Edit = @{ approved_at = '2026-12-31T00:30:00Z' } }
+            @{ RejectionId = 'at-record-time-after-expiry'; Code = 'RECEIPT_EXPIRED'; Clock = '2026-12-31T00:30:01Z'; Override = @{ AtRecordTime = $true } }
+            @{ RejectionId = 'at-record-time-clock-equals-expires'; Code = 'RECEIPT_EXPIRED'; Clock = '2026-12-31T00:30:00Z'; Override = @{ AtRecordTime = $true } }
+            @{ RejectionId = 'manifest-missing'; Code = 'MANIFEST_MISSING'; File = @{ '.dev/ux/fixture-checkout/approvals/G1-1.manifest.json' = $null } }
+            @{ RejectionId = 'manifest-hash-mismatch'; Code = 'MANIFEST_HASH_MISMATCH'; Edit = @{ manifest_sha256 = 'd' * 64 } }
+            @{ RejectionId = 'manifest-stale-entry-changed'; Code = 'MANIFEST_STALE'; File = @{ '.dev/ux/fixture-checkout/evidence/fixture-G1.md' = 'changed' } }
+            @{ RejectionId = 'manifest-stale-penpot-missing'; Code = 'MANIFEST_STALE'; File = @{ '.dev/ux/fixture-checkout/evidence/fixture-G1.png' = $null } }
         ) {
             # Arrange
             $row = $_

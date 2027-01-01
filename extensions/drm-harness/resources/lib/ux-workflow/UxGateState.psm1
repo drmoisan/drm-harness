@@ -70,6 +70,18 @@ function Get-UxGateState {
     return [pscustomobject]@{ Gates = $gates; PermittedScope = $scope }
 }
 
+function ConvertTo-UxStateRefusal {
+    <#
+    .SYNOPSIS
+        Return the result of an unusable state file.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [string] $Code, [Parameter(Mandatory)] [string] $Detail)
+
+    return [pscustomobject]@{ State = $null; ReasonCode = $Code; Detail = $Detail }
+}
+
 function Read-UxStateDocument {
     <#
     .SYNOPSIS
@@ -81,18 +93,17 @@ function Read-UxStateDocument {
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] [string] $StatePath, [Parameter(Mandatory)] [scriptblock] $ByteReader)
 
-    $refusal = { param($Code, $Detail) [pscustomobject]@{ State = $null; ReasonCode = $Code; Detail = $Detail } }
     $byte = Read-UxByte -Path $StatePath -ByteReader $ByteReader
-    if ($null -eq $byte) { return & $refusal 'STATE_MISSING' "$StatePath is unreadable" }
+    if ($null -eq $byte) { return ConvertTo-UxStateRefusal 'STATE_MISSING' "$StatePath is unreadable" }
     $state = ConvertFrom-UxJsonByte -Byte $byte
-    if ($null -eq $state) { return & $refusal 'STATE_MALFORMED' "$StatePath is not a JSON object" }
+    if ($null -eq $state) { return ConvertTo-UxStateRefusal 'STATE_MALFORMED' "$StatePath is not a JSON object" }
     $type = Get-UxField -InputObject $state -Name 'artifact_type'
-    if ($type -isnot [string] -or $type -cne 'ux-state') { return & $refusal 'STATE_MALFORMED' "the artifact_type of $StatePath is not ux-state" }
+    if ($type -isnot [string] -or $type -cne 'ux-state') { return ConvertTo-UxStateRefusal 'STATE_MALFORMED' "the artifact_type of $StatePath is not ux-state" }
     $gates = Get-UxField -InputObject $state -Name 'gates'
-    if ($gates -isnot [hashtable] -or $gates.PSBase.Count -ne 4) { return & $refusal 'STATE_MALFORMED' "the gates of $StatePath must be exactly G1 to G4" }
+    if ($gates -isnot [hashtable] -or $gates.PSBase.Count -ne 4) { return ConvertTo-UxStateRefusal 'STATE_MALFORMED' "the gates of $StatePath must be exactly G1 to G4" }
     foreach ($name in Get-UxGateName) {
         $status = Get-UxGateField -State $state -Gate $name -Name 'status'
-        if ($status -isnot [string] -or $script:GateStatus -cnotcontains $status) { return & $refusal 'STATE_MALFORMED' "gate $name of $StatePath is missing or has an invalid status" }
+        if ($status -isnot [string] -or $script:GateStatus -cnotcontains $status) { return ConvertTo-UxStateRefusal 'STATE_MALFORMED' "gate $name of $StatePath is missing or has an invalid status" }
     }
     return [pscustomobject]@{ State = $state; ReasonCode = $null; Detail = $null }
 }

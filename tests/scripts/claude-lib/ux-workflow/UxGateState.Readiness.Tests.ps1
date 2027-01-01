@@ -68,9 +68,9 @@ Describe 'UxGateState readiness' {
             $result.NextAction | Should -Match ([regex]::Escape($Path))
         }
 
-        It '<Id>' -ForEach @(
-            @{ Id = 'material-empty-manifest'; Text = '{"schema_version": 1, "gate": "G2", "workflow_slug": "fixture-checkout", "entries": []}' }
-            @{ Id = 'material-malformed-manifest'; Text = '{' }
+        It '<ManifestId>' -ForEach @(
+            @{ ManifestId = 'material-empty-manifest'; Text = '{"schema_version": 1, "gate": "G2", "workflow_slug": "fixture-checkout", "entries": []}' }
+            @{ ManifestId = 'material-malformed-manifest'; Text = '{' }
         ) {
             $run = Get-ReviewRun
             $run.File[$run.ManifestPath.G2] = $Text
@@ -95,11 +95,11 @@ Describe 'UxGateState readiness' {
             (Invoke-Readiness -Run $run).ReasonCodes | Should -Be @('REVIEW_MATERIAL_MISSING')
         }
 
-        It '<Id>' -ForEach @(
-            @{ Id = 'finding-open'; Gate = 'G2'; Disposition = 'open'; Code = @('BLOCKING_FINDING_OPEN') }
-            @{ Id = 'finding-resolved-ignored'; Gate = 'G2'; Disposition = 'resolved'; Code = @() }
-            @{ Id = 'finding-accepted-ignored'; Gate = 'G2'; Disposition = 'accepted'; Code = @() }
-            @{ Id = 'finding-other-gate-ignored'; Gate = 'G3'; Disposition = 'open'; Code = @() }
+        It '<FindingId>' -ForEach @(
+            @{ FindingId = 'finding-open'; Gate = 'G2'; Disposition = 'open'; Code = @('BLOCKING_FINDING_OPEN') }
+            @{ FindingId = 'finding-resolved-ignored'; Gate = 'G2'; Disposition = 'resolved'; Code = @() }
+            @{ FindingId = 'finding-accepted-ignored'; Gate = 'G2'; Disposition = 'accepted'; Code = @() }
+            @{ FindingId = 'finding-other-gate-ignored'; Gate = 'G3'; Disposition = 'open'; Code = @() }
         ) {
             $run = Get-ReviewRun
             $run.State.blocking_findings = @(@{ id = 'fixture-finding-1'; gate = $Gate; disposition = $Disposition })

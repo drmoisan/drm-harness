@@ -128,6 +128,18 @@ function Get-UxSelectionDefect {
     return $null
 }
 
+function ConvertTo-UxProfileRefusal {
+    <#
+    .SYNOPSIS
+        Return the result of a refused profile lookup.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [string] $Code, [Parameter(Mandatory)] [string] $NextAction)
+
+    return [pscustomobject]@{ Found = $false; Profile = $null; ReasonCode = $Code; NextAction = $NextAction }
+}
+
 function Get-UxApplicationProfile {
     <#
     .SYNOPSIS
@@ -153,25 +165,24 @@ function Get-UxApplicationProfile {
         [Parameter(Mandatory)] [scriptblock] $ByteReader
     )
 
-    $refusal = { param($Code, $NextAction) [pscustomobject]@{ Found = $false; Profile = $null; ReasonCode = $Code; NextAction = $NextAction } }
     $byte = Read-UxByte -Path $SelectionPath -ByteReader $ByteReader
-    if ($null -eq $byte) { return & $refusal 'PROFILE_NOT_SELECTED' "Ask the owner to select an application profile and record it in $SelectionPath." }
+    if ($null -eq $byte) { return ConvertTo-UxProfileRefusal 'PROFILE_NOT_SELECTED' "Ask the owner to select an application profile and record it in $SelectionPath." }
     $selection = ConvertFrom-UxJsonByte -Byte $byte
     $defect = Get-UxSelectionDefect -Selection $selection
-    if ($defect) { return & $refusal 'SELECTION_MALFORMED' "Correct ${SelectionPath}: $defect." }
+    if ($defect) { return ConvertTo-UxProfileRefusal 'SELECTION_MALFORMED' "Correct ${SelectionPath}: $defect." }
 
     $profileId = $selection['profile_id']
     $profilePath = "$ProfileRoot/$profileId.json"
     $byte = Read-UxByte -Path $profilePath -ByteReader $ByteReader
-    if ($null -eq $byte) { return & $refusal 'PROFILE_UNKNOWN' "Select a shipped profile in ${SelectionPath}: $profilePath is unreadable." }
+    if ($null -eq $byte) { return ConvertTo-UxProfileRefusal 'PROFILE_UNKNOWN' "Select a shipped profile in ${SelectionPath}: $profilePath is unreadable." }
     $content = ConvertFrom-UxJsonByte -Byte $byte
     $defect = Get-UxProfileDefect -Content $content -ProfileId $profileId
-    if ($defect) { return & $refusal 'PROFILE_MALFORMED' "Correct ${profilePath}: $defect." }
+    if ($defect) { return ConvertTo-UxProfileRefusal 'PROFILE_MALFORMED' "Correct ${profilePath}: $defect." }
 
     $production = if (Test-UxField -InputObject $selection -Name 'production_paths') { $selection['production_paths'] } else { $content['production_paths'] }
     $preview = if (Test-UxField -InputObject $selection -Name 'preview_paths') { $selection['preview_paths'] } else { $content['preview_paths'] }
     $overlap = Get-UxPathOverlap -Production $production -Preview $preview
-    if ($overlap) { return & $refusal 'SELECTION_MALFORMED' "Correct ${SelectionPath}: the pattern $overlap is both a production and a preview path." }
+    if ($overlap) { return ConvertTo-UxProfileRefusal 'SELECTION_MALFORMED' "Correct ${SelectionPath}: the pattern $overlap is both a production and a preview path." }
     return [pscustomobject]@{
         Found      = $true
         Profile    = [pscustomobject]@{

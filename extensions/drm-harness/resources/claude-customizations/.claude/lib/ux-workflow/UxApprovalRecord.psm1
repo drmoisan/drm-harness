@@ -83,7 +83,7 @@ function Resolve-UxApprovalRecordRejection {
     #>
     [CmdletBinding()]
     [OutputType([object[]])]
-    param([Parameter(Mandatory)] [hashtable] $Check)
+    param([Parameter(Mandatory)] [hashtable] $Check, [Parameter(Mandatory)] [scriptblock] $ReceiptLookup)
 
     $record = $Check.Record
     $defect = Get-UxApprovalRecordDefect -Record $record
@@ -100,7 +100,7 @@ function Resolve-UxApprovalRecordRejection {
 
     $reference = $record['receipt']
     if ($null -eq $reference) { return 'RECEIPT_REFERENCE_MISSING', 'The record has no receipt reference.' }
-    $receipt = & $Check.ReceiptLookup (Get-UxField -InputObject $reference -Name 'receipt_sha256') (Get-UxField -InputObject $reference -Name 'session')
+    $receipt = & $ReceiptLookup (Get-UxField -InputObject $reference -Name 'receipt_sha256') (Get-UxField -InputObject $reference -Name 'session')
     if ($null -eq $receipt) { return 'RECEIPT_NOT_FOUND', 'The receipt lookup returned no receipt.' }
     $field = Get-UxReceiptMismatch -Record $record -Receipt $receipt
     if ($field) { return 'RECEIPT_MISMATCH', "The receipt field $field differs from the record." }
@@ -171,10 +171,10 @@ function Test-UxApprovalRecord {
         [switch] $AllowFixture
     )
 
-    $code, $detail = Resolve-UxApprovalRecordRejection -Check @{
+    $code, $detail = Resolve-UxApprovalRecordRejection -ReceiptLookup $ReceiptLookup -Check @{
         Record = $Record; ExpectedRepository = $ExpectedRepository; ExpectedWorkflowSlug = $ExpectedWorkflowSlug
         ExpectedGate = $ExpectedGate; ExpectedOption = $ExpectedOption; ManifestPath = $ManifestPath
-        ReceiptLookup = $ReceiptLookup; ByteReader = $ByteReader; Clock = $Clock
+        ByteReader = $ByteReader; Clock = $Clock
         AtRecordTime = [bool] $AtRecordTime; AllowFixture = [bool] $AllowFixture
     }
     if ($null -eq $code) { return [pscustomobject]@{ Valid = $true; ReasonCode = $null; Detail = 'The approval record is valid.' } }
