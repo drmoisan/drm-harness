@@ -1,0 +1,429 @@
+{
+  "description": "AC-4: one-side read (0), append-only path, regenerated_paths match, both-sides separable path, directory-prefix overlap, glob overlap, and module-only overlap (15 each) at C1 (30) are tolerated under speed_first; the run is one cohort. At tolerance 0 every conflict is an edge with the same estimates.",
+  "tags": [
+    "#1294",
+    "AC-4"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ],
+      "docs": [
+        "docs/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/read.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "read_paths": [
+        "src/read.py"
+      ]
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/read.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 5,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "poetry.lock"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 6,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "poetry.lock"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 7,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/sep.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "separable_paths": [
+        "src/sep.py"
+      ]
+    },
+    {
+      "key": 8,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/sep.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "separable_paths": [
+        "src/sep.py"
+      ]
+    },
+    {
+      "key": 9,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "scripts/tools"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 10,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "scripts/tools/x.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 11,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "lib/**"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 12,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "lib/a.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 13,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "docs/a.md"
+        ],
+        "modules": [
+          "docs"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 14,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "docs/b.md"
+        ],
+        "modules": [
+          "docs"
+        ],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 0,
+          "benefit": 30,
+          "cost_class": "read_only"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 5,
+          "b": 6,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 7,
+          "b": 8,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 9,
+          "b": 10,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 11,
+          "b": 12,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 13,
+          "b": 14,
+          "reasons": [
+            "module_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        }
+      ]
+    },
+    {
+      "tolerance_percent": 0,
+      "expected_edges": [
+        {
+          "a": 1,
+          "b": 2,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 0,
+          "benefit": 30,
+          "cost_class": "read_only"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 5,
+          "b": 6,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 7,
+          "b": 8,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 9,
+          "b": 10,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 11,
+          "b": 12,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 13,
+          "b": 14,
+          "reason": "module_overlap",
+          "hard": false,
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        }
+      ],
+      "expected_tolerated": []
+    }
+  ],
+  "expected_cohorts": [
+    [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ]
+  ]
+}

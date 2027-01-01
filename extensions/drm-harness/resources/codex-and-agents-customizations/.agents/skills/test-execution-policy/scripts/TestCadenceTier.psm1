@@ -301,7 +301,7 @@ function Get-TestCadenceCadence {
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
     param([Parameter(Mandatory)][ValidateSet('CURRENT', 'T4', 'T6')][string] $EffectiveCadence)
     $table = @{
-        'CURRENT' = @('local-full', 'local-full')
+        'CURRENT' = @('ci-merge-base', 'local-full')
         'T4'      = @('ci-merge-base', 'local-full-scoped-restart')
         'T6'      = @('ci-merge-base', 'local-selection-ci-gate')
     }

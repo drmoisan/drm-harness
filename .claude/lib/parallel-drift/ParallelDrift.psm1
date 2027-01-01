@@ -285,6 +285,55 @@ function Get-ParallelDriftItemBand {
     return $null
 }
 
+function Get-ParallelDriftMinute {
+    <#
+    .SYNOPSIS
+        Return an integer of at least 1 that is not a boolean, else null (port of _positive_minutes, issue #1294).
+    #>
+    [CmdletBinding()]
+    [OutputType([long])]
+    param([AllowNull()][object] $Value)
+
+    $isInteger = $Value -is [int] -or $Value -is [long]
+    if (-not $isInteger -or [long]$Value -lt 1) { return $null }
+    return [long]$Value
+}
+
+function Get-ParallelDriftItemEstimate {
+    <#
+    .SYNOPSIS
+        Read the estimated_minutes of the record (among Item) carrying ItemKey, or null (port of item_estimate).
+    #>
+    [CmdletBinding()]
+    [OutputType([object])]
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]] $Item, [Parameter(Mandatory = $true)][long] $ItemKey)
+
+    # Return the first matching item's estimate; issue numbers are unique.
+    foreach ($record in $Item) {
+        if (Test-ParallelDriftKeyEqual -Value $record['issue_num'] -ItemKey $ItemKey) { return Get-ParallelDriftMinute -Value $record['estimated_minutes'] }
+    }
+    return $null
+}
+
+function Get-ParallelDriftSchedulingInput {
+    <#
+    .SYNOPSIS
+        Read the checkpoint's scheduling mode and remediation minutes (ports of checkpoint_scheduling_mode and checkpoint_remediation_minutes).
+    .DESCRIPTION
+        The mode is speed_first only when State records exactly that value and
+        safety_first otherwise, so an absent mode keeps the pre-#1294 rule.
+        RemediationMinutes is duration_estimates.remediation_minutes, or null.
+    #>
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param([Parameter(Mandatory = $true)][System.Collections.IDictionary] $State)
+
+    $mode = if ($State.Contains('scheduling_mode') -and $State['scheduling_mode'] -is [string] -and $State['scheduling_mode'] -ceq 'speed_first') { 'speed_first' } else { 'safety_first' }
+    $estimates = if ($State.Contains('duration_estimates')) { $State['duration_estimates'] } else { $null }
+    $minutes = if ($estimates -is [System.Collections.IDictionary] -and $estimates.Contains('remediation_minutes')) { Get-ParallelDriftMinute -Value $estimates['remediation_minutes'] } else { $null }
+    return @{ Mode = $mode; RemediationMinutes = $minutes }
+}
+
 function Test-ParallelDriftObservedPairEdge {
     <#
     .SYNOPSIS
@@ -297,7 +346,9 @@ function Test-ParallelDriftObservedPairEdge {
         ObservedRadius first, the parsed Config, both bands (null applies
         default_band), and the contention relation passed explicitly; the edge key
         of the returned hashtable is read, and the hashtable itself is never
-        tested for truthiness.
+        tested for truthiness. Mode (safety_first by default), the two
+        estimates, and RemediationMinutes (issue #1294) are passed to the pair
+        decision.
     #>
     [CmdletBinding()]
     [OutputType([bool])]
@@ -307,7 +358,11 @@ function Test-ParallelDriftObservedPairEdge {
         [Parameter(Mandatory = $true)][AllowNull()][object] $Config,
         [AllowNull()][object] $ObservedBand,
         [AllowNull()][object] $PeerBand,
-        [AllowNull()][System.Collections.IDictionary] $PeerAccess
+        [AllowNull()][System.Collections.IDictionary] $PeerAccess,
+        [ValidateSet('safety_first', 'speed_first')][string] $Mode = 'safety_first',
+        [AllowNull()][object] $ObservedEstimate,
+        [AllowNull()][object] $PeerEstimate,
+        [AllowNull()][object] $RemediationMinutes
     )
 
     if ($PeerRadius -isnot [System.Collections.IDictionary]) { return $true }
@@ -319,7 +374,8 @@ function Test-ParallelDriftObservedPairEdge {
         return $true
     }
     $decision = Get-BlastRadiusPairDecision -RadiusA $ObservedRadius -RadiusB $peer -Config $Config `
-        -BandA $ObservedBand -BandB $PeerBand -Relation ${function:Test-BlastRadiusConflict} -AccessB $PeerAccess
+        -BandA $ObservedBand -BandB $PeerBand -Relation ${function:Test-BlastRadiusConflict} -AccessB $PeerAccess `
+        -Mode $Mode -EstimatedA $ObservedEstimate -EstimatedB $PeerEstimate -RemediationMinutes $RemediationMinutes
     return [bool]$decision['edge']
 }
 
@@ -356,7 +412,9 @@ function Get-ParallelDriftNewConflictPair {
         scheduling rule with both items' bands and the parsed Config; a pair
         already recorded among the conflict_edges[] records in Edge is skipped.
         Every item's issue_num is validated, in flight or not. Returns canonical
-        two-element key arrays in ascending order.
+        two-element key arrays in ascending order. Mode and RemediationMinutes
+        (issue #1294; default safety_first and null) and each item's
+        estimated_minutes are passed to the pair decision.
     #>
     [CmdletBinding()]
     [OutputType([object[]])]
@@ -366,7 +424,9 @@ function Get-ParallelDriftNewConflictPair {
         [Parameter(Mandatory = $true)][AllowNull()][AllowEmptyCollection()][object] $ObservedPath,
         [Parameter(Mandatory = $true)][AllowEmptyCollection()][object[]] $Edge,
         [Parameter(Mandatory = $true)][AllowNull()][object] $Config,
-        [Parameter(Mandatory = $true)][AllowNull()][AllowEmptyString()][object] $ComputedAt
+        [Parameter(Mandatory = $true)][AllowNull()][AllowEmptyString()][object] $ComputedAt,
+        [ValidateSet('safety_first', 'speed_first')][string] $Mode = 'safety_first',
+        [AllowNull()][object] $RemediationMinutes
     )
 
     $drifting = Assert-ParallelDriftItemKey -Value $DriftingItemKey -FieldName 'drifting_item_key'
@@ -375,6 +435,7 @@ function Get-ParallelDriftNewConflictPair {
     # Index the recorded edges by canonical identity for constant-time skips.
     foreach ($pair in (Get-ParallelDriftExistingEdgePair -Edge $Edge)) { [void]$existing.Add("$($pair[0]),$($pair[1])") }
     $observedBand = Get-ParallelDriftItemBand -Item $Item -ItemKey $drifting
+    $observedEstimate = Get-ParallelDriftItemEstimate -Item $Item -ItemKey $drifting
 
     $found = [System.Collections.Generic.List[object]]::new()
     # Evaluate every other in-flight peer; only newly introduced contention is kept.
@@ -388,7 +449,8 @@ function Get-ParallelDriftNewConflictPair {
         if ($existing.Contains("$($pair[0]),$($pair[1])")) { continue }
         $peerBand = Get-ParallelDriftItemBand -Item $Item -ItemKey $itemKey
         if (Test-ParallelDriftObservedPairEdge -ObservedRadius $observed -PeerRadius $record['blast_radius'] -Config $Config `
-                -ObservedBand $observedBand -PeerBand $peerBand -PeerAccess (Get-ParallelDriftAccessList -Item $record)) {
+                -ObservedBand $observedBand -PeerBand $peerBand -PeerAccess (Get-ParallelDriftAccessList -Item $record) -Mode $Mode `
+                -ObservedEstimate $observedEstimate -PeerEstimate (Get-ParallelDriftItemEstimate -Item $Item -ItemKey $itemKey) -RemediationMinutes $RemediationMinutes) {
             $found.Add($pair)
         }
     }
@@ -434,8 +496,10 @@ function Get-ParallelDriftResult {
     $result = $script:ResultNoEscape
     # Only an escape leads to recomputation, halting, an observed radius, and an event.
     if ($escaped.Count -gt 0) {
+        $scheduling = Get-ParallelDriftSchedulingInput -State $State
         $pairs = Get-ParallelDriftNewConflictPair -Item $items -DriftingItemKey $ItemKey -ObservedPath $ChangedPath `
-            -Edge (Get-ParallelDriftCheckpointEdge -State $State) -Config $Config -ComputedAt $ComputedAt
+            -Edge (Get-ParallelDriftCheckpointEdge -State $State) -Config $Config -ComputedAt $ComputedAt `
+            -Mode $scheduling['Mode'] -RemediationMinutes $scheduling['RemediationMinutes']
         $halted = Get-ParallelDriftHaltedItemKey -Item $items -Pair $pairs -DriftingItemKey $ItemKey
         $observedRadius = Get-ParallelDriftObservedRadius -ObservedPath $ChangedPath -Config $Config -ComputedAt $ComputedAt
         $action = $script:ActionRaisedBlockingFinding
@@ -470,6 +534,8 @@ Export-ModuleMember -Function `
     Get-ParallelDriftEvent, `
     Get-ParallelDriftExistingEdgePair, `
     Get-ParallelDriftItemBand, `
+    Get-ParallelDriftItemEstimate, `
+    Get-ParallelDriftSchedulingInput, `
     Test-ParallelDriftObservedPairEdge, `
     Get-ParallelDriftObservedRadius, `
     Get-ParallelDriftNewConflictPair, `

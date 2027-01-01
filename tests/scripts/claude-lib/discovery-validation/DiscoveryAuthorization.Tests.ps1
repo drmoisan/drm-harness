@@ -15,6 +15,10 @@
 BeforeAll {
     $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../../..").Path
     $lib = Join-Path $script:RepoRoot '.claude/lib/discovery-validation'
+    # Module-collision guard: an earlier suite in this process can leave DiscoveryPlanning
+    # loaded with its own nested DiscoveryAuthorization, and Mock -ModuleName needs one instance.
+    Get-Module -Name DiscoveryPlanning -All | Remove-Module -Force
+    Get-Module -Name DiscoveryAuthorization -All | Remove-Module -Force
     # Leaf modules are imported last so no nested import replaces a visible one.
     Import-Module (Join-Path $lib 'DiscoveryAuthorization.psm1') -Force
     Import-Module (Join-Path $lib 'DiscoveryStart.psm1') -Force
@@ -400,5 +404,27 @@ Describe 'hook output and defaults' {
         (& $store.ListEntries (Join-Path $script:RepoRoot 'tests/fixtures/does-not-exist')) | Should -BeNullOrEmpty
         (& $store.ReadText (Join-Path $script:RepoRoot 'tests/fixtures/does-not-exist/x.json')) | Should -BeNullOrEmpty
         Get-DiscoveryAuthorizationNonce | Should -Match '^[0-9a-f]{20}$'
+    }
+
+    It 'delegates the default WriteText to Write-DiscoveryStoreFileAtomic with a staging path' {
+        Mock -ModuleName DiscoveryAuthorization -CommandName Write-DiscoveryStoreFileAtomic -MockWith {
+            [pscustomobject]@{ Path = $Path; Text = $Text; StagingPath = $StagingPath }
+        }
+        $store = Get-DiscoveryDefaultStore
+        $calls = @(1..2 | ForEach-Object { & $store.WriteText '/store/root-grants/grant-x.json' "text`n" })
+        $calls.Count | Should -Be 2
+        foreach ($call in $calls) {
+            $call.Path | Should -BeExactly '/store/root-grants/grant-x.json'
+            $call.Text | Should -BeExactly "text`n"
+            $call.StagingPath | Should -MatchExactly '^/store/root-grants/grant-x\.json\.staging-[0-9a-f]{20}$'
+            $call.StagingPath | Should -Not -BeLike '*.json'
+        }
+        $calls[1].StagingPath | Should -Not -BeExactly $calls[0].StagingPath
+    }
+
+    It 'propagates an atomic write failure out of the default WriteText' {
+        Mock -ModuleName DiscoveryAuthorization -CommandName Write-DiscoveryStoreFileAtomic -MockWith { throw 'publish refused' }
+        $store = Get-DiscoveryDefaultStore
+        { & $store.WriteText '/store/root-grants/grant-x.json' 'text' } | Should -Throw 'publish refused'
     }
 }

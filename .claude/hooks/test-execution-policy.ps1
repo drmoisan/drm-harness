@@ -53,7 +53,7 @@ function Get-TestExecutionPolicyDefault {
                 fileNameSuffixes = @('.golden.test.ts', '.golden.test.js', '_golden.py', '.golden.tests.ps1')
             }
         }
-        machineLock     = [ordered]@{ enabled = $true; waitMilliseconds = 90000; pollMilliseconds = 2000 }
+        machineLock     = [ordered]@{ enabled = $true; waitMilliseconds = 90000; pollMilliseconds = 2000; cpuBudgetPercent = 80 }
         requireLauncher = $true
         suites          = $suites
     }
@@ -352,6 +352,13 @@ function Test-TestExecutionSuiteDefinition {
         $relative = $directory -is [string] -and -not [string]::IsNullOrWhiteSpace($directory) -and -not ($directory -match '^([A-Za-z]:|[\\/])') -and -not (@($directory -split '[\\/]') -contains '..')
         if (-not $relative) { $errors.Add("field '$field.workingDirectory' must be a repository-relative path with no '..' segment") }
     }
+    if ($Suite.Contains('cpuPercent')) {
+        $cost = $Suite['cpuPercent']
+        if (-not (Test-TestExecutionPolicyDictionary $cost)) { $errors.Add("field '$field.cpuPercent' must be an object"); return $errors.ToArray() }
+        foreach ($scope in 'full', 'selection') {
+            if ($cost.Contains($scope) -and -not (Test-TestExecutionPolicyInteger $cost[$scope] -Minimum 1 -Maximum 100)) { $errors.Add("field '$field.cpuPercent.$scope' must be an integer from 1 to 100") }
+        }
+    }
     return $errors.ToArray()
 }
 
@@ -405,6 +412,7 @@ function Test-TestExecutionPolicyDocument {
     if ($lock['enabled'] -isnot [bool]) { $errors.Add("field 'machineLock.enabled' must be a boolean") }
     if (-not (Test-TestExecutionPolicyInteger $lock['waitMilliseconds'] -Minimum 0 -Maximum 540000)) { $errors.Add("field 'machineLock.waitMilliseconds' must be an integer from 0 to 540000") }
     if (-not (Test-TestExecutionPolicyInteger $lock['pollMilliseconds'] -Minimum 100 -Maximum 10000)) { $errors.Add("field 'machineLock.pollMilliseconds' must be an integer from 100 to 10000") }
+    if (-not (Test-TestExecutionPolicyInteger $lock['cpuBudgetPercent'] -Minimum 0 -Maximum 100)) { $errors.Add("field 'machineLock.cpuBudgetPercent' must be an integer from 0 to 100") }
     if ($merged['requireLauncher'] -isnot [bool]) { $errors.Add("field 'requireLauncher' must be a boolean") }
     foreach ($suiteName in $merged['suites'].Keys) {
         foreach ($message in (Test-TestExecutionSuiteDefinition -Name $suiteName -Suite $merged['suites'][$suiteName])) { $errors.Add($message) }

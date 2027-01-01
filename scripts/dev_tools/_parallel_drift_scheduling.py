@@ -13,7 +13,11 @@ Responsibilities:
     within tolerance does not halt either item, while a pair that becomes hard
     or exceeds tolerance is reported. At tolerance 0 (or with the
     conflict_tolerance key absent) the decision equals the relation's verdict,
-    so drift output is unchanged from the conflict-only behaviour.
+    so drift output is unchanged from the conflict-only behaviour. The
+    checkpoint's ``scheduling_mode``, each item's ``estimated_minutes``, and
+    ``duration_estimates.remediation_minutes`` (issue #1294) are passed to the
+    pair decision; an absent mode reads ``safety_first``, so a checkpoint
+    without these keys drifts exactly as before.
 
 Boundaries:
     The contention relation is injected by the caller as a keyword argument and
@@ -35,6 +39,8 @@ from scripts.dev_tools._blast_radius_conflicts import conflicts
 from scripts.dev_tools._blast_radius_scheduling import (
     BAND_NAMES,
     NO_ACCESS,
+    SAFETY_FIRST,
+    SPEED_FIRST,
     ItemAccess,
     decide_pair,
 )
@@ -46,13 +52,95 @@ if TYPE_CHECKING:
 
     from scripts.dev_tools._blast_radius_scheduling import ConflictRelation
 
-__all__ = ["existing_edge_pairs", "item_access", "item_band", "observed_pair_is_edge"]
+__all__ = [
+    "checkpoint_remediation_minutes",
+    "checkpoint_scheduling_mode",
+    "existing_edge_pairs",
+    "item_access",
+    "item_band",
+    "item_estimate",
+    "observed_pair_is_edge",
+]
 
 # The item field that carries a complexity band, as the planner records it.
 ITEM_BAND_FIELD = "complexity_band"
 
 # The optional item access lists of issue #1164, recorded beside blast_radius.
 ACCESS_FIELDS: tuple[str, str] = ("read_paths", "separable_paths")
+
+# The optional checkpoint scheduling fields of issue #1294.
+SCHEDULING_MODE_FIELD = "scheduling_mode"
+ESTIMATE_FIELD = "estimated_minutes"
+DURATION_ESTIMATES_FIELD = "duration_estimates"
+REMEDIATION_MINUTES_FIELD = "remediation_minutes"
+
+
+def _positive_minutes(value: object) -> int | None:
+    """Return an integer of at least 1 that is not a boolean, else ``None``.
+
+    Args:
+        value (object): The deserialized minutes value.
+
+    Returns:
+        int | None: The value, or ``None`` when it is absent or malformed. The
+        validators report malformed values; here a malformed estimate reads as
+        absent, so the band duration or the configured minutes apply.
+    """
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        return None
+    return value
+
+
+def checkpoint_scheduling_mode(state: Mapping[str, object]) -> str:
+    """Read the checkpoint's recorded scheduling mode.
+
+    Args:
+        state (Mapping[str, object]): The parsed checkpoint, read only.
+
+    Returns:
+        str: ``speed_first`` only when the checkpoint records exactly that
+        value; ``safety_first`` otherwise, so an absent or unreadable mode
+        keeps the pre-#1294 rule (the fail-closed direction).
+    """
+    return (
+        SPEED_FIRST if state.get(SCHEDULING_MODE_FIELD) == SPEED_FIRST else SAFETY_FIRST
+    )
+
+
+def checkpoint_remediation_minutes(state: Mapping[str, object]) -> int | None:
+    """Read ``duration_estimates.remediation_minutes`` from the checkpoint.
+
+    Args:
+        state (Mapping[str, object]): The parsed checkpoint, read only.
+
+    Returns:
+        int | None: The recorded minutes, or ``None`` when the block or value
+        is absent or malformed, so the configured remediation minutes apply.
+    """
+    estimates = state.get(DURATION_ESTIMATES_FIELD)
+    if not isinstance(estimates, Mapping):
+        return None
+    return _positive_minutes(
+        cast("Mapping[str, object]", estimates).get(REMEDIATION_MINUTES_FIELD)
+    )
+
+
+def item_estimate(items: Sequence[Mapping[str, object]], item_key: int) -> int | None:
+    """Read an item's ``estimated_minutes`` from the checkpoint's ``items[]``.
+
+    Args:
+        items (Sequence[Mapping[str, object]]): The checkpoint's ``items[]``.
+        item_key (int): The ``issue_num`` of the item whose estimate is read.
+
+    Returns:
+        int | None: The estimate, or ``None`` when the item is absent or
+        records no readable estimate, so its band duration applies.
+    """
+    # Return the first matching item's estimate; issue numbers are unique.
+    for record in items:
+        if record.get("issue_num") == item_key:
+            return _positive_minutes(record.get(ESTIMATE_FIELD))
+    return None
 
 
 def _access_list(value: object) -> tuple[str, ...]:
@@ -156,6 +244,10 @@ def observed_pair_is_edge(
     peer_band: str | None = None,
     relation: ConflictRelation = conflicts,
     peer_access: ItemAccess = NO_ACCESS,
+    mode: str = SAFETY_FIRST,
+    observed_estimate: int | None = None,
+    peer_estimate: int | None = None,
+    remediation_minutes: int | None = None,
 ) -> bool:
     """Decide whether a drifting item's observed radius makes a peer pair an edge.
 
@@ -170,6 +262,12 @@ def observed_pair_is_edge(
         peer_access (ItemAccess): The peer's declared access lists (issue
             #1164, spec B5.6), so a path the peer only reads still costs 0. The
             observed side carries none: every observed path is a write.
+        mode (str): The checkpoint's scheduling mode (issue #1294); the
+            default ``safety_first`` reproduces the pre-#1294 decision.
+        observed_estimate (int | None): The drifting item's remaining minutes.
+        peer_estimate (int | None): The peer's remaining minutes.
+        remediation_minutes (int | None): The run's remediation minutes, or
+            ``None`` for the configured value.
 
     Returns:
         bool: ``True`` when the peer radius cannot be evaluated (the relation is
@@ -196,5 +294,9 @@ def observed_pair_is_edge(
         band_b=peer_band,
         relation=relation,
         access_b=peer_access,
+        mode=mode,
+        estimated_a=observed_estimate,
+        estimated_b=peer_estimate,
+        remediation_minutes=remediation_minutes,
     )
     return decision.edge

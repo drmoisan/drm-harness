@@ -99,8 +99,8 @@ Describe 'Parameter surface' {
         }
     }
 
-    It 'defines the three seams' {
-        foreach ($name in @('Invoke-ParallelAdmissionGit', 'Read-ParallelAdmissionJsonText', 'Get-ParallelAdmissionUtcNow')) {
+    It 'defines the four seams' {
+        foreach ($name in @('Invoke-ParallelAdmissionGit', 'Read-ParallelAdmissionJsonText', 'Get-ParallelAdmissionStageTimingFile', 'Get-ParallelAdmissionUtcNow')) {
             Get-Command -Name $name -CommandType Function | Should -Not -BeNullOrEmpty
         }
     }
