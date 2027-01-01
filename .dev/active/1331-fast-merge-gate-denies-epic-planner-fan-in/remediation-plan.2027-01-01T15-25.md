@@ -124,7 +124,7 @@ Two `Current` fences quote changed lines: the block of the Claude gate that hold
 - [x] [P1-T5] Update the technical text of `.dev/active/1331-fast-merge-gate-denies-epic-planner-fan-in/spec.md` to D1 to D4.
   - Change: the order 3 and order 8 rows; `**Comparison rules.**`, `**JSON rule.**`, and `**Operand and shape (order 8).**`; the reader descriptions for both gates; and the residual risks in `## Risks & Mitigations`.
   - Acceptance: the file states the new K3 form and the six risks; the old K3 form and the two removed risks no longer occur as current behavior; no acceptance-criteria text changes. Selection: the `Parity` suite of the helper.
-- [ ] [P1-T6] [phase-gate] Run the one remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T6] [phase-gate] Run the one remediation gate and record it in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Stages 1 to 6 run repository wide, including direct `Invoke-Formatter` and `Invoke-ScriptAnalyzer` runs over the changed hook files and `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check`.
   - Unit stage in coverage mode: Pester over `SEVEN` and the union of the selections of [P1-T1] to [P1-T5], and pytest over `tests/scripts/dev_tools/test_push_down_claude_resource_contracts.py` and `tests/scripts/dev_tools/test_push_down_codex_and_agents_resource_contracts.py`.
   - Acceptance: every stage passes in one pass with zero failures; line coverage is at least 85% for the `.claude` and `.codex` copies of `HELPER` and of both gates; no changed line is uncovered. A failure or a rewritten file restarts the gate from stage 1 after the fix.
