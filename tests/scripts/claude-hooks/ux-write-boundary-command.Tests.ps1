@@ -296,6 +296,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         It 'marks a relative operand behind a directory option of <Prefix> as unresolvable' -ForEach @(
             @{ Prefix = 'env in the short form'; Text = 'env -C src rm fixture.ts' }
             @{ Prefix = 'env in the long inline form'; Text = 'env --chdir=src rm fixture.ts' }
+            @{ Prefix = 'env in the attached short form'; Text = 'env -Csrc rm fixture.ts' }
             @{ Prefix = 'sudo in the short form'; Text = 'sudo -D src rm fixture.ts' }
             @{ Prefix = 'sudo in the long form'; Text = 'sudo --chdir src rm fixture.ts' }
         ) {

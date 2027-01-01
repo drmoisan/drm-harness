@@ -43,9 +43,28 @@
     backslash is not an operator. A record without scan text fails closed: a > inside one of its
     tokens is unresolvable. The function calls ConvertTo-CommandLineToken of
     hook-command-scanner.ps1, which every caller loads before this file.
+
+    The options of a prefix word (env, sudo, time, command, nohup) are consumed from a table before
+    the command word is read. A directory option (env -C, sudo -D, and their --chdir forms) makes a
+    relative operand of the same segment unresolvable. An option that the table does not hold
+    before a modelled command word, and every env split-string option, is unresolvable, so the
+    call is denied while a run is active.
 #>
 
 $script:UxWriteBoundaryCommandPrefixWord = @('sudo', 'command', 'nohup', 'time', 'env')
+# Options of each prefix word: Flag takes no value, Value takes the next token, and Directory takes
+# a folder that becomes the base of a relative operand of the same segment.
+$script:UxWriteBoundaryCommandPrefixOption = @{
+    env     = @{ Flag = @('-i', '-', '-0', '-v', '--ignore-environment', '--null', '--debug'); Value = @('-u', '--unset'); Directory = @('-C', '--chdir') }
+    sudo    = @{
+        Flag      = @('-A', '-b', '-E', '-H', '-k', '-n', '-P', '-S', '--askpass', '--background', '--preserve-env', '--set-home', '--reset-timestamp', '--non-interactive', '--preserve-groups', '--stdin')
+        Value     = @('-u', '-g', '-h', '-p', '-C', '-r', '-t', '-T', '-U', '--user', '--group', '--host', '--prompt', '--close-from', '--role', '--type', '--command-timeout', '--other-user')
+        Directory = @('-D', '--chdir')
+    }
+    time    = @{ Flag = @('-p', '-v', '-a', '-q', '--portability', '--verbose', '--append', '--quiet'); Value = @('-f', '-o', '--format', '--output'); Directory = @() }
+    command = @{ Flag = @('-p'); Value = @(); Directory = @() }
+    nohup   = @{ Flag = @(); Value = @(); Directory = @() }
+}
 $script:UxWriteBoundaryCommandShell = @('sh', 'bash', 'zsh', 'dash', 'ksh')
 $script:UxWriteBoundaryCommandInterpreter = @('pwsh', 'powershell', 'python', 'python3', 'node', 'perl', 'ruby')
 $script:UxWriteBoundaryCommandInlineFlag = @('-c', '-e', '-E', '-p', '--eval', '--print', '-Command', '-command', '-EncodedCommand', '-encodedcommand')
@@ -201,6 +220,51 @@ function Get-UxWriteBoundaryCommandUncoveredForm {
     return $null
 }
 
+function Read-UxWriteBoundaryCommandPrefix {
+    <#
+    .SYNOPSIS
+        Consume the assignments, the prefix words, and the options of each prefix word of one segment.
+    .OUTPUTS
+        PSCustomObject with Start (the index of the command word, or of the option that is not
+        modelled), Directory (a directory option was read), Word and Option (the prefix word and its
+        option that is not modelled, or null), and Always (the option is the env split-string option).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [string[]] $Token)
+
+    $index = 0
+    $directory = $false
+    while ($index -lt $Token.Length) {
+        $word = $Token[$index]
+        if ($word -cmatch '^[A-Za-z_][A-Za-z0-9_]*=') { $index++; continue }
+        if ($script:UxWriteBoundaryCommandPrefixWord -cnotcontains $word) { break }
+        $table = $script:UxWriteBoundaryCommandPrefixOption[$word]
+        $index++
+        while ($index -lt $Token.Length -and $Token[$index].StartsWith('-', [System.StringComparison]::Ordinal)) {
+            $option = $Token[$index]
+            if ($option -ceq '--') { $index++; break }
+            $long = $option.StartsWith('--', [System.StringComparison]::Ordinal)
+            $inline = $long -and $option.Contains('=')
+            $name = if ($inline) { $option.Substring(0, $option.IndexOf('=')) } elseif ($long -or $option.Length -le 2) { $option } else { $option.Substring(0, 2) }
+            $attached = -not $long -and $option.Length -gt 2
+            if ($word -ceq 'env' -and ($name -ceq '--split-string' -or $option -cmatch '^-[i0v]*S')) {
+                return [pscustomobject]@{ Start = $index; Directory = $directory; Word = $word; Option = $option; Always = $true }
+            }
+            # A lookup of command (-v, -V) runs nothing, so the segment has no command word.
+            if ($word -ceq 'command' -and @('-v', '-V') -ccontains $option) { $index = $Token.Length; break }
+            $step = if ($inline -or $attached) { 1 } else { 2 }
+            if ($table.Directory -ccontains $name) { $directory = $true; $index += $step; continue }
+            if ($table.Value -ccontains $name) { $index += $step; continue }
+            # A flag, or a token of several short letters in which every letter is a flag.
+            $flags = if ($attached) { @($option.Substring(1).ToCharArray() | ForEach-Object { "-$_" }) } else { @($name) }
+            if (@($flags | Where-Object { $table.Flag -cnotcontains $_ }).Count -eq 0) { $index++; continue }
+            return [pscustomobject]@{ Start = $index; Directory = $directory; Word = $word; Option = $option; Always = $false }
+        }
+    }
+    return [pscustomobject]@{ Start = [Math]::Min($index, $Token.Length); Directory = $directory; Word = $null; Option = $null; Always = $false }
+}
+
 function Get-UxWriteBoundaryCommandTarget {
     <#
     .SYNOPSIS
@@ -259,11 +323,20 @@ function Get-UxWriteBoundaryCommandTarget {
                 $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' })
             }
         }
-        # Skip VAR=value prefixes and the prefix words that run the command that follows them.
-        $start = 0
-        while ($start -lt $token.Count -and ($token[$start] -cmatch '^[A-Za-z_][A-Za-z0-9_]*=' -or $script:UxWriteBoundaryCommandPrefixWord -ccontains $token[$start])) { $start++ }
-        $rawWord = if ($start -lt $token.Count) { $token[$start] } else { '' }
+        # Skip VAR=value prefixes and the prefix words, with their options, that run the command that follows them.
+        $prefix = Read-UxWriteBoundaryCommandPrefix -Token $token.ToArray()
+        $start = $prefix.Start
+        $rawWord = if ($null -eq $prefix.Word -and $start -lt $token.Count) { $token[$start] } else { '' }
         $word = Get-UxWriteBoundaryCommandLeaf -Word $rawWord
+        if ($null -ne $prefix.Word) {
+            # An option that is not modelled hides the command word, so the word is not read. The
+            # segment is unresolvable when a later token is named like a modelled command.
+            $later = @($token | Select-Object -Skip ($start + 1) | Where-Object { $script:UxWriteBoundaryCommandValueOption.ContainsKey((Get-UxWriteBoundaryCommandLeaf -Word $_)) })
+            if ($prefix.Always -or $later.Count -gt 0) {
+                $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' })
+            }
+        }
+        $relativeUnknown = $afterDirectoryChange -or $prefix.Directory
         $opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution
         $openEnded = @('$(', '`', '{', '(') -ccontains [string] $record.Delimiter
 
@@ -328,7 +401,7 @@ function Get-UxWriteBoundaryCommandTarget {
         }
         $directoryCandidate = @('mkdir', 'rm', 'cp', 'mv') -ccontains $word
         foreach ($operand in $operandList) {
-            $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange
+            $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $relativeUnknown
             if ($opaque -or $openEnded -or $null -ne $resolved.Kind) {
                 # An operand beside a substitution, a group, or a brace expansion is not a literal target.
                 $unresolvable.Add([pscustomobject]@{ Operand = $operand; Command = $word; Kind = if ($null -ne $resolved.Kind) { $resolved.Kind } else { 'substitution' } })
