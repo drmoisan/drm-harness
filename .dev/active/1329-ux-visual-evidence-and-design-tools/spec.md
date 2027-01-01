@@ -345,7 +345,8 @@ Module and function names are the planned names; the plan may refine them and re
   complete IEND chunk in the last 12 bytes, and returns width and height, or a `UX_CAPTURE_NOT_PNG` failure.
 - `Resolve-UxEvidenceViewport -Viewport -Profile` — pure; applies the viewport resolution order,
   the profile refusal rule, and validation. `-Profile` takes the result object of
-  `Get-UxApplicationProfile` (`Found`, `Profile`, `ReasonCode`, `NextAction`).
+  `Get-UxApplicationProfile` (`Found`, `Profile`, `ReasonCode`, `NextAction`). The parameter is declared as
+  `-ProfileLookup` with the alias `-Profile`, because `$Profile` is an automatic variable.
 - `New-UxEvidenceManifestEntry -Path -Sha256 -Kind -Viewport` — builds an entry object in the shape of
   `## Data & State`. Wave 0 exports no entry builder.
 - `Invoke-UxEvidenceCaptureRun -WorkflowSlug -AlternativeId -SourcePath[] -Viewport[] -ChromePath -AllowNoSandbox -EnvironmentReader -ProfileDirectoryProvider -RepositoryRoot`
@@ -416,6 +417,8 @@ one failure record with that code; `no_sandbox_used` is then `false`, because Ch
   failure `Entries` is empty and `Penpot` is null. `-ExportPath` is normalized to forward slashes, as a
   source path is, and the normalized path is returned. An `-ExportPath` that breaks the wave-0
   repository-path rule or holds a `..` segment is `PENPOT_EXPORT_MISSING`.
+- `Test-UxPenpotWrite -Kind -Target` — true only for the kinds `create` and `property-change` on an explicit
+  target; the journal module uses it to refuse every other write.
 - `Get-UxPenpotLiveCheckStatus -Journal` — `verified` only from `source: live` records for every
   live-check step; otherwise `unverified` with the missing prerequisite.
 
