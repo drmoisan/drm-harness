@@ -724,14 +724,14 @@
       "notes": "GAP:DEFER: the Claude source imports .claude/lib/worktree-resolution/WorktreeTargetResolution.psm1, WorktreeItemResolution.psm1 and .claude/lib/hook-payload/HookPayload.psm1; lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3)."
     },
     {
-      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/enforce-discovery-artifact-gate",
+      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7CSkill%7Cmcp__.%2A/invoke-pretooluse-dispatch",
       "ecosystem": "claude",
       "kind": "hook-registration",
-      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/enforce-discovery-artifact-gate",
-      "source_path": ".claude/hooks/pretooluse-dispatch.json",
-      "source_pointer": "/hooks/PreToolUse/3/hooks/0",
+      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|Skill|mcp__.*/invoke-pretooluse-dispatch",
+      "source_path": ".claude/settings.json",
+      "source_pointer": "/hooks/PreToolUse/0/hooks/0",
       "disposition": "native",
-      "parity_group": "hook:enforce-discovery-artifact-gate",
+      "parity_group": "hook:invoke-pretooluse-dispatch",
       "consumers": [
         "claude-code"
       ],
@@ -740,14 +740,14 @@
       "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
-      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/invoke-pretooluse-dispatch",
+      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/enforce-discovery-artifact-gate",
       "ecosystem": "claude",
       "kind": "hook-registration",
-      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/invoke-pretooluse-dispatch",
-      "source_path": ".claude/settings.json",
-      "source_pointer": "/hooks/PreToolUse/0/hooks/0",
+      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/enforce-discovery-artifact-gate",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/3/hooks/0",
       "disposition": "native",
-      "parity_group": "hook:invoke-pretooluse-dispatch",
+      "parity_group": "hook:enforce-discovery-artifact-gate",
       "consumers": [
         "claude-code"
       ],
@@ -970,6 +970,23 @@
       "notes": "Divergence (spec AD-5): the Codex validate-bash.ps1 omits the cd-chained read leg that the Claude copy carries; the destructive patterns are shared."
     },
     {
+      "id": "claude:hook-registration:PreToolUse/Skill/enforce-ux-approve-typed-invocation",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Skill/enforce-ux-approve-typed-invocation",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/7/hooks/0",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-approve-typed-invocation",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md",
+      "notes": "GAP:NOT-APPLICABLE: the hook denies a model call of the Claude Skill tool for ux-approve (DD-13 of issue #1327); Codex has no Skill tool and no model-invocable skill call that reaches a PreToolUse hook, and Codex approval capture runs on UserPromptSubmit, so no Codex twin exists."
+    },
+    {
       "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-docs-role-write-scope",
       "ecosystem": "claude",
       "kind": "hook-registration",
@@ -985,6 +1002,22 @@
       "decision_status": "provisional",
       "decision_ref": "#1030:hook-parity-dispositions.md",
       "notes": "GAP:DEFER: the Claude source imports .claude/lib/hook-payload/HookPayload.psm1; lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3)."
+    },
+    {
+      "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-ux-write-boundary",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Write|Edit|MultiEdit|NotebookEdit|Bash/enforce-ux-write-boundary",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/5/hooks/1",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-write-boundary",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
       "id": "claude:hook-registration:PreToolUse/Write%7CEdit/check-powershell-test-purity",
@@ -1602,6 +1635,22 @@
       "decision_status": "provisional",
       "decision_ref": "#1030:hook-parity-dispositions.md",
       "notes": "GAP:DEFER: the Claude source dot-sources subagentstop-target-worktree.ps1, which imports .claude/lib/worktree-resolution/HookTargetWorktree.psm1 (with AgentTargetWorktree.psm1, WorktreeTargetResolution.psm1 and WorktreeItemResolution.psm1); lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3) (spec AD-2)."
+    },
+    {
+      "id": "claude:hook-registration:UserPromptExpansion/ux-approve/record-ux-approval",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "UserPromptExpansion/ux-approve/record-ux-approval",
+      "source_path": ".claude/settings.json",
+      "source_pointer": "/hooks/UserPromptExpansion/0/hooks/0",
+      "disposition": "native",
+      "parity_group": "hook:ux-approval-capture",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
       "id": "claude:instructions:CLAUDE.md",
@@ -6548,6 +6597,22 @@
       "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
+      "id": "codex:hook-registration:PreToolUse/%5E%28Bash%7Cshell_command%7Capply_patch%7CEdit%7CWrite%7Cmcp__.%2A%29%24/enforce-ux-write-boundary",
+      "ecosystem": "codex",
+      "kind": "hook-registration",
+      "name": "PreToolUse/^(Bash|shell_command|apply_patch|Edit|Write|mcp__.*)$/enforce-ux-write-boundary",
+      "source_path": ".codex/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/2/hooks/6",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-write-boundary",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
+    },
+    {
       "id": "codex:hook-registration:PreToolUse/%5E%28Bash%7Cshell_command%7Capply_patch%7CEdit%7CWrite%7Cmcp__.%2A%7CAgent%7CTask%7Cspawn_agent%7Crun_subagent%7Cdelegate%29%24/invoke-pretooluse-dispatch",
       "ecosystem": "codex",
       "kind": "hook-registration",
@@ -6895,6 +6960,22 @@
       "source_pointer": "[[hooks.UserPromptSubmit]]",
       "disposition": "native",
       "parity_group": "hook:epic-invocation-origin",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
+    },
+    {
+      "id": "codex:hook-registration:UserPromptSubmit//record-ux-approval",
+      "ecosystem": "codex",
+      "kind": "hook-registration",
+      "name": "UserPromptSubmit//record-ux-approval",
+      "source_path": ".codex/config.toml",
+      "source_pointer": "[[hooks.UserPromptSubmit]]",
+      "disposition": "native",
+      "parity_group": "hook:ux-approval-capture",
       "consumers": [
         "codex"
       ],
