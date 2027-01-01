@@ -135,7 +135,7 @@
 
 - [x] [P4-T1] Run format, lint, and type check for PowerShell, Python, and TypeScript, and the repository contract checks, and write `<FEATURE>/evidence/qa-gates/final-static-<language>.<timestamp>.md`
   - Acceptance: one artifact for each language records each command, exit code, and finding count, with no finding above the baseline. The PowerShell artifact includes the direct checks of the four hook files. Any rewrite restarts this phase.
-- [ ] [P4-T2] Run the four suites with coverage, check the thresholds, and write `<FEATURE>/evidence/qa-gates/final-tests.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/coverage-delta.<timestamp>.md`
+- [x] [P4-T2] Run the four suites with coverage, check the thresholds, and write `<FEATURE>/evidence/qa-gates/final-tests.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/coverage-delta.<timestamp>.md`
   - One `Invoke-PoshQCParallelTest` run, one `pytest -n auto` run, one `jest` run, and one `jest-extension` run. After a failure, fix it and restart at P4-T1.
   - Acceptance: the test artifact records zero failing tests, and for each suite pass type, tier, restart reason, trigger files, and duration seconds. The coverage artifact records baseline, post-change, and new-code coverage. Each new PowerShell file and the gate file reach at least 85 percent line coverage. Python and TypeScript reach at least 85 percent line and 75 percent branch coverage. The Jest figures do not drop against the local baseline. The comparison of `pester` and `pytest` with the CI baseline is left to S9, and the artifact says so.
 - [ ] [P4-T3] Measure the net text size of the instruction changes and write `<FEATURE>/evidence/other/text-size.<timestamp>.md`
