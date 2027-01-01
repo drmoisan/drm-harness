@@ -40,7 +40,7 @@
     - Test: `tests/scripts/dev-tools/TaskTrialPlan.Tests.ps1` | `Describe 'TaskTrialPlan'`
   - Behavior: returns each task in order with its ID, phase, checked state, leading tags, verbatim text, and `Context:` rows, and marks a missing or malformed block. It ignores fenced text. `Get-PathFromLine` returns no folder path, and a root-level file only when `-RootSurface` names it, so the reader takes `Edit` and `Test` paths from the rows, passes the root surfaces of `config/blast-radius.json`, and adds folder paths that end in `/`. The write set follows the definition in the spec section "Trial A: independence rule". The formatter writes both kinds of slice, each with its own preamble from the spec section "Slice preambles", which also tells the executor to read the master plan for the rules, definitions, and inventory rows of the listed tasks, a heading for each phase, and the verbatim tasks. `Get-TaskTrialNextStep` returns the `next` steps of the spec section "API / CLI Surface" for each result, with the actual IDs, branches, and commands.
   - Acceptance: every P1-T1 row of the inventory passes, and the file is below the 500-line guidance.
-- [ ] [P1-T2] Create `scripts/dev-tools/TaskTrial.psm1` with the flag, run, normal slice, and Trial A rules, with their tests
+- [x] [P1-T2] Create `scripts/dev-tools/TaskTrial.psm1` with the flag, run, normal slice, and Trial A rules, with their tests
   - Context:
     - Edit: `scripts/dev-tools/TaskTrial.psm1` | `Get-TaskTrialFlagDecision, Get-TaskTrialRunDecision, Get-TaskTrialSliceDecision, Get-TaskTrialParallelDecision`
     - Match: `.claude/lib/blast-radius/BlastRadiusConflict.psm1` | `Get-OverlappingPathPair`
