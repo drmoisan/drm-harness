@@ -139,7 +139,7 @@ All other comparisons in the three files use journal records or command-line val
 
 ### Phase 2 — Self-Review
 
-- [ ] [P2-T1] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` against the diff from the merge base of `origin/epic/ux-gated-workflow-integration` and `HEAD`, including the uncommitted changes of this cycle.
+- [x] [P2-T1] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` against the diff from the merge base of `origin/epic/ux-gated-workflow-integration` and `HEAD`, including the uncommitted changes of this cycle.
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and record the selector names.
   - Record one PASS, FAIL, or N/A row per checklist item, a row for each required result of F4 and F5, and the rows "Superseded statements" and "Multi-runtime edge values".
   - The full suites and the integration-CI criteria are recorded as pending at the orchestrator, not as passed. The two open UX-12 criteria stay unchecked for the re-review.
