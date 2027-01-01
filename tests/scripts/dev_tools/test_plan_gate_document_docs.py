@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from scripts.dev_tools.plan_gate_context import PLAN_CONTEXT_CUTOFF
 from scripts.dev_tools.plan_gate_document import PLAN_GUIDELINE_CUTOFF
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -87,12 +88,27 @@ _TS_DOCUMENT_MODULE = (
     / "validate"
     / "plan-gate-document.ts"
 )
+_TS_CONTEXT_MODULE = _TS_DOCUMENT_MODULE.with_name("plan-gate-context.ts")
 _RULE_CUTOFF_RE = re.compile(
     r"`PLAN_GUIDELINE_CUTOFF` \(America/New_York `([^`]+)`, UTC `([^`]+)`\)"
 )
 _TS_CUTOFF_RE = re.compile(
     r"export const PLAN_GUIDELINE_CUTOFF[^{]*\{"
     r'\s*"America/New_York": "([^"]+)",\s*"?UTC"?: "([^"]+)"'
+)
+_RULE_CONTEXT_CUTOFF_RE = re.compile(
+    r"`PLAN_CONTEXT_CUTOFF` is one instant written once per zone "
+    r"\(America/New_York `([^`]+)`, UTC `([^`]+)`\)"
+)
+_TS_CONTEXT_CUTOFF_RE = re.compile(
+    r"export const PLAN_CONTEXT_CUTOFF[^{]*\{"
+    r'\s*"America/New_York": "([^"]+)",\s*"?UTC"?: "([^"]+)"'
+)
+_G15_TOKENS = (
+    "**Code task.**",
+    "`[phase-gate]`",
+    "G15 cannot detect a wrong symbol, an incomplete list, or a code task whose "
+    "task line names no code path.",
 )
 _CORPUS_NOTE = (
     "The corpus measurement informed the false-positive class list and did not "
@@ -153,6 +169,20 @@ def test_rule_file_states_g14_undetectable_omissions() -> None:
     assert _G14_LIMIT in section, "G14 section lacks the undetectable omissions"
 
 
+def test_rule_file_states_g15_section() -> None:
+    """The G15 severity section states the code-task rule and its limits."""
+
+    # Arrange
+    text = _RULE_FILE.read_text(encoding="utf-8")
+
+    # Act
+    section = text.partition(_G15_HEADING)[2].partition("\n### ")[0]
+    missing = [token for token in _G15_TOKENS if token not in section]
+
+    # Assert
+    assert missing == [], f"G15 section lacks {missing}"
+
+
 def test_rule_file_records_corpus_measurement_note() -> None:
     """The rule file states that the corpus measurement did not decide the channel."""
 
@@ -207,6 +237,25 @@ def test_cutoff_value_is_identical_in_rule_file_and_both_validators() -> None:
     assert ts_match.groups() == python_pair, f"TypeScript pair {ts_match.groups()}"
     assert all(_STAMP_RE.fullmatch(entry) for entry in python_pair), python_pair
     assert new_york.strftime("%Y-%m-%dT%H-%M") == python_pair[0], python_pair
+
+
+def test_context_cutoff_is_identical_in_rule_file_and_both_validators() -> None:
+    """The G15 cutoff pair is stated identically in the rule and both validators."""
+
+    # Arrange
+    python_pair = (PLAN_CONTEXT_CUTOFF["America/New_York"], PLAN_CONTEXT_CUTOFF["UTC"])
+
+    # Act
+    rule_match = _RULE_CONTEXT_CUTOFF_RE.search(_RULE_FILE.read_text(encoding="utf-8"))
+    ts_match = _TS_CONTEXT_CUTOFF_RE.search(
+        _TS_CONTEXT_MODULE.read_text(encoding="utf-8")
+    )
+
+    # Assert
+    assert rule_match is not None, "rule file lacks the G15 cutoff token"
+    assert ts_match is not None, "plan-gate-context.ts lacks the cutoff literal"
+    assert rule_match.groups() == python_pair, f"rule file pair {rule_match.groups()}"
+    assert ts_match.groups() == python_pair, f"TypeScript pair {ts_match.groups()}"
 
 
 def test_plan_contract_copies_carry_design_level_section() -> None:
