@@ -1,0 +1,90 @@
+{
+  "issue": 1333,
+  "note": "Wall-clock time, including queueing and interruptions. The merge stage is not captured. The open entry is the CI confirmation of the records-only head.",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:33:06Z",
+      "ended_at": "2026-12-31T16:40:13Z"
+    },
+    {
+      "stage": "S2_spec",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:40:13Z",
+      "ended_at": "2026-12-31T16:42:07Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:42:07Z",
+      "ended_at": "2026-12-31T16:48:07Z"
+    },
+    {
+      "stage": "S4b_preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:48:07Z",
+      "ended_at": "2026-12-31T16:52:15Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 2,
+      "started_at": "2026-12-31T16:52:15Z",
+      "ended_at": "2026-12-31T16:54:49Z"
+    },
+    {
+      "stage": "S4b_preflight",
+      "attempt": 2,
+      "started_at": "2026-12-31T16:54:49Z",
+      "ended_at": "2026-12-31T17:24:03Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 3,
+      "started_at": "2026-12-31T17:24:03Z",
+      "ended_at": "2026-12-31T17:29:01Z"
+    },
+    {
+      "stage": "S4b_preflight",
+      "attempt": 3,
+      "started_at": "2026-12-31T17:29:01Z",
+      "ended_at": "2026-12-31T17:40:13Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:40:13Z",
+      "ended_at": "2026-12-31T19:42:51Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 2,
+      "started_at": "2026-12-31T19:42:51Z",
+      "ended_at": "2026-12-31T21:05:50Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:05:50Z",
+      "ended_at": "2026-12-31T21:08:13Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:08:13Z",
+      "ended_at": "2026-12-31T21:14:53Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:14:53Z",
+      "ended_at": "2026-12-31T21:32:24Z"
+    },
+    {
+      "stage": "S9_ci_green_records_head",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:32:24Z",
+      "ended_at": null
+    }
+  ]
+}
