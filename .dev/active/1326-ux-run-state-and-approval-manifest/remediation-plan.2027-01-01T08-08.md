@@ -117,7 +117,7 @@ The orchestrator runs the full Pester suite after execution, so this phase has n
   - Acceptance: in one clean pass every static and contract step reports 0 findings with no file rewritten, as shown by equal `git status --porcelain` output before and after the static stages; both unit runs have 0 failures; line coverage of `.claude/lib/ux-workflow/UxApprovalRecord.psm1` is at least 85% and not below the pre-cycle percentage recorded by P0-T2. The artifact lists the union, its selection rule, and each command with its exit code.
 - [x] [P2-T2] Check the UX-15 criterion in `FEATURE/user-story.md`, without a text change, after P2-T1 has passed.
   - Acceptance: the only change of this task to the file is the UX-15 checkbox from unchecked to checked; `spec.md` is unchanged.
-- [ ] [P2-T3] Complete the self-review in `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P2-T3] Complete the self-review in `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`.
   - Templates are resolved only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`. The artifact records the selectors, not the returned paths.
   - The checklists are walked against the branch diff from the merge base of `origin/epic/ux-gated-workflow-integration` and `HEAD`, including uncommitted files.
   - Required additional rows: `Superseded statements`, which covers the help of `UxApprovalRecord.psm1` and `UxApprovalRecordShape.psm1`, and `Multi-runtime edge values`.
