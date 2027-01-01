@@ -120,7 +120,7 @@ Existing tests and their disposition:
 - [x] [P0-T1] Capture the static baseline of `extensions/drm-harness/` in `<FEATURE>/evidence/baseline/static-typescript.<timestamp>.md`
   - Run Prettier in check mode, ESLint, and the package `typecheck` script, without rewriting a file.
   - Acceptance: the artifact records the command, exit code, and finding count of each of the three steps.
-- [ ] [P0-T2] Capture the `Phase 0 baseline` of the `jest-extension` suite in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
+- [x] [P0-T2] Capture the `Phase 0 baseline` of the `jest-extension` suite in coverage mode in `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md`
   - One local run; the cadence has no CI baseline for this suite.
   - Acceptance: the artifact records pass and fail counts, repo-wide line and branch coverage, line and branch coverage of the two source files of the write set, and `Duration seconds:`.
 - [ ] [P0-T3] Record the AC-6 search for other code that removes a root grant or its latch in `<FEATURE>/evidence/other/root-grant-removal-search.<timestamp>.md`
