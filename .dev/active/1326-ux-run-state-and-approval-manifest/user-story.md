@@ -72,7 +72,7 @@ All approvals, receipts, and Penpot identifiers in these scenarios are exercised
 - [x] D13: `ux-state` validates through the Python CLI, the TypeScript port, and the MCP valid-type list with byte-identical error strings over a shared fixture corpus, and its path is appended at the end of the preimplementation gate's `$script:CheckpointPaths` in every gate copy while `$script:DocsEstateCheckpointPaths` stays unchanged.
 - [x] The library is mirrored byte-identically into the Claude bundle, listed in `pack-manifests/core.json`, and classified in `quality-tiers.yml`, and the existing bundle, pack-manifest, and quality-tier checks pass.
 - [x] The documentation states that the receipt reference prevents agent fabrication but is not cryptographic authentication (D11).
-- [ ] New Python and TypeScript code meets line >= 85% and branch >= 75% coverage, and new PowerShell code meets line >= 85% coverage, using synthetic, labeled fixtures and no temporary files.
+- [x] New Python and TypeScript code meets line >= 85% and branch >= 75% coverage, and new PowerShell code meets line >= 85% coverage, using synthetic, labeled fixtures and no temporary files.
 - [ ] The full toolchain and CI pass on `epic/ux-gated-workflow-integration` after this child merges (pending integration CI).
 
 ## Non-Goals
