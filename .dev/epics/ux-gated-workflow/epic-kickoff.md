@@ -34,6 +34,11 @@ Do not start execution yet. The UX build is held until #1288, #1332, and #1333 a
 main and epic/ux-gated-workflow-integration has been synced with main (merge origin/main into the
 integration branch and push). Release the hold only after both conditions are verified.
 
+**Hold released on 2027-01-01 (UTC).** #1288 (PR #1338), #1332 (PR #1344), and #1333 (PR #1343) are
+merged to main, and the integration branch contains origin/main at dfceb57c3 (sync commit
+81c78dc44). The plans were cleared before that sync. Before each child starts, compare the files
+that its plan cites with the synced branch, and repeat preflight where a cited file changed.
+
 ## Execution Notes
 
 - Keep wave order: #1326 (wave 0); #1327 and #1329 (wave 1); #1328 (wave 2); #1330 (wave 3).
