@@ -1,0 +1,133 @@
+{
+  "description": "AC-10: with conflict_tolerance present and speed_first absent, the reader accepts the document and the built-in defaults apply: merge_pass_minutes 15, remediation_minutes 60, no regenerated paths (poetry.lock is then a same-file remediation element).",
+  "tags": [
+    "#1294",
+    "AC-10"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "CHANGELOG.md"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 3,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "poetry.lock"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "poetry.lock"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 60,
+          "benefit": 180,
+          "cost_class": "remediation"
+        }
+      ]
+    }
+  ],
+  "expected_speed_first_config": {
+    "merge_pass_minutes": 15,
+    "remediation_minutes": 60,
+    "regenerated_paths": []
+  }
+}

@@ -18,7 +18,7 @@
 #   exit 2  usage error, unreadable manifest, or a YAML construct outside the
 #           supported subset
 #
-# The accessors resolve the documented defaults -- `closed` and `4` -- when the
+# The accessors resolve the documented defaults -- `closed` and `32` -- when the
 # manifest omits the key or carries a malformed value, matching
 # manifest_mode and manifest_max_concurrency in the Python authority.
 set -euo pipefail
@@ -41,7 +41,7 @@ one error per line on stdout; a valid manifest prints nothing and exits 0.
 
 Options:
   --print-mode              Print the resolved run mode (default: closed).
-  --print-max-concurrency   Print the resolved fan-out cap (default: 4).
+  --print-max-concurrency   Print the resolved fan-out cap (default: 32).
 EOF
 }
 

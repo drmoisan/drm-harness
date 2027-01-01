@@ -71,6 +71,8 @@ Enforced by `validate_parallel_orchestrator_state_text(text, *, require_complete
 
 When `require_complete` is not passed, invariants 20 and 21 contribute zero errors and the validation result is byte-identical to a plain call.
 
+**Scheduling-mode fields (optional, issue #1294).** The checkpoint may carry a top-level `scheduling_mode` (`speed_first` or `safety_first`), a top-level `duration_estimates` object `{remediation_minutes, remediation_source}` (`remediation_minutes` an integer of at least 1, `remediation_source` `measured` or `default`), an `items[].estimated_minutes` integer of at least 1 (booleans rejected), and a `cost_class` (`read_only`, `mergeable`, or `remediation`) on `conflict_edges[]` and `tolerated_overlaps[]` entries. Each is checked when present and absent keys contribute zero errors; a checkpoint without `scheduling_mode` is read as `safety_first`. The rule that a `tolerated_overlaps` entry carries no hard reason (`shared_surface_overlap` or `contract_dependency`), stated under `## Enum Ownership (F6/F7/F8 consume, never extend)`, applies only when `scheduling_mode` is absent or `safety_first`; under `speed_first` no class is hard, so a tolerated overlap may carry either reason. The Python validator and the TypeScript port apply these checks with byte-identical errors. Neither key joins the enums of `## Enum Ownership (F6/F7/F8 consume, never extend)`.
+
 <!-- harness-section: invariants-parallel-planner-checkpoint -->
 ## Invariants (parallel planner checkpoint)
 
@@ -82,7 +84,7 @@ Enforced by `validate_parallel_planner_state_text(text, *, require_ready_for_exe
 
 - **P3 — Item shape.** Each `items[]` entry must carry `issue_num`, `feature_folder`, `kind`, `state`, `blast_radius`, `preparation_status`, `research_path`, `plan_path`, and `preflight_status`. `issue_num` must be a positive integer unique across items; `kind` must be in `{feature, bug}`; `state` must be in the item-state enum; `blast_radius` must satisfy orchestrator invariant 9; `complexity_band` is optional outside the ready gate (P10 requires it under `require_ready_for_execution`) and, when present, must be in `{C1, C2, C3, C4}`. The prohibited-key rejections of orchestrator invariants 10 and 11 apply.
 
-- **P4 — Cohort and edge shape.** `cohorts[]`, `conflict_edges[]`, and `recolor_generation` satisfy orchestrator invariants 12 through 15.
+- **P4 — Cohort and edge shape.** `cohorts[]`, `conflict_edges[]`, and `recolor_generation` satisfy orchestrator invariants 12 through 15. The optional scheduling-mode fields (`scheduling_mode`, `duration_estimates`, `items[].estimated_minutes`, and `cost_class`) follow the orchestrator paragraph `**Scheduling-mode fields (optional, issue #1294).**`, including the mode-scoped no-hard-reason rule for `tolerated_overlaps`.
 
 - **P5 — Deterministic recoloring seam (deliberately absent).** This feature does not recompute the cohort coloring. Recomputation parity against the cohort-computation module is the planner-surface feature's check (the analogue of the epic planner's wave-number cross-check). The omission is recorded here explicitly so a later reader does not mistake it for an oversight. There is no P5 check in the validator.
 
@@ -109,7 +111,7 @@ Enforced by `validate_parallel_manifest_text(text)` in `scripts/dev_tools/parall
 
 - **M3 — Mode default.** `mode`, when present, must be `closed` or `open`. When absent it defaults to `closed`: the accessor `manifest_mode(mapping)` returns the default and the validator emits no error for absence.
 
-- **M4 — Concurrency default.** `max_concurrency`, when present, must be an integer from 1 through 32. When absent it defaults to `4`: the accessor `manifest_max_concurrency(mapping)` returns the default and the validator emits no error for absence.
+- **M4 — Concurrency default.** `max_concurrency`, when present, must be an integer from 1 through 32. When absent it defaults to `32` (issue #1294; previously `4`), the schema maximum: the accessor `manifest_max_concurrency(mapping)` returns the default and the validator emits no error for absence.
 
 - **M5 — Created-at.** `created_at` must be a non-empty string.
 
@@ -133,7 +135,9 @@ Enforced by `validate_parallel_manifest_text(text)` in `scripts/dev_tools/parall
         - 102
   ```
 
-- **M9 — Pair decisions (optional record, issue #1164).** `pair_decisions`, when present, must be a list written by the planner at seeding, one entry per detected pair. Each entry must be an object carrying `a` and `b` (each resolving to an `items[].issue_num`, with `a < b`, and no pair recorded twice), `reasons` (a non-empty list drawn from the four `conflict_edges[].reason` members), `hard` (a boolean), `cost` and `benefit` (the merge-time and gain estimates in integer minutes, each a non-negative integer), and `verdict` (`edge` or `tolerated`); `hard: true` requires `verdict: edge`. When the key is ABSENT the invariant contributes zero errors. The value must be authored as a YAML block sequence, as M8 requires. Admissions by `/parallel-add` after seeding are recorded in the orchestrator checkpoint and `parallel-scheduling.json` only, because the orchestrator keeps the manifest read-only. M9 is checked by `scripts/dev_tools/parallel_manifest_contract.py` (authority) and by `.claude/lib/bash/parallel-manifest-pairs.sh`, sourced by `.claude/lib/bash/parallel-manifest-validate.sh`, over the shared corpus `tests/fixtures/parallel_manifest_bash/*.json`.
+- **M9 — Pair decisions (optional record, issue #1164).** `pair_decisions`, when present, must be a list written by the planner at seeding, one entry per detected pair. Each entry must be an object carrying `a` and `b` (each resolving to an `items[].issue_num`, with `a < b`, and no pair recorded twice), `reasons` (a non-empty list drawn from the four `conflict_edges[].reason` members), `hard` (a boolean), `cost` and `benefit` (the merge-time and gain estimates in integer minutes, each a non-negative integer), and `verdict` (`edge` or `tolerated`); `hard: true` requires `verdict: edge`. An entry may also carry `cost_class` (issue #1294), which, when present, must be `read_only`, `mergeable`, or `remediation`; speed-first entries carry `hard: false`. When the key is ABSENT the invariant contributes zero errors. The value must be authored as a YAML block sequence, as M8 requires. Admissions by `/parallel-add` after seeding are recorded in the orchestrator checkpoint and `parallel-scheduling.json` only, because the orchestrator keeps the manifest read-only. M9 is checked by `scripts/dev_tools/parallel_manifest_contract.py` (authority) and by `.claude/lib/bash/parallel-manifest-pairs.sh`, sourced by `.claude/lib/bash/parallel-manifest-validate.sh`, over the shared corpus `tests/fixtures/parallel_manifest_bash/*.json`.
+
+- **M10 — Scheduling mode (optional, issue #1294).** `scheduling_mode`, when present at top level, must be `speed_first` or `safety_first`. When the key is ABSENT the manifest is read as `safety_first` and the invariant contributes zero errors. M10 is checked by `scripts/dev_tools/parallel_manifest_contract.py` (authority) and by `.claude/lib/bash/parallel-manifest-validate.sh`, with byte-identical messages over the same shared corpus.
 
 <!-- harness-section: cache-doctrine-the-checkpoint-is-not-the-source-of -->
 ## Cache Doctrine — the checkpoint is not the source of truth
@@ -167,7 +171,7 @@ Per-item `merge_commit_sha` is retained; only the run-level merge-pull-request b
 <!-- harness-section: concurrency-bound-a7 -->
 ## Concurrency Bound (A7)
 
-`max_concurrency` is bounded at 1 through 32 inclusive and defaults to `4` when absent from the manifest. The design document sets only the default of 4. Booleans are rejected even though `True` and `False` are integers in Python.
+`max_concurrency` is bounded at 1 through 32 inclusive and defaults to 32, the schema maximum, when absent from the manifest (issue #1294; the default was 4 before). The value is independent of `scheduling_mode`. Excess subagent starts, GitHub Actions jobs, and test-suite runs queue rather than fail, so the default is a stated value, not a runtime probe. Booleans are rejected even though `True` and `False` are integers in Python.
 
 The upper bound is derived from a constraint analysis of this surface alone. No other surface's bound is a reason for it. The findings recorded here so that downstream features do not re-litigate them:
 
@@ -516,7 +520,9 @@ A candidate that matches the majority of work items belongs nowhere.
 
 Two items run sequentially if and only if the expected merge time exceeds the expected time gained by running them in parallel.
 
-Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Hard classes are always edges. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+Both estimates are integer minutes: merge time is the summed overlap-class weights, and a path that one side only reads costs 0; gain is the shorter of the two band durations. Under `safety_first`, hard classes are always edges. Under `speed_first`, no class is hard: merge time is instead one reconciliation pass per class present (`read_only` 0, `mergeable` one merge pass, `remediation` one remediation cycle), and gain is the shorter of the two items' estimated remaining minutes. At `tolerance_percent` 100 the rule is exactly merge time greater than gain, and a tie runs in parallel. `--after` flags and planner-proposed orderings pass the same test and are rejected with `precedence_not_justified` unless marked as a correctness ordering with `--reason`.
+
+**Scheduling modes (issue #1294).** A run records one `scheduling_mode`: `speed_first` or `safety_first`. `speed_first` is the default for a new run: `/parallel-plan` resolves the mode with the helper's `scheduling-mode` subcommand, and an owner directive of class `scheduling` or the flag `--scheduling safety-first` selects `safety_first`. `safety_first` applies the pre-#1294 rule unchanged (the hard classes, the per-path weights, band-duration gain, and the aggregate cap). A running run keeps its recorded mode for `/parallel-add`, `test-precedence`, drift detection, and `reuse-edges`, and a checkpoint, manifest, or durable record with no `scheduling_mode` is read as `safety_first`. The scheduling entry points take the mode as an argument whose default is `safety_first`, so a caller that passes no mode receives the pre-#1294 output; the planner passes the resolved mode explicitly. The speed-first pricing is defined under `**Speed-first rule.**` below.
 
 The rule above is the owner-directed scheduling policy of issue #1164 (OD-1164-1). The merge time is the pair's `cost` and the gain is its `benefit`, both computed by the scheduling entry point below. A path is read-only on one side when it is in that item's `read_paths`, and a path both items declare in their `separable_paths` costs the `separable` weight (see `**Configuration.**` and `**Soft-overlap handling.**`).
 
@@ -548,11 +554,11 @@ possible_overlap 20, module 10, and append_only 10; and append_only_paths includ
 shape; booleans are rejected wherever an integer is required. An absent key means strict scheduling,
 identical to tolerance_percent 0.
 
-**Edge rule.** For each unordered pair of items:
+**Edge rule.** Under `safety_first`, for each unordered pair of items:
 
 1. Run the unchanged detection relation. No conflict means no edge and no tolerated overlap.
 2. **Hard classes.** A reason list containing `shared_surface_overlap` or `contract_dependency`
-   makes the pair an edge at every tolerance.
+   makes the pair an edge at every tolerance. This step applies under `safety_first` only.
 3. **Cost** (integer, computed only for a detected conflict). Re-enumerate the overlapping entry
    pairs with the same mergeable-path exclusion and the same entry-overlap primitive the relation
    uses, then sum the append_only weight for a concrete overlapping path that matches an
@@ -584,7 +590,7 @@ decision into an edge, and the decision for (a, b) equals the decision for (b, a
 aggregate cap below can promote a tolerated overlap, this monotonicity holds for the pairwise
 decision only, not for the capped edge set.
 
-**Aggregate cap (issue #1013).** The pairwise rule judges each pair alone, so the single entry point
+**Aggregate cap (issue #1013).** The cap applies under `safety_first` only. The pairwise rule judges each pair alone, so the single entry point
 in each runtime (`schedule_conflict_edges` through `select_capped_pairs` in
 `scripts/dev_tools/_blast_radius_aggregate.py`, and Get-BlastRadiusConflictEdge through
 Get-AggregateCappedPair in `.claude/lib/blast-radius/BlastRadiusAggregate.psm1`) applies a post-pass
@@ -601,6 +607,42 @@ the pairwise edges and a subset of the detected conflicts; the output at toleran
 uncapped output; every item is within its cap after the pass; the output is invariant to input
 order; and a second pass changes nothing.
 
+**Speed-first rule (issue #1294).** Under `speed_first`, detection is unchanged (the same relation,
+mergeable-path exclusion, and entry-overlap primitive), and each detected pair is priced by
+`decide_pair_speed_first` in `scripts/dev_tools/_blast_radius_speed_first.py` and
+Get-BlastRadiusSpeedFirstPairDecision in `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`.
+Each overlap element is classified into one class, the first matching class winning, with the
+exact-entry and `**` glob matching of append_only_paths:
+
+- An overlapping path pair is `read_only` when either side's path matches that item's `read_paths`;
+  otherwise `mergeable` when either entry matches append_only_paths or `speed_first.regenerated_paths`,
+  when both entries are in the items' `separable_paths`, or when the pair is a glob or
+  directory-prefix overlap; otherwise `remediation` (two equal concrete entries written by both).
+- A shared surface is `read_only` when it matches either item's `read_paths`; otherwise `mergeable`
+  when it matches append_only_paths or `speed_first.regenerated_paths`; otherwise `remediation`.
+- A shared module is `read_only` when every path of one item inside it matches that item's
+  `read_paths`; otherwise `mergeable`.
+- A shared contract identifier is always `remediation`.
+
+The `cost` is the sum over the distinct classes present, each counted once: `read_only` 0,
+`mergeable` `merge_pass_minutes`, and `remediation` the run's remediation minutes (the value passed
+to the entry point from `estimate-durations`, else `speed_first.remediation_minutes`, else 60). The
+`cost_class` is the highest class present (`read_only` < `mergeable` < `remediation`). The
+`benefit` is the smaller of the two items' remaining minutes: an item's `estimated_minutes` when
+supplied, otherwise its band duration (`default_band` when absent). The pair is an edge if and only if
+tolerance_percent is 0 or `cost * 100 > benefit * tolerance_percent`; every pair records `hard`
+false, the recorded reason is the first member of the relation's reason list, and the aggregate cap
+is not applied. With no `conflict_tolerance` key the output equals the strict `safety_first` output
+with no `cost_class`. Combination analysis keeps its own pricing in both modes.
+
+The optional `conflict_tolerance.speed_first` member carries `merge_pass_minutes` and
+`remediation_minutes` (integers of at least 1, committed 15 and 60) and `regenerated_paths` (a list of
+exact entries and `**` globs, committed with the lockfiles and the generated rule and instruction
+trees); when it is absent the defaults are 15, 60, and an empty list. Remaining minutes come from the
+helper's `estimate-durations` subcommand: `5 x plan_task_count` plus the review, PR, and CI stage
+medians of the committed stage-timing evidence (each used when at least 5 distinct issues supply a
+sample, otherwise the defaults 14, 3, and 17) plus a merge step of 5.
+
 **Soft-overlap handling.** A detected, non-hard pair within tolerance is a tolerated overlap, not an
 edge. The planner records it in a tolerated_overlaps list on the planner checkpoint (and the
 orchestrator carries it), each entry holding `a`, `b`, `reasons`, `cost`, and `benefit`. Tolerated
@@ -608,7 +650,12 @@ pairs run in the same or adjacent cohorts without a barrier. The later-merging i
 pair merges `origin/main` under the existing per-item merge-conflict handling and re-passes CI before
 it merges. An item may carry two optional access lists beside its `blast_radius` block (issue
 #1164): `read_paths`, derived by the helper's `access-paths` subcommand from the approved plan, and
-`separable_paths`, declared by the planner with a one-line rationale per path. Each entry must be a
+`separable_paths`, declared by the planner with a one-line rationale per path. When the plan carries
+exactly one well-formed `## Write Set` section (issue #1288, defined in `## Canonical Plan Format` of
+the `atomic-plan-contract` skill), `read_paths` holds every radius path that no write-set entry
+equals or overlaps, except the item's feature-folder glob, so a path cited only in a write-task body
+or in prose is read-only. When the section is absent or malformed, the title heuristic applies: a
+path is read-only when every task naming it is a read task. Each entry must be a
 member of the item's `blast_radius.paths`, and declaring a path in either list never removes it from `blast_radius.paths`: the lists lower a pair's merge time and never narrow a radius. Drift
 detection reports an observed write to a read-declared path as an escape and prices each peer with
 its declared lists.
@@ -616,7 +663,9 @@ its declared lists.
 **Drift behaviour.** When an item's observed radius replaces its declared radius, drift detection
 evaluates each in-flight peer pair through the same edge rule, using the items' complexity bands from
 the checkpoint (`default_band` when absent), through the helper module
-`scripts/dev_tools/_parallel_drift_scheduling.py`. A pair is newly conflicting only when the rule
+`scripts/dev_tools/_parallel_drift_scheduling.py`, under the checkpoint's recorded `scheduling_mode`
+(absent reads `safety_first`) with its `items[].estimated_minutes` and
+`duration_estimates.remediation_minutes`. A pair is newly conflicting only when the rule
 yields an edge and the pair is not already a recorded edge. A tolerated pair whose observed overlap
 stays within tolerance halts neither item; one whose observed overlap exceeds tolerance, or becomes
 hard, is reported. An unevaluable peer radius still counts as an edge (fail closed). At

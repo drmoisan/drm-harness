@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": 1287,
+  "research_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/research/research.2026-12-31T00-34.md",
+  "spec_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/spec.md",
+  "plan_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/plan.2026-12-30T19-33.md",
+  "plan_hash": "c8f3d3f5ff4f0615504699a4e644fea8fd761632",
+  "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2026-12-31T22:58:17Z"
+}

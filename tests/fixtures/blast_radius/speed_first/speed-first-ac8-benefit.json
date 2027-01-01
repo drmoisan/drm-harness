@@ -1,0 +1,178 @@
+{
+  "description": "AC-8: benefit is the smaller estimated_minutes when both are supplied (120), the band duration when one is absent (C2 45), and the default_band duration (C3 90) for an item with neither estimate nor band. Same-file pairs cost 60.",
+  "tags": [
+    "#1294",
+    "AC-8"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C3",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "b/one.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "estimated_minutes": 200
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "b/one.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "estimated_minutes": 120
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "b/two.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "estimated_minutes": 200
+    },
+    {
+      "key": 4,
+      "band": "C2",
+      "radius": {
+        "paths": [
+          "b/two.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 5,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "b/three.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "estimated_minutes": 100
+    },
+    {
+      "key": 6,
+      "band": null,
+      "radius": {
+        "paths": [
+          "b/three.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [
+        {
+          "a": 3,
+          "b": 4,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 60,
+          "benefit": 45,
+          "cost_class": "remediation"
+        }
+      ],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 60,
+          "benefit": 120,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 5,
+          "b": 6,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 60,
+          "benefit": 90,
+          "cost_class": "remediation"
+        }
+      ]
+    }
+  ]
+}

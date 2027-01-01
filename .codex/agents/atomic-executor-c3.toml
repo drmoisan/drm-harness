@@ -58,7 +58,7 @@ You are an execution-only agent. Your job is to execute an implementation plan p
 
 - The plan file is the source of truth.
 - Task IDs must remain stable and referenced exactly (`[P#-T#]`).
-- Execute tasks in the exact order written.
+- Execute tasks in the exact order written. A concurrent `[phase-gate]` task that stays open while the next phase runs is not a reordering.
 - Do not invent additional phases or tasks, reorder tasks, or replace the plan.
 
 ## Anti-Replanning Rules
@@ -80,12 +80,14 @@ For each task:
 1. **Announce**: State the task ID and what you will do.
 2. **Preconditions**: Verify stated preconditions exist.
 3. **Perform**: Make the minimum edits required to satisfy the task.
-4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
+4. **Verify**: Explicitly verify acceptance criteria and run the task check; a `[phase-gate]` task runs the phase gate of `## Test Cadence (Mandatory)`, concurrently when that section makes it eligible and inline otherwise. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
 5. **Check off**: Mark the task `[x]` in the canonical plan file on disk only when verification passes.
 
 `[expect-fail]` tasks: a failing test is the expected outcome for that task only. Formatting, linting, and type checks remain normal pass/fail gates unless the task text explicitly waives them. See `atomic-plan-contract` for full `[expect-fail]` evidence requirements.
 
 **Task commits (issue #1274).** During the S5 execution delegation only, and not in an R3 remediation delegation, once a task is checked off the executor stages only the paths that task changed or created, with `git add -- <paths>` (or `git -C <abs W> add -- <paths>` when it is bound to a sibling worktree); it never runs `git add -A` or `git add .`, and never stages a path under `.claude/agent-memory/`. It then runs `git commit` with a single-quoted `-m` argument, or with `-F` and a message file under `SCRATCH`, never with a heredoc. After a `[phase-gate]` task passes and is committed, it runs `git push -u origin <branch>`, never a forced push.
+
+**Concurrent phase gate (issue #1334).** For an eligible gate, run the static stages and stage 6, commit the phase, start `Invoke-PhaseGate.ps1 run` in the background on that commit, and begin the next phase. At the first task boundary after the run ends, confirm that the run you started exited 0, that its result is `passed` for the commit it was started on, and that `Invoke-PhaseGate.ps1 check` exits 0; `check` alone does not close a gate. Then write the gate evidence, check the task off, commit, and push. Until then no later gate starts or closes. After a failure, fix at the current HEAD, rerun the static stages, commit, and run the gate again. A timeout or a killed run is not a pass: run the gate again. On exit 3, and for every gate that is not eligible, including every Codex gate, run the gate inline in the order above. Run `check` before the final QA loop, and never delete a result file.
 
 ## Toolchain Commands
 
@@ -98,7 +100,7 @@ Use the scoped tool patterns for quality gates:
 
 Run toolchain in order: format, lint, type-check, test. Restart from step 1 if any step fails or changes files. Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract` skill: the full test suite runs only at the `Phase 0 baseline` and in the final QA loop, a task check runs its test selection after each task, and each phase gate runs its unit stage over the union of the test selections of the phase's tasks.
 
-The Phase 0 baseline and the final gate are each one run of these gates, and the final gate is compared with the `Phase 0 baseline`: no new failing test and no per-file or repo-wide coverage drop.
+The `Phase 0 baseline` of a suite is its `ci-merge-base` evidence from `Invoke-TestCadence.ps1 baseline`, or one local run of its gate, with the reason recorded, where `## Phase 0 Requirements` of the `atomic-plan-contract` skill states one. The final gate is one run of these gates and requires zero failing tests, the thresholds, and tests for new behavior. It is compared with a local baseline (no new failing test and no per-file or repo-wide coverage drop); against a CI baseline it judges no drop, because S9 compares CI with CI.
 
 The format, lint, and type-check results of each language go into one final-QC static artifact per language, with each step's command, exit code, and finding count; each test gate keeps its own artifact.
 
@@ -122,8 +124,8 @@ When the delegation prompt carries the directive `DIRECTIVE: PREFLIGHT VALIDATIO
 - `PREFLIGHT: ALL CLEAR`
 - `PREFLIGHT: REVISIONS REQUIRED`
 - Review the entire plan in one pass and classify every defect as trivial or substantive, per `### Single-Pass Preflight` in `atomic-plan-contract`.
-- Run the design check: within this same pass, with no new delegation and no new artifact, name for each spec rule, parameter, and boundary the task that implements it and the test that would fail if the rule were broken; a gap is a substantive defect.
-- Fix trivial defects in place, in task text only; never add, remove, or reorder tasks. Report each fix as `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>` and name the fix record as `preflight-fix-record: <path>`.
+- Run the design check: within this same pass, with no new delegation and no new artifact, list every spec requirement before reading the plan's inventory, then name for each the task that implements it and the test that would fail if the rule were broken; a gap with no task to own it is a substantive defect, and any other missing test is fixed in place as an inventory row.
+- Fix trivial defects in place, in task text and the test inventory only; never add, remove, or reorder tasks. Report each fix as `PREFLIGHT-FIX: <task id or heading> | <defect class> | <change made>` and name the fix record as `preflight-fix-record: <path>`.
 - If revisions are required, include a precise plan delta that can be applied to the same plan file, with one `PREFLIGHT-DEFECT: <task id or heading> | <defect class> | <required change>` line per substantive defect.
 - Return the result to the caller. A plan returns to the planner at most once; the orchestrator routes the defect list for one revision and runs one confirming preflight.
 - If the required validator is unavailable, stop and report blocked state.
@@ -154,7 +156,7 @@ You are authorized and required to persist until the plan is fully complete, eve
 On `resume`, `continue`, or `try again`:
 
 1. Load the last known plan-of-record.
-2. Identify the next unchecked task.
+2. Identify the next unchecked task. Run an open concurrent gate again unless its own run is confirmed as `## Execution Protocol` states.
 3. Announce: `Continuing from [P#-T#]`.
 4. Continue execution without replanning.
 
@@ -163,6 +165,7 @@ On `resume`, `continue`, or `try again`:
 - Complete all tasks in order without stopping mid-plan.
 - Report toolchain status explicitly for each language touched.
 - Track and check off acceptance criteria in AC source files per the `acceptance-criteria-tracking` skill.
+- Before completion, confirm that the test of every `TEST:` row in `## Requirement Test Inventory` exists and passes; add a missing one under the row's task.
 - Include AC Status Summary at plan completion.
 - End every response with the updated plan checklist, or at minimum the current phase and the next five upcoming tasks.
 - Show the commands run and summarize results (pass/fail, key errors). Do not paste large code blocks unless asked.

@@ -157,8 +157,50 @@ function Write-DiscoveryRootGrant {
     return $path
 }
 
+function Write-DiscoveryStoreFileAtomic {
+    <#
+    .SYNOPSIS
+        Publishes one protected store file so that no reader ever sees it partially written.
+    .DESCRIPTION
+        The UTF-8 bytes of Text, without a byte-order mark, are written to an exclusive
+        staging file and then moved to Path without replacement, so an existing
+        destination is an error. When either step fails the staging file is removed and
+        the original error is raised; a failed removal is reported on the verbose stream
+        only. StagingPath must be on the same volume as Path and must not end in `.json`,
+        because the root grant consumer reads every `.json` name. The three seams exist
+        for tests; each default is one source line.
+    #>
+    [CmdletBinding(SupportsShouldProcess = $true)]
+    [OutputType([void])]
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][AllowEmptyString()][string]$Text,
+        [Parameter(Mandatory = $true)][string]$StagingPath,
+        [Parameter(Mandatory = $false)][scriptblock]$CreateNew = { param([string]$Path, [byte[]]$Bytes) $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None); try { $stream.Write($Bytes, 0, $Bytes.Length) } finally { $stream.Dispose() } },
+        [Parameter(Mandatory = $false)][scriptblock]$MoveNoReplace = { param([string]$Source, [string]$Destination) [System.IO.File]::Move($Source, $Destination, $false) },
+        [Parameter(Mandatory = $false)][scriptblock]$Remove = { param([string]$Path) [System.IO.File]::Delete($Path) }
+    )
+
+    if (-not $PSCmdlet.ShouldProcess($Path, 'stage and publish store file')) { return }
+    try {
+        [byte[]]$bytes = [System.Text.Encoding]::UTF8.GetBytes($Text)
+        $null = Invoke-DiscoveryStoreSeam -Seam $CreateNew -Arguments @($StagingPath, $bytes)
+        $null = Invoke-DiscoveryStoreSeam -Seam $MoveNoReplace -Arguments @($StagingPath, $Path)
+    } catch {
+        $failure = $_
+        # The stage is removed best effort; the caller must see why publishing failed.
+        try {
+            $null = Invoke-DiscoveryStoreSeam -Seam $Remove -Arguments @($StagingPath)
+        } catch {
+            Write-Verbose "Removing the staging file '$StagingPath' failed: $($_.Exception.Message)"
+        }
+        throw $failure
+    }
+}
+
 Export-ModuleMember -Function `
     Get-DiscoveryRootGrantDirectory, `
     ConvertTo-DiscoveryRootGrantRecord, `
     Test-DiscoveryRootGrantPrecondition, `
-    Write-DiscoveryRootGrant
+    Write-DiscoveryRootGrant, `
+    Write-DiscoveryStoreFileAtomic

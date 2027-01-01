@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1007",
+  "parallel_slug": "open-bugs-20261230",
+  "branch_name": "bug/discovery-malformed-root-grant-refuses-all-root-calls-1007",
+  "research_path": ".dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/research/research.2026-12-31T00-05.md",
+  "spec_path": ".dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/spec.md",
+  "plan_path": ".dev/active/1007-discovery-malformed-root-grant-refuses-all-root-calls/plan.2026-12-30T18-59.md",
+  "plan_hash": "45fff599a7ef34f5fa272b73ca742844cc7ceaf8",
+  "plan_hash_algorithm": "git-blob-sha1",
+  "plan_sha256": "d50c554f7406c6a19b52e77443d4575c568751bf668d75cb888afe4f438f588e",
+  "base_commit": "3a23b49db470da73919106c246965920389eef66",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 3,
+  "runtime_tiers": "jest-extension=CURRENT pester=CURRENT",
+  "recorded_at": "2027-01-01T00:58:18Z"
+}

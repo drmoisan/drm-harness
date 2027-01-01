@@ -7,7 +7,8 @@
     .claude/lib/blast-radius/BlastRadiusScheduling.psm1, and the two exports of
     .claude/lib/blast-radius/BlastRadiusAccess.psm1: the access-aware path-pair
     weight (spec section B2) and the read-only path derivation from plan text
-    (spec B5.2). Mirrors tests/scripts/dev_tools/test_blast_radius_access_weights.py.
+    (spec B5.2), including its plan write-set branch (issue #1288). Mirrors
+    tests/scripts/dev_tools/test_blast_radius_access_weights.py for the issue #1164 cases.
     Every configuration and plan text is built in memory; no file is read or
     created.
 #>
@@ -190,5 +191,227 @@ Describe 'Read-only path derivation' {
 
     It 'returns nothing for empty plan text' {
         @(Get-BlastRadiusReadOnlyPath -PlanText '' -RadiusPath @('docs/rule.md')).Count | Should -Be 0
+    }
+}
+
+Describe 'Write-set read-only derivation' {
+    BeforeAll {
+        <#
+        .SYNOPSIS
+            Join plan lines into one plan text with the given line terminator.
+        .PARAMETER Line
+            The plan lines in order.
+        .PARAMETER Terminator
+            The line terminator; LF by default.
+        .OUTPUTS
+            [string] The plan text.
+        #>
+        function Join-WriteSetPlanLine {
+            param([string[]] $Line, [string] $Terminator = "`n")
+            return ($Line -join $Terminator)
+        }
+
+        # A plan whose write set declares src/app.py and whose Update task body cites docs/rule.md.
+        $script:UpdateBodyPlanLine = @(
+            '# Plan',
+            '',
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: covered by the new cases.',
+            '',
+            '### Phase 1 - Fix',
+            '',
+            '- [ ] [P1-T1] Update `src/app.py`.',
+            '  - Design: the parser reads `docs/rule.md`.'
+        )
+    }
+
+    It 'derives a path cited only in an Update task body' {
+        $plan = Join-WriteSetPlanLine -Line $script:UpdateBodyPlanLine
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/rule.md', 'src/app.py') | Should -Be @('docs/rule.md')
+    }
+
+    It 'derives a path cited only in plan prose' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '<!-- Every path this plan creates, modifies, or deletes. -->',
+            '- `src/app.py` (modify)',
+            '* `src/lib.py` (create)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: the gate reads `config/gate.json`.',
+            '',
+            '### Phase 1 - Fix',
+            '',
+            '- [ ] [P1-T1] Update `src/app.py` and `src/lib.py`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('config/gate.json', 'src/app.py', 'src/lib.py') | Should -Be @('config/gate.json')
+    }
+
+    It 'ends the section at a level-1 heading' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '# Appendix',
+            '',
+            'The appendix cites `docs/extra.md`.',
+            '',
+            '- [ ] [P1-T1] Update `src/app.py`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/extra.md', 'src/app.py') | Should -Be @('docs/extra.md')
+    }
+
+    It 'ends the section at end of text' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            'The plan cites `docs/extra.md` before any task.',
+            '',
+            '- [ ] [P1-T1] Update `src/app.py`.',
+            '',
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)'
+        )
+
+        foreach ($text in @($plan, "$plan`n")) {
+            Get-BlastRadiusReadOnlyPath -PlanText $text -RadiusPath @('docs/extra.md', 'src/app.py') |
+                Should -Be @('docs/extra.md') -Because 'a write set that is the last section applies with and without a trailing newline'
+        }
+    }
+
+    It 'keeps a path equal to a write-set entry written' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Evidence: the record cites `docs/rule.md` and `src/app.py`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/rule.md', 'src/app.py') | Should -Be @('docs/rule.md')
+    }
+
+    It 'keeps a glob radius entry that overlaps a literal write-set entry written' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: the tests under `src/**` read `docs/rule.md`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/rule.md', 'src/**') | Should -Be @('docs/rule.md')
+    }
+
+    It 'keeps a literal radius path covered by a glob write-set entry written' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/**` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: `src/app.py` reads `docs/rule.md`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/rule.md', 'src/app.py') | Should -Be @('docs/rule.md')
+    }
+
+    It 'never derives the feature-folder glob' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Evidence: records go to `.dev/active/sample-item/**`; the rule `docs/rule.md` is read.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('.dev/active/sample-item/**', 'docs/rule.md', 'src/app.py') |
+            Should -Be @('docs/rule.md')
+    }
+
+    It 'falls back to the title heuristic for <Shape>' -ForEach @(
+        @{ Shape = 'an absent section'; Section = @() },
+        @{ Shape = 'an empty section'; Section = @('## Write Set', '') },
+        @{ Shape = 'a duplicated Write Set heading'; Section = @('## Write Set', '- `src/app.py` (modify)', '', '## Write Set', '- `src/app.py` (modify)', '') },
+        @{ Shape = 'an entry token containing whitespace'; Section = @('## Write Set', '- `src/my app.py` (modify)', '- `src/app.py` (modify)', '') },
+        @{ Shape = 'a non-entry line in the section'; Section = @('## Write Set', 'The plan writes these files:', '- `src/app.py` (modify)', '') },
+        @{ Shape = 'a level-3 Write Set heading'; Section = @('### Write Set', '- `src/app.py` (modify)', '') },
+        @{ Shape = 'a suffixed Write Set heading'; Section = @('## Write Set (draft)', '- `src/app.py` (modify)', '') },
+        @{ Shape = 'an empty entry token'; Section = @('## Write Set', '- `` (modify)', '- `src/app.py` (modify)', '') }
+    ) {
+        $plan = Join-WriteSetPlanLine -Line (@($Section) + @(
+                '## Pre-Mortem',
+                '',
+                '- Coverage: the gate reads `docs/prose.md`.',
+                '',
+                '### Phase 1 - Fix',
+                '',
+                '- [ ] [P0-T1] Read `docs/rule.md`.',
+                '- [ ] [P1-T1] Update `src/app.py`.'
+            ))
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/prose.md', 'docs/rule.md', 'src/app.py') |
+            Should -Be @('docs/rule.md') -Because "$Shape selects the title heuristic"
+    }
+
+    It 'ignores a trailing create, modify, or delete parenthetical' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/new.py` (create)',
+            '- `src/app.py` (modify)',
+            '- `src/old.py` (delete)',
+            '- `src/plain.py`',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: every module reads `docs/rule.md`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/rule.md', 'src/app.py', 'src/new.py', 'src/old.py', 'src/plain.py') |
+            Should -Be @('docs/rule.md')
+    }
+
+    It 'parses CRLF plan text the same as LF text' {
+        $lf = Join-WriteSetPlanLine -Line $script:UpdateBodyPlanLine
+        $crlf = Join-WriteSetPlanLine -Line $script:UpdateBodyPlanLine -Terminator "`r`n"
+
+        $lfResult = Get-BlastRadiusReadOnlyPath -PlanText $lf -RadiusPath @('docs/rule.md', 'src/app.py')
+        $crlfResult = Get-BlastRadiusReadOnlyPath -PlanText $crlf -RadiusPath @('docs/rule.md', 'src/app.py')
+
+        $crlfResult | Should -Be @('docs/rule.md')
+        $crlfResult | Should -Be $lfResult
+    }
+
+    It 'returns write-set paths in RadiusPath order without repeats' {
+        $plan = Join-WriteSetPlanLine -Line @(
+            '## Write Set',
+            '',
+            '- `src/app.py` (modify)',
+            '',
+            '## Pre-Mortem',
+            '',
+            '- Coverage: the module reads `docs/a.md` and `docs/b.md`.'
+        )
+
+        Get-BlastRadiusReadOnlyPath -PlanText $plan -RadiusPath @('docs/b.md', 'src/app.py', 'docs/a.md', 'docs/b.md') |
+            Should -Be @('docs/b.md', 'docs/a.md')
     }
 }

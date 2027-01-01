@@ -1,0 +1,472 @@
+{
+  "description": "AC-5: a shared surface one item reads is read_only (0); a shared surface matching regenerated_paths or append_only_paths is mergeable (15); a shared surface written by both, a same-file write, and a shared contract are remediation (60), an edge at C1 (30) and tolerated at C4 (180). Every pair records hard false; the multi-reason edge 19-20 records its first reason.",
+  "tags": [
+    "#1294",
+    "AC-5"
+  ],
+  "config": {
+    "version": 1,
+    "shared_surfaces": [],
+    "shared_surface_globs": [],
+    "mandate_reads": [],
+    "mergeable_paths": [],
+    "modules": {
+      "config": [
+        "config/**"
+      ]
+    },
+    "over_breadth_fraction": 0.25,
+    "conflict_tolerance": {
+      "tolerance_percent": 100,
+      "weights": {
+        "same_file": 90,
+        "possible_overlap": 20,
+        "append_only": 10,
+        "module": 10,
+        "separable": 15,
+        "contract": 90
+      },
+      "band_durations": {
+        "C1": 30,
+        "C2": 45,
+        "C3": 90,
+        "C4": 180
+      },
+      "default_band": "C1",
+      "append_only_paths": [
+        "**/CHANGELOG.md"
+      ],
+      "combination_threshold_percent": 400,
+      "speed_first": {
+        "merge_pass_minutes": 15,
+        "remediation_minutes": 60,
+        "regenerated_paths": [
+          "poetry.lock",
+          ".claude/rules/**"
+        ]
+      }
+    }
+  },
+  "items": [
+    {
+      "key": 1,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s1.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/settings.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 2,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s2.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/settings.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      },
+      "read_paths": [
+        "config/settings.json"
+      ]
+    },
+    {
+      "key": 3,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s3.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "poetry.lock"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 4,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s4.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "poetry.lock"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 5,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s5.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "CHANGELOG.md"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 6,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s6.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "CHANGELOG.md"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 7,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s7.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/schema.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 8,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/s8.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/schema.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 9,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/s9.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/other.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 10,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/s10.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [
+          "config/other.json"
+        ],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 11,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 12,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/same.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 13,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/same4.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 14,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/same4.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 15,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/c15.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeWidget"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 16,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/c16.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeWidget"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 17,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/c17.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeGadget"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 18,
+      "band": "C4",
+      "radius": {
+        "paths": [
+          "src/c18.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeGadget"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 19,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/multi.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeMulti"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    },
+    {
+      "key": 20,
+      "band": "C1",
+      "radius": {
+        "paths": [
+          "src/multi.py"
+        ],
+        "modules": [],
+        "shared_surfaces": [],
+        "contracts": [
+          "computeMulti"
+        ],
+        "source": "declared",
+        "computed_at": "2026-12-30T00-00"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "tolerance_percent": null,
+      "expected_edges": [
+        {
+          "a": 7,
+          "b": 8,
+          "reason": "shared_surface_overlap",
+          "hard": false,
+          "cost": 60,
+          "benefit": 30,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 11,
+          "b": 12,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 60,
+          "benefit": 30,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 15,
+          "b": 16,
+          "reason": "contract_dependency",
+          "hard": false,
+          "cost": 60,
+          "benefit": 30,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 19,
+          "b": 20,
+          "reason": "path_overlap",
+          "hard": false,
+          "cost": 60,
+          "benefit": 30,
+          "cost_class": "remediation"
+        }
+      ],
+      "expected_tolerated": [
+        {
+          "a": 1,
+          "b": 2,
+          "reasons": [
+            "shared_surface_overlap"
+          ],
+          "cost": 0,
+          "benefit": 30,
+          "cost_class": "read_only"
+        },
+        {
+          "a": 3,
+          "b": 4,
+          "reasons": [
+            "shared_surface_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 5,
+          "b": 6,
+          "reasons": [
+            "shared_surface_overlap"
+          ],
+          "cost": 15,
+          "benefit": 30,
+          "cost_class": "mergeable"
+        },
+        {
+          "a": 9,
+          "b": 10,
+          "reasons": [
+            "shared_surface_overlap"
+          ],
+          "cost": 60,
+          "benefit": 180,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 13,
+          "b": 14,
+          "reasons": [
+            "path_overlap"
+          ],
+          "cost": 60,
+          "benefit": 180,
+          "cost_class": "remediation"
+        },
+        {
+          "a": 17,
+          "b": 18,
+          "reasons": [
+            "contract_dependency"
+          ],
+          "cost": 60,
+          "benefit": 180,
+          "cost_class": "remediation"
+        }
+      ]
+    }
+  ]
+}

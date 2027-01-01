@@ -421,9 +421,11 @@ function New-ParallelSchedulingRecord {
 
     .DESCRIPTION
         The record carries exactly schema_version, parallel_slug, edges,
-        tolerated_overlaps, precedence, and items. Edges keep a, b, and reason,
-        plus hard, cost, and benefit when present; tolerated overlaps keep a, b,
-        reasons, cost, and benefit; precedence entries keep before, after,
+        tolerated_overlaps, precedence, and items, plus scheduling_mode when
+        -SchedulingMode is supplied (issue #1294). Edges keep a, b, and reason,
+        plus hard, cost, benefit, and cost_class when present; tolerated
+        overlaps keep a, b, reasons, cost, and benefit, plus cost_class when
+        present; precedence entries keep before, after,
         source, and recorded_at, plus kind and reason when present; items keep
         issue_num, branch_name, plan_path, plan_hash, base_commit,
         preparation_status, and complexity_band. Keys are in ordinal order at
@@ -442,15 +444,17 @@ function New-ParallelSchedulingRecord {
         [AllowNull()][AllowEmptyCollection()][object[]] $Edge = @(),
         [AllowNull()][AllowEmptyCollection()][object[]] $ToleratedOverlap = @(),
         [AllowNull()][AllowEmptyCollection()][object[]] $Precedence = @(),
-        [AllowNull()][AllowEmptyCollection()][object[]] $Item = @()
+        [AllowNull()][AllowEmptyCollection()][object[]] $Item = @(),
+        [AllowNull()][AllowEmptyString()][string] $SchedulingMode
     )
 
     if ([string]::IsNullOrWhiteSpace($Slug)) { throw 'New-ParallelSchedulingRecord requires -Slug.' }
     $byPair = @(@{ Expression = { [long]$_['a'] } }, @{ Expression = { [long]$_['b'] } })
     # Each projection is parenthesized so the pipeline enumerates its rows rather than passing the array as one object.
-    # Edge estimates and precedence kind and reason are emitted only when present (issue #1164).
-    $edges = @((ConvertTo-ParallelSchedulingProjection -Value $Edge -Key @('a', 'b', 'reason') -OptionalKey @('hard', 'cost', 'benefit')) | Sort-Object -Property $byPair)
-    $tolerated = @((ConvertTo-ParallelSchedulingProjection -Value $ToleratedOverlap -Key @('a', 'b', 'reasons', 'cost', 'benefit')) | Sort-Object -Property $byPair)
+    # Edge estimates and precedence kind and reason are emitted only when present (issue #1164);
+    # cost_class likewise (issue #1294).
+    $edges = @((ConvertTo-ParallelSchedulingProjection -Value $Edge -Key @('a', 'b', 'reason') -OptionalKey @('hard', 'cost', 'benefit', 'cost_class')) | Sort-Object -Property $byPair)
+    $tolerated = @((ConvertTo-ParallelSchedulingProjection -Value $ToleratedOverlap -Key @('a', 'b', 'reasons', 'cost', 'benefit') -OptionalKey @('cost_class')) | Sort-Object -Property $byPair)
     $precedence = @((ConvertTo-ParallelSchedulingProjection -Value $Precedence -Key @('before', 'after', 'source', 'recorded_at') -OptionalKey @('kind', 'reason')) |
             Sort-Object -Property @{ Expression = { [long]$_['before'] } }, @{ Expression = { [long]$_['after'] } })
     $items = @((ConvertTo-ParallelSchedulingProjection -Value $Item -Key $script:RecordItemKey) | Sort-Object -Property @{ Expression = { [long]$_['issue_num'] } })
@@ -459,6 +463,7 @@ function New-ParallelSchedulingRecord {
     $record['items'] = [object[]]$items
     $record['parallel_slug'] = $Slug
     $record['precedence'] = [object[]]$precedence
+    if (-not [string]::IsNullOrEmpty($SchedulingMode)) { $record['scheduling_mode'] = $SchedulingMode }
     $record['schema_version'] = [long]1
     $record['tolerated_overlaps'] = [object[]]$tolerated
     return $record
@@ -473,21 +478,32 @@ function Get-ParallelSchedulingRecordReuse {
         Reuse applies only when the record lists the item and its recorded
         plan_hash equals the current plan blob hash; the item's recorded edges
         (those with the item at either end) are then returned. Otherwise the
-        result is a recompute marker with the reason unknown_item or
-        plan_hash_changed.
+        result is a recompute marker with the reason unknown_item,
+        scheduling_mode_changed (the record's scheduling_mode, absent read as
+        safety_first, differs from -Mode; issue #1294), or plan_hash_changed.
 
     .OUTPUTS
         pscustomobject with action (reuse or recompute), reason, and edges.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
-    param([AllowNull()][object] $Record, [long] $IssueNum, [AllowNull()][AllowEmptyString()][string] $CurrentPlanHash)
+    param(
+        [AllowNull()][object] $Record,
+        [long] $IssueNum,
+        [AllowNull()][AllowEmptyString()][string] $CurrentPlanHash,
+        [ValidateSet('safety_first', 'speed_first')][string] $Mode = 'safety_first'
+    )
 
     $recorded = @(@(Get-ParallelPrecedenceMapValue -Map $Record -Key 'items') | Where-Object {
             (ConvertTo-ParallelPrecedenceKey -Value (Get-ParallelPrecedenceMapValue -Map $_ -Key 'issue_num')) -eq $IssueNum
         })
     if ($recorded.Count -eq 0) {
         return [pscustomobject]@{ action = 'recompute'; reason = 'unknown_item'; edges = [object[]]@() }
+    }
+    $recordedMode = Get-ParallelPrecedenceMapValue -Map $Record -Key 'scheduling_mode'
+    if ($null -eq $recordedMode) { $recordedMode = 'safety_first' }
+    if ([string]$recordedMode -cne $Mode) {
+        return [pscustomobject]@{ action = 'recompute'; reason = 'scheduling_mode_changed'; edges = [object[]]@() }
     }
     $hash = Get-ParallelPrecedenceMapValue -Map $recorded[0] -Key 'plan_hash'
     if ([string]::IsNullOrEmpty($CurrentPlanHash) -or [string]$hash -cne $CurrentPlanHash) {
