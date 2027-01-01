@@ -131,7 +131,7 @@ All other comparisons in the three files use journal records or command-line val
   - Evidence: task check `<FEATURE>/evidence/other/task-check.remediation-bundle.P1-T4.<timestamp>.md` with the SHA-256 of each file pair.
   - Acceptance: each hash pair is equal, and `UxEvidence.Manifest.Tests.ps1`, `UxPenpotRunbook.Tests.ps1`, and `test_push_down_claude_resource_contracts.py` pass.
 
-- [ ] [P1-T5] [phase-gate] Run the remediation gate in phase-gate form and write `<FEATURE>/evidence/qa-gates/remediation-gate.F4-F5.<timestamp>.md`.
+- [x] [P1-T5] [phase-gate] Run the remediation gate in phase-gate form and write `<FEATURE>/evidence/qa-gates/remediation-gate.F4-F5.<timestamp>.md`.
   - Stages 1 to 6 run across the repository. The unit stage runs UNION in parallel, with Pester in coverage mode. UNION holds `enforcement-hooks-no-python-invocation.Tests.ps1` and `test-name-uniqueness.Tests.ps1`. It is a selection, not the full suite.
   - The artifact lists the union, the rule that produced it, the result counts of each stage, and the line coverage of the three Penpot files beside the figures of P0-T1.
   - A failure or a rewritten file restarts the gate from stage 1 after the fix.
