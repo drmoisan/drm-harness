@@ -60,14 +60,14 @@ Finding 1 follows from reading the code; the fallback was not run.
 - [ ] Unit coverage areas: the tolerance on both sides of the limit and the exact comparison of other types.
 
 ## Acceptance Criteria
-- [ ] `Compare-UxPenpotReadBack` treats two numeric property values as equal when they differ by no more than a small, named, documented tolerance.
-- [ ] Tests with 120.0000048 and 119.9999976 for a payload value of 120 return `full` for a property change and for a create.
-- [ ] A numeric difference above the tolerance is still a difference, with tests on both sides of the limit.
-- [ ] Strings, booleans, nulls, and a number compared with a string keep the exact comparison, with a test for each.
-- [ ] The operation id and the journal format do not change.
-- [ ] The runbook records the observed I1 result for Claude Code and keeps the SVG route.
-- [ ] The runbook names `penpot.currentUser.sessionId` as the source of `session_id` and states that an empty value is reported as `PENPOT_DISCONNECTED`.
-- [ ] The bundle copies are byte-identical to the changed files.
+- [x] `Compare-UxPenpotReadBack` treats two numeric property values as equal when they differ by no more than a small, named, documented tolerance.
+- [x] Tests with 120.0000048 and 119.9999976 for a payload value of 120 return `full` for a property change and for a create.
+- [x] A numeric difference above the tolerance is still a difference, with tests on both sides of the limit.
+- [x] Strings, booleans, nulls, and a number compared with a string keep the exact comparison, with a test for each.
+- [x] The operation id and the journal format do not change.
+- [x] The runbook records the observed I1 result for Claude Code and keeps the SVG route.
+- [x] The runbook names `penpot.currentUser.sessionId` as the source of `session_id` and states that an empty value is reported as `PENPOT_DISCONNECTED`.
+- [x] The bundle copies are byte-identical to the changed files.
 
 ## Next Step
 
