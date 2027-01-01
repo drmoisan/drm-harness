@@ -97,7 +97,7 @@ Tool routes, launchers, and command-text restrictions are in the `execution-envi
   - Update `## Files Changed` with its derivation and `## Stored Patch` of the entry to this result.
   - Commit under a subject that contains `reduction: 0019`, and repeat `reduction: 0019` on its own line in the body.
   - Acceptance: `git apply -R --check` exits 0; the patch paths equal the list in the entry; `ProcessReductionChain.Ledger.Tests.ps1` and `ProcessReductionLedger.Index.Tests.ps1` pass; and the commit holds the entry and the patch.
-- [ ] [P3-T3] Run the remediation gate, which is also the sync check of both merges, and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`.
+- [x] [P3-T3] Run the remediation gate, which is also the sync check of both merges, and record `<FEATURE>/evidence/qa-gates/remediation-gate.<timestamp>.md`.
   - Stages 1 to 6 run across the repository, including both generator checks. The unit stage runs inline over the union of the task selections and of the selections of every path that either side of the two merges changed since its merge base.
   - The union always includes the suites that P1-T6 and P2-T3 name, `HarnessGeneration.RepoGate.Tests.ps1`, `test_generate_codex_agent_variants.py`, `test_push_down_claude_resource_contracts.py`, `test_push_down_codex_and_agents_resource_contracts.py`, and `runtime-tier-ledger.Tests.ps1`. Integration and golden suites are excluded.
   - pytest and Jest run in coverage mode for the two inventory modules. No PowerShell production file is changed by this cycle, so Pester records no coverage.
