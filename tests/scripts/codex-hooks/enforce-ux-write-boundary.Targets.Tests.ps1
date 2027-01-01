@@ -194,6 +194,15 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Outcome = 'denies'; Command = 'rm of the fixture worktree root'; PathKind = 'production'; Text = 'rm -rf /synthetic-worktrees/fixture-app' }
         @{ Outcome = 'gives no output for'; Command = 'touch'; PathKind = 'other'; Text = 'touch docs/fixture.md' }
         @{ Outcome = 'gives no output for'; Command = 'cat'; PathKind = 'production'; Text = 'cat src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'the attached > redirection'; PathKind = 'production'; Text = 'echo fixture>src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'the attached >> redirection'; PathKind = 'production'; Text = 'echo fixture>>src/main/fixture.ts' }
+        @{ Outcome = 'denies'; Command = 'rm behind env with the unset option'; PathKind = 'production'; Text = 'env -u FIXTURE_NAME rm -rf src/main/fixture-folder' }
+        @{ Outcome = 'denies'; Command = 'rm behind sudo with the user option'; PathKind = 'production'; Text = 'sudo -u fixture-user rm -rf src/main/fixture-folder' }
+        @{ Outcome = 'denies'; Command = 'rm behind time with the portability option'; PathKind = 'production'; Text = 'time -p rm src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'the attached > redirection'; PathKind = 'other'; Text = 'echo fixture>docs/fixture.md' }
+        @{ Outcome = 'gives no output for'; Command = 'a quoted argument that holds >'; PathKind = 'production'; Text = 'echo "fixture>src/main/fixture.ts"' }
+        @{ Outcome = 'gives no output for'; Command = 'cat behind env with the unset option'; PathKind = 'production'; Text = 'env -u FIXTURE_NAME cat src/main/fixture.ts' }
+        @{ Outcome = 'gives no output for'; Command = 'touch behind env with the unset option'; PathKind = 'other'; Text = 'env -u FIXTURE_NAME touch docs/fixture.md' }
     ) {
         foreach ($tool in 'Bash', 'shell_command') {
             $envelope = Get-FixtureBashEnvelope -Command $Text
@@ -211,6 +220,9 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): shell write commands' {
         @{ Kind = 'a command substitution operand'; Text = 'rm $(cat fixture-list.txt)' }
         @{ Kind = 'a glob operand'; Text = 'rm src/main/*.ts' }
         @{ Kind = 'a relative operand after a cd in the same command'; Text = 'cd src && rm fixture.ts' }
+        @{ Kind = 'an attached redirection to a variable'; Text = 'echo fixture>$FIXTURE_OUT' }
+        @{ Kind = 'an option of a prefix word that is not modelled'; Text = 'sudo -s rm -rf src/main/fixture-folder' }
+        @{ Kind = 'a relative operand behind env with the directory option'; Text = 'env -C src rm fixture.ts' }
     ) {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'production')
 
@@ -273,6 +285,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): receipt store, reason codes, an
         @{ Tool = 'Bash with a literal operand'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'rm -rf /synthetic-profiles/fixture-user/.drm-harness/ux-approval' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with a ~/ operand'; StateCase = 'with a run'; NoRun = $false; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture > ~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
         @{ Tool = 'Bash with a ~/ operand'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'touch ~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
+        @{ Tool = 'Bash with an attached redirection'; StateCase = 'with no run'; NoRun = $true; Envelope = @{ tool_name = 'Bash'; tool_input = @{ command = 'echo fixture>~/.drm-harness/ux-approval/fixture.json' }; cwd = '/synthetic-worktrees/fixture-app' } }
     ) {
         $harness = if ($NoRun) { Get-FixtureHarness -NoRun } else { Get-FixtureHarness -Scope 'production' }
 
