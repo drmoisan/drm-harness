@@ -261,7 +261,7 @@ Seeded from issue:
 - [x] No new or changed test creates temporary or real files; Jest tests use `MemoryStoreIO`, and Pester tests use scriptblock fakes, except that the default seams of `Write-DiscoveryStoreFileAtomic` run against a directory that does not exist, where they create nothing.
 - [x] Fail-before evidence under `evidence/regression-testing/` shows the skipped-neighbour admission test failing on the pre-fix code with `AUTHORIZATION_RECORD_INVALID`.
 - [x] `consumeToolAuthorization`, `DiscoveryStartRecord.psm1`, and `repo-automation-service-discovery.ts` are unchanged on the branch.
-- [ ] The full toolchain loop passes for TypeScript and PowerShell in a single clean pass.
+- [x] The full toolchain loop passes for TypeScript and PowerShell in a single clean pass.
 
 ## Risks & Mitigations
 - Technical or operational risks:
