@@ -4,14 +4,16 @@
 - Epic: `ux-gated-workflow` (epic issue #1325), wave 1; depends on `ux-run-state-and-approval-manifest` (issue #1326)
 - Owner: drmoisan
 - Status: Draft
-- Last Updated: 2026-12-30T20-18
-- Spec: `spec.md` in this folder (design decisions DD-1 to DD-12 and the detailed acceptance criteria AC-01 to AC-62)
+- Last Updated: 2027-01-01
+- Spec: `spec.md` in this folder (coordinator decisions CD-1 and CD-2, design decisions DD-1 to DD-16, and the detailed acceptance criteria AC-01 to AC-86)
 
 ## Story Statement
 
 - As the owner of an application repository that runs the gated UX workflow, I want a gate approval to be recorded only after I typed `/ux-approve <gate> <option>` myself, so that an agent's recommendation, directive, or statement cannot stand in for my decision.
 - As the owner of that repository, I want writes to preview and production paths to be denied by hook until the gate that permits them is approved, so that visual decisions are settled before prototype or production code changes.
 - As the `ux-orchestrate` coordinator (an agent), I want a lookup that returns a matching, unexpired receipt or a specific rejection, so that I record an approval only when a receipt exists and can report why one does not.
+- As the `ux-orchestrate` coordinator (an agent), I want a lookup by receipt hash and session that I can pass to the approval-record validation and to the resumption report, so that a record is valid only when the owner's receipt for it exists.
+- As the `ux-orchestrate` coordinator (an agent), I want to write the profile selection, approval records, and approval manifests under `.dev/ux/` without a ready engineering checkpoint, so that I can record a gate decision in a consuming repository, while code files under `.dev/ux/` stay inside the preimplementation gate.
 - As a maintainer of the harness, I want the hooks to be inert in a repository with no UX run and to state their limits, so that ordinary workflows are unaffected and the controls are not overstated.
 
 ## Problem / Why
@@ -71,6 +73,10 @@ Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-wor
 - [ ] A typed approval in a worktree with no active UX run writes no receipt and says why.
 - [ ] The receipt lookup returns `Found` for a matching, unexpired receipt and otherwise returns `Missing`, `Expired`, `UnrelatedScope`, `Malformed`, or `Replayed` with a specific reason, and never writes the store (UX-07, receipt side).
 - [ ] No agent statement, directive, or hash alone produces a receipt or a `Found` result (UX-07, receipt side).
+- [ ] A lookup by receipt hash and session returns the receipt under the field names of the upstream approval-record check (`gate`, `option`, `repository`, `workflow_slug`, `receipt_sha256`, `session`, `recorded_at`, `expires_at`) or returns nothing; passed as the receipt lookup of the merged `Test-UxApprovalRecord`, it validates a fixture record that matches its fixture receipt and rejects a record whose session, hash, repository, workflow, option, or expiry does not match (UX-07, receipt side).
+- [ ] The returned receipt hash is computed from the stored file bytes, the returned expiry is never later than the creation time plus the receipt lifetime, and the stored receipt and the lookup by gate and option are unchanged.
+- [ ] The preimplementation gate on Claude and on Codex treats `.dev/ux/application-profile.json` and the approval record and approval manifest files under `.dev/ux/<workflow-slug>/approvals/` as record writes, and still treats as implementation writes a code file under `.dev/ux/`, an unknown JSON name, a look-alike folder, and a path with a `..` segment.
+- [ ] The `.dev/ux/` classification gives no approval authority and does not exempt `git add` or `git commit`; the hook help and the execution-environment brief state both limits.
 - [ ] Before G3 is approved, a write to a declared preview or production path is denied on Claude and on Codex; after G3 and before G4 a preview write is allowed and a production write is denied; after G4 a production write is allowed (UX-05).
 - [ ] A call that extends from a preview path into a production path before G4 is denied, and the deny text lists the production path (UX-06).
 - [ ] Claude `Write`, `Edit`, and `NotebookEdit`, Codex `apply_patch`, `Edit`, and `Write`, and Bash write commands with a visible target are covered; a target that cannot be derived on a modelled write command is denied while a run is active.
@@ -93,4 +99,5 @@ Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-wor
 - Receipt-backed gate state in the boundary hook (research Option B, follow-up). Editing `ux-state.json` alone can open a boundary; this limit is disclosed.
 - Cryptographic authentication of approvals, and prevention of a process that writes the receipt store directly.
 - A Copilot twin of either hook.
+- A preimplementation-gate exemption for staging or committing `.dev/ux/` records, and any change to the `ux-workflow` library.
 - A live check of a typed `/ux-approve` at the pinned Claude Code version; it is an owner check after merge, reported as unverified, and not a completion condition.

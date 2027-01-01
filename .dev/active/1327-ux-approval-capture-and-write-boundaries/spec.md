@@ -2,11 +2,11 @@
 
 - **Issue:** #1327
 - **Parent (optional):** epic `ux-gated-workflow` (epic issue #1325), wave 1
-- **Depends on:** `ux-run-state-and-approval-manifest` (issue #1326, wave 0, prepared concurrently, not merged)
+- **Depends on:** `ux-run-state-and-approval-manifest` (issue #1326, wave 0, merged into `epic/ux-gated-workflow-integration`)
 - **Owner:** drmoisan
-- **Last Updated:** 2026-12-30T20-18
+- **Last Updated:** 2027-01-01
 - **Status:** Draft
-- **Version:** 0.5
+- **Version:** 0.7 (aligns the spec with the revised plan: the read-only accessor `Get-UxApprovalReceiptPolicy` in DD-14 and `## API / CLI Surface`, the line bound of the Codex gate file in DD-15, and one existing gate suite added to `## Proposed File Inventory`; no acceptance criterion is added or changed and no identifier is renumbered. Version 0.6 added coordinator decisions CD-1 and CD-2, DD-14 to DD-16, and AC-67 to AC-86)
 - **Work Mode:** full-feature
 - **Research:** `research/2026-12-30-ux-approval-capture-and-write-boundaries-research.md` (cited below as "research") and `research/2026-12-30-claude-user-prompt-submit-origin-research.md` (cited below as "origin research"; it supersedes OQ-2, OQ-3, and OQ-11 of the first)
 
@@ -23,11 +23,24 @@ This feature adds:
 - a receipt lookup function that the `ux-orchestrate` coordinator (wave 2) calls before it records an approval;
 - a minimal `ux-approve` command skill, so that the typed command exists on Claude and on Codex;
 - one Claude PreToolUse hook that denies a model-initiated `Skill` call of `ux-approve`, so that the command is reachable only through the typed path (DD-13);
-- one write-boundary policy with one registered PreToolUse hook name per runtime, which denies preview and production writes before the gate that permits them and denies visible agent writes to the receipt store.
+- one write-boundary policy with one registered PreToolUse hook name per runtime, which denies preview and production writes before the gate that permits them and denies visible agent writes to the receipt store;
+- a second, additive lookup by receipt hash and session that satisfies the `-ReceiptLookup` seam of the merged `ux-workflow` library (CD-1, DD-14);
+- a path classification in the preimplementation gate for the JSON record files that the upstream spec defines under `.dev/ux/` (CD-2, DD-15).
 
 Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-workflow/intake/drm-harness-ux-handoff.md`, and `.dev/epics/ux-gated-workflow/intake/aligned-design-decisions.md` (D1 to D16 take precedence over the handoff). Environment facts are in `.claude/skills/execution-environment/SKILL.md`; this spec cites that brief by heading and does not restate it.
 
 The controls are policy-level. `## Enforcement Limits` states what is mechanically enforced and what is not.
+
+## Coordinator Decisions
+
+The epic coordinator settled two scope questions that the repeat preflight of 2027-01-01 raised (`evidence/other/repeat-preflight-return.2027-01-01T09-14.md`, defects 1 and 2). Both are coordinator decisions taken from contracts that were already approved. They are not owner approvals and not owner directives, and they grant no permission. The design that carries each decision is in DD-14 and DD-15.
+
+| Id | Question | Decision | Basis in approved contracts |
+| --- | --- | --- | --- |
+| CD-1 | Which child delivers the real lookup behind the `-ReceiptLookup` seam of `Test-UxApprovalRecord` and `Get-UxResumptionReport` | This feature delivers it as an additive function. The stored receipt of DD-5 and `Find-UxApprovalReceipt` of DD-7 are unchanged, and the `ux-workflow` library is not edited. | `## Planned Contract Names` of `.dev/epics/ux-gated-workflow/epic.md` assigns the receipt store and "a receipt lookup function consumed by the coordinator" to this child. Schema S3 and `## Cross-Child Dependencies` (item `Receipt lookup`) of the issue #1326 spec state that the real lookup is supplied by this child. |
+| CD-2 | Which child adds the preimplementation-gate classification of `.dev/ux/` record writes | This feature adds it, limited to the JSON record paths that schemas S2 and S6 of the issue #1326 spec name. It adds no staging or commit exemption (DD-15, `Staging decision`). | `## Orchestrator Decisions` item 1, `## Cross-Child Dependencies` (item `.dev/ux/ write classification`), and `## Non-Goals` of the issue #1326 spec defer the classification to this child. Owner decision D13 of `intake/aligned-design-decisions.md` places durable records in `.dev/ux/<workflow-slug>/`. |
+
+Defect 3 of the same preflight record (upstream accessors) needs no scope decision. DD-16 states the accessors, the existence seam, and the path-matching rule.
 
 ## Design Decisions
 
@@ -225,15 +238,225 @@ The plan writes a verification record under `evidence/other/` that states each c
 
 Rationale: the receipt is meant to be reachable only through the typed path. `disable-model-invocation` is a runtime setting that this repository cannot test; a hook is testable in Pester and is distributed with the skill.
 
+### DD-14 Receipt lookup by hash for the upstream seam (CD-1)
+
+Seam facts, read from the merged library on this branch:
+
+- `Test-UxApprovalRecord` (`.claude/lib/ux-workflow/UxApprovalRecord.psm1`) declares `-ReceiptLookup` as a mandatory `[scriptblock]`. `Get-UxResumptionReport` (`UxResumption.psm1`) declares the same parameter and passes it through unchanged. A function name is not accepted; the value is a scriptblock.
+- `Resolve-UxApprovalRecordRejection` invokes it as `& $ReceiptLookup <receipt.receipt_sha256> <receipt.session>`: two positional arguments in that order, and no named argument.
+- A `$null` result is `RECEIPT_NOT_FOUND`. An exception raised by the scriptblock is not caught by the library.
+- `Get-UxReceiptMismatch` reads the result through `Get-UxField`, so the result is a dictionary or a `PSCustomObject` and field names are matched case-sensitively. Each of `gate`, `option`, `repository`, `workflow_slug`, `receipt_sha256`, and `session` must be a `[string]` and must equal, by ordinal case-sensitive comparison, the record's `gate`, `option`, `scope.repository`, `scope.workflow_slug`, `receipt.receipt_sha256`, and `receipt.session`. `recorded_at` and `expires_at` are converted by `ConvertTo-UxInstant` (a string in the form `yyyy-MM-ddTHH:mm:ss`, an optional fraction, and `Z`, or a UTC `DateTime`) and compared as instants with the record's `receipt.recorded_at` and `receipt.expires_at`. The first field that differs gives `RECEIPT_MISMATCH`.
+- `Get-UxResumptionReport` passes the `repository` and `workflow_slug` values of `ux-state.json` as the expected repository and workflow.
+
+Functions, added to the receipt library. They are additive: the stored receipt of DD-5 and the contract of `Find-UxApprovalReceipt` (DD-7) are unchanged, and no file of `.claude/lib/ux-workflow/` or of its copies is edited.
+
+```text
+Get-UxApprovalRepositoryKey -RepositoryRoot <string>
+    returns [string]: the repository key of DD-5 (64 lowercase hexadecimal characters)
+
+Get-UxApprovalReceiptByHash -ReceiptSha256 <string> -Session <string> -RepositoryRoot <string>
+    -Repository <string> -WorkflowSlug <string> -ByteReader <scriptblock> [-StoreRoot <string>]
+    returns [pscustomobject] or $null
+
+Get-UxApprovalReceiptLookup -RepositoryRoot <string> -Repository <string> -WorkflowSlug <string>
+    -ByteReader <scriptblock> [-StoreRoot <string>]
+    returns [scriptblock] with param($ReceiptSha256, $Session)
+```
+
+- `-ByteReader` has the byte-reader contract of the upstream library: it takes one path and returns the raw bytes, or `$null` when the file is absent or unreadable. `-StoreRoot` has the default rule of the store-root parameter of DD-7. The plan gives the read seam and the store-root parameter of `Find-UxApprovalReceipt` the same names.
+- `Get-UxApprovalReceiptLookup` returns a scriptblock that calls `Get-UxApprovalReceiptByHash` with its two positional arguments as `-ReceiptSha256` and `-Session` and with the bound values of the other parameters. That scriptblock is the value a caller passes as `-ReceiptLookup`.
+- `Get-UxApprovalRepositoryKey` is the one function that computes the repository key. The writer, `Find-UxApprovalReceipt`, and `Get-UxApprovalReceiptByHash` call it.
+
+Policy accessor. The receipt library is two module files (`## Proposed File Inventory`): `UxApprovalReceipt.psm1` holds the named constants, and `UxApprovalReceiptLookup.psm1` holds the lookups that apply them. One exported, read-only accessor in `UxApprovalReceipt.psm1` gives the lookup module those values, so that no constant is declared in both files:
+
+```text
+Get-UxApprovalReceiptPolicy
+    no parameters
+    returns one object that holds the receipt lifetime (DD-5, DD-7), the supported schema_version
+    (DD-5), and the accepted capture event for each runtime, claude and codex (DD-2)
+```
+
+- The values are read from the module constants of `UxApprovalReceipt.psm1` at call time. `UxApprovalReceiptLookup.psm1` reads the receipt lifetime, the supported `schema_version`, and the accepted capture events through this accessor only and declares no copy of them.
+- The accessor is pure and read-only: it takes no input, and it reads no file, environment variable, profile, or clock. It writes nothing and calls no seam.
+- It changes no stored field of DD-5, no classification or selection rule of DD-7, and no signature or result of another function of the library. The receipt lifetime stays the one named constant of DD-7, and the accepted capture event stays the one library constant of DD-2.
+- The plan names the properties of the returned object.
+
+`Get-UxApprovalReceiptByHash` rules:
+
+1. Request check. The result is `$null` when `-ReceiptSha256` does not match `^[0-9a-f]{64}\z`, when `-Session` is empty, when `-WorkflowSlug` does not match `^[a-z0-9]+(?:-[a-z0-9]+)*\z`, or when `-Repository` differs, by ordinal comparison, from the repository key of `-RepositoryRoot`.
+2. Candidates. The function reads `<store root>/<repository key>/<WorkflowSlug>/<gate>.<ReceiptSha256>.json` for each gate `G1` to `G4`, in that order, through `-ByteReader`. It reads no other path, lists no directory, and calls no write or directory-creation seam.
+3. Candidate check. A readable candidate is returned only when all of the following hold; otherwise the next candidate is read:
+   - the SHA-256 of the bytes read equals `-ReceiptSha256`;
+   - no `Malformed` condition of DD-7 applies, other than the comparison of `created_at` with `-Now`, which this function does not make because it has no clock;
+   - `created_at` and `expires_at` are strings in the form that `ConvertTo-UxInstant` accepts;
+   - the `gate` field equals the gate of the file name;
+   - `repository_sha256` equals the repository key of `-RepositoryRoot`, and `repository_root` equals the canonical form of `-RepositoryRoot`;
+   - `workflow` equals `-WorkflowSlug`;
+   - `session_id` equals `-Session`.
+   Every comparison is ordinal and case-sensitive.
+4. The result is `$null` when no candidate passes. The function raises no terminating error: an error from the reader or the parser gives `$null`.
+
+Returned object. It has exactly these properties, each a `[string]`:
+
+| Returned property (S3 name) | Source in the stored receipt (DD-5) |
+| --- | --- |
+| `gate` | `gate` |
+| `option` | `option` |
+| `repository` | `repository_sha256` (the repository key) |
+| `workflow_slug` | `workflow` |
+| `receipt_sha256` | not a stored field: the SHA-256 of the file bytes as read, lowercase hexadecimal |
+| `session` | `session_id` |
+| `recorded_at` | `created_at`, unchanged |
+| `expires_at` | the effective expiry of DD-7: the earlier of the stored `expires_at` and `created_at` plus the receipt lifetime, rendered in the form `yyyy-MM-ddTHH:mm:ss.fffffffZ` |
+
+`repository_root`, `prompt_sha256`, `runtime`, `capture_event`, `prompt_id`, `turn_id`, and `schema_version` are not returned.
+
+Repository value. The merged library constrains the repository value only as a non-empty string (schema S1, `Get-UxStateFieldDefect`) that is equal by ordinal comparison in three places: the `repository` field of `ux-state.json`, `scope.repository` of the approval record (`SCOPE_MISMATCH`), and `repository` of the lookup result (`Get-UxReceiptMismatch`). The library writes no state and no record. This spec fixes the value as the repository key of DD-5:
+
+- the capture hook writes it as `repository_sha256` (DD-5, unchanged) and does not read the `repository` field of `ux-state.json`;
+- the lookup returns it as `repository`;
+- the coordinator (`ux-skills-and-agents`) writes the value of `Get-UxApprovalRepositoryKey` for the worktree root to the `repository` field of `ux-state.json` and to `scope.repository` of each approval record. This is a cross-child requirement recorded in `## Contract Changes`.
+
+The key is used and not `repository_root`, because the approval record is committed (D13) and `repository_root` is an absolute local path. A `ux-state.json` whose `repository` holds another value, for example the `fixture-owner/fixture-app` form of the wave-0 fixtures, receives `$null` from the lookup under rule 1, and the record is rejected with `RECEIPT_NOT_FOUND`.
+
+Checks this function does not make, and where they are made:
+
+- Expiry at the current time, `-NotBefore`, and `-UsedReceiptSha256` are not applied. The seam is also called at resumption for approvals that were consumed earlier, and schema S3 keeps such an approval valid after its receipt expires. `Test-UxApprovalRecord` applies expiry from the record's `approved_at` and `receipt.expires_at`, and with `-AtRecordTime` from the clock; because the returned `expires_at` is the effective expiry, a record that carries a later `receipt.expires_at` is `RECEIPT_MISMATCH`.
+- Replay is detected by `Find-UxApprovalReceipt` when the coordinator records an approval (DD-7). The coordinator calls `Find-UxApprovalReceipt` first and copies the receipt reference (`receipt_sha256`, `session`, `recorded_at`, `expires_at`) from the result of `Get-UxApprovalReceiptByHash` for the found hash.
+
+A hash alone is not consent: the function returns a receipt only when a receipt file with those bytes exists in the store for the requested repository, workflow, and session, and the only writer of the store is the capture hook on its accepted event (AC-24).
+
+Disclosed limit: the repository key is derived from one worktree root, and the store is under one user profile. An approval record therefore validates only in the worktree root and under the user profile in which the owner typed the approval. In another clone, another worktree, or under another profile, the lookup returns `$null`.
+
+Rationale: the upstream seam looks a receipt up by hash and session and compares eight named fields; DD-7 looks a receipt up by gate, option, and scope and returns stored names. An additive function with a fixed mapping satisfies the seam without a change to the stored receipt, to DD-7, or to the upstream library.
+
+### DD-15 `.dev/ux/` record classification in the preimplementation gate (CD-2)
+
+Current behavior, read from this branch: `Test-ImplementationPath` in `enforce-orchestration-preimplementation-gate.ps1` classifies every path that ends in `.json` as an implementation path unless it is a feature document path or a checkpoint literal. The Claude gate applies it to `tool_input.file_path`; the Codex gate also applies it to each path of an `apply_patch` file marker. A coordinator in a consuming repository therefore cannot write an approval record, an approval manifest, or `application-profile.json` through the gate without a ready `orchestrator-state.json`.
+
+Exempt paths. Only the JSON record files that schemas S2 and S6 of the issue #1326 spec name are exempt:
+
+| Record | Path form | Upstream schema |
+| --- | --- | --- |
+| Profile selection | `.dev/ux/application-profile.json` | S6 |
+| Approval record | `.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json` | S2, S3 |
+| Approval manifest | `.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.manifest.json` | S2, S4 |
+
+The other S2 entries (`brief.md`, `corrections.md`, `handoff.md`, `alternatives/`, and `evidence/`) are not in the list. A Markdown file is not an implementation path today. A file under `alternatives/` or `evidence/` keeps its current classification by extension, so a `.json`, `.js`, or `.ts` file there stays an implementation path. The `.dev/ux/` tree as a whole is not exempt, and no code extension is exempt.
+
+Match rule. The gate normalizes backslashes to forward slashes before classification. A normalized path is exempt only when both of the following hold:
+
+1. No segment of the path, split on `/`, equals `..`.
+2. The path matches this pattern with the case-sensitive operator `-cmatch`:
+
+```text
+(?:^|/)\.dev/ux/(?:application-profile\.json|[a-z0-9]+(?:-[a-z0-9]+)*/approvals/G[1-4]-[1-9][0-9]*(?:\.manifest)?\.json)\z
+```
+
+- End anchor: `\z`, so a trailing newline and any suffix do not match.
+- Start anchor: the start of the string or a `/`, so `.dev` is a whole segment. The absolute spelling that the Write tool supplies matches as its repository-relative spelling does. The pattern is not anchored to a resolved worktree root, for the reason `Test-ImplementationPath` states for the checkpoint literals. Accepted widening, the same as for those literals: a path whose tail has this form below a nested folder or outside the workspace also matches.
+- Slug: `[a-z0-9]+(?:-[a-z0-9]+)*`, the kebab-case rule of `Test-UxPattern -Form Slug`. Gate: `G1` to `G4`. Sequence: a positive integer with no leading zero, the rule `Resolve-UxApprovalRecordRejection` applies to the manifest file name.
+- One slug segment and the literal `approvals` segment; no further nesting.
+
+Location of the leg:
+
+- New file `enforce-orchestration-preimplementation-gate-ux-records.ps1`, a pure dot-sourced helper with one function, `Test-OrchestrationGateUxRecordPath -NormalizedPath <string>`, returning `[bool]`. It reads no file, environment variable, or clock. It is byte-identical in `.claude/hooks/`, `.codex/hooks/`, `extensions/drm-harness/resources/claude-customizations/.claude/hooks/`, and `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/`, and stays at or below 500 lines. Both `core.json` manifests list it.
+- `enforce-orchestration-preimplementation-gate.ps1`, in the Claude copy, the Codex copy, and the bundle copy of each: one guarded dot-source line in the form of the neighbouring siblings, and one call in `Test-ImplementationPath` after the checkpoint loop and before the extension test, which returns `$false` for an exempt path. No other statement of either gate changes. The Codex `apply_patch` marker scan calls `Test-ImplementationPath`, so it needs no second edit. Each gate file stays below the 700-line advisory tier and below the 800-line hard limit; the pattern and the rule are in the helper so that the gate files grow by these lines only.
+- The bundle copy of each gate file equals its source copy.
+- Line bound of the Codex gate file, read from this branch: `.codex/hooks/enforce-orchestration-preimplementation-gate.ps1` has 500 physical lines, and the test `parse-checks each root and bundled hook and keeps every file within 500 lines` of `tests/scripts/codex-hooks/legacy-codex-hook-contracts.Tests.ps1` requires that file and its bundle copy to have at most 500 physical lines. In the Codex gate file and its bundle copy, the dot-source line and the call are therefore added while an equal number of lines that hold no statement (blank separator lines or comment lines) are removed, so that the file stays at or below 500 physical lines. This removes no statement and changes no other statement. The bound of that suite is not edited. The suite does not cover the Claude gate file, which takes the added lines without a removal.
+
+Scope of the exemption:
+
+- It changes the path classification of the preimplementation gate only. A write to an exempt path is treated as the gate treats any path that is not an implementation path.
+- It gives no approval authority. An approval record is valid only when `Test-UxApprovalRecord` confirms a matching owner receipt (DD-14); a record written without one is rejected with `RECEIPT_NOT_FOUND`.
+- The write-boundary hook of DD-8, the receipt-store protection leg, and every other registry hook still evaluate the call. The helper file is referenced by the gate files only.
+
+Staging decision: `git add` and `git commit` are not exempted. Reasons, read from the gate:
+
+- `Test-ImplementationCommand` classifies every `git add` and `git commit` as an implementation command unless `Test-ExemptOrchestrationStagingCommand` accepts every pathspec operand. That predicate accepts directory-prefix trees only (`Get-OrchestrationBookkeepingTree` and the declared `bookkeeping_roots`); its contract admits no literal-file entry.
+- D13 requires the durable records to be committed: the brief, alternatives, evidence, approval records, and handoff. A staging command for them names Markdown, image, and HTML files and folders, and a pathless commit is judged on the whole staged index. The path list above covers none of those. A staging exemption that met D13 would need more than these paths.
+- A consuming repository already has an owner-controlled route: a `bookkeeping_roots` entry in its `config/preimplementation-gate.json` (the bookkeeping leg). That entry is a directory prefix and covers code files below it, so this feature does not add it as a default.
+
+Limitation recorded: in a consuming repository, staging and committing `.dev/ux/` records stays an implementation command. It is admitted when `orchestrator-state.json` is ready or when the repository declares a bookkeeping root. The child that implements the commit step of the coordinator reconciles against this limitation in its Phase 0.
+
+Brief: the execution-environment brief gains one item under `## Hook Execution Context` that names the helper file, the exempt path forms, the `..` rule, the statement that the exemption gives no approval authority, and the statement that staging is not exempted. The item is added to each byte-identical copy named in `## Purpose and Maintenance` of the brief, and one line per new parity suite is added under `## Contract Tests That Pin Mirrored Files`.
+
+Rationale: the upstream spec defers the classification to this child, and a coordinator that cannot write the record files cannot record an approval. A closed list of record file names keeps code files under `.dev/ux/` inside the gate.
+
+### DD-16 Upstream accessors, state existence seam, and path matching
+
+Facts read from the merged library: `UxWorkflow.psm1` exports no function that returns the content of `ux-state.json`. `Read-UxStateDocument -StatePath <string> -ByteReader <scriptblock>`, exported by `UxGateState.psm1`, is the only accessor that returns it; the result is an object with `State` (a case-sensitive hashtable, or `$null`), `ReasonCode` (`STATE_MISSING`, `STATE_MALFORMED`, or `$null`), and `Detail`. It checks `artifact_type` and the `gates` object and no other field. `Read-UxGateState` returns `STATE_MISSING` both for an absent file and for a file the byte reader cannot read. The library exports no path-matching function, and the upstream spec defines no semantics for `*` and `**`.
+
+Workflow slug and gate state:
+
+- The capture hooks and the boundary hooks import `UxGateState.psm1` directly, in the import form each runtime uses for `UxWorkflow.psm1`, and call `Read-UxStateDocument` once per resolved worktree.
+- The workflow slug is `State['workflow_slug']`. The hook accepts it only when it is a string that matches `^[a-z0-9]+(?:-[a-z0-9]+)*\z`, because it becomes a store path segment; any other value is an invalid state (DD-6 internal failure; DD-8 `UX_BOUNDARY_STATE_UNREADABLE`).
+- The boundary hook passes the same `State` to `Get-UxGateState -State` for the permitted scope, so the file is read once. It does not call `Read-UxGateState`.
+- The upstream library is not edited. The direct import of `UxGateState.psm1` and the use of `Read-UxStateDocument` are recorded in `## Contract Changes` as a dependency of this feature.
+
+State existence seam. DD-6 and DD-8 distinguish an absent `ux-state.json` from an unreadable one, which the upstream accessors do not. Each entry function takes a `-StateExists` scriptblock seam: it takes the state path and returns `$true` when a file exists at that path and `$false` otherwise. The production default tests for a leaf file at the literal path. The hook calls it before `Read-UxStateDocument`:
+
+| `-StateExists` result | `Read-UxStateDocument` result | Meaning | DD-6 (capture) | DD-8 (boundary) |
+| --- | --- | --- | --- | --- |
+| `$false` | not called | no run active | row "no `ux-state.json`" | row "No `ux-state.json`" |
+| `$true` | `State` returned, valid slug | run active | write | rules by gate state |
+| `$true` | `STATE_MISSING` or `STATE_MALFORMED`, or an invalid slug | state unreadable or invalid | internal failure | `UX_BOUNDARY_STATE_UNREADABLE` |
+| throws | called as for `$true` | presence unknown, treated as present | as the state read decides | as the state read decides |
+
+A directory at the state path is not a file, so it is the first row.
+
+Path matching. The policy file holds one pure function, `Test-UxWriteBoundaryPathMatch -Path <string> -Pattern <string>`, returning `[bool]`. `Get-UxWriteBoundaryPathClass` uses it for every `production_paths` and `preview_paths` entry.
+
+- Normalization. Backslashes become forward slashes in the path and in the pattern. The entry file collapses `.` and `..` segments of a target lexically, with no file-system access, and makes the target relative to the resolved worktree root before classification; a target outside that root is an other path. A pattern that ends in `/` is read as that pattern followed by `**`.
+- Segments. Path and pattern are split on `/`. The match is anchored: the whole path matches the whole pattern.
+- `**` as a whole pattern segment matches zero or more whole path segments.
+- `*` inside a segment matches zero or more characters of that one segment and never a `/`. Adjacent `*` characters inside a segment that is not exactly `**` act as one `*`.
+- Every other character is literal, including `?`, `[`, `]`, `{`, and `}`. A leading `.` in a segment is not special.
+- Comparison is ordinal and case-sensitive on every platform.
+- A path that is empty, or that holds an empty, `.`, or `..` segment when it reaches the function, matches no pattern.
+- Malformed pattern: an empty pattern, a pattern that starts with `/` or a drive prefix, and a pattern with an empty, `.`, or `..` segment. A profile that holds a malformed pattern is treated as an unreadable profile (DD-8, `UX_BOUNDARY_STATE_UNREADABLE`), so a malformed pattern does not open a boundary.
+
+Boundary cases that the tests cover:
+
+| Pattern | Matches | Does not match |
+| --- | --- | --- |
+| `src/**` | `src`, `src/a.ts`, `src/a/b/c.ts` | `srcx/a.ts`, `lib/src/a.ts`, `SRC/a.ts` |
+| `src/*` | `src/a.ts`, `src/.env` | `src`, `src/a/b.ts` |
+| `src` | `src` | `src/a.ts` |
+| `**/fixture.ts` | `fixture.ts`, `a/fixture.ts`, `a/b/fixture.ts` | `a/fixture.tsx` |
+| `a/**/b` | `a/b`, `a/x/b`, `a/x/y/b` | `a/xb`, `a/b/c` |
+| `**` | every non-empty normalized path | the empty path |
+| `src/*.ts` | `src/a.ts`, `src/.ts` | `src/a.tsx`, `src/a/b.ts` |
+| `src/a*b*.ts` | `src/ab.ts`, `src/axbx.ts` | `src/a/b.ts` |
+| `.storybook/**` | `.storybook/main.js` | `storybook/main.js` |
+| `previews/` | `previews`, `previews/a.html` | `previews-old/a.html` |
+| `src/[ab].ts` | `src/[ab].ts` | `src/a.ts` |
+| `src/**` (path passed to the function uncollapsed) | none of the paths in the next column | `src/../lib/a.ts`, `src/./a.ts`, `src//a.ts` |
+
+A target written as `src/../src/main/a.ts` is collapsed to `src/main/a.ts` by the entry file and is then classified by the patterns. A path in backslash form is classified as its forward-slash form (AC-33).
+
+Disclosed limit: on a file system that ignores case, a path spelled in another case reaches the same file and is not matched; it is listed in `## Enforcement Limits`.
+
+The planner may reuse the glob matcher under `.claude/lib/blast-radius/` only when it meets every row of the table and the malformed-pattern rule; otherwise the policy file implements the rule.
+
+Rationale: the shipped profiles use `<folder>/**` patterns, the entry and policy files must agree on one rule, and an unanchored or case-insensitive rule would classify paths the profile author did not name.
+
 ## Behavior
 
 Approval capture:
 
 1. The owner types `/ux-approve G2 option-b` (Claude or Codex) or `$ux-approve G2 option-b` (Codex).
 2. The runtime's capture hook parses the envelope, checks the accepted capture event, and applies the fixed form (DD-4).
-3. On a match the hook resolves the worktree, reads the workflow slug from `ux-state.json` through the upstream library, builds the receipt, and writes it create-new to the store (DD-5).
+3. On a match the hook resolves the worktree, tests for the state file through the existence seam, reads the workflow slug from `ux-state.json` through `Read-UxStateDocument` (DD-16), builds the receipt, and writes it create-new to the store (DD-5).
 4. The hook emits context text per DD-6 and exits 0.
 5. The coordinator calls `Find-UxApprovalReceipt` (DD-7). It records an approval only on `Found`, and stores `receipt_sha256` in the approval record. Recording is owned by `ux-skills-and-agents`.
+6. When the coordinator validates a record with `Test-UxApprovalRecord`, and when it resumes a run with `Get-UxResumptionReport`, it passes the scriptblock of `Get-UxApprovalReceiptLookup` as `-ReceiptLookup` (DD-14).
+
+`.dev/ux/` record writes:
+
+1. The coordinator writes `.dev/ux/application-profile.json`, an approval record, or an approval manifest with a file tool.
+2. `Test-ImplementationPath` of the preimplementation gate calls `Test-OrchestrationGateUxRecordPath` and classifies an exempt path as not an implementation path (DD-15). Any other path under `.dev/ux/` keeps its classification.
+3. A `git add` or `git commit` of those files is classified as before (DD-15, `Staging decision`).
 
 Write boundary:
 
@@ -275,6 +498,21 @@ Library `.claude/lib/ux-approval/UxApprovalReceipt.psm1` (Codex publication `.co
 | `Get-UxApprovalReceiptStoreRoot` | Store root from the profile seam, with the outside-repository assertion. |
 | `Write-UxApprovalReceipt` | Create-new write through the directory and file seams; returns `receipt_sha256`. |
 | `Find-UxApprovalReceipt` | Lookup per DD-7. |
+| `Get-UxApprovalRepositoryKey` | Repository key of DD-5 for a repository root; the `repository` value of DD-14. |
+| `Get-UxApprovalReceiptByHash` | Lookup by receipt hash and session per DD-14; returns the S3-named receipt object or `$null`. |
+| `Get-UxApprovalReceiptLookup` | Returns the scriptblock that is passed as `-ReceiptLookup` to `Test-UxApprovalRecord` and `Get-UxResumptionReport` (DD-14). |
+| `Get-UxApprovalReceiptPolicy` | Read-only accessor with no parameters (DD-14); returns one object that holds the receipt lifetime, the supported `schema_version`, and the accepted capture event for each runtime, read from the module constants at call time. |
+
+`Get-UxApprovalReceiptPolicy` is exported from `UxApprovalReceipt.psm1` so that `UxApprovalReceiptLookup.psm1` reads those constants from one place. The functions listed above it are unchanged in name, signature, and purpose.
+
+Signatures of the DD-14 functions are stated in DD-14. Call shape of the seam: the upstream library invokes the scriptblock with `receipt_sha256` and `session` as two positional arguments.
+
+Hook helper functions added by DD-15 and DD-16:
+
+| Function | File | Purpose |
+| --- | --- | --- |
+| `Test-OrchestrationGateUxRecordPath -NormalizedPath <string>` | `enforce-orchestration-preimplementation-gate-ux-records.ps1` | Returns `$true` for an exempt `.dev/ux/` record path (DD-15). |
+| `Test-UxWriteBoundaryPathMatch -Path <string> -Pattern <string>` | `ux-write-boundary-policy.ps1` | Path matching of DD-16. |
 
 Synthetic examples (fixtures, not real approvals):
 
@@ -283,22 +521,26 @@ Synthetic examples (fixtures, not real approvals):
 - Boundary fixture: a Claude `Edit` of a declared production path while the fixture state records G3 approved and G4 not approved. Expected: deny text starting `UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4`.
 - Model invocation fixture: `{"hook_event_name":"PreToolUse","tool_name":"Skill","tool_input":{"skill":"ux-approve","args":"G2 fixture-option-b"}}`. Expected: deny text starting `UX_APPROVE_MODEL_INVOCATION_BLOCKED:`, and no receipt.
 - Rejected Claude envelope fixture: the Claude envelope fixture above with `"expansion_type":"mcp_prompt"`. Expected: no receipt and no output.
+- Lookup-by-hash fixture: a fixture receipt with `gate` `G2`, `option` `fixture-option-b`, `workflow` `fixture-flow`, `session_id` `fixture-session-1`, `created_at` `2027-01-01T10:00:00Z`, and `expires_at` `2027-01-01T11:00:00Z`, served by a fixture byte reader at `<fixture store root>/<fixture repository key>/fixture-flow/G2.<hash of the fixture bytes>.json`. Expected result of `Get-UxApprovalReceiptByHash` for that hash and `fixture-session-1`: `gate` `G2`, `option` `fixture-option-b`, `repository` equal to the fixture repository key, `workflow_slug` `fixture-flow`, `session` `fixture-session-1`, `recorded_at` `2027-01-01T10:00:00Z`, and `expires_at` the instant `2027-01-01T11:00:00Z`. The same call with `fixture-session-2` returns `$null`.
+- Gate classification fixtures: `.dev/ux/fixture-flow/approvals/G2-1.json` and `.dev/ux/fixture-flow/approvals/G2-1.manifest.json` are not implementation paths; `.dev/ux/fixture-flow/approvals/G2-1.ps1`, `.dev/ux/fixture-flow/notes.json`, and `.dev/ux/../ux/application-profile.json` are implementation paths.
 
 ## Data & State
 
 - The receipt store is the only state this feature writes. It is outside every repository, is never committed, and is append-only by construction (create-new files, no in-place update).
-- The boundary hook, the model-invocation hook, and the lookup write no state.
+- The boundary hook, the model-invocation hook, both lookups (DD-7 and DD-14), and the gate helper of DD-15 write no state.
+- The `repository` value of a UX run is the repository key (DD-14). It is the same value in `repository_sha256` of the receipt, in the `repository` field of `ux-state.json`, and in `scope.repository` of the approval record.
 - Invariants: `repository_sha256` equals the repository key in the path; the receipt id in the file name equals the SHA-256 of the file bytes; `expires_at` equals `created_at` plus the lifetime.
 - Migration: none. No existing artifact changes shape.
 
 ## Upstream Contracts Consumed
 
-The names below are the planned names from `## Planned Contract Names` of the epic manifest. They are owned by `ux-run-state-and-approval-manifest` (issue #1326) and are absent from this branch until that child merges into `epic/ux-gated-workflow-integration`.
+The names below are the planned names from `## Planned Contract Names` of the epic manifest. They are owned by `ux-run-state-and-approval-manifest` (issue #1326). That child is merged into `epic/ux-gated-workflow-integration`; the function names, call shapes, and accessors this feature uses are stated in DD-14 and DD-16 as read from the merged library.
 
 | Contract | Planned name | Use in this feature |
 | --- | --- | --- |
 | Run-state artifact | `artifact_type: "ux-state"`, `artifacts/orchestration/ux-state.json` | Its presence in the resolved worktree switches the capture hook and the boundary rules on. It holds the gate state and, by assumption, the workflow slug and the profile reference. |
-| Shared library | `.claude/lib/ux-workflow/UxWorkflow.psm1`: gate-state query, application-profile read | Called by the boundary hook (gate state, path classes) and by the capture hook (workflow slug). |
+| Shared library | `.claude/lib/ux-workflow/UxWorkflow.psm1`: gate-state query (`Get-UxGateState`), application-profile read (`Get-UxApplicationProfile`); `.claude/lib/ux-workflow/UxGateState.psm1`: `Read-UxStateDocument` | Called by the boundary hook (gate state, path classes) and, for the state content and the workflow slug, by the boundary and capture hooks through `Read-UxStateDocument` (DD-16). |
+| Receipt lookup seam | `-ReceiptLookup` of `Test-UxApprovalRecord` and `Get-UxResumptionReport` | Satisfied by the scriptblock of `Get-UxApprovalReceiptLookup` (DD-14). |
 | Application profile | `production_paths`, `preview_paths`; shipped profiles `electron-react-sidecar` and `web-react` | Path classification; the synthetic fixture for UX-05 and UX-06. |
 | Approval record | `receipt_sha256`, session, time, gate, repository and workflow scope, option | The receipt supplies these values; the lookup result is what the coordinator copies into the record. |
 | Durable record layout | `.dev/ux/<workflow-slug>/` | The workflow slug is the workflow scope of a receipt and a store path segment. |
@@ -313,6 +555,9 @@ Phase 0 of the plan verifies the following on the integration branch `epic/ux-ga
 6. Whether `.codex/lib/ux-workflow` is published (the `VIRTUAL_RESOURCE_DIRECTORIES` entry, `resources/lib/ux-workflow/`, and the Codex `core.json`).
 7. Any `## Contract Changes` section in the upstream spec (issue #1326), reconciled name by name against this spec.
 8. Whether upstream added `artifacts/orchestration/ux-state.json` to `$script:CheckpointPaths` of the preimplementation gate (D13), because that changes which gate legs run beside the boundary hook.
+9. The `-ReceiptLookup` call shape in `Resolve-UxApprovalRecordRejection` and the field comparisons of `Get-UxReceiptMismatch`, against the seam facts of DD-14.
+10. `Read-UxStateDocument` in the export list of `UxGateState.psm1`, with its parameters and result shape, against DD-16.
+11. `Test-ImplementationPath` in the Claude and Codex gate files, the call site of the Codex `apply_patch` marker scan, and the rows of `enforce-orchestration-preimplementation-gate.Parity.Cases.ps1` and of the gate suites that name a `.dev/ux/` path, against DD-15.
 
 ## Contract Changes
 
@@ -332,6 +577,11 @@ Changes and additions relative to the Planned Contract Names table and the intak
 | Uncovered-path recording | "documented in the skill and recorded in each run" (D14) | Documented in the `ux-approve` skill and the hook help now; `ux-skills-and-agents` carries the text into `ux-orchestrate`, and the coordinator records per run (DD-10). |
 | Model invocation of `ux-approve` | Not stated | A Claude PreToolUse hook on the `Skill` tool denies it with the prefix `UX_APPROVE_MODEL_INVOCATION_BLOCKED:` (DD-13). A downstream skill or agent must not instruct the model to call the `ux-approve` skill. There is no Codex twin. |
 | Claude dispatcher matcher | `Bash`, the file tools, `Agent`, `Task`, `WebFetch`, `WebSearch`, and MCP tools | Also admits `Skill` (DD-3). A downstream child that reads the dispatcher parity-matrix entry by `id` uses the new matcher. |
+| Receipt lookup for the upstream seam (CD-1, coordinator decision) | "a receipt lookup function consumed by the coordinator" (Planned Contract Names); "The real lookup is supplied by `ux-approval-capture-and-write-boundaries`" (issue #1326 spec, S3) | `Get-UxApprovalReceiptByHash` and `Get-UxApprovalReceiptLookup` (DD-14), additive to `Find-UxApprovalReceipt`. Field mapping: `repository_sha256` to `repository`, `workflow` to `workflow_slug`, `session_id` to `session`, `created_at` to `recorded_at`, the effective expiry to `expires_at`, and the hash of the file bytes to `receipt_sha256`. The coordinator passes the scriptblock of `Get-UxApprovalReceiptLookup` as `-ReceiptLookup`. |
+| Repository value of a UX run | `repository`: non-empty string (issue #1326 spec, S1 and S3) | The repository key of DD-5, returned by `Get-UxApprovalRepositoryKey`. The coordinator (`ux-skills-and-agents`) writes it to the `repository` field of `ux-state.json` and to `scope.repository` of each approval record. Any other value makes the lookup return `$null` (DD-14). |
+| `.dev/ux/` write classification (CD-2, coordinator decision) | Deferred to this child (issue #1326 spec, Orchestrator Decisions item 1) | The preimplementation gate classifies `.dev/ux/application-profile.json` and `.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json` and `.manifest.json` as not implementation paths (DD-15). No other `.dev/ux/` path changes, and `git add` and `git commit` are not exempted. A child whose coordinator commits `.dev/ux/` records reconciles against the DD-15 limitation. |
+| State accessor | "gate-state query" in `UxWorkflow.psm1` | This feature also imports `UxGateState.psm1` directly and calls `Read-UxStateDocument` (DD-16). The upstream library is not edited. A change to that export is a contract change for this feature. |
+| Profile path pattern semantics | "repository-relative glob patterns" (issue #1326 spec, S5) | The matching rule of DD-16. A child that writes or documents profile patterns uses that rule. |
 
 ## Deviations Requiring Owner Confirmation
 
@@ -357,8 +607,18 @@ Mechanically enforced by hook:
 - Claude `Write`, `Edit`, and `NotebookEdit`, and Codex `apply_patch`, `Edit`, and `Write`, to declared preview and production paths are denied before the gate that permits them.
 - Bash writes through the modelled commands with literal operands are denied on the same rules; an unresolvable operand on a modelled command is denied while a run is active.
 - Visible agent writes to the receipt store through the same tools and modelled commands are denied at all times.
+- `Test-UxApprovalRecord` rejects a record for which the DD-14 lookup returns `$null` or a receipt that differs in any compared field. This holds wherever the coordinator passes the DD-14 scriptblock as `-ReceiptLookup`.
+
+Changed by DD-15 (a classification, not an enforcement): the preimplementation gate no longer requires a ready `orchestrator-state.json` for a file-tool write to an exempt `.dev/ux/` record path. The exemption gives no approval authority.
 
 Agent policy only (not enforced):
+
+- The coordinator passing the DD-14 scriptblock, and not another scriptblock, as `-ReceiptLookup`.
+- Replay at resumption: `Get-UxApprovalReceiptByHash` applies no `-NotBefore` and no used-hash list. Replay is detected by `Find-UxApprovalReceipt` when an approval is recorded.
+- Approval validation in another clone, another worktree, or under another user profile: the lookup returns `$null` there, so a committed record does not validate outside the worktree root and profile in which the approval was typed (DD-14).
+- Staging and committing `.dev/ux/` records: not exempted from the preimplementation gate (DD-15).
+- A path below a nested folder, or outside the workspace, whose tail has an exempt `.dev/ux/` record form is also classified as exempt (DD-15, accepted widening).
+- On a file system that ignores case, a preview or production path spelled in another case is not matched by the profile patterns (DD-16).
 
 - The coordinator calling the lookup and honoring its result. A lookup result is not itself enforcement.
 - Editing `ux-state.json` alone can open a boundary (DD-9).
@@ -385,19 +645,25 @@ The receipt prevents fabrication by assertion. It is not cryptographic authentic
 - A Copilot twin of either hook.
 - Running the live-session verification of DD-13 (a typed `/ux-approve` and a model `Skill` call). This feature writes the verification record with the result `UNVERIFIED`; the owner runs the checks after merge.
 - A Codex twin of the DD-13 hook.
+- A preimplementation-gate exemption for `git add` and `git commit` of `.dev/ux/` records, and any exemption for a `.dev/ux/` path other than the record forms of DD-15.
+- Any edit to `.claude/lib/ux-workflow/` or its copies (DD-14, DD-16).
+- Writing `ux-state.json` or an approval record. The coordinator (`ux-skills-and-agents`) writes the `repository` value that DD-14 fixes.
 
 ## Proposed File Inventory
 
-Sizes are estimates in logical lines from the research inventory, adjusted for DD-2 and the skill. Tier: G is below the 500-line guidance tier. Every file is planned below 500 lines; the parity suite asserts a line bound for the twin files.
+Sizes are estimates in logical lines from the research inventory, adjusted for DD-2, the skill, and DD-14 to DD-16. Tier: G is below the 500-line guidance tier. Every new file is planned below 500 lines; the parity suites assert a line bound for the twin files. The two existing gate files that DD-15 edits stay below the 700-line advisory tier: the Claude gate file is above 500 lines today, and the Codex gate file has 500 physical lines today and keeps that bound (DD-15).
 
 Production (source tree):
 
 | File | Est. lines | Tier | Notes |
 | --- | --- | --- | --- |
-| `.claude/lib/ux-approval/UxApprovalReceipt.psm1` | 380 | G | Parser, builder, store root, writer, lookup. Split the lookup into `UxApprovalReceiptLookup.psm1` if the file would pass 500. |
+| `.claude/lib/ux-approval/UxApprovalReceipt.psm1` | 300 | G | Parser, builder, repository key, store root, writer, and the read-only accessor `Get-UxApprovalReceiptPolicy` (DD-14). |
+| `.claude/lib/ux-approval/UxApprovalReceiptLookup.psm1` | 320 | G | `Find-UxApprovalReceipt` (DD-7), `Get-UxApprovalReceiptByHash`, and `Get-UxApprovalReceiptLookup` (DD-14). With DD-14 the split that Version 0.5 left conditional is taken. |
+| `enforce-orchestration-preimplementation-gate-ux-records.ps1` in `.claude/hooks/` and `.codex/hooks/` | 70 each | G | Byte-identical twins (DD-15). Pure; one function. |
+| `enforce-orchestration-preimplementation-gate.ps1` in `.claude/hooks/` and `.codex/hooks/` (existing, edited) | a few lines added to the Claude file; no net change in the Codex file | Claude file above G and below the 700-line tier; Codex file at 500 physical lines | One guarded dot-source line and one call in `Test-ImplementationPath` (DD-15). In the Codex file and its bundle copy, an equal number of lines that hold no statement are removed, because `legacy-codex-hook-contracts.Tests.ps1` bounds that file at 500 physical lines. |
 | `.claude/hooks/record-ux-approval.ps1` | 150 | G | Claude `UserPromptExpansion` entry. |
 | `.codex/hooks/record-ux-approval.ps1` | 170 | G | Codex `UserPromptSubmit` entry; published-or-self-hosted import form. |
-| `.claude/hooks/ux-write-boundary-policy.ps1`, `.codex/hooks/ux-write-boundary-policy.ps1` | 220 each | G | Byte-identical twins. |
+| `.claude/hooks/ux-write-boundary-policy.ps1`, `.codex/hooks/ux-write-boundary-policy.ps1` | 290 each | G | Byte-identical twins. Includes `Test-UxWriteBoundaryPathMatch` (DD-16). |
 | `.claude/hooks/ux-write-boundary-command.ps1`, `.codex/hooks/ux-write-boundary-command.ps1` | 300 each | G | Byte-identical twins. |
 | `.claude/hooks/enforce-ux-write-boundary.ps1` | 220 | G | Claude PreToolUse entry. |
 | `.codex/hooks/enforce-ux-write-boundary.ps1` | 240 | G | Codex PreToolUse entry. |
@@ -411,14 +677,15 @@ Registration and distribution edits:
 - `.codex/config.toml`: a second `UserPromptSubmit` hook, and the dispatcher timeout raised to the sum of the registry hook timeouts (research Finding C: 720 today, 750 with one added hook of timeout 30).
 - `.claude/hooks/pretooluse-dispatch.json` and `.codex/hooks/pretooluse-dispatch.json`: `enforce-ux-write-boundary.ps1` appended as the last hook of the group that admits the file tools and Bash.
 - The bundle copy of each file above, and bundle copies of every new hook file and of the rendered skill: the new hook files under `extensions/drm-harness/resources/claude-customizations/.claude/hooks/` and `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/`; the library module files under `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-approval/`; the rendered skill at `extensions/drm-harness/resources/claude-customizations/.claude/skills/ux-approve/SKILL.md`; and the skill source folder (`SKILL.md` and `references/standard.md`) under `extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills/ux-approve/`.
-- `extensions/drm-harness/resources/lib/ux-approval/UxApprovalReceipt.psm1` (and `UxApprovalReceiptLookup.psm1` beside it when the split point is taken), and the `ux-approval` entry in `VIRTUAL_RESOURCE_DIRECTORIES` of `extensions/drm-harness/src/lib/push-down/codex-agents-customizations.ts` and its Python mirror `scripts/dev_tools/push_down_codex_and_agents_customizations.py`.
+- The bundle copies of `enforce-orchestration-preimplementation-gate-ux-records.ps1` and of each edited gate file under `extensions/drm-harness/resources/claude-customizations/.claude/hooks/` and `extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks/`, and the helper file in both `core.json` manifests (DD-15). If a suite pins the declared function list or the dot-source list of the gate files, its list gains the new entry.
+- `extensions/drm-harness/resources/lib/ux-approval/UxApprovalReceipt.psm1` and `UxApprovalReceiptLookup.psm1` beside it, and the `ux-approval` entry in `VIRTUAL_RESOURCE_DIRECTORIES` of `extensions/drm-harness/src/lib/push-down/codex-agents-customizations.ts` and its Python mirror `scripts/dev_tools/push_down_codex_and_agents_customizations.py`.
 - Both `core.json` manifests: `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json` and `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json`.
 - `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/shared.json`: the `SKILL.md` and `references/standard.md` paths of the `ux-approve` skill, listed where the `owner-directives` skill is listed the same way.
 - `config/harness-parity-matrix.json`: entries for the capture registrations sharing one parity group, entries for the boundary registry hooks, the skill entry, a Claude-only entry for the DD-13 hook with the gap class `GAP:NOT-APPLICABLE:`, and the dispatcher registration entry renamed for its new matcher.
 - `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Claude.ps1` and `tests/scripts/claude-hooks/PreToolUseDispatch.ParityCorpus.Codex.ps1`: an allow envelope and a deny envelope for the boundary hook; in the Claude corpus also an allow envelope and a deny envelope for the DD-13 hook.
 - `quality-tiers.yml`: one entry with path `.claude/lib/ux-approval`, tier `T3`, and a rationale in the form of the neighbouring `.claude/lib` entries. The file exists at the repository root, and discovery rule R4 of `scripts/dev_tools/quality_tiers_contract.py` reports QT008 for a `.claude/lib/<name>` folder that holds a tracked file and has no entry. The module-form check `scripts.dev_tools.check_quality_tiers` exits 0 with the entry and the tracked library file present.
 - The live-session verification record under `evidence/other/` (DD-13).
-- The execution-environment brief, in each of its byte-identical copies (`.agents/skills/execution-environment/SKILL.md`, `.claude/skills/execution-environment/SKILL.md`, and the copy of each under `extensions/drm-harness/resources/codex-and-agents-customizations/` and `extensions/drm-harness/resources/claude-customizations/`): new items under `## Hook Execution Context` for the capture hooks and the boundary hook, and one line per new parity suite under `## Contract Tests That Pin Mirrored Files` (research Finding I).
+- The execution-environment brief, in each of its byte-identical copies (`.agents/skills/execution-environment/SKILL.md`, `.claude/skills/execution-environment/SKILL.md`, and the copy of each under `extensions/drm-harness/resources/codex-and-agents-customizations/` and `extensions/drm-harness/resources/claude-customizations/`): new items under `## Hook Execution Context` for the capture hooks, the boundary hook, and the `.dev/ux/` record leg of the preimplementation gate (DD-15), and one line per new parity suite under `## Contract Tests That Pin Mirrored Files` (research Finding I).
 
 Records committed by the promotion step (edited by no task):
 
@@ -442,6 +709,12 @@ Tests (mirrored under `tests/`):
 | `tests/scripts/claude-hooks/enforce-ux-approve-typed-invocation.Tests.ps1` | DD-13: deny for each normalized form of the name; no output for another skill, another tool, an absent or malformed `skill` field, and a run-time error; deny shape; no state and no environment read. |
 | `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | Registration of the capture, boundary, and model-invocation hooks in settings, config, registries, and bundle copies; the dispatcher matcher; no Codex twin of the DD-13 hook; Codex timeout sum; parity-matrix entries. |
 | `tests/scripts/claude-runtime/ux-approve-skill-contract.Tests.ps1` | `ux-approve` skill frontmatter and text (limit statement, uncovered-path section, coordinator-only recording) in every copy; limit statement in the hook help blocks. |
+| `tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.ByHash.Tests.ps1` | DD-14: returned property set and mapping; hash from the bytes read; effective expiry; each `$null` condition; read-only seam use; no clock, no used-hash list; repository key. |
+| `tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.SeamIntegration.Tests.ps1` | DD-14: the scriptblock of `Get-UxApprovalReceiptLookup` passed as `-ReceiptLookup` to the merged `Test-UxApprovalRecord` and `Get-UxResumptionReport`, with fixture records, manifests, state, and receipts served by a fixture byte reader. |
+| `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | DD-15: the exempt forms in repository-relative, absolute, and backslash-normalized spelling; negative rows for code files under `.dev/ux/`, unknown JSON names, look-alike folders, traversal, slug, gate, sequence, nesting, case, and suffix; gate decision rows for Claude `Write` and `Edit`; staging commands still classified. |
+| `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | DD-15 on the Codex gate: `apply_patch` add, update, and move-to markers for exempt and non-exempt paths, a mixed patch, and staging commands. |
+| `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Parity.Tests.ps1` | DD-15: byte identity and line bound of the helper in every location, `core.json` listings, the guarded dot-source in both gates, gate bundle equality, and the brief item in every copy. |
+| `tests/scripts/claude-hooks/ux-write-boundary-path-match.Tests.ps1` | DD-16: the boundary-case table, malformed patterns, and uncollapsed dot segments. Runs against both twin copies of the policy file. |
 
 Existing test files edited (each is in this inventory; the edit is the one its plan task states):
 
@@ -451,6 +724,8 @@ Existing test files edited (each is in this inventory; the edit is the one its p
 | `tests/scripts/codex-hooks/hook-dependency-failure.Codex.Tests.ps1` | One `$script:ReasonPrefix` row for the Codex boundary entry. |
 | `tests/scripts/claude-hooks/cleanup-merged-worktrees-workflow.EndToEnd.Tests.ps1` | One `$script:ExemptHook` row for `enforce-ux-write-boundary.ps1`; no row for the DD-13 hook. |
 | `tests/scripts/codex-hooks/cross-tree-helper-identity.Tests.ps1` | The two twin file names added to `$script:IdenticalHelpers`. |
+| `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.Parity.Cases.ps1` | Path rows for the exempt forms and for the negative classes of DD-15, and command rows for `git add` and `git commit` of an exempt path, shared by the Claude and Codex runs of the behavioral parity suite. |
+| `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.Tests.ps1` | Only the test `denies a .json write under .dev/ux/ with no ready checkpoint` changes. Its fixture path, `.dev/ux/fixture-checkout/approvals/G1-1.json`, has the approval-record form that DD-15 exempts, so the gate no longer denies it. The updated test names a `.dev/ux/` JSON path that is not an exempt record form and keeps both deny assertions (the `deny` decision and the `PREIMPLEMENTATION_GATE_BLOCKED` reason), so the deny behavior for a non-exempt `.dev/ux/` JSON path stays covered. No other test of the file changes. |
 | `tests/scripts/claude-runtime/docs-authoring-roles.Registration.Tests.ps1` | The PreToolUse write-scope test no longer requires `enforce-docs-role-write-scope.ps1` to be the only hook of its group, because the boundary hook joins that group. |
 | `extensions/drm-harness/test/lib/push-down/codex-agents-customizations.test.ts` | One test that the published paths contain the `ux-approval` library module. |
 | `tests/scripts/dev_tools/test_push_down_codex_and_agents_virtual_paths.py` | Two tests of the `ux-approval` virtual resource directory. |
@@ -462,7 +737,10 @@ Existing suites updated or re-run: the two parity corpus files, `HarnessHookPari
 - Synthetic fixtures only; every simulated approval prompt, receipt, state, and profile is labeled as a fixture in its data and in the test name or a comment.
 - Receipts are never committed and live outside the workspace.
 - Generated harness files change only through their sources and `Invoke-HarnessGeneration.ps1`; conflicts in generated files are resolved by regenerating (D3).
-- Upstream contracts are prepared concurrently and are not merged; Phase 0 verifies them and records BLOCKED otherwise.
+- Upstream contracts (issue #1326) are merged into the integration branch; Phase 0 verifies them there and records BLOCKED when an item is absent.
+- The `ux-workflow` library and its copies are not edited by this feature. The four copies of each preimplementation gate helper and the copies of the brief stay in step; one plan task edits every copy of a mirror set.
+- New risk (DD-15): a gate suite that pins `.dev/ux/` JSON paths as implementation paths would fail. Mitigation: Phase 0 item 11 lists such rows before the gate edit.
+- New risk (DD-14): a coordinator that writes another `repository` value receives `RECEIPT_NOT_FOUND` for every record. Mitigation: the `## Contract Changes` row and `Get-UxApprovalRepositoryKey`.
 - Tests create no file, read no real profile, and leave no environment variable, global, or location change (`## Test Isolation Checks` of the brief). Fixture paths are forward-slash relative strings with no drive letter (`## CI-Only Failure Classes`).
 - Line coverage of at least 85% on each new PowerShell file, with no branch gate; files stay within the 500/700/800 line tiers.
 - Fast mode: this child opens no pull request and merges directly into the integration branch; criteria that depend on CI are marked `(pending integration CI)`.
@@ -474,12 +752,15 @@ Open items for the planner to confirm by reading (none changes a design decision
 - Whether rules H1 and H2 of `HarnessHookParity.psm1` accept one parity group whose Claude member is a `UserPromptExpansion` registration and whose Codex member is a `UserPromptSubmit` registration.
 - How `Get-HarnessTomlFeature` inventories a second hook under one Codex event (research Finding A), how the dispatcher registries are regenerated, and whether the Codex `core.json` generator discovers new hook files (research OQ-7).
 - The supported non-blocking context output of a Codex PreToolUse hook for the `UX_WRITE_BOUNDARY_UNCOVERED:` text.
-- Treatment of a Bash directory operand that contains governed paths, and path case sensitivity, both of which depend on the pattern syntax of Phase 0 item 4.
-- Whether the glob matcher under `.claude/lib/blast-radius/` fits the profile path patterns (research Finding D).
+- Treatment of a Bash directory operand that contains governed paths, on the basis of the DD-16 rule (under it, `<folder>/**` matches `<folder>` itself). Path case sensitivity is settled by DD-16.
+- Whether the glob matcher under `.claude/lib/blast-radius/` meets every boundary case of DD-16 (research Finding D); DD-16 states the condition for reuse.
+- Whether a suite pins the declared function list or the dot-source list of the two preimplementation gate files, and which existing gate suites hold a row for a `.dev/ux/` path (Phase 0 item 11).
+- The canonical form of `-RepositoryRoot` that `Get-UxApprovalRepositoryKey` hashes, which is the DD-5 rule and is shared by the writer and both lookups.
 
 ## Implementation Strategy
 
 - Implementation scope: the library, the capture hooks, the boundary policy, command, and entry files, the `ux-approve` skill source, the registrations, the bundle and manifest entries, the parity matrix, the corpus files, and the brief. No change to the existing Codex epic hook or authority store.
+- Added by Version 0.6: the DD-14 lookup functions in the receipt library, the DD-15 helper file with its call in both preimplementation gate files and their bundle copies, and the DD-16 accessors, existence seam, and path matcher. The `ux-workflow` library is not edited.
 - New functions: those in `## API / CLI Surface`, `Get-UxWriteBoundaryPathClass` and `Get-UxWriteBoundaryDecision` in the policy file, a write-target function in the command file built on the shared command scanner, and one `Invoke-...Hook` function per entry file, including the DD-13 hook.
 - Reused code (research Finding D): `HookPayload.psm1`, `ConvertTo-CodexFileEditInput`, the command scanner files, `Resolve-HookTargetWorktree`, and the seam style of `Write-RootEpicInvocationReceipt`.
 - Dependency changes: none. No package is added.
@@ -574,6 +855,35 @@ Model invocation denial and handler-side check:
 - [ ] AC-64 (DD-13) The same hook produces no output and exit 0 for another skill name, for a name that only contains `ux-approve` (`ux-approve-fixture`, `fixture-ux-approve`), for a `tool_name` other than `Skill`, for an absent `tool_input`, for a `skill` field that is absent, empty, or not a string, and for an injected run-time error, which does not surface as a terminating error; the hook reads no environment variable and writes nothing.
 - [ ] AC-65 (DD-3, DD-11, DD-13) `enforce-ux-approve-typed-invocation.ps1` is listed in `.claude/hooks/pretooluse-dispatch.json` in a group whose matcher is `Skill`; the dispatcher matcher in `.claude/settings.json` admits `Skill` and `.claude/settings.json` still holds one PreToolUse registration; each file equals its bundle copy; the Claude `core.json` lists the hook; no file of that name exists under `.codex/hooks`; the parity matrix holds a Claude-only entry for the hook with the gap class `GAP:NOT-APPLICABLE:` and the renamed dispatcher entry; `PreToolUseDispatch.Parity.Tests.ps1` passes with an allow envelope and a deny envelope for the hook in the Claude corpus; and `hook-dependency-failure.Claude.Tests.ps1` passes with a reason-prefix row for the hook.
 - [ ] AC-66 (DD-2, DD-4) The Claude capture hook itself rejects, with no receipt and no output, an envelope whose `expansion_type` is `mcp_prompt` or absent, and an envelope whose `command_name` is absent or is `fixture-plugin:ux-approve`, `ux-approve-fixture`, `fixture-ux-approve`, or `UX-APPROVE`, in each case with every other field of a matching envelope; the matched text is built from `command_name` and `command_args`, so a `prompt` that carries text before the command still matches, and an empty `command_args` does not.
+
+Receipt lookup by hash (CD-1, DD-14):
+
+- [ ] AC-67 (DD-14) For a fixture receipt served by a fixture byte reader, `Get-UxApprovalReceiptByHash` returns an object whose properties are exactly `gate`, `option`, `repository`, `workflow_slug`, `receipt_sha256`, `session`, `recorded_at`, and `expires_at`, each a string, with the values of the DD-14 mapping table: `repository` equals the stored `repository_sha256`, `workflow_slug` the stored `workflow`, `session` the stored `session_id`, and `recorded_at` the stored `created_at`.
+- [ ] AC-68 (DD-14, DD-5) The returned `receipt_sha256` equals the SHA-256 of the bytes the reader supplied and equals the requested hash; the fixture receipt file holds no `receipt_sha256` field, and a fixture file that holds such a field with another value does not change the returned value.
+- [ ] AC-69 (DD-14, DD-7) The returned `expires_at` is the effective expiry: for a fixture receipt whose stored `expires_at` was edited to a later instant it equals `created_at` plus the receipt lifetime, and for a fixture receipt whose stored `expires_at` is earlier than that it equals the stored value.
+- [ ] AC-70 (DD-14) `Get-UxApprovalReceiptByHash` returns `$null`, and raises no terminating error, in each of these cases, with one test case per condition: no file at any candidate path; unparseable bytes; a missing required field; an unsupported `schema_version`; a `capture_event` that is not the accepted event for the receipt's `runtime`; a `created_at` or `expires_at` that is not in the accepted form; bytes whose hash differs from `-ReceiptSha256`; a `session_id` that differs from `-Session`; a `workflow` that differs from `-WorkflowSlug`; a `repository_sha256` or a `repository_root` that differs from the request; a receipt stored under another repository key; a `gate` field that differs from the gate of the file name; a `-Repository` that differs from the repository key of `-RepositoryRoot`; a `-ReceiptSha256` that is not 64 lowercase hexadecimal characters; an empty `-Session`; a `-WorkflowSlug` that is not kebab-case; and a byte reader that throws.
+- [ ] AC-71 (DD-14) `Get-UxApprovalReceiptByHash` calls the byte reader only for the candidate paths of DD-14 rule 2 and calls no list, write, or directory-creation seam; it takes no clock, not-before, or used-hash parameter, and it returns a fixture receipt whose `created_at` and effective expiry are instants of a past year.
+- [ ] AC-72 (DD-14) The scriptblock returned by `Get-UxApprovalReceiptLookup`, invoked with two positional arguments, returns the result of `Get-UxApprovalReceiptByHash` for those arguments; passed as `-ReceiptLookup` to the merged `Test-UxApprovalRecord` with a fixture record (`-AllowFixture`) whose `scope.repository` is the fixture repository key and whose receipt reference was copied from the lookup result, the result is `Valid` true.
+- [ ] AC-73 (DD-14, UX-07 receipt side) With the same scriptblock, the merged `Test-UxApprovalRecord` returns `RECEIPT_NOT_FOUND` for a fixture record whose `receipt.session` differs from the stored `session_id`, for a fixture record whose `receipt.receipt_sha256` names no stored file, and, with a scriptblock built with `-Repository fixture-owner/fixture-app`, for a fixture record and an expected repository of that value; and returns `RECEIPT_MISMATCH` for a fixture record whose `option` differs from the stored option (checked with that option as the expected option) and for a fixture record whose `receipt.expires_at` is later than the effective expiry.
+- [ ] AC-74 (DD-14) With the same scriptblock and a fixture `ux-state.json` whose `repository` is the fixture repository key, the merged `Get-UxResumptionReport` reports the approved fixture gate as a decision with `Valid` true; with a fixture state whose `repository` is another value the decision has `Valid` false.
+- [ ] AC-75 (DD-14, DD-5) `Get-UxApprovalRepositoryKey` returns, for a fixture repository root, the value that the writer stores as `repository_sha256` and uses as the repository key path segment, and the value that `Get-UxApprovalReceiptByHash` returns as `repository`.
+- [ ] AC-76 (DD-14, CD-1) The stored receipt holds the field set of DD-5 and no field named `receipt_sha256`, `repository`, `workflow_slug`, `session`, or `recorded_at`; AC-16 to AC-23 hold without a change to the `Find-UxApprovalReceipt` contract; and no file under `.claude/lib/ux-workflow/`, its Claude bundle copy, or `extensions/drm-harness/resources/lib/ux-workflow/` differs from the integration branch.
+
+`.dev/ux/` record classification (CD-2, DD-15):
+
+- [ ] AC-77 (DD-15) In the Claude gate and in the Codex gate, `Test-ImplementationPath` returns false for `.dev/ux/application-profile.json`, `.dev/ux/fixture-flow/approvals/G1-1.json`, `.dev/ux/fixture-flow/approvals/G4-12.manifest.json`, and the absolute spelling of each; and the gate decision for the backslash spelling of each is the decision for its forward-slash spelling.
+- [ ] AC-78 (DD-15) In both gates, `Test-ImplementationPath` returns true for each negative row, with one row per condition: a code file under `.dev/ux/` (`.dev/ux/fixture-tool.ps1`, `.dev/ux/fixture-flow/approvals/G1-1.ps1`, `.dev/ux/fixture-flow/evidence/fixture-capture.js`); an unknown JSON name (`.dev/ux/fixture-other.json`, `.dev/ux/fixture-flow/fixture-notes.json`, `.dev/ux/fixture-flow/approvals/fixture-notes.json`, `.dev/ux/fixture-flow/evidence/fixture-data.json`); a look-alike folder (`.dev/uxx/application-profile.json`, `.dev/ux-old/application-profile.json`, `x.dev/ux/application-profile.json`, `dev/ux/application-profile.json`); a `..` segment before, inside, and after the `.dev/ux/` segments (`fixture/../.dev/ux/application-profile.json`, `.dev/ux/../ux/application-profile.json`, `.dev/ux/fixture-flow/approvals/../approvals/G1-1.json`); a slug segment that is not kebab-case (`Fixture-Flow`, `fixture_flow`, `fixture--flow`, `-fixture`, each in place of `fixture-flow`); a file name under `.dev/ux/fixture-flow/approvals/` whose gate or sequence is outside the rule (`G5-1.json`, `G1-0.json`, `G1-01.json`, `G1.json`); an extra folder level (`.dev/ux/fixture-flow/fixture-sub/approvals/G1-1.json`); a case variant (`.dev/UX/application-profile.json`, `.dev/ux/Application-Profile.json`); and a doubled suffix (`.dev/ux/fixture-flow/approvals/G1-1.manifest.manifest.json`).
+- [ ] AC-79 (DD-15) With no ready `orchestrator-state.json`, a fixture Claude `Write` and a fixture Claude `Edit` of an exempt path are not denied by the preimplementation gate, and a fixture Claude `Write` of `.dev/ux/fixture-flow/approvals/G1-1.ps1` is denied with `PREIMPLEMENTATION_GATE_BLOCKED:`; on Codex, an `apply_patch` whose add, update, or move-to marker names only exempt paths is not classified as an implementation command, and a patch that names an exempt path and `.dev/ux/fixture-tool.ps1` is classified as one.
+- [ ] AC-80 (DD-15, `Staging decision`) In both gates, with the default bookkeeping roots, `Test-ImplementationCommand` returns true for `git add .dev/ux/application-profile.json`, for `git add .dev/ux/fixture-flow/approvals/G1-1.json`, and for a `git commit` with a message and `-- .dev/ux/fixture-flow/approvals/G1-1.json`.
+- [ ] AC-81 (DD-15) `enforce-orchestration-preimplementation-gate-ux-records.ps1` is byte-identical in every location DD-15 names and stays at or below 500 lines; both gate files dot-source it through the hook dependency guard; each gate file equals its bundle copy and stays below 700 logical lines; both `core.json` manifests list the helper; `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Parity.Tests.ps1` fails when any copy differs; and the behavioral parity suite `enforce-orchestration-preimplementation-gate.Parity.Tests.ps1`, the existing gate suites, and `hook-dependency-guard-completeness.Tests.ps1` pass.
+- [ ] AC-82 (DD-15) The help block of the helper file and the new `## Hook Execution Context` item of the execution-environment brief, in each copy named in `## Purpose and Maintenance` of the brief, name the helper file and the exempt path forms and state that a `..` segment is never exempt, that the exemption gives no approval authority, and that `git add` and `git commit` are not exempted; the copies of the brief are byte-identical, and the parity suite fails when a statement is absent from any copy.
+- [ ] AC-83 (DD-15) The helper file is referenced by the Claude gate file, the Codex gate file, and the bundle copy of each, and by no other production file: no file of the receipt library, the capture hooks, or the boundary hook files names it, and the boundary hook suites pass unchanged with the helper present.
+
+Accessors, existence seam, and path matching (DD-16):
+
+- [ ] AC-84 (DD-16, DD-6) The capture hook on each runtime reads the state through `Read-UxStateDocument` of `UxGateState.psm1` and tests for the file through the `-StateExists` seam: with the seam returning false it follows the "no `ux-state.json`" row of DD-6 and does not call the byte reader; with the seam returning true and the byte reader returning `$null`, with a fixture state that `Read-UxStateDocument` refuses, and with a fixture state whose `workflow_slug` is absent or is not kebab-case, it writes no receipt and emits the internal-failure context text; with the seam throwing it behaves as for a seam result of true; and the workflow slug of the store path equals `workflow_slug` of the fixture state.
+- [ ] AC-85 (DD-16, DD-8) The boundary hook on each runtime uses the same accessor and seam: with the seam returning false it produces no output and does not call the byte reader; with the seam returning true and the byte reader returning `$null`, with a fixture state that `Read-UxStateDocument` refuses, and with a fixture state whose `workflow_slug` is absent or is not kebab-case, it denies a preview write and a production write with `UX_BOUNDARY_STATE_UNREADABLE`; with the seam throwing it behaves as for a seam result of true; and it reads the state once per resolved worktree in one call.
+- [ ] AC-86 (DD-16) `Test-UxWriteBoundaryPathMatch` returns the result of every row of the DD-16 boundary-case table in both twin copies of the policy file; a fixture profile that holds a malformed pattern (an empty pattern, a leading `/`, a `..` segment, or an empty segment) denies a write inside the resolved worktree with `UX_BOUNDARY_STATE_UNREADABLE`; and a fixture target written as `src/../src/main/fixture.ts` is classified as `src/main/fixture.ts` against the synthetic `electron-react-sidecar` fixture.
 
 Not a completion condition and not an acceptance criterion: the live-session verification of DD-13 (a typed `/ux-approve` fires the capture hook on Claude at the pinned version, and a model `Skill` call is denied). The plan writes the verification record with the result `UNVERIFIED`; the owner runs the checks in a non-isolated session after merge.
 
