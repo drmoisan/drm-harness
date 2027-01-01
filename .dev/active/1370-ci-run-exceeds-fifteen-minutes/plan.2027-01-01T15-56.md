@@ -88,7 +88,7 @@ The executor commits and pushes, then ends its run. The orchestrator reads the C
   - On resumption, `<FEATURE>/evidence/regression-testing/ci-failure-probe.<timestamp>.md` records the run link and that exactly the shard with the test failed, its step printed the unique message from the child log, the log artifact was uploaded, and the merge check failed.
   - Then the workflow and the test are removed in one commit.
   - Acceptance: the evidence states all four observations, and the comparison of the merge base of `origin/main` and `HEAD` with the branch lists neither temporary file.
-- [ ] [P3-T4] [phase-gate] Run the phase gate over the Phase 3 test selections, which include `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1`, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
+- [x] [P3-T4] [phase-gate] Run the phase gate over the Phase 3 test selections, which include `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1`, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`
   - Acceptance: every stage passes in one clean pass, with zero failed tests and without the temporary files.
 
 ### Phase 4 — Final QA
