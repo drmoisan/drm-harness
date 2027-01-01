@@ -5,7 +5,7 @@
 reduction: 0020
 Date: 2027-01-01
 Issue: #1336
-Merge commit: pending (PR #1336)
+Merge commit: pending (PR #1361)
 
 Selects the small path of a standalone orchestrated item by seven risk signals instead of a file count, and shortens that path on Claude Code. Removed steps: the Phase-0-only run, which stopped the executor between the baseline and the implementation; the separate small-path preflight, which is now the first part of the one `atomic-executor` delegation that also executes the plan; and, for an item of any file count with no risk signal, the research and specification steps that the large path requires. The three-file batch-budget cap does not apply to such an item. In the same change, a one-file item with a risk signal takes the large path, an item whose risk appears during execution escalates to the large path, and validator rule G15 requires a `Context:` block on each code task of a new plan.
 
