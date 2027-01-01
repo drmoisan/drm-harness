@@ -115,7 +115,7 @@ No test asserts a count of the agent's tools.
   - Acceptance: T20, T24, and T26 pass, and the skill has at most 3,500 bytes more than at the merge base.
 - [x] [P2-T4] Run the contract suite and record the pass-after run in `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/regression-testing/pass-after.<timestamp>.md`.
   - Acceptance: exit code 0 with zero failures, and every test of the fail-before list is reported as passed.
-- [ ] [P2-T5] [phase-gate] Run the phase gate inline over the contract suite, the reader selection, and the three validator test files, and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
+- [x] [P2-T5] [phase-gate] Run the phase gate inline over the contract suite, the reader selection, and the three validator test files, and record `.dev/active/1356-parallel-coordinator-event-loop-gaps/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
   - Stage 6 includes `scripts/harness-generation/Invoke-HarnessGeneration.ps1` with `-Check` and the Codex variant generator check.
   - Acceptance: one clean pass with zero failures, and no file of the reader selection differs from the merge base.
 
