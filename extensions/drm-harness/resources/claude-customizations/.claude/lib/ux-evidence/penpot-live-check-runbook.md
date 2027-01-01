@@ -58,6 +58,9 @@ After each Penpot tool call, the agent writes one JSON observation file. This on
 - Write `source: live` only for the response of a real call in this check, and never together with
   `fixture`.
 - Copy an error text unchanged into `error_text` and set `ok` to `false`.
+- `session_id` is the Penpot session id, read with `execute_code` from `penpot.currentUser.sessionId`. It is not
+  the `<session>` name that is passed as `-SessionId`.
+  An empty value is reported as `PENPOT_DISCONNECTED`.
 
 The adapter is `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`. In the steps below, `<adapter>` is
 `pwsh -File .claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1 -WorkflowSlug penpot-live-check`, `<target>`
