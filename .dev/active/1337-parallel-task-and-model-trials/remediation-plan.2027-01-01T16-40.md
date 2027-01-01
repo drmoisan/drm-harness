@@ -63,7 +63,7 @@ A path can start at the beginning of an operand or later in it, for example afte
     - Every other existing case of the suite keeps its text and its expected result.
   - **Fail-before proof.** A test stops at its first failing case, so a script below `SCRATCH` records the result of every new case before the production edit. Write `<FEATURE>/evidence/regression-testing/fail-before.F3.<timestamp>.md` with `ExpectedExitCode:` for the failing run. A case that is already declined is named as a guard.
   - Acceptance: rows R-201 to R-209 and PF-201 pass, the proof has the earlier result of each F3 input, and the two copies are byte-identical.
-- [ ] [P1-T2] Correct the attribution text in `.dev/active/1337-parallel-task-and-model-trials/spec.md`, section `### Preimplementation gate leg`
+- [x] [P1-T2] Correct the attribution text in `.dev/active/1337-parallel-task-and-model-trials/spec.md`, section `### Preimplementation gate leg`
   - Context:
     - Edit: `.dev/active/1337-parallel-task-and-model-trials/spec.md` | `### Preimplementation gate leg`
     - Match: `.claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1` | `Test-OrchestrationTaskTrialCommand`

@@ -11,7 +11,7 @@ Changed files: `.claude/hooks/enforce-orchestration-preimplementation-gate-task-
 - `cmp` reports no difference between the hook and its bundle copy.
 - The command function and its path function have 69 lines together; before, they had 72.
 - Additional check: 60000 random texts with a fixed seed were filtered with the plain-text rule. For each of the 3547 accepted texts, `bash` and `sh` gave the same words as `ConvertTo-CommandLineToken`.
-- Queue timeouts (exit 75, no test ran): 4 for pester and 3 for pytest. One earlier pester call ended with exit 1 before any test, because its paths were separated by commas instead of spaces.
+- Queue timeouts (exit 75, no test ran): 3 for pester and 3 for pytest. One earlier pester call ended with exit 1 before any test, because its paths were separated by commas instead of spaces.
 
 ## Deviation
 

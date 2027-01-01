@@ -232,7 +232,15 @@ The leg runs in the single-feature branch of `enforce-orchestration-preimplement
 3. W's branch starts with that checkpoint's `branch` value followed by `-trial-`.
 4. A command is one simple command that is fully attributed to W, as defined below.
 
-**Attribution (condition 4).** `Get-OrchestrationGateCommandTargetOperand` returns only the paths that a command names, so it does not report a second segment that runs in the session root. The leg therefore reads the command again with `Read-CommandLineInvocationSegment` and declines unless that function returns exactly one record. A chained, piped, or substituted command, and a shell payload, is declined, even when every part names W. The executor can issue one command for each call. The record must have one of these forms, where `<path>` is absolute and lies in W:
+**Attribution (condition 4).** `Get-OrchestrationGateCommandTargetOperand` returns only the paths that a command names, so it does not report a second segment that runs in the session root. The leg therefore checks the raw command itself and declines text that the shell and a word reader could split differently.
+
+**Plain-text rule.** A command is read only when all of these hold:
+
+1. It has no control character, and so no line break, and no backslash, backtick, or `$`, in or out of quotes.
+2. Outside quotes it has only ASCII letters, digits, spaces, and the characters `_ . / : = @ , + % -`.
+3. Every quote is closed, and a double-quoted part has no `!`.
+
+Any other character inside quotes, such as `<`, `>`, or a non-ASCII letter, is text. A chained, piped, or substituted command, and a shell payload, is therefore declined, even when every part names W. The executor can issue one command for each call. A commit message of several lines needs `git -C <path> commit -F <file>`. The command must have one of these forms, where `<path>` is absolute and lies in W:
 
 | Form | Requirement |
 |---|---|
@@ -241,7 +249,9 @@ The leg runs in the single-feature branch of `enforce-orchestration-preimplement
 | `poetry -C <path> run …` or `poetry --directory <path> run …` | no other option before `run`, and the next word is `black`, `ruff`, or `pyright` |
 | `npm --prefix <path> run …` | no other option before `run` |
 
-The last three forms may follow `env -u VIRTUAL_ENV`. No other prefix or variable assignment is accepted. In every form, no token is a redirection, holds a `..` path segment, or, as an operand, is an absolute path outside W. `npx --prefix` is not accepted, because it does not change the working directory. Any other command is declined.
+The last three forms may follow `env -u VIRTUAL_ENV`. No other prefix or variable assignment is accepted. `npx --prefix` is not accepted, because it does not change the working directory. Any other command is declined.
+
+**Operand rule.** In every form, an operand is declined when it has a `..` segment or an absolute path outside W, whether it is quoted or not. A path can start at the beginning of an operand or later in it, for example after `=`, `,`, or a space, or after the letters of a one-hyphen option. An unclear case is declined: `-osub/x` is, and `-o sub/x` is the accepted spelling. Only the value of `-m`, `--message`, `-F`, or `--file` of `git commit` is not an operand, and only before a `--` word.
 
 W is the worktree whose checkpoint the gate already tried to read:
 
