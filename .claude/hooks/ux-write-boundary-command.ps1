@@ -16,18 +16,24 @@
     relative operand after a cd in the same command, are unresolvable. Each target of mkdir, rm, cp,
     and mv carries the directory-candidate mark, because such a command can act on a folder.
 
-    Uncovered classes (recognized and reported, never resolved to a target): a script file run by a
-    shell or an interpreter; an interpreter with an inline program; xargs; find -exec; git checkout;
-    git apply; a package script; and a formatter with a write option. A write by any other program,
-    and a write by a process outside the agent tools, is neither covered nor recognized.
+    Uncovered classes (listed apart from the covered tools):
+      - Bash targets not visible in command text: variables, substitutions, and shell-expanded
+        globs outside modelled commands. On a modelled write command such an operand is denied
+        while a run is active.
+      - Recognized command forms, reported while a run is active and never denied: script files,
+        interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
+        scripts, and formatters with a write option.
+      - Tools outside the hook surface: MCP tools that write files, subprocesses of allowed
+        commands, a human edit outside the agent, and Copilot, which has no PreToolUse twin.
+      - On a file system that ignores case, a path spelled in another case.
 
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.
     A process that writes the store directly is not prevented.
     The controls are policy-level.
 
-    Limit (DD-9): the boundary reads gate state from ux-state.json only. It does not require a
-    receipt that matches the approval record, so an edit of ux-state.json alone can open a boundary.
+    Limit (DD-9): editing ux-state.json alone can open a boundary. Receipt-backed gate state is
+    not implemented: the boundary reads gate state from ux-state.json only.
 
 .NOTES
     Compatible with PowerShell 7+. Tokens arrive with quotes removed, so a quoted operand that is
