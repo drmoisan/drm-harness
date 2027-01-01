@@ -79,7 +79,7 @@ Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-wor
 - [x] The `.dev/ux/` classification gives no approval authority and does not exempt `git add` or `git commit`; the hook help and the execution-environment brief state both limits.
 - [x] Before G3 is approved, a write to a declared preview or production path is denied on Claude and on Codex; after G3 and before G4 a preview write is allowed and a production write is denied; after G4 a production write is allowed (UX-05).
 - [x] A call that extends from a preview path into a production path before G4 is denied, and the deny text lists the production path (UX-06).
-- [x] Claude `Write`, `Edit`, and `NotebookEdit`, Codex `apply_patch`, `Edit`, and `Write`, and Bash write commands with a visible target are covered; a target that cannot be derived on a modelled write command is denied while a run is active.
+- [ ] Claude `Write`, `Edit`, and `NotebookEdit`, Codex `apply_patch`, `Edit`, and `Write`, and Bash write commands with a visible target are covered; a target that cannot be derived on a modelled write command is denied while a run is active.
 - [x] A visible agent write to the receipt store is denied at all times.
 - [x] With no `ux-state.json` present and no receipt-store target, ordinary non-UX workflows are unaffected: the boundary hook emits nothing.
 - [x] An unreadable or invalid `ux-state.json` denies preview and production writes and names the file.
