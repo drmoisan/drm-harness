@@ -124,7 +124,7 @@ These files, the two new files, `tests/scripts/codex-hooks/cross-tree-helper-ide
 - [x] [P1-T3] Record a new failing run of the two edited test files against the unfixed reader in `FEATURE/evidence/regression-testing/fail-before.<timestamp>.md`
   - Run only the two files, before any production edit. Record the failing and passing titles from the shard results and `ExpectedExitCode:` equal to the non-zero launcher exit code. The earlier record stays as history and is not the evidence for this task.
   - Acceptance: every row of every `[expect-fail]` ID fails on an assertion, not on a load or mock error, and every unmarked ID passes. An `[expect-fail]` row that passes is corrected in the tests and the run is repeated. A control that fails on its assertion stops execution and is reported.
-- [ ] [P1-T4] Apply the fix to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
+- [x] [P1-T4] Apply the fix to `ConvertTo-CommandLineNormalizedText` in `.claude/hooks/hook-command-payload.ps1` and its three copies
   - Edit the `.claude/hooks/` file as `## Design` states, format it, then copy it byte for byte to the other three paths in `## Write Set`.
   - Acceptance: the four files have one hash and at most 500 lines each, the help states R1 to R3, every `LC-` and `GC-` test passes, and the task check over the Pester selection and the pytest selection has zero failures.
 - [ ] [P1-T5] Compare the gate decisions of the unfixed and the fixed reader and record `FEATURE/evidence/other/reader-comparison.<timestamp>.md`
