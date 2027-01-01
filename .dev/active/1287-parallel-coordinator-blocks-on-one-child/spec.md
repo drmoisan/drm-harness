@@ -217,7 +217,7 @@ No CLI command, script, or function changes.
 - [x] AC13 (regression evidence): `tests/scripts/claude-runtime/parallel-coordinator-event-loop-skill-contract.Tests.ps1` has a recorded failing run on the pre-change tree and a recorded passing run after the change under `evidence/regression-testing/` of this feature folder.
 - [x] AC14 (preserved contracts): Only `###` headings are added; `test_parallel_orchestrator_surface_contracts.py`, `test_completion_gate_documentation_contracts.py`, `test_ci_gate_all_checks_contracts.py::test_merge_on_green_always_rereads_every_check` (including absence of the `MERGE_ON_GREEN_SUPERSEDED` fragments), `test_parallel_orchestrator_permission_contracts.py`, and `parallel-orchestrate-run-closing.Tests.ps1` pass without modification.
 - [ ] AC15 (scope): The branch diff changes no hook, script, validator, schema, rule, settings file, or agent `tools:` list, and does not edit `.claude/skills/epic-orchestrate/SKILL.md`, `.claude/agents/epic-orchestrator.md`, or `.claude/skills/parallel-run/SKILL.md`; `scripts/harness-generation/Invoke-HarnessGeneration.ps1 -Check` reports no drift.
-- [ ] AC16 (toolchain): The PowerShell toolchain (format, lint, Pester) passes in one clean pass on the new test file, and the new file is under 500 lines.
+- [x] AC16 (toolchain): The PowerShell toolchain (format, lint, Pester) passes in one clean pass on the new test file, and the new file is under 500 lines.
 
 ## Risks & Mitigations
 
