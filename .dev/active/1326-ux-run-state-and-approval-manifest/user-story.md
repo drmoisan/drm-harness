@@ -59,19 +59,19 @@ All approvals, receipts, and Penpot identifiers in these scenarios are exercised
 
 ## Acceptance Criteria
 
-- [ ] UX-04: an approval recorded for one candidate option does not validate for a revised or combined candidate option, even when the candidate lineage names the original option.
-- [ ] UX-07 (record side): stale, unrelated, malformed, or unbound approval data is rejected with a stated reason code; a recommendation, directive, validator success, or bare hash is not accepted as an approval; a fixture record is rejected outside test use.
-- [ ] D11: an approval requires a receipt reference that the injected receipt lookup confirms for the same gate, option, repository, workflow, hash, and session, consumed before the receipt expired; an approval consumed in time stays valid after the receipt expires.
-- [ ] D12: an approval binds to a manifest of SHA-256 hashes of every evidence file and optional Penpot export; recomputation detects every missing or changed file and makes that approval stale.
-- [ ] UX-08: a tagged-input change reopens that gate and every downstream gate; unaffected decisions remain usable; an untagged change is returned as a correction for a materiality statement; a manifest file change makes that approval stale.
-- [ ] UX-09: resumption recovers stage, decisions, remaining questions, target references, pending decision, and blockers, distinguishes waiting for a human from technical failure, and detects missing or changed evidence.
-- [ ] UX-10: a gate does not report readiness when review material is missing or changed, a blocking finding is unresolved, or an upstream gate is unapproved, and every readiness result states the next required action.
-- [ ] UX-15: a later workflow reuses an approved shared visual foundation only through an explicit `reuses[]` reference with a matching manifest hash, and its own gate decisions still require their own approval.
-- [ ] D8, D14: the `web-react` and `electron-react-sidecar` profiles ship with the library, each declaring disjoint `production_paths` and `preview_paths`; a consuming repository selects one through `.dev/ux/application-profile.json`; a missing selection is a refusal with a next action, and Electron is never applied by default.
-- [ ] D14: the gate-state query reports no write scope before G3 approval, preview scope after G3 approval, and production scope after G4 approval, and treats stale or reopened gates as unapproved.
-- [ ] D13: `ux-state` validates through the Python CLI, the TypeScript port, and the MCP valid-type list with byte-identical error strings over a shared fixture corpus, and its path is appended at the end of the preimplementation gate's `$script:CheckpointPaths` in every gate copy while `$script:DocsEstateCheckpointPaths` stays unchanged.
+- [x] UX-04: an approval recorded for one candidate option does not validate for a revised or combined candidate option, even when the candidate lineage names the original option.
+- [x] UX-07 (record side): stale, unrelated, malformed, or unbound approval data is rejected with a stated reason code; a recommendation, directive, validator success, or bare hash is not accepted as an approval; a fixture record is rejected outside test use.
+- [x] D11: an approval requires a receipt reference that the injected receipt lookup confirms for the same gate, option, repository, workflow, hash, and session, consumed before the receipt expired; an approval consumed in time stays valid after the receipt expires.
+- [x] D12: an approval binds to a manifest of SHA-256 hashes of every evidence file and optional Penpot export; recomputation detects every missing or changed file and makes that approval stale.
+- [x] UX-08: a tagged-input change reopens that gate and every downstream gate; unaffected decisions remain usable; an untagged change is returned as a correction for a materiality statement; a manifest file change makes that approval stale.
+- [x] UX-09: resumption recovers stage, decisions, remaining questions, target references, pending decision, and blockers, distinguishes waiting for a human from technical failure, and detects missing or changed evidence.
+- [x] UX-10: a gate does not report readiness when review material is missing or changed, a blocking finding is unresolved, or an upstream gate is unapproved, and every readiness result states the next required action.
+- [x] UX-15: a later workflow reuses an approved shared visual foundation only through an explicit `reuses[]` reference with a matching manifest hash, and its own gate decisions still require their own approval.
+- [x] D8, D14: the `web-react` and `electron-react-sidecar` profiles ship with the library, each declaring disjoint `production_paths` and `preview_paths`; a consuming repository selects one through `.dev/ux/application-profile.json`; a missing selection is a refusal with a next action, and Electron is never applied by default.
+- [x] D14: the gate-state query reports no write scope before G3 approval, preview scope after G3 approval, and production scope after G4 approval, and treats stale or reopened gates as unapproved.
+- [x] D13: `ux-state` validates through the Python CLI, the TypeScript port, and the MCP valid-type list with byte-identical error strings over a shared fixture corpus, and its path is appended at the end of the preimplementation gate's `$script:CheckpointPaths` in every gate copy while `$script:DocsEstateCheckpointPaths` stays unchanged.
 - [ ] The library is mirrored byte-identically into the Claude bundle, listed in `pack-manifests/core.json`, and classified in `quality-tiers.yml`, and the existing bundle, pack-manifest, and quality-tier checks pass.
-- [ ] The documentation states that the receipt reference prevents agent fabrication but is not cryptographic authentication (D11).
+- [x] The documentation states that the receipt reference prevents agent fabrication but is not cryptographic authentication (D11).
 - [ ] New Python and TypeScript code meets line >= 85% and branch >= 75% coverage, and new PowerShell code meets line >= 85% coverage, using synthetic, labeled fixtures and no temporary files.
 - [ ] The full toolchain and CI pass on `epic/ux-gated-workflow-integration` after this child merges (pending integration CI).
 

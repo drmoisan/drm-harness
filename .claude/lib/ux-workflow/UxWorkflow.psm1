@@ -36,10 +36,13 @@ Import-Module (Join-Path $PSScriptRoot 'UxManifest.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxApprovalRecord.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxProfile.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxGateState.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot 'UxBlockedReason.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot 'UxResumption.psm1') -ErrorAction Stop
 
 Export-ModuleMember -Function @(
     'Get-UxApprovalManifestHash', 'Get-UxReceiptHash', 'New-UxApprovalManifest', 'Test-UxApprovalManifestCurrent'
     'Test-UxApprovalRecord'
     'Get-UxApplicationProfile'
     'Get-UxGateState', 'Read-UxGateState', 'Get-UxInvalidatedGates', 'Test-UxGateReadiness'
+    'Get-UxBlockerClassification', 'Get-UxResumptionReport'
 )

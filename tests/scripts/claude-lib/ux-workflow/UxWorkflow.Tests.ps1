@@ -34,8 +34,17 @@ Describe 'UxWorkflow' {
             @{ Id = 'UxApprovalRecord'; Function = @('Test-UxApprovalRecord') }
             @{ Id = 'UxProfile'; Function = @('Get-UxApplicationProfile') }
             @{ Id = 'UxGateState'; Function = @('Get-UxGateState', 'Read-UxGateState', 'Get-UxInvalidatedGates', 'Test-UxGateReadiness') }
+            @{ Id = 'UxBlockedReason'; Function = @('Get-UxBlockerClassification') }
+            @{ Id = 'UxResumption'; Function = @('Get-UxResumptionReport') }
         ) {
             @($Function | Where-Object { $script:Module.ExportedFunctions.Keys -cnotcontains $_ }) | Should -BeNullOrEmpty
+        }
+
+        It 'contract-function-set' {
+            $script:Module.ExportedFunctions.Keys | Sort-Object | Should -BeExactly @(
+                'Get-UxApplicationProfile', 'Get-UxApprovalManifestHash', 'Get-UxBlockerClassification', 'Get-UxGateState', 'Get-UxInvalidatedGates', 'Get-UxReceiptHash'
+                'Get-UxResumptionReport', 'New-UxApprovalManifest', 'Read-UxGateState', 'Test-UxApprovalManifestCurrent', 'Test-UxApprovalRecord', 'Test-UxGateReadiness'
+            )
         }
     }
 
@@ -51,6 +60,8 @@ Describe 'UxWorkflow' {
             @{ Id = 'Read-UxGateState'; Mandatory = 'ByteReader StatePath'; Optional = 'Gate' }
             @{ Id = 'Get-UxInvalidatedGates'; Mandatory = 'ApprovalRecords ByteReader ChangedInputTags ChangedPaths State'; Optional = '' }
             @{ Id = 'Test-UxGateReadiness'; Mandatory = 'ByteReader Gate ManifestPath State'; Optional = 'Profile' }
+            @{ Id = 'Get-UxBlockerClassification'; Mandatory = 'BlockedReason'; Optional = '' }
+            @{ Id = 'Get-UxResumptionReport'; Mandatory = 'ByteReader Clock ReceiptLookup StatePath'; Optional = 'AllowFixture' }
         ) {
             # Arrange
             $common = [System.Management.Automation.PSCmdlet]::CommonParameters
@@ -77,6 +88,7 @@ Describe 'UxWorkflow' {
             @{ Id = 'Read-UxGateState'; Property = 'Found Gates NextAction PermittedScope ReasonCode'; Call = { Read-UxGateState -StatePath 'fixture-a' -ByteReader { $null } } }
             @{ Id = 'Get-UxInvalidatedGates'; Property = 'Corrections ReopenedGates StaleApprovals'; Call = { Get-UxInvalidatedGates -State (Get-UxFixtureState) -ApprovalRecords @() -ChangedInputTags @() -ChangedPaths @() -ByteReader { $null } } }
             @{ Id = 'Test-UxGateReadiness'; Property = 'NextAction Ready ReasonCodes'; Call = { Test-UxGateReadiness -State (Get-UxFixtureState) -Gate G1 -ManifestPath 'fixture-a' -ByteReader { $null } } }
+            @{ Id = 'Get-UxResumptionReport'; Property = 'Blockers ChangedPaths Decisions MissingPaths NextAction PendingDecision RemainingQuestions Stage StaleGates TargetRefs'; Call = { Get-UxResumptionReport -StatePath 'fixture-a' -ByteReader (Get-UxFixtureReader -File @{ 'fixture-a' = Get-UxFixtureState }) -Clock (Get-UxFixtureClock) -ReceiptLookup { $null } } }
         ) {
             $result = & $Call
             @($result.PSObject.Properties.Name | Sort-Object) -join ' ' | Should -BeExactly $Property
