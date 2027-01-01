@@ -14,7 +14,7 @@
 BeforeDiscovery {
     . (Join-Path $PSScriptRoot 'EpicMergeGateReview.Cases.Helpers.ps1')
     $script:ReviewCaseRow = @(Get-EpicMergeGateReviewCaseRow)
-    $script:ReviewDenyRow = @($script:ReviewCaseRow | Where-Object { $_.Expected -cne 'allow' })
+    $script:ReviewDenyRow = @($script:ReviewCaseRow | Where-Object { $_.Expected -clike 'REVIEW_GATE_*' })
 }
 
 Describe 'enforce-epic-merge-gate review guard (issue #1097)' {
