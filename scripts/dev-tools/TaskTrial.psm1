@@ -15,12 +15,15 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'TaskTrialPlan.psm1') -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../../.claude/lib/blast-radius/BlastRadiusConflict.psm1') -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../../.claude/lib/blast-radius/BlastRadiusConfig.psm1') -ErrorAction Stop
+Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../../.claude/lib/model-routing/ModelRouting.psm1') -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../harness-generation/HarnessGeneration.psm1') -ErrorAction Stop
 
 $script:FileLimit = 3
 $script:ResourceRoot = 'extensions/drm-harness/resources/'
 $script:GenerationSource = 'scripts/harness-generation/sources/'
 $script:ExcludedTags = @('[phase-gate]', '[expect-fail]')
+$script:CustomizationRoots = @('.claude/', '.agents/', '.codex/', '.github/', $script:GenerationSource, $script:ResourceRoot)
+$script:FablePolicies = @('disabled', 'available', 'preferred')
 $script:ExecutorPhase = 'S5_atomic_execution'
 
 function Get-TaskTrialDecision {
@@ -301,4 +304,120 @@ function Get-TaskTrialParallelDecision {
     return (Get-TaskTrialDecision | Add-Member -NotePropertyName tasks -NotePropertyValue $accepted -PassThru)
 }
 
-Export-ModuleMember -Function Get-TaskTrialFlagDecision, Get-TaskTrialRunDecision, Get-TaskTrialSliceDecision, Get-TaskTrialParallelDecision, Get-TaskTrialValue
+function Get-TaskTrialReceipt {
+    <#
+    .SYNOPSIS
+        Returns the last routing receipt of the normal S5 atomic-executor delegation, or $null.
+    .PARAMETER Checkpoint
+        The parsed item checkpoint.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory = $true)][AllowNull()][object] $Checkpoint)
+    return (@(Get-TaskTrialValue -InputObject $Checkpoint -Name 'model_routing_receipts') | Where-Object {
+            (Get-TaskTrialValue -InputObject $_ -Name 'agent') -ceq 'atomic-executor' -and (Get-TaskTrialValue -InputObject $_ -Name 'phase') -ceq $script:ExecutorPhase
+        } | Select-Object -Last 1)
+}
+
+function Get-TaskTrialRoutineType {
+    <#
+    .SYNOPSIS
+        Returns 'documentation' or 'bundle-copy' when every core path of a task has that type, or $null.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]] $CoreSet, [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]] $Source)
+    if ($CoreSet.Count -eq 0) { return $null }
+    $copies = @($Source | ForEach-Object { Get-HarnessBundlePath -Path $_ })
+    if (@($CoreSet | Where-Object { $copies -cnotcontains $_ }).Count -eq 0) { return 'bundle-copy' }
+    $other = @($CoreSet | Where-Object {
+            $path = $_
+            $path -cnotmatch '\.md$' -or @($script:CustomizationRoots | Where-Object { $path.StartsWith($_, [System.StringComparison]::Ordinal) }).Count -gt 0
+        })
+    if ($other.Count -eq 0) { return 'documentation' }
+    return $null
+}
+
+function Get-TaskTrialRoutineDecision {
+    <#
+    .SYNOPSIS
+        Applies the routine rule of Trial B to one task.
+    .DESCRIPTION
+        Reports the first failure in the order input and conditions 1 to 6 of the spec. The result
+        also has tasks: one entry with task_id, branch (only for a task of an accepted Trial A
+        group), write_set, model, and band. The signal names, the floor flags, and the tier order
+        come from the routing catalog.
+    .PARAMETER Plan
+        The result of ConvertFrom-TaskTrialPlan.
+    .PARAMETER TaskId
+        One task ID.
+    .PARAMETER Checkpoint
+        The parsed item checkpoint with task_trials and model_routing_receipts.
+    .PARAMETER Routing
+        The parsed config/orchestration-routing.json.
+    .PARAMETER Matrix
+        The parsed config/harness-parity-matrix.json.
+    .PARAMETER BlastRadiusConfig
+        The parsed config/blast-radius.json.
+    .PARAMETER FeatureFolder
+        The repository-relative feature folder.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory = $true)][pscustomobject] $Plan, [Parameter(Mandatory = $true)][string[]] $TaskId,
+        [Parameter(Mandatory = $true)][AllowNull()][object] $Checkpoint, [Parameter(Mandatory = $true)][object] $Routing,
+        [Parameter(Mandatory = $true)][object] $Matrix, [Parameter(Mandatory = $true)][object] $BlastRadiusConfig,
+        [Parameter(Mandatory = $true)][string] $FeatureFolder
+    )
+    $refuse = { param([string] $Code, [string] $Detail) Get-TaskTrialDecision $Code $Detail | Add-Member -NotePropertyName tasks -NotePropertyValue @() -PassThru }
+    $policy = Get-TaskTrialValue -InputObject $Routing -Name 'model_policy'
+    $tiers = [string[]]@(Get-TaskTrialValue -InputObject $policy -Name 'tier_order')
+    $catalog = @(Get-TaskTrialValue -InputObject (Get-TaskTrialValue -InputObject $policy -Name 'complexity') -Name 'signals' | Where-Object { $_ })
+    if ($catalog.Count -eq 0) { return (& $refuse 'TRIAL_INPUT_INVALID' 'The routing catalog has no complexity signals.') }
+    $receipt = Get-TaskTrialReceipt -Checkpoint $Checkpoint
+    $normalModel = Get-TaskTrialValue -InputObject $receipt -Name 'model'
+    $fablePolicy = Get-TaskTrialValue -InputObject $receipt -Name 'fable_policy'
+    if ($tiers -cnotcontains $normalModel -or $script:FablePolicies -cnotcontains $fablePolicy) { return (& $refuse 'TRIAL_INPUT_INVALID' 'The checkpoint has no valid S5 atomic-executor routing receipt.') }
+
+    $all = @($Plan.Tasks)
+    $task = @($all | Where-Object { $TaskId -ccontains $_.TaskId })
+    if ($TaskId.Count -ne 1 -or $task.Count -ne 1) { return (& $refuse 'TRIAL_TASK_NOT_ELIGIBLE' 'The trial takes exactly one task of the plan.') }
+    $task = $task[0]
+    if ($task.Context.State -ceq 'malformed') { return (& $refuse 'TRIAL_INPUT_INVALID' "The Context: block of task $($task.TaskId) is malformed.") }
+    $problem = Get-TaskTrialPositionProblem -Plan $Plan -Task $task
+    if ($problem) { return (& $refuse 'TRIAL_TASK_NOT_ELIGIBLE' "Task $($task.TaskId) $problem.") }
+
+    $trials = Get-TaskTrialValue -InputObject $Checkpoint -Name 'task_trials'
+    $listed = @(Get-TaskTrialValue -InputObject $trials -Name 'trial_branches')
+    $itemBranch = Get-TaskTrialValue -InputObject $Checkpoint -Name 'branch'
+    $branchOf = { param([string] $Id) if ($itemBranch -is [string] -and $itemBranch) { $name = Get-TaskTrialBranchName -ItemBranch $itemBranch -TaskId $Id; if ($listed -ccontains $name) { $name } } }
+    $ownBranch = & $branchOf $task.TaskId
+    foreach ($earlier in $all) {
+        if ($earlier.TaskId -ceq $task.TaskId) { break }
+        if (-not $earlier.Checked -and -not ($ownBranch -and (& $branchOf $earlier.TaskId))) { return (& $refuse 'TRIAL_TASK_NOT_ELIGIBLE' "The earlier task $($earlier.TaskId) is not checked and is not in the same accepted group.") }
+    }
+
+    $signals = Get-TaskTrialValue -InputObject (Get-TaskTrialValue -InputObject $trials -Name 'task_signals') -Name $task.TaskId
+    $names = @($catalog | ForEach-Object { Get-TaskTrialValue -InputObject $_ -Name 'name' })
+    $recorded = @(if ($signals -is [System.Management.Automation.PSCustomObject]) { $signals.PSObject.Properties })
+    $wrong = @($names | Where-Object { @($recorded | ForEach-Object { $_.Name }) -cnotcontains $_ }) + @($recorded | Where-Object { $names -cnotcontains $_.Name -or $_.Value -isnot [bool] } | ForEach-Object { $_.Name })
+    if ($wrong.Count -gt 0) { return (& $refuse 'TRIAL_SIGNALS_INVALID' "task_signals of $($task.TaskId) must record one boolean for each catalog signal; wrong: $($wrong -join ', ').") }
+    $present = [string[]]@($recorded | Where-Object { $_.Value } | ForEach-Object { $_.Name })
+    $floor = @($catalog | Where-Object { (Get-TaskTrialValue -InputObject $_ -Name 'floor') -is [bool] -and $_.floor -and $present -ccontains $_.name })
+    if ($floor.Count -gt 0) { return (& $refuse 'TRIAL_FLOOR_SIGNAL' "The floor signal $($floor[0].name) applies to task $($task.TaskId).") }
+
+    $set = Get-TaskTrialWriteSet -Task $task -FeatureFolder $FeatureFolder -RootSurface ([string[]]@(Get-ConfigRootSurface -Config $BlastRadiusConfig))
+    if ($null -eq (Get-TaskTrialRoutineType -CoreSet ([string[]]@($set.CoreSet)) -Source ([string[]]@($set.ReadSet)))) { return (& $refuse 'TRIAL_NOT_ROUTINE' "Task $($task.TaskId) does not write only documentation or only bundle copies of its Match paths.") }
+    $problem = Get-TaskTrialSharedOutput -WriteSet ([string[]]@($set.WriteSet)) -Matrix $Matrix -BlastRadiusConfig $BlastRadiusConfig
+    if ($problem) { return (& $refuse 'TRIAL_SHARED_OUTPUT' "$($task.TaskId): $problem.") }
+
+    $band = Get-ComplexityFloor -SignalsPresent $present
+    $model = (Resolve-DelegationModel -Agent 'atomic-executor' -Band $band -FablePolicy $fablePolicy).model
+    $rank = [array]::IndexOf($tiers, $model)
+    if ($rank -lt 0 -or $rank -ge [array]::IndexOf($tiers, $normalModel)) { return (& $refuse 'TRIAL_NOT_ROUTINE' "The model $model is not faster than the normal model $normalModel.") }
+    $entry = [pscustomobject]@{ task_id = $task.TaskId; branch = $ownBranch; write_set = @($set.WriteSet); model = $model; band = $band }
+    return (Get-TaskTrialDecision | Add-Member -NotePropertyName tasks -NotePropertyValue @($entry) -PassThru)
+}
+
+Export-ModuleMember -Function Get-TaskTrialFlagDecision, Get-TaskTrialRunDecision, Get-TaskTrialSliceDecision, Get-TaskTrialParallelDecision, Get-TaskTrialRoutineDecision, Get-TaskTrialReceipt, Get-TaskTrialValue

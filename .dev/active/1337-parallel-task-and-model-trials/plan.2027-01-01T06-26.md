@@ -49,7 +49,7 @@
     - Test: `tests/scripts/dev-tools/TaskTrial.Parallel.Tests.ps1` | `Describe 'TaskTrial parallel rules'`
   - Behavior: each function returns `allowed`, `code`, and `detail`. The order of evaluation and the run facts are those of the spec. The slice decision applies the four conditions of the spec section "Normal tasks around a trial". Inputs are parsed objects; the module reads no file.
   - Acceptance: every P1-T2 row of the inventory passes, each refusal test asserts its exact code, and the accepted group returns both write sets.
-- [ ] [P1-T3] Add the Trial B rule to `scripts/dev-tools/TaskTrial.psm1`, with its tests
+- [x] [P1-T3] Add the Trial B rule to `scripts/dev-tools/TaskTrial.psm1`, with its tests
   - Context:
     - Edit: `scripts/dev-tools/TaskTrial.psm1` | `Get-TaskTrialRoutineDecision`
     - Match: `.claude/lib/model-routing/ModelRouting.psm1` | `Get-ComplexityFloor, Resolve-DelegationModel`
