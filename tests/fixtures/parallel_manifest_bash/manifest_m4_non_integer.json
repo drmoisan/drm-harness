@@ -6,5 +6,5 @@
     "Parallel manifest max_concurrency must be an integer from 1 through 32; found: 'four'."
   ],
   "expected_mode": "closed",
-  "expected_max_concurrency": 4
+  "expected_max_concurrency": 32
 }

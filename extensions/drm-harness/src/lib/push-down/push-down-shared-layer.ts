@@ -47,6 +47,12 @@ export interface SharedLayerEcosystemException {
 export const SHARED_LAYER_ECOSYSTEM_EXCEPTIONS: ReadonlyArray<SharedLayerEcosystemException> =
   Object.freeze([
     Object.freeze({
+      path: ".agents/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1",
+      layer: "codex",
+      reason:
+        "dot-sources the sibling Invoke-TestSuite.ps1 and helpers from .claude/hooks or .codex/hooks, none of which is in the shared set",
+    }),
+    Object.freeze({
       path: ".agents/skills/test-execution-policy/scripts/Invoke-PesterSuite.ps1",
       layer: "codex",
       reason:

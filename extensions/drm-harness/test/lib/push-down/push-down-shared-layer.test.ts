@@ -157,7 +157,7 @@ describe("shared layer against the real tree", () => {
     );
     const core = new Set(manifestPaths("core"));
 
-    expect(SHARED_LAYER_ECOSYSTEM_EXCEPTIONS).toHaveLength(7);
+    expect(SHARED_LAYER_ECOSYSTEM_EXCEPTIONS).toHaveLength(8);
     for (const exception of SHARED_LAYER_ECOSYSTEM_EXCEPTIONS) {
       expect(
         sharedFolders.some((folder) => exception.path.startsWith(folder)),

@@ -1,0 +1,59 @@
+{
+  "issue-num": "1335",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:51:42Z",
+      "ended_at": "2026-12-31T16:59:50Z"
+    },
+    {
+      "stage": "S2_feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T16:59:50Z",
+      "ended_at": "2026-12-31T17:03:41Z"
+    },
+    {
+      "stage": "S4_atomic_planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:03:41Z",
+      "ended_at": "2026-12-31T17:23:07Z"
+    },
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2026-12-31T17:23:07Z",
+      "ended_at": "2026-12-31T20:23:33Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2026-12-31T20:23:33Z",
+      "ended_at": "2026-12-31T21:11:42Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:11:42Z",
+      "ended_at": "2026-12-31T21:14:30Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2026-12-31T21:14:30Z",
+      "ended_at": "2026-12-31T21:44:46Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 2,
+      "started_at": "2027-01-01T02:48:13Z",
+      "ended_at": "2027-01-01T02:54:22Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 2,
+      "started_at": "2027-01-01T02:48:13Z",
+      "ended_at": "2027-01-01T03:23:40Z"
+    }
+  ]
+}

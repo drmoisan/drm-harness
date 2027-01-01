@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Access-aware path-pair weight and read-only path derivation (issue #1164).
+    Access-aware path-pair weight and read-only path derivation (issues #1164 and #1288).
 
 .DESCRIPTION
     Pure helpers for the integration-cost scheduling layer. An item may carry two
@@ -17,10 +17,14 @@
     former Get-PathPairWeight of BlastRadiusScheduling.psm1 for every input.
 
     Get-BlastRadiusReadOnlyPath derives read_paths from approved plan text
-    passed in memory: a radius path is read-only when every task naming it has
-    a read verb as its first title word, no naming title carries a write verb
-    or one of its inflections (writes, updated, copying, written), and no task whose
-    title begins with Create names it.
+    passed in memory, through one of two branches (issue #1288). When the plan
+    carries exactly one well-formed level-2 Write Set section, a radius path is
+    read-only when no write-set entry equals or overlaps it, except that the
+    item's feature-folder glob is never read-only. Otherwise the title heuristic
+    applies: a radius path is read-only when every task naming it has a read
+    verb as its first title word, no naming title carries a write verb or one of
+    its inflections (writes, updated, copying, written), and no task whose title
+    begins with Create names it. Neither branch removes a path from the radius.
 
     Every function is pure: no filesystem, subprocess, network, or clock access,
     and no input is mutated.
@@ -32,6 +36,7 @@ $ErrorActionPreference = 'Stop'
 
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusGlob.psm1') -Force -ErrorAction Stop
 Import-Module (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadiusConflict.psm1') -Force -ErrorAction Stop
+Import-Module (Join-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -ChildPath 'development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop
 
 # First title words that mark a task as reading the paths it names.
 $script:ReadTitleVerb = @('Read', 'Verify', 'Confirm', 'Inspect', 'Review', 'Baseline', 'Run', 'Execute')
@@ -67,6 +72,19 @@ foreach ($irregularForm in $script:WriteTitleIrregularForm) { [void]$script:Writ
 
 # A task line of an atomic plan: a checkbox, the task id, then the title.
 $script:TaskLinePattern = '^\s*-\s*\[[ xX]\]\s*\[P\d+-T\d+\]\s*(?<title>.*)$'
+
+# The write-set heading: exactly the level-2 ATX heading Write Set, trailing whitespace allowed.
+$script:WriteSetHeadingPattern = '^## Write Set\s*$'
+
+# A level-1 or level-2 ATX heading ends the write-set section; a level-3 heading does not.
+$script:WriteSetSectionEndPattern = '^#{1,2}(\s|$)'
+
+# A write-set entry: a - or * bullet holding one backticked token and an optional
+# trailing parenthetical such as (create), (modify), or (delete).
+$script:WriteSetEntryPattern = '^\s*[-*]\s+`(?<token>[^`]*)`(\s+\([^)]*\))?\s*$'
+
+# Lines a write-set section may hold besides entries: blank lines and single-line HTML comments.
+$script:WriteSetIgnoredLinePattern = '^\s*(<!--.*-->)?\s*$'
 
 function Get-AccessListEntry {
     <#
@@ -273,13 +291,130 @@ function Test-ReadOnlyWindowSet {
     return $true
 }
 
+function Get-PlanWriteSet {
+    <#
+    .SYNOPSIS
+        Parse the plan's Write Set section and report whether it is well formed.
+    .DESCRIPTION
+        The section starts at a line that is exactly the level-2 heading Write Set
+        (trailing whitespace allowed) and ends at the next level-1 or level-2 ATX
+        heading or at end of text; lines are split on CR LF or LF. An entry is a
+        - or * bullet holding one backticked token with an optional trailing
+        parenthetical; blank lines and single-line HTML comments are ignored. The
+        section is well formed only when the heading occurs once, at least one
+        entry exists, every other line is an entry, and every token is non-empty
+        and holds no whitespace. Malformed content never throws.
+    .PARAMETER PlanText
+        The approved plan text, passed in memory.
+    .OUTPUTS
+        System.Collections.Hashtable. Keys well_formed (boolean) and entries (the entry tokens in order).
+    #>
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param(
+        [AllowEmptyString()]
+        [string] $PlanText
+    )
+
+    $entries = [System.Collections.Generic.List[string]]::new()
+    $headingCount = 0
+    $inSection = $false
+    $malformed = $false
+    # Walk the plan once; only lines inside a Write Set section are classified.
+    foreach ($line in ($PlanText -split "\r?\n")) {
+        if ($line -cmatch $script:WriteSetHeadingPattern) {
+            $headingCount++
+            $inSection = $true
+            continue
+        }
+        if (-not $inSection) { continue }
+        if ($line -match $script:WriteSetSectionEndPattern) { $inSection = $false; continue }
+        if ($line -match $script:WriteSetIgnoredLinePattern) { continue }
+        $match = [regex]::Match($line, $script:WriteSetEntryPattern)
+        # A line that is neither an entry nor ignorable makes the section malformed.
+        if (-not $match.Success) { $malformed = $true; continue }
+        $token = $match.Groups['token'].Value
+        if ($token.Length -eq 0 -or $token -match '\s') { $malformed = $true; continue }
+        $entries.Add($token)
+    }
+    return @{
+        well_formed = ($headingCount -eq 1 -and $entries.Count -gt 0 -and -not $malformed)
+        entries     = [string[]]$entries.ToArray()
+    }
+}
+
+function Test-WriteSetFeatureFolderGlob {
+    <#
+    .SYNOPSIS
+        Report whether a radius entry is an item feature-folder glob.
+    .DESCRIPTION
+        Applies the predicate of Test-FeatureFolderGlob in BlastRadiusWriteIntent.psm1:
+        the entry starts with a known development-docs root and '/', ends with
+        '/**', and carries no other wildcard.
+    .PARAMETER Entry
+        One radius entry.
+    .OUTPUTS
+        System.Boolean. True for a feature-folder glob.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory = $true)] [string] $Entry)
+
+    $rooted = @(Get-DevelopmentDocsKnownRoot | Where-Object {
+            $Entry.StartsWith("$_/", [System.StringComparison]::Ordinal) }).Count -gt 0
+    if (-not ($rooted -and $Entry.EndsWith('/**', [System.StringComparison]::Ordinal))) {
+        return $false
+    }
+    $body = $Entry.Substring(0, $Entry.Length - 3)
+    return ($body.IndexOf('*') -lt 0 -and $body.IndexOf('?') -lt 0)
+}
+
+function Test-WriteSetReadOnlyPath {
+    <#
+    .SYNOPSIS
+        Report whether a radius path is read-only under a well-formed write set.
+    .PARAMETER Path
+        One radius path.
+    .PARAMETER Entry
+        The write-set entry tokens.
+    .OUTPUTS
+        System.Boolean. True when the path is not a feature-folder glob and no entry equals or overlaps it.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [string] $Path,
+        [Parameter(Mandatory = $true)]
+        [string[]] $Entry
+    )
+
+    if (Test-WriteSetFeatureFolderGlob -Entry $Path) { return $false }
+    # The first entry that equals or overlaps the path marks it written.
+    foreach ($writeEntry in $Entry) {
+        if ([string]::Equals($writeEntry, $Path, [System.StringComparison]::Ordinal) -or
+            (Test-EntryOverlap -EntryA $writeEntry -EntryB $Path)) {
+            return $false
+        }
+    }
+    return $true
+}
+
 function Get-BlastRadiusReadOnlyPath {
     <#
     .SYNOPSIS
         Derive the read-only radius paths of one item from its approved plan text.
 
     .DESCRIPTION
-        A radius path is read-only when at least one task window names it, the
+        Write-set branch (issue #1288): when the plan carries exactly one
+        well-formed level-2 Write Set section (see Get-PlanWriteSet), a radius
+        path is read-only when it is not the item's feature-folder glob and no
+        write-set entry equals it or overlaps it under Test-EntryOverlap. The
+        write set lists every path the plan creates, modifies, or deletes, so a
+        path cited only in a write-task body or in prose is read-only.
+
+        Title-heuristic branch, used when the section is absent or malformed: a
+        radius path is read-only when at least one task window names it, the
         first title word of every naming window is one of Read, Verify, Confirm,
         Inspect, Review, Baseline, Run, or Execute, no naming title contains a
         write verb or one of its inflections (for example writes, updated,
@@ -288,6 +423,8 @@ function Get-BlastRadiusReadOnlyPath {
         the next task line or heading; a window names a path when its text
         contains the path ordinally. A path the plan creates is therefore never
         read-only, and a path no task names is not derived (fail closed).
+
+        Neither branch narrows the radius; only the read-only list is derived.
 
     .PARAMETER PlanText
         The approved plan text, passed in memory.
@@ -309,8 +446,18 @@ function Get-BlastRadiusReadOnlyPath {
         [string[]] $RadiusPath
     )
 
-    $windows = @(Get-PlanTaskWindow -PlanText ([string]$PlanText))
     $result = [System.Collections.Generic.List[string]]::new()
+    $writeSet = Get-PlanWriteSet -PlanText ([string]$PlanText)
+    if ($writeSet['well_formed']) {
+        # Test each radius path once, in RadiusPath order, against the write-set entries.
+        foreach ($path in @($RadiusPath)) {
+            if ([string]::IsNullOrEmpty($path) -or $result.Contains($path)) { continue }
+            if (Test-WriteSetReadOnlyPath -Path $path -Entry $writeSet['entries']) { $result.Add($path) }
+        }
+        return [string[]]$result.ToArray()
+    }
+
+    $windows = @(Get-PlanTaskWindow -PlanText ([string]$PlanText))
     # Test each radius path once, in RadiusPath order, against the windows that name it.
     foreach ($path in @($RadiusPath)) {
         if ([string]::IsNullOrEmpty($path) -or $result.Contains($path)) { continue }

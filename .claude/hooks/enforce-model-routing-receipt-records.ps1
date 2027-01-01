@@ -37,7 +37,8 @@ try { Import-Module (Join-Path $PSScriptRoot '../lib/development-docs/Developmen
 function Get-ModelRoutingRecordsOnlyFileText {
     <#
     .SYNOPSIS
-        Return the text of a file, or $null when it does not exist (the checkpoint read seam).
+        Return the text of a file (the checkpoint read seam). $null is returned only when the file
+        does not exist; an existing empty file gives an empty string.
     .OUTPUTS
         System.String
     #>
@@ -46,7 +47,9 @@ function Get-ModelRoutingRecordsOnlyFileText {
     param([Parameter(Mandatory)][string] $Path)
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
-    return [string](Get-Content -LiteralPath $Path -Raw -ErrorAction Stop)
+    $text = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop
+    if ($null -eq $text) { return '' }
+    return [string]$text
 }
 
 function Get-ModelRoutingRecordsOnlyNotApplied {

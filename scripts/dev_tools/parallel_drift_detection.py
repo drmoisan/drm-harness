@@ -38,10 +38,12 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, cast
 
 from scripts.dev_tools._blast_radius_glob import is_path_subsumed
+from scripts.dev_tools._blast_radius_scheduling import SAFETY_FIRST
 from scripts.dev_tools._parallel_drift_scheduling import (
     existing_edge_pairs,
     item_access,
     item_band,
+    item_estimate,
     observed_pair_is_edge,
 )
 from scripts.dev_tools._parallel_drift_shape import (
@@ -292,6 +294,8 @@ def recompute_conflicts_with_observed(
     config: Mapping[str, object],
     *,
     computed_at: str,
+    scheduling_mode: str = SAFETY_FIRST,
+    remediation_minutes: int | None = None,
 ) -> tuple[tuple[int, int], ...]:
     """Return the pairs that newly conflict once the observed radius is used.
 
@@ -322,6 +326,11 @@ def recompute_conflicts_with_observed(
         config (Mapping[str, object]): Parsed ``config/blast-radius.json``,
             forwarded to the library. Passing it in keeps this function pure.
         computed_at (str): ISO-8601 timestamp recorded on the observed radius.
+        scheduling_mode (str): The checkpoint's scheduling mode (issue #1294);
+            the default ``safety_first`` reproduces the pre-#1294 result. Each
+            item's ``estimated_minutes`` is read from ``items``.
+        remediation_minutes (int | None): The checkpoint's
+            ``duration_estimates.remediation_minutes``, or ``None``.
 
     Returns:
         tuple[tuple[int, int], ...]: The newly conflicting canonical pairs,
@@ -342,6 +351,7 @@ def recompute_conflicts_with_observed(
     )
     existing = existing_edge_pairs(conflict_edges)
     observed_band = item_band(items, drifting)
+    observed_estimate = item_estimate(items, drifting)
 
     # Evaluate the observed radius against every concurrently in-flight peer,
     # skipping the drifting item and any pair the checkpoint already records, so
@@ -364,6 +374,10 @@ def recompute_conflicts_with_observed(
             peer_band=item_band(items, item_key),
             relation=conflicts,
             peer_access=item_access(items, item_key),
+            mode=scheduling_mode,
+            observed_estimate=observed_estimate,
+            peer_estimate=item_estimate(items, item_key),
+            remediation_minutes=remediation_minutes,
         ):
             newly_conflicting.add(pair)
     return tuple(sorted(newly_conflicting))
