@@ -119,7 +119,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - Add the function and patterns to the command helper, and the calls to both gates, as `## Design` states. Copy the helper to all four directories and each gate to its own bundle.
   - Apply the disposition rule to any further `nokey-` row that fails. A row whose text meets the G2 condition of the spec, such as a subcommand held in a variable, takes the expected value `EPIC_MERGE_GATE_UNREADABLE_ACTION`. Any other failing row is a defect in the change.
   - Acceptance: the helper copies have one hash, each gate equals its bundle copy, both gates have at most 500 lines, every `MM-` test and both review suites pass, and the task check over both selections fails only for named rows of `DM-01` (leg and full gate), `PA-01`, and `PA-03`.
-- [ ] [P1-T9] Apply G3 in `.claude/hooks/enforce-epic-merge-gate-direct.ps1` and its three copies
+- [x] [P1-T9] Apply G3 in `.claude/hooks/enforce-epic-merge-gate-direct.ps1` and its three copies
   - Skip a further merge or pull only when both targets are unreadable, or both are readable and their ordered raw `-C` lists are equal by ordinal comparison, as `## Design` states. Evaluate every other one.
   - Acceptance: the four files have one hash and fewer than 700 lines, every `DM-` test passes, including the four `DM-01` collision rows, every row of both direct decision tables passes with its recorded call counts, the #1331 tests pass unchanged, and the task check over both selections fails only for named rows of `PA-01` and `PA-03`.
 - [ ] [P1-T10] Apply G4 in `.claude/hooks/enforce-pr-author-skill.ps1` and its Claude bundle copy

@@ -9,7 +9,7 @@
 .DESCRIPTION
     Rule G3 of the issue #1367 spec: when the first evaluation does not apply and the text holds more
     than one git merge or git pull, each of them with another target is evaluated alone, and the
-    first evaluation that applies decides.
+    first evaluation that applies decides. The last command of each DM-01 text is denied alone.
 
     /plain is a worktree on a feature branch and /int is a worktree on a fast-mode integration
     branch. Each DM-01 and DM-02 text runs through the leg and through the full gate. The readers and
@@ -29,8 +29,8 @@ BeforeDiscovery {
     $script:DeniedRows = @(
         & $newRow 'two merges, semicolon' "git -C /plain merge x; git -C /int merge --no-ff $child"
         & $newRow 'two merges, 2 before LF' "git -C /plain merge x\\${lf}git -C /int merge --no-ff $child"
-        & $newRow 'two pulls, semicolon' 'git -C /plain pull; git -C /int pull'
-        & $newRow 'two pulls, 2 before LF' "git -C /plain pull\\${lf}git -C /int pull"
+        & $newRow 'two pulls, semicolon' 'git -C /plain pull; git -C /int pull origin feature/y'
+        & $newRow 'two pulls, 2 before LF' "git -C /plain pull\\${lf}git -C /int pull origin feature/y"
         & $newRow 'relative and absolute target under a shallow root' "git -C ../int merge x; git -C /int merge --no-ff $child" '/a/b/c' $shallow
         & $newRow 'readable, then unreadable target' 'git -C /plain merge x; git -C $B merge y' '/int'
     )
@@ -39,6 +39,7 @@ BeforeDiscovery {
         & $newRow 'two merges in one feature worktree' 'git -C /plain merge a && git -C /plain merge b'
         & $newRow 'two pulls in one feature worktree' 'git -C /plain pull; git -C /plain pull'
         & $newRow 'two pulls in the session worktree' 'git pull; git pull'
+        & $newRow 'feature pull, then a pull of the upstream into the integration branch' 'git -C /plain pull; git -C /int pull'
     )
     $script:SingleCallRows = @(
         & $newRow 'two merges of one target' 'git -C /plain merge a; git -C /plain merge b'
