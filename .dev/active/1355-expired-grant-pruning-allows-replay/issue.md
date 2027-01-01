@@ -67,14 +67,14 @@ The sequence needs three overlapping calls, and both admitted calls have the sam
 
 ## Acceptance Criteria
 
-- [ ] AC-1: One root grant admits at most one call for every interleaving of `consumeRootGrant` and `pruneExpiredRootGrants`, including a crash between any two store operations. The guarantee follows from the order of the store operations (create the latch, then confirm the grant file; remove the grant, then the latch) and uses no time margin. The plan states the argument, including the Linux and Windows semantics of exclusive create, read, and delete.
-- [ ] AC-2: A deterministic test drives the interleaving of "Steps to Reproduce" through the injected store seam. It fails on the code before the fix, the failing run is recorded under `evidence/regression-testing/`, and it passes after the fix.
-- [ ] AC-3: Deterministic tests cover the neighbouring interleavings: a prune between the scan and the latch, a prune between the latch and the confirmation, a prune after the confirmation, two prunes at once, a prune interrupted between its two removals, and a consumer interrupted between the latch and the confirmation.
-- [ ] AC-4: When the confirmation finds the grant file absent, the call is refused and leaves no latch of its own. When the confirmation read fails, the call is not admitted and the latch stays.
-- [ ] AC-5: The results of #1007 hold: one malformed file does not refuse unrelated calls, the doctor reports skipped files, and expired grants are removed together with their latches.
-- [ ] AC-6: No other production code, including the PowerShell modules under `.claude/lib/discovery-validation`, removes a root grant or its latch in an order that breaks AC-1. The search and its result are recorded under `evidence/other/`.
-- [ ] AC-7: The doctor names a readable but invalid root grant that is bound to its own call (finding CR-2 of #1007) with the existing skip warning, and still answers `context-missing`.
-- [ ] AC-8: The TypeScript toolchain of `extensions/drm-harness` passes, and each changed production file meets its coverage thresholds without a drop against the baseline.
+- [x] AC-1: One root grant admits at most one call for every interleaving of `consumeRootGrant` and `pruneExpiredRootGrants`, including a crash between any two store operations. The guarantee follows from the order of the store operations (create the latch, then confirm the grant file; remove the grant, then the latch) and uses no time margin. The plan states the argument, including the Linux and Windows semantics of exclusive create, read, and delete.
+- [x] AC-2: A deterministic test drives the interleaving of "Steps to Reproduce" through the injected store seam. It fails on the code before the fix, the failing run is recorded under `evidence/regression-testing/`, and it passes after the fix.
+- [x] AC-3: Deterministic tests cover the neighbouring interleavings: a prune between the scan and the latch, a prune between the latch and the confirmation, a prune after the confirmation, two prunes at once, a prune interrupted between its two removals, and a consumer interrupted between the latch and the confirmation.
+- [x] AC-4: When the confirmation finds the grant file absent, the call is refused and leaves no latch of its own. When the confirmation read fails, the call is not admitted and the latch stays.
+- [x] AC-5: The results of #1007 hold: one malformed file does not refuse unrelated calls, the doctor reports skipped files, and expired grants are removed together with their latches.
+- [x] AC-6: No other production code, including the PowerShell modules under `.claude/lib/discovery-validation`, removes a root grant or its latch in an order that breaks AC-1. The search and its result are recorded under `evidence/other/`.
+- [x] AC-7: The doctor names a readable but invalid root grant that is bound to its own call (finding CR-2 of #1007) with the existing skip warning, and still answers `context-missing`.
+- [x] AC-8: The TypeScript toolchain of `extensions/drm-harness` passes, and each changed production file meets its coverage thresholds without a drop against the baseline.
 
 ## Next Step
 
