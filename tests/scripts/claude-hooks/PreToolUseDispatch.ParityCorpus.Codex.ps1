@@ -3,7 +3,7 @@
     In-memory PreToolUse parity envelopes for the Codex dispatcher registry (issue #1159).
 
 .DESCRIPTION
-    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Tests.ps1, this script returns one
+    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Integration.Tests.ps1, this script returns one
     hashtable in the shape PreToolUseDispatch.ParityCorpus.Claude.ps1 documents: Runtime,
     Envelopes (Key, ToolName, ToolInput, Environment, Kind, Deny, Except) and NoEnvelope.
 

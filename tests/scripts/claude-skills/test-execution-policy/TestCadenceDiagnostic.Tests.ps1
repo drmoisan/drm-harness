@@ -5,7 +5,8 @@
     the not-run result, the result fields, the check order, and the absence of clock reads.
 .DESCRIPTION
     Every JUnit text and policy text is held in memory, and so is every test-file text except those of the
-    TCD-LANES-REPO-FILE rows, which read two committed test files. No test writes a file.
+    TCD-LANES-REPO-FILE and TCD-LANES-SOURCES-CLEAN rows, which read committed test files. No test writes a
+    file.
 #>
 
 BeforeAll {
@@ -148,6 +149,17 @@ Describe 'TestCadenceDiagnostic lanes check (DG-3)' {
         $text = Get-Content -Raw -LiteralPath (Join-Path -Path $script:RepositoryRoot -ChildPath $Path)
         $text | Should -Match '-Tag\b' -Because 'the file holds the tag-like text that the text rule misread'
         (Get-TcdTaggedLaneResult -Text $text).reason | Should -BeExactly 'LANES_OK'
+    }
+
+    It 'TCD-LANES-SOURCES-CLEAN gives no lane for <Path>, whose lane blocks are in its integration file' -ForEach @(
+        @{ Path = 'tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Tests.ps1' }
+        @{ Path = 'tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Tests.ps1' }
+        @{ Path = 'tests/scripts/codex-hooks/hook-dispatch.Tests.ps1' }
+        @{ Path = 'tests/scripts/dev-tools/Measure-HookProcessCost.Tests.ps1' }
+    ) {
+        $integrationPath = $Path -replace '\.Tests\.ps1$', '.Integration.Tests.ps1'
+        Join-Path -Path $script:RepositoryRoot -ChildPath $integrationPath | Should -Exist
+        (Get-TcdTaggedLaneResult -Text (Get-Content -Raw -LiteralPath (Join-Path -Path $script:RepositoryRoot -ChildPath $Path))).reason | Should -BeExactly 'LANES_OK'
     }
 
     It 'TCD-LANES-PYTEST-MARKER adds a module marked <Marker>' -ForEach @(@{ Marker = 'integration' }, @{ Marker = 'golden' }) {

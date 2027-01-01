@@ -58,6 +58,10 @@ Describe 'committed test-execution policy configuration (issue #1158)' {
         @{ Name = 'tests/scripts/claude-lib/docs/DocsReferenceIntegration.Tests.ps1'; Runner = 'pester' }
         @{ Name = 'tests/scripts/codex-hooks/codex-pretooluse-integration.Tests.ps1'; Runner = 'pester' }
         @{ Name = 'tests/scripts/claude-lib/parallel-admission/Invoke-ParallelAdmission.Integration.Tests.ps1'; Runner = 'pester' }
+        @{ Name = 'tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1'; Runner = 'pester' }
+        @{ Name = 'tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Integration.Tests.ps1'; Runner = 'pester' }
+        @{ Name = 'tests/scripts/codex-hooks/hook-dispatch.Integration.Tests.ps1'; Runner = 'pester' }
+        @{ Name = 'tests/scripts/dev-tools/Measure-HookProcessCost.Integration.Tests.ps1'; Runner = 'pester' }
     ) {
         # Act
         $lane = Get-TestExecutionLaneSelection -Policy $script:Policy -Runner $Runner -ArgumentList @($Name)

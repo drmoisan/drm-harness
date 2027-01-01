@@ -128,7 +128,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
 - [ ] [P2-T6] [phase-gate] Run the gate over the union of the [P2-T1] to [P2-T5] selections, concurrently, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`. Acceptance: as [P1-T2], with zero failures, including the former expected failures, in both the Pester and pytest unit stages.
 
 ### Phase 3 — Re-Laned Blocks and Shared Scans
-- [ ] [P3-T1] Move the tagged and process-level blocks (R6, R7) to `HookDispatchRunner.Integration.Tests.ps1`, `hook-dispatch.Integration.Tests.ps1`, `Measure-HookProcessCost.Integration.Tests.ps1`, and `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1`, each beside its source, with every assertion unchanged.
+- [x] [P3-T1] Move the tagged and process-level blocks (R6, R7) to `HookDispatchRunner.Integration.Tests.ps1`, `hook-dispatch.Integration.Tests.ps1`, `Measure-HookProcessCost.Integration.Tests.ps1`, and `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1`, each beside its source, with every assertion unchanged.
   - Context:
     - Edit: `tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Integration.Tests.ps1` | `PreToolUse dispatcher per-hook parity (issue #1159)`
     - Edit: `tests/scripts/claude-lib/hook-dispatch/HookDispatchRunner.Integration.Tests.ps1` | `starts pwsh -NoProfile -File with the payload on stdin through the default process seam`
