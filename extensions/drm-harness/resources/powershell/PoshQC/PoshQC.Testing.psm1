@@ -210,6 +210,11 @@ Pester tags appended to Filter.ExcludeTag for this invocation (issue #1158). Emp
 .PARAMETER ExcludeTestFileSuffix
 Test file-name suffixes (case-insensitive) removed from the enumerated test files before sharding (issue #1158).
 When a file is removed and ShardCount is 0, Run.Path becomes the kept file list. Empty keeps today's enumeration.
+.PARAMETER IncludeTestFileSuffix
+Test file-name suffixes of a lane (issue #1307). Only the enumerated files whose name ends with one of them run
+(Select-PoshQCLaneIncludedTestFile); no match is an error. Empty keeps today's enumeration.
+.PARAMETER LaneFileListPath
+Optional path that receives the lane manifest (all, selected) as JSON through WriteShardFileList. Requires IncludeTestFileSuffix.
 .PARAMETER DisableCoverage
 Run the tests without coverage (issue #1364): no coverage population, no coverage report, and no Koverage copy.
 .PARAMETER CoveragePointPath
@@ -240,6 +245,8 @@ function Invoke-PoshQCTest {
         [string] $CoverageHitPath,
         [string[]] $ExcludeTag = @(),
         [string[]] $ExcludeTestFileSuffix = @(),
+        [string[]] $IncludeTestFileSuffix = @(),
+        [string] $LaneFileListPath,
         [scriptblock] $WriteShardFileList = { param([string] $Path, [string] $Json) Set-Content -LiteralPath $Path -Value $Json -Encoding utf8 },
         [scriptblock] $EnsureModule = {
             param([string] $Name, [string] $ErrorMessage, [string] $MinimumVersion, [string] $MaximumVersion)
@@ -387,6 +394,9 @@ function Invoke-PoshQCTest {
     if ([bool] $CoveragePointPath -ne [bool] $CoverageHitPath) {
         throw 'CoveragePointPath and CoverageHitPath must be used together.'
     }
+    if ($LaneFileListPath -and @($IncludeTestFileSuffix).Count -eq 0) {
+        throw 'LaneFileListPath requires IncludeTestFileSuffix.'
+    }
     if (-not $Root) {
         $Root = $PWD.ProviderPath
     }
@@ -497,6 +507,17 @@ function Invoke-PoshQCTest {
 
     $runPaths = if ($config.Run.Path -is [System.Array]) { [string[]]$config.Run.Path } elseif ($config.Run.Path -and $config.Run.Path.Value) { [string[]]$config.Run.Path.Value } else { @() }
     $testFiles = & $EnumerateTests $runPaths $ExcludeDirs $TestPathExists
+    if (@($IncludeTestFileSuffix).Count -gt 0) {
+        # Issue #1307: a lane run selects only the lane files and records every enumerated file in its manifest.
+        $enumerated = @($testFiles | Where-Object { $_ })
+        $testFiles = @(Select-PoshQCLaneIncludedTestFile -TestFile $enumerated -IncludeTestFileSuffix $IncludeTestFileSuffix)
+        $lanePaths = [string[]]@($testFiles | ForEach-Object { ConvertTo-PoshQCLaneTestPath -TestFile $_ })
+        $config.Run.Path = $lanePaths
+        if ($LaneFileListPath) {
+            $enumeratedPaths = [string[]]@($enumerated | ForEach-Object { ConvertTo-PoshQCLaneTestPath -TestFile $_ })
+            & $WriteShardFileList $LaneFileListPath (New-PoshQCLaneManifest -RootPath $Root -TestFile $enumeratedPaths -SelectedTestFile $lanePaths | ConvertTo-Json -Depth 4)
+        }
+    }
     if (@($ExcludeTestFileSuffix).Count -gt 0 -and $testFiles) {
         $keptFiles = @(Select-PoshQCLaneTestFile -TestFile @($testFiles) -ExcludeTestFileSuffix $ExcludeTestFileSuffix)
         if ($keptFiles.Count -lt @($testFiles).Count) {

@@ -90,7 +90,7 @@ The plan exceeds 250 lines because the one-row-per-requirement inventory, the co
     - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-PESTER-PARSED-TAG`
     - Test: `tests/scripts/claude-skills/test-execution-policy/TestCadenceDiagnostic.Tests.ps1` | `TCD-LANES-PESTER-PARSE-FALLBACK`
   - Existing tests that assert the behavior, all unchanged: `TCD-LANES-PESTER-TAG`, `TCD-LANES-PYTEST-MARKER`, `TCD-LANES-SUFFIX-CASE`, `TCD-LANES-CLEAN`. Acceptance: every `TCD-*` case passes, the four copies are byte-identical, `Invoke-HarnessGeneration.ps1 -Check` reports no drift, and the two push-down resource contract tests pass.
-- [ ] [P2-T3] Implement DD-2 in `scripts/powershell/PoshQC/PoshQC.Lane.psm1` and its wiring in `scripts/powershell/PoshQC/PoshQC.Testing.psm1`, with the bundle copies under `extensions/drm-harness/resources/powershell/PoshQC/`, and keep every existing caller's behavior.
+- [x] [P2-T3] Implement DD-2 in `scripts/powershell/PoshQC/PoshQC.Lane.psm1` and its wiring in `scripts/powershell/PoshQC/PoshQC.Testing.psm1`, with the bundle copies under `extensions/drm-harness/resources/powershell/PoshQC/`, and keep every existing caller's behavior.
   - Context:
     - Edit: `scripts/powershell/PoshQC/PoshQC.Lane.psm1` | `Test-PoshQCLaneCompleteness`
     - Edit: `scripts/powershell/PoshQC/PoshQC.Testing.psm1` | `Invoke-PoshQCTest`

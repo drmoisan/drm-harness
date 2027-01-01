@@ -29,7 +29,10 @@
         'Export-PoshQCShardWeight',
         'Invoke-PoshQCParallelTest',
         'Invoke-PoshQCLeakScan',
-        'Get-PoshQCVendoredCoverageStatus'
+        'Get-PoshQCVendoredCoverageStatus',
+        'Select-PoshQCLaneIncludedTestFile',
+        'New-PoshQCLaneManifest',
+        'Test-PoshQCLaneCompleteness'
     )
     CmdletsToExport      = @()
     VariablesToExport    = @()
