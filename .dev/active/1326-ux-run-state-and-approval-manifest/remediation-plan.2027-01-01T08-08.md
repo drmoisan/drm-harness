@@ -71,7 +71,7 @@ Tool routes and restrictions follow the `execution-environment` skill. A launche
 - [x] [P0-T1] Capture the PowerShell static baseline in `FEATURE/evidence/remediation-baseline/static-powershell.<timestamp>.md`.
   - Steps: read-only PoshQC format check, PSScriptAnalyzer with the repository settings, and `Invoke-PoshQCLeakScan`, each repository-wide, before any edit.
   - Acceptance: the artifact holds `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:` with the file count and finding count of each step.
-- [ ] [P0-T2] Record the cited test baselines in `FEATURE/evidence/remediation-baseline/test-baseline-citation.<timestamp>.md`, without running a suite.
+- [x] [P0-T2] Record the cited test baselines in `FEATURE/evidence/remediation-baseline/test-baseline-citation.<timestamp>.md`, without running a suite.
   - Cited artifacts: `FEATURE/evidence/baseline/pester-baseline.2027-01-01T04-33.md`, `FEATURE/evidence/baseline/pytest-baseline.2027-01-01T04-35.md`, and `FEATURE/evidence/baseline/jest-extension-baseline.2027-01-01T04-38.md`.
   - Pre-cycle coverage of the changed module: the figure in `FEATURE/evidence/regression-testing/pass-after.remediation-F1.2027-01-01T08-02.md`, because the module did not exist at the Phase 0 baseline.
   - Acceptance: the artifact lists each path with its pass and fail counts, its repo-wide coverage, and the pre-cycle coverage of `.claude/lib/ux-workflow/UxApprovalRecord.psm1`.
