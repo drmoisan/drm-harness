@@ -1067,6 +1067,23 @@
       "notes": "GAP:DEFER: the Claude source imports .claude/lib/hook-payload/HookPayload.psm1; lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3)."
     },
     {
+      "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-ux-agent-write-scope",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Write|Edit|MultiEdit|NotebookEdit|Bash/enforce-ux-agent-write-scope",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/5/hooks/2",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-agent-write-scope",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md",
+      "notes": "GAP:NOT-EXPRESSIBLE: no Codex PreToolUse hook reads an agent identity, so the Codex reviewer restriction is policy-only text of the ux-review skill."
+    },
+    {
       "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-ux-write-boundary",
       "ecosystem": "claude",
       "kind": "hook-registration",
