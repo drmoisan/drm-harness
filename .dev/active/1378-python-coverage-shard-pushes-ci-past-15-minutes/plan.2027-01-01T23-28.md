@@ -38,6 +38,7 @@
   - Acceptance: the artifact has the command, exit code, and finding count of each step, and states whether the formatter would change either file.
 - [ ] [P0-T2] Record the Python and workflow static baseline in `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`.
   - Run Black in check mode, Ruff without fixes, and Pyright for the repository, and actionlint (the version pinned in the `execution-environment` skill) on `.github/workflows/_quality-checks.yml`.
+  - actionlint is not installed on the host. Every actionlint step of this plan runs version 1.7.12 from the local devcontainer image `vsc-drm-harness-e85d5073930e56a1c478cb48a0e920b26bd0176aa05f7feafea65331db6d781d:latest`: `docker run --rm -i --network none --entrypoint actionlint <image> -no-color -`, with the workflow file as standard input. The image also has ShellCheck, which actionlint uses for the `run` text. A clean file gives exit 0 and no output. Do not use `scripts/dev-tools/run-actionlint.ps1`, because it downloads a Windows program.
   - Acceptance: the artifact has the command, exit code, and finding count of each of the four steps.
 
 ### Phase 1 — Tests and Changes
@@ -64,8 +65,8 @@
 - [ ] [P1-T3] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Stages 1 to 6 across the repository: PoshQC format and analyze, the leak scan, Black, Ruff, Pyright, actionlint on the changed workflow, the Codex generator check, and the tier check.
   - Unit stage, pytest: the contract file of P1-T1, `tests/scripts/dev_tools/test_host_environment_contracts.py`, `tests/scripts/dev_tools/test_ruff_config_alignment.py`, and `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py`.
-  - Unit stage, Pester: the suite of P1-T2, `tests/scripts/workflows/CiChangeScopeWorkflow.Tests.ps1`, `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, `tests/scripts/claude-runtime/runtime-tier-wording.Tests.ps1`, and `tests/scripts/ci/FileSizePolicy.RepoGate.Tests.ps1`.
-  - Acceptance: one clean pass with zero failures; the artifact lists the union and the rule that produced it (files that name or test a changed file).
+  - Unit stage, Pester: the suite of P1-T2, `tests/scripts/workflows/CiChangeScopeWorkflow.Tests.ps1`, `tests/scripts/workflows/CiJobTimeLimit.Tests.ps1` (reads the workflow through `ci.yml`), `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, `tests/scripts/claude-runtime/runtime-tier-wording.Tests.ps1`, and `tests/scripts/ci/FileSizePolicy.RepoGate.Tests.ps1`.
+  - Acceptance: one clean pass with zero failures; the artifact lists the union and the rule that produced it (files that name, read, or test a changed file).
 
 ### Phase 2 — Final QA Loop
 
@@ -106,7 +107,7 @@ The orchestrator measures these after the pull request opens and stores the resu
 - R-005 | The shard artifact name and contents are unchanged | P1-T1 | TEST: test_shard_uploads_python_coverage_shard_artifact
 - R-006 | The combine job name is unchanged | P1-T1 | TEST: test_combine_job_name_needs_and_always
 - R-007 | The thresholds stay at 85 and 75 | P1-T1 | TEST: test_threshold_step_invokes_the_checker_with_both_floors
-- R-008 | The time limits and the other job names are unchanged | P1-T1 | NO-TEST: no test reads these values; the diff check in P1-T1 shows that only the flag and the comment changed
+- R-008 | Every job keeps a time limit of at most 15 minutes | P1-T1 | TEST: TL01-EVERY-JOB-HAS-LIMIT
 - R-009 | The project pytest options get no xdist flag | P1-T1 | TEST: test_pyproject_addopts_carries_no_xdist_flag
 - R-010 | A repeated id inside one report throws and names the test | P1-T2 | TEST: SH13-DUPLICATE-ID-ONE-REPORT
 - R-011 | A repeated id across two reports throws and names the test | P1-T2 | TEST: SH13-DUPLICATE-ID-TWO-REPORTS
@@ -118,3 +119,5 @@ The orchestrator measures these after the pull request opens and stores the resu
 - R-017 | The count comparison still rejects a wrong sum | P1-T2 | TEST: SH09-VERIFY-JUNIT-SUM-MISMATCH
 - R-018 | Line coverage of the script is at least 85% and not below 89.86% | P2-T2 | NO-TEST: a coverage figure is read from the gate run, not asserted by a unit test
 - R-019 | The CI-dependent criteria AC-6 to AC-12 | P1-T1 | NO-TEST: only CI runs of the pull request can show them; the orchestrator measures them as listed in the pending section
+- PF-001 | The exact time limits and the other job names are unchanged | P1-T1 | NO-TEST: this is a property of the branch diff, and a unit test has no earlier version to compare; the diff check in P1-T1 shows that only the flag and the comment changed
+- PF-002 | The step that uploads the combined coverage artifact is unchanged | P1-T1 | TEST: RTL-BLOCK-ORDER (runtime-tier-ledger.Tests.ps1)
