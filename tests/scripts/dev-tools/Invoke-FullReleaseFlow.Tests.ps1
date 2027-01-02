@@ -155,7 +155,7 @@ Describe "Invoke-FullReleaseFlow.ps1 - Invoke-FullReleaseFlowGuarded" {
 
             $childScriptNames = @($script:capturedChildCalls | ForEach-Object { Split-Path -Leaf $_.ScriptPath })
             $childScriptNames | Should -Be @('Invoke-FullRelease.ps1', 'Invoke-ReleaseTagPush.ps1')
-            @($script:capturedChildCalls[0].Arguments) | Should -Be @('-ConfirmToken', 'yes')
+            @($script:capturedChildCalls[0].Arguments) | Should -Be @('-ConfirmToken', 'yes', '-BumpLevel', 'patch')
             @($script:capturedChildCalls[1].Arguments) | Should -Be @('-ConfirmToken', 'yes')
 
             $gitFlat = @($script:capturedGitArgsList | ForEach-Object { $_ -join " " })

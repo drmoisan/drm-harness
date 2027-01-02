@@ -40,7 +40,7 @@
 
 ### Phase 1 — Implementation and Documentation
 
-- [ ] [P1-T1] [expect-fail] Add the script level tests in `tests/scripts/dev-tools/Invoke-FullRelease.BumpLevel.Tests.ps1` and `tests/scripts/dev-tools/Invoke-FullReleaseFlow.BumpLevel.Tests.ps1`, and change the child 0 assertion in `tests/scripts/dev-tools/Invoke-FullReleaseFlow.Tests.ps1`.
+- [x] [P1-T1] [expect-fail] Add the script level tests in `tests/scripts/dev-tools/Invoke-FullRelease.BumpLevel.Tests.ps1` and `tests/scripts/dev-tools/Invoke-FullReleaseFlow.BumpLevel.Tests.ps1`, and change the child 0 assertion in `tests/scripts/dev-tools/Invoke-FullReleaseFlow.Tests.ps1`.
   - Context:
     - Edit: `tests/scripts/dev-tools/Invoke-FullRelease.BumpLevel.Tests.ps1` | `passes the <Level> level to npm version for both packages`
     - Edit: `tests/scripts/dev-tools/Invoke-FullReleaseFlow.BumpLevel.Tests.ps1` | `passes the <Level> level unchanged to Invoke-FullRelease.ps1`
