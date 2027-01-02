@@ -173,7 +173,7 @@ The #1391 plan had a separate gate after its failing tests. It is not needed her
   - Dispatcher statement: a second run can take place, its trigger, that a failure of the shell reading denies with `HOOK_DISPATCH_BLOCKED:`, and that a PreToolUse hook must tolerate a second run for one call. The paragraph "PreToolUse registration (issue #1159)" of the architecture document states the same fact.
   - UX record leg statement: the full path form of the admitted write. Staging and committing still need a ready checkpoint.
   - Acceptance: the four copies carry equal statements and equal bytes where the parity tests require them, the four brief rows of [P3-T1] pass, the generator in check mode reports no drift, and the other tests that read the skill pass unchanged.
-- [ ] [P3-T5] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`.
+- [x] [P3-T5] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P3.<timestamp>.md`.
   - The union also holds every Pester, pytest, and Jest test file that names a file or skill changed in this phase, `enforce-orchestration-preimplementation-gate.Parity.Tests.ps1`, `HarnessGeneration.RepoGate.Tests.ps1`, and the two push-down resource contract pytest files.
   - Acceptance: one clean pass with zero failing tests, including every row that [P3-T1] lists; the evidence names the union and the rule that produced it.
 
