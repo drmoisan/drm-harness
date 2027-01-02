@@ -151,7 +151,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Acceptance: `HEAD` contains the merge commit of the stop point; the sync check passes in one pass; the final comparison meets the acceptance of `[P1-T4]`; each input row has exactly one result row with the disposition, the changed paths, and the test result, or the cause and its evidence; with `FINDINGS: none` the record states that line and no path changes for a finding. The result is committed.
 - [x] [P2-T2] Run format, lint, and type check for each language on the resulting tree and record `<FEATURE>/evidence/qa-gates/final-qc-static-powershell.<timestamp>.md`, `final-qc-static-python.<timestamp>.md`, and `final-qc-static-typescript.<timestamp>.md`.
   - Acceptance: every exit code is 0 with zero errors; tree state and file hashes before and after each formatter are equal. PowerShell has no type check. A failure or a rewrite restarts the loop at this task.
-- [ ] [P2-T3] Run the full Pester suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pester.<timestamp>.md`.
+- [x] [P2-T3] Run the full Pester suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pester.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and repo-wide line coverage are stated. A correction restarts the loop at `[P2-T2]`.
 - [ ] [P2-T4] Run the full pytest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pytest.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
