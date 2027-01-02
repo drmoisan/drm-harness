@@ -16,7 +16,7 @@ BeforeAll {
     Import-Module (Join-Path $PSScriptRoot '../../../../scripts/powershell/PoshQC/PoshQC.psm1') -Force
 
     # Returns the seam table for one scenario. The counters and the log record what the function did.
-    function New-InstallSeam {
+    function Get-InstallSeam {
         [CmdletBinding()]
         [OutputType([hashtable])]
         param(
@@ -71,7 +71,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG01 restores exit code 0 after a non-zero registration' {
-        $install = New-InstallSeam -GalleryAbsent -OnRegister { $global:LASTEXITCODE = 1 }
+        $install = Get-InstallSeam -GalleryAbsent -OnRegister { $global:LASTEXITCODE = 1 }
         $seam = $install.Seam
 
         Install-PoshQCTool @seam
@@ -82,7 +82,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
 
     It 'IG02 preserves a non-zero entry exit code' {
         $global:LASTEXITCODE = 3
-        $install = New-InstallSeam -GalleryAbsent -OnRegister { $global:LASTEXITCODE = 5 }
+        $install = Get-InstallSeam -GalleryAbsent -OnRegister { $global:LASTEXITCODE = 5 }
         $seam = $install.Seam
 
         Install-PoshQCTool @seam
@@ -92,7 +92,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
 
     It 'IG03 yields 0 under strict mode when the exit code is unset' {
         Remove-Variable -Name LASTEXITCODE -Scope Global -ErrorAction Ignore
-        $install = New-InstallSeam -GalleryAbsent
+        $install = Get-InstallSeam -GalleryAbsent
 
         & (Get-Module -Name PoshQC) {
             param([hashtable] $Seam)
@@ -104,7 +104,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG04 warns and succeeds when registration throws' {
-        $install = New-InstallSeam -GalleryAbsent -OnRegister { throw 'registration failed' }
+        $install = Get-InstallSeam -GalleryAbsent -OnRegister { throw 'registration failed' }
         $seam = $install.Seam
 
         { Install-PoshQCTool @seam } | Should -Not -Throw
@@ -117,7 +117,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG05 warns with the error text when an install throws and the module is present' {
-        $install = New-InstallSeam -Present @{} -OnInstall {
+        $install = Get-InstallSeam -Present @{} -OnInstall {
             param($State, $Name, $Version)
             $State.Present[$Name] = $Version
             throw "install error for $Name"
@@ -133,7 +133,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG06 names the missing PSScriptAnalyzer and keeps the failing exit code' {
-        $install = New-InstallSeam -Present @{ Pester = '6.2.0' } -OnInstall { $global:LASTEXITCODE = 7 }
+        $install = Get-InstallSeam -Present @{ Pester = '6.2.0' } -OnInstall { $global:LASTEXITCODE = 7 }
         $seam = $install.Seam
 
         { Install-PoshQCTool @seam } | Should -Throw -ExpectedMessage 'Failed to install PSScriptAnalyzer 1.25.0.'
@@ -142,7 +142,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG07 names the missing PSScriptAnalyzer with the install error' {
-        $install = New-InstallSeam -Present @{ Pester = '6.2.0' } -OnInstall { $global:LASTEXITCODE = 7; throw 'boom' }
+        $install = Get-InstallSeam -Present @{ Pester = '6.2.0' } -OnInstall { $global:LASTEXITCODE = 7; throw 'boom' }
         $seam = $install.Seam
 
         { Install-PoshQCTool @seam } | Should -Throw -ExpectedMessage 'Failed to install PSScriptAnalyzer 1.25.0: boom'
@@ -151,7 +151,7 @@ Describe 'Install-PoshQCTool without a registered PSGallery (issue #1368)' {
     }
 
     It 'IG08 names the missing Pester and keeps the failing exit code' {
-        $install = New-InstallSeam -Present @{ PSScriptAnalyzer = '1.25.0' } -OnInstall { $global:LASTEXITCODE = 7 }
+        $install = Get-InstallSeam -Present @{ PSScriptAnalyzer = '1.25.0' } -OnInstall { $global:LASTEXITCODE = 7 }
         $seam = $install.Seam
 
         { Install-PoshQCTool @seam } | Should -Throw -ExpectedMessage 'Failed to install Pester 6.2.0.'
