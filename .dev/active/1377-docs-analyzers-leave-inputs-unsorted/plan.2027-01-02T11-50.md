@@ -70,7 +70,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
 
 ### Phase 2 — Fix and Mirror
 
-- [ ] [P2-T1] Add and export `Get-DocsOrdinalSortedItem -Item <object[]> -Key <string[]>` in `.claude/lib/docs/DocsSurface.psm1`, following the `SortedDictionary` pattern of `Get-DocsScannerSortedItem`. It accepts empty collections for both parameters, null items, and empty keys; throws `DOCS_IDENTITY_INPUT_INVALID: Key` with both counts when they differ; always returns an array; and leaves its inputs unchanged. The help text states that keys with control characters are outside the contract. Acceptance: the P1-T1 cases pass, and the module has at most 500 lines.
+- [x] [P2-T1] Add and export `Get-DocsOrdinalSortedItem -Item <object[]> -Key <string[]>` in `.claude/lib/docs/DocsSurface.psm1`, following the `SortedDictionary` pattern of `Get-DocsScannerSortedItem`. It accepts empty collections for both parameters, null items, and empty keys; throws `DOCS_IDENTITY_INPUT_INVALID: Key` with both counts when they differ; always returns an array; and leaves its inputs unchanged. The help text states that keys with control characters are outside the contract. Acceptance: the P1-T1 cases pass, and the module has at most 500 lines.
   - Context:
     - Edit: `.claude/lib/docs/DocsSurface.psm1` | `Get-DocsOrdinalSortedItem`
     - Edit: `.claude/lib/docs/DocsSurface.psm1` | `Export-ModuleMember`
