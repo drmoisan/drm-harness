@@ -45,12 +45,10 @@ BeforeDiscovery {
         @{ Form = 'a redirection beside a quoted read-only substitution'; Text = 'echo "$(date)" > src/main/fixture.ts'; Unresolvable = $redirection }
         @{ Form = 'an unquoted backtick body that holds rm'; Text = 'echo `rm src/main/fixture.ts`'; Unresolvable = @('rm/substitution', 'rm/substitution') }
         @{ Form = 'a package script in a quoted substitution'; Text = 'FIXTURE="$(npm run fixture-build)"'; Uncovered = @('package-script') }
-    )
-    # Texts outside the plain forms: no target, and one or more records, all for the command of the row.
-    $script:ClosedRow = @(
-        @{ Form = 'a quoted body with the word case and no esac before rm'; Text = 'FIXTURE="$(echo case; rm src/main/fixture.ts)"'; Command = 'rm' }
-        @{ Form = 'an expanded heredoc body that holds a touch substitution'; Text = 'cat <<FIXTURE' + $lineFeed + 'fixture $(touch src/main/fixture.ts) text' + $lineFeed + 'FIXTURE'; Command = 'touch' }
-        @{ Form = 'rm with a substitution in a quoted operand'; Text = 'rm "src/main/$(basename fixture-name)"'; Command = 'rm' }
+        # Texts outside the plain forms: Only names the command of every record; the row expects no target and one or more records.
+        @{ Form = 'a quoted body with the word case and no esac before rm'; Text = 'FIXTURE="$(echo case; rm src/main/fixture.ts)"'; Only = 'rm' }
+        @{ Form = 'an expanded heredoc body that holds a touch substitution'; Text = 'cat <<FIXTURE' + $lineFeed + 'fixture $(touch src/main/fixture.ts) text' + $lineFeed + 'FIXTURE'; Only = 'touch' }
+        @{ Form = 'rm with a substitution in a quoted operand'; Text = 'rm "src/main/$(basename fixture-name)"'; Only = 'rm' }
     )
 }
 
@@ -116,19 +114,16 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         @($redirection.Unresolvable | Where-Object { $_.Command -cne 'redirection' }).Count | Should -Be 0 -Because 'every record is a record of the redirection'
     }
 
-    It 'returns the stated result for <Form>' -ForEach $script:ClosedRow {
-        $result = Get-FixtureProbeResult -Text $Text
-
-        @($result.Target).Count | Should -Be 0 -Because 'a text outside the plain forms returns no target'
-        @($result.Unresolvable).Count | Should -BeGreaterThan 0
-        @($result.Unresolvable | Where-Object { $_.Command -cne $Command }).Count | Should -Be 0 -Because "every record is a record of $Command"
-        @($result.Uncovered).Count | Should -Be 0
-    }
-
     It 'returns the stated result for <Form>' -ForEach $script:StatedRow {
         $result = Get-FixtureProbeResult -Text $Text
 
         (@($result.Target | ForEach-Object { [string] $_.Operand }) -join ', ') | Should -BeExactly (@($Target | Where-Object { $_ }) -join ', ') -Because 'the targets are the stated operands, in order'
+        if ($Only) {
+            @($result.Unresolvable).Count | Should -BeGreaterThan 0 -Because 'a text outside the plain forms returns one or more records'
+            @($result.Unresolvable | Where-Object { $_.Command -cne $Only }).Count | Should -Be 0 -Because "every record is a record of $Only"
+            @($result.Uncovered).Count | Should -Be 0
+            return
+        }
         (@($result.Unresolvable | ForEach-Object { "$($_.Command)/$($_.Kind)" }) -join ', ') | Should -BeExactly (@($Unresolvable | Where-Object { $_ }) -join ', ') -Because 'the unresolvable records are the stated command and kind pairs, in order'
         (@($result.Uncovered | ForEach-Object { [string] $_.Form }) -join ', ') | Should -BeExactly (@($Uncovered | Where-Object { $_ }) -join ', ') -Because 'the uncovered forms are the stated ones'
     }
