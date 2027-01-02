@@ -62,6 +62,8 @@ The orchestrator moved this cycle from light to proportionate, because F5 is a r
 - F4: an object of the handoff input counts as empty when none of its members states something. An object with at least one member that states something stays complete, so an empty list beside a filled member is accepted. Tests: `[{"screen":"","states":[]}]` and the evidence `{"b":""}` are refused; `{"screen":"Editor","transitions":[]}` is accepted.
 - F5: in `.claude/hooks/enforce-ux-agent-write-scope.ps1` and its bundle copy, one or more dots end a protected name when no word character or hyphen follows them. Tests: `ux-state.json.` and `approvals./G1-1.json` are refused; `ux-state.json.tmp` and `approvals.md` stay admitted.
 
+- F2, extended: the next step of the documented procedure, `new_active_feature_folder`, reads the promoted entry with `getSection` of `extensions/drm-harness/src/lib/new-active-feature-folder/markdown.ts` (Python counterpart `scripts/dev_tools/new_active_feature_folder_markdown.py`), which ends a section at `^\s*##\s+`. A guard that only adds a leading blank moves the loss to that step, and a continuation line of a list item is affected as well. The guard therefore puts a backslash before the two number signs of each rendered input line that matches `^\s*##(?=\s|$)`, at every nesting level, inside and outside a code fence. `###` lines stay unchanged. The specification requires only that no line inside a section begins with `## `, so no criterion changes. The tests assert the result with the patterns of both readers. The reader files are not changed.
+
 F6 to F8 need no change.
 
 ## Do Not Do
