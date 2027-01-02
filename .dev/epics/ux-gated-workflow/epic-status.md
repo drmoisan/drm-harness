@@ -6,9 +6,9 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Integration branch: epic/ux-gated-workflow-integration
 - Current wave: 3
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: await_1381_and_1330
+- Next step: await_1330
 - Blocked reason: none
-- Last updated: 2027-01-02T08:44:11Z
+- Last updated: 2027-01-02T09:54:53Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
@@ -18,6 +18,6 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 | .dev/active/1328-ux-skills-and-agents | 1328 | 2 | worktree_removed | none (fast mode direct merge) | 4e067b323f3284ad7cd7f720ebba74cb9d900e29 | 2027-01-02T06:42:00Z | - | 2027-01-02T08:35:10Z | 2027-01-02T08:35:24Z |
 | .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | worktree_created | - | - | 2027-01-02T08:44:11Z | - | - | - |
 | .dev/active/1369-ux-penpot-live-check-corrections | 1369 | 2 | worktree_removed | none (fast mode direct merge) | 76cdf21578dd5a87df7969be4fd7a1fe04ecb845 | 2027-01-01T19:25:43Z | - | 2027-01-01T21:16:24Z | 2027-01-01T21:16:44Z |
-| .dev/active/1381-ux-boundary-heredoc-operand | 1381 | 2 | worktree_created | - | - | 2027-01-02T07:07:55Z | - | - | - |
+| .dev/active/1381-ux-boundary-heredoc-operand | 1381 | 2 | worktree_removed | none (fast mode direct merge) | 146732b954200e5320805e8b46dfe718ae40b9c9 | 2027-01-02T07:07:55Z | - | 2027-01-02T09:54:46Z | 2027-01-02T09:54:53Z |
 
 - Integration PR into main: - (merge commit: -)
