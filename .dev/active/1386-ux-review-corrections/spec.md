@@ -61,6 +61,8 @@ The decision for a hidden target that does not fall under the store rule is:
 
 - A command text with at least one hidden target names the store when it holds `.drm-harness` as a whole path segment, or directly after a variable reference as in `$H.drm-harness/x`, because the value of the variable can end with a slash. Quotes, line continuations, and backslashes are taken into account. Names such as `.drm-harness-other` and `drm-harness` do not match, and `.claude/lib/ux-approval/` does not match.
 - Such a text is refused with `UX_BOUNDARY_RECEIPT_STORE_WRITE` in every state, with no run and with four gates approved included.
+- A hidden target of a call whose working directory is the parent folder of the store or a folder below it is refused with the same code in every state, whatever the text names. The working directory is the `cwd` of the envelope, or the session root when that is missing or blank.
+- The accepted cost applies to every text with a hidden target that names the folder, not only to one that reads the store, and to every call with a hidden target from such a working directory.
 - The existing refusal of a derivable target in the store does not change.
 - A readable text whose targets can all be derived and that only reads the store stays as today: this change does not refuse it.
 
@@ -90,6 +92,7 @@ Non-goals:
 
 - `EveryGateApproved`: a switch of `Get-UxWriteBoundaryDecision` in `ux-write-boundary-policy.ps1`, passed on to `Get-UxWriteBoundaryTargetCode`. It is false by default. Both entry files pass an explicit value from their one `Get-UxGateState` result. The value is true only for exactly the gates G1 to G4, each `approved`; an empty gate table gives false.
 - `Test-UxWriteBoundaryEntryStoreNamed`: a pure function of the command text and `StoreRoot`, in both entry files with the same function text. It reads the parent folder name from `StoreRoot`, and an empty `StoreRoot` gives false. When it returns true for a text with a hidden target and no other store target was found, the entry file adds one target at the store root. The unchanged class test then refuses it.
+- `Test-UxWriteBoundaryEntryStoreCwd`: a pure function of `Cwd` and `StoreRoot`, in both entry files with the same function text. It is true when the resolved `Cwd` is the parent folder of the store root or lies below it, and false when one value is empty or the store root has fewer than two segments. It adds the same store target under the same conditions as the naming function.
 - Reason codes, state file formats, receipt formats, and hook registrations do not change.
 
 ## Decisions
@@ -98,12 +101,12 @@ Non-goals:
 |---|---|
 | With four gates approved and current, a hidden target is not refused. This is an exception to AC-36 of #1327 and changes its scope through #1386. | Main-session decision MS-12, confirmed by the repository owner on 2027-01-02 |
 | A text with a hidden target that names `.drm-harness` is refused as a store write in every state. Without this rule, the exception above would permit texts such as `rm -rf ~/.drm-harness/ux-approval/*`. | D1, D2 |
-| Accepted cost: a text that reads the store and also holds a hidden target is refused, with no run too. | D2 |
+| Accepted cost: a text that names the store folder, not only one that reads the store, and also holds a hidden target is refused, with no run too. The same applies to each call with a hidden target from the parent folder of the store or a folder below it. | D2; findings F1 and F4 of the first review |
 | The naming function stands in the entry files, because the policy file is near the limit of its size test. | D3 |
 | The documented input-file form stays `.json`. Another extension would serve only to avoid the check. | D7 |
 | The work mode is `full-bug`, and this file holds the criteria. | D9 |
 
-Remaining limits of the store rule (D4): a path held wholly in a variable set elsewhere, a glob in the folder name itself such as `~/.drm-harn*`, a script file, and the literal parent folder in `rm -rf ~/.drm-harness`. The comparison of the name is case-sensitive, like the other path comparisons of the boundary, so on a file system that ignores case the folder name in another letter case is a further limit. These texts are not recognized as store writes. AC-4 does not cover them.
+Remaining limits of the store rule (D4): a path held wholly in a variable set elsewhere, a glob in the folder name itself such as `~/.drm-harn*`, a script file, and the literal parent folder in `rm -rf ~/.drm-harness`. The comparison of the name is case-sensitive, like the other path comparisons of the boundary, so on a file system that ignores case the folder name in another letter case is a further limit. A folder name that a variable, a brace expansion, or an escape sequence forms only in part is not recognized either. These texts are not recognized as store writes. AC-4 does not cover them. The working directory is compared as text and with letter case, the drive letter included.
 
 The accepted cost and these limits are stated in the help text of the entry files and in the user guide.
 

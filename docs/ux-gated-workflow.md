@@ -45,6 +45,8 @@ The write boundary does not judge the following:
 
 The store rule has an accepted cost and limits. A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder, as in `rm -rf ~/.drm-harness`. The comparison of the name is case-sensitive, so on a file system that ignores case the folder name in another letter case is not recognized.
 
+A hidden target of a call whose working directory is the parent folder of the store or a folder below it is refused as a store write in every state, whatever the text names. The accepted cost applies to every text with a hidden target that names the folder, not only to one that reads the store, and to every call with a hidden target from such a working directory. A folder name that a variable, a brace expansion, or an escape sequence forms only in part is not recognized. The working directory is compared as text and with letter case, the drive letter included.
+
 The coordinator reports an uncovered event in the status of the run.
 
 ## Limits
