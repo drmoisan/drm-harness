@@ -637,9 +637,9 @@ function Get-EpicMergeGateDirectMergeDecision {
         denies with the verification-error reason.
 
         Issue #1367: when the leg does not apply to the whole text and the text holds more than one
-        merge or pull, each one whose target differs from the first is evaluated alone, and the
-        first evaluation that applies decides. The leg admits only a merge that is the whole text,
-        so this can add a denial and cannot admit a text.
+        action (a merge, a pull, or a push to main), each one whose target differs from the first is
+        evaluated alone, and the first evaluation that applies decides. The leg admits only a merge
+        that is the whole text, so this can add a denial and cannot admit a text.
     .PARAMETER CommandText
         The Bash command text.
     .PARAMETER GetSessionRoot
@@ -669,13 +669,12 @@ function Get-EpicMergeGateDirectMergeDecision {
         $invocations = @{
             merge = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'merge')
             pull  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'pull')
-            push  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'push')
+            push  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'push' | Where-Object { Test-EpicMergeGateDirectMainPush -Match $_ })
         }
-        $mainPush = @($invocations.push | Where-Object { Test-EpicMergeGateDirectMainPush -Match $_ }).Count -gt 0
-        if ($invocations.merge.Count -eq 0 -and $invocations.pull.Count -eq 0 -and -not $mainPush) { return Get-EpicMergeGateDirectResult -Applies $false -Detail $null }
+        if ($invocations.merge.Count -eq 0 -and $invocations.pull.Count -eq 0 -and $invocations.push.Count -eq 0) { return Get-EpicMergeGateDirectResult -Applies $false -Detail $null }
         $stage = Get-EpicMergeGateDirectStageDetail -CommandText $text -Invocations $invocations -GetSessionRoot $GetSessionRoot -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText
         if (-not $stage.Applies) {
-            $actions = @($invocations.merge | ForEach-Object { @{ Word = 'merge'; Match = $_ } }) + @($invocations.pull | ForEach-Object { @{ Word = 'pull'; Match = $_ } })
+            $actions = @(foreach ($word in 'merge', 'pull', 'push') { $invocations[$word] | ForEach-Object { @{ Word = $word; Match = $_ } } })
             $firstKey = if ($actions.Count -gt 1) { Get-EpicMergeGateDirectTargetKey -Match $actions[0].Match }
             foreach ($action in @($actions | Select-Object -Skip 1)) {
                 if ([string]::Equals((Get-EpicMergeGateDirectTargetKey -Match $action.Match), $firstKey, [System.StringComparison]::Ordinal)) { continue }

@@ -66,21 +66,21 @@ The admissible fast-mode merge alone is covered by entry `A-D1-1` of the decisio
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Record the static baseline in `FEATURE/evidence/remediation-baseline/powershell-static.<timestamp>.md`
+- [x] [P0-T1] Record the static baseline in `FEATURE/evidence/remediation-baseline/powershell-static.<timestamp>.md`
   - Run the formatter and the analyzer directly on the four copies of `.claude/hooks/enforce-epic-merge-gate-direct.ps1`, without writing. Record their hash and line count.
   - Run no test suite. Cite `FEATURE/evidence/baseline/ci-baseline.pester.2027-01-01T20-10.md` and `FEATURE/evidence/baseline/changed-file-coverage.2027-01-01T22-25.md` as the Phase 0 baseline of this orchestration.
   - Acceptance: the artifact holds the formatter and analyzer results, one shared hash, the line count, and both citations.
 
 ### Phase 1 — Regression Rows, Correction, and Comparison
 
-- [ ] [P1-T1] [expect-fail] Create the push rows in `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MainPush.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-main-push.Tests.ps1`
+- [x] [P1-T1] [expect-fail] Create the push rows in `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MainPush.Tests.ps1` and `tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-main-push.Tests.ps1`
   - Write `DP-01` to `DP-04` for the copy of each runtime. Use the seams, the baseline mocks, the interception probe, and the full-gate call of that runtime from `enforce-epic-merge-gate-direct.MultipleTarget.Tests.ps1`. Register the baseline mocks in the outermost `BeforeAll`, and set row state in `BeforeEach` or in the `It`.
   - Tests create no file and start no process.
   - Acceptance: each file has every ID with all its texts, at most 500 lines, no formatter change, and no analyzer finding, and the isolation discovery suite passes for both files.
-- [ ] [P1-T2] [expect-fail] Record the failing run in `FEATURE/evidence/regression-testing/fail-before-main-push.<timestamp>.md`
+- [x] [P1-T2] [expect-fail] Record the failing run in `FEATURE/evidence/regression-testing/fail-before-main-push.<timestamp>.md`
   - Run both new files before any change of the direct helper. Record the non-zero launcher exit code and the same value as `ExpectedExitCode:`. List the failing titles of each runtime.
   - Acceptance: every `DP-01` row fails on its assertion in both runtimes, and every `DP-02`, `DP-03`, and `DP-04` row passes. Any other result stops execution and is reported.
-- [ ] [P1-T3] Apply the push evaluation in `.claude/hooks/enforce-epic-merge-gate-direct.ps1` and its three copies
+- [x] [P1-T3] Apply the push evaluation in `.claude/hooks/enforce-epic-merge-gate-direct.ps1` and its three copies
   - Edit as `## Design` states, format, and copy the file byte for byte to the other three paths in `## Write Set`.
   - Acceptance: the four files have one hash and fewer than 700 lines, there is no analyzer finding, every `DP-` test passes, and the task check over both selections has zero failures, with no existing test changed.
 - [ ] [P1-T4] Repeat the direct-leg comparison and record `FEATURE/evidence/other/decision-comparison.<timestamp>.md`
