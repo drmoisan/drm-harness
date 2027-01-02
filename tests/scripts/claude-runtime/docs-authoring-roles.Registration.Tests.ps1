@@ -52,7 +52,10 @@ Describe 'documentation role hook registration' {
         $settings = Read-DocsAuthoringText -RelativePath $Path | ConvertFrom-Json
 
         # Assert
-        Get-HookGroupCount -Settings $settings -HookEvent 'PreToolUse' -Matcher $script:WriteMatcher -Command $script:WriteCommand | Should -Be 1
+        # Issue #1327: the group also holds the UX write boundary hook, so the write-scope hook is one hook of the group.
+        $groups = @($settings.hooks.PreToolUse | Where-Object { $_.matcher -ceq $script:WriteMatcher })
+        $groups.Count | Should -Be 1 -Because "one group has the matcher $($script:WriteMatcher)"
+        @($groups[0].hooks | Where-Object { $_.command -ceq $script:WriteCommand }).Count | Should -Be 1 -Because 'the group runs the write-scope hook once'
     }
 
     It 'keeps the two settings copies byte-identical' {

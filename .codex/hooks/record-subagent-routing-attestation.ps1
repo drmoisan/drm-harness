@@ -6,6 +6,11 @@
     SubagentStart hook. The hook cannot prevent startup, so it writes an attestation consumed by
     mutation and stop hooks. Epic personas require a matching single-use root receipt. Routed
     worker profiles require a matching model-routing receipt.
+
+    The receipts come from four state files under artifacts/orchestration, read in this order:
+    ux-state.json (issue #1386), epic-planner-state.json, epic-orchestrator-state.json, and
+    orchestrator-state.json. The last matching receipt is used, so a receipt in one of the three
+    orchestrator files takes precedence over one in ux-state.json.
 #>
 [CmdletBinding()]
 param()
@@ -393,7 +398,7 @@ function Invoke-CodexSubagentAttestationCommand {
             -SessionId ([string]$payload.session_id) `
             -TurnId ([string]$payload.turn_id)
         $checkpoints = @()
-        foreach ($name in @('epic-planner-state.json', 'epic-orchestrator-state.json', 'orchestrator-state.json')) {
+        foreach ($name in @('ux-state.json', 'epic-planner-state.json', 'epic-orchestrator-state.json', 'orchestrator-state.json')) {
             $path = Join-Path $stateRoot $name
             if (Test-Path -LiteralPath $path -PathType Leaf) {
                 $parsed = ConvertFrom-SubagentAttestationJson -Raw (& $ReadCheckpoint $path) -Name $name -Optional

@@ -31,6 +31,7 @@ BeforeDiscovery {
         'hook-epic-regeneration.ps1', 'hook-planner-worktree-removal.ps1', 'hook-release-allowance-context.ps1',
         'hook-release-pull-request-context.ps1',
         'test-execution-command-form.ps1', 'test-execution-lock.ps1', 'test-execution-lock-decision.ps1', 'test-execution-policy.ps1',
+        'ux-write-boundary-command.ps1', 'ux-write-boundary-command-scan.ps1', 'ux-write-boundary-command-structure.ps1', 'ux-write-boundary-command-words.ps1', 'ux-write-boundary-policy.ps1',
         'worktree-poetry-venv-policy.ps1'
     ) | ForEach-Object { @{ Helper = $_ } }
 }

@@ -44,6 +44,7 @@ from scripts.dev_tools.validate_parallel_planner_state import (
     validate_parallel_planner_state_text,
 )
 from scripts.dev_tools.validate_policy_audit_artifact import validate_policy_audit_text
+from scripts.dev_tools.validate_ux_state import validate_ux_state_text
 
 PLAN_PHASE_RE = re.compile(r"^### Phase (?P<phase>\d+) — (?P<title>.+)$")
 PLAN_TASK_RE = re.compile(
@@ -242,6 +243,7 @@ def build_parser() -> argparse.ArgumentParser:
         "feature-audit",
         "epic-kickoff",
         "parallel-kickoff",
+        "ux-state",
     ):
         artifact_parser = subparsers.add_parser(artifact_type)
         artifact_parser.add_argument("path")
@@ -459,6 +461,8 @@ def _validate_errors_only(args: argparse.Namespace, text: str) -> list[str]:
         )
     if args.artifact_type == "parallel-kickoff":
         return validate_parallel_kickoff_text(text)
+    if args.artifact_type == "ux-state":
+        return validate_ux_state_text(text)
     return [f"Unsupported artifact type: {args.artifact_type}"]
 
 

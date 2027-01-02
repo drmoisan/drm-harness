@@ -265,6 +265,7 @@ Describe 'enforce-orchestration-preimplementation-gate.ps1' {
                 'artifacts/orchestration/epic-orchestrator-state.json'
                 'artifacts/orchestration/powershell-orchestrator-state.json'
                 'artifacts/orchestration/csharp-orchestrator-state.json'
+                'artifacts/orchestration/ux-state.json'
             )
         }
 
@@ -311,6 +312,31 @@ Describe 'enforce-orchestration-preimplementation-gate.ps1' {
 
         It 'denies a checkpoint-named file outside artifacts/orchestration/ (full-path equality)' {
             $json = ConvertTo-ImplementationWriteToolInput -FilePath 'scripts/parallel-planner-state.json'
+            $checkpoint = ConvertTo-CheckpointRaw -RouteId '' -LifecycleReady $false
+
+            $decision = Invoke-OrchestrationPreimplementationGateDecision -ToolInputRaw $json -CheckpointRaw $checkpoint
+
+            $decision.hookSpecificOutput.permissionDecision | Should -Be 'deny'
+            $decision.hookSpecificOutput.permissionDecisionReason | Should -Match 'PREIMPLEMENTATION_GATE_BLOCKED'
+        }
+
+        It 'keeps orchestrator-state.json as the first checkpoint path' {
+            # The sibling legs read the first element as the orchestrator-state suffix.
+            $script:CheckpointPaths[0] | Should -BeExactly 'artifacts/orchestration/orchestrator-state.json'
+        }
+
+        It 'ends the checkpoint path list with ux-state.json' {
+            $script:CheckpointPaths[-1] | Should -BeExactly 'artifacts/orchestration/ux-state.json'
+        }
+
+        It 'keeps ux-state.json out of the docs-estate checkpoint list' {
+            # A UX run is not an orchestration run that suppresses the docs-estate leg (issue #1326).
+            $script:DocsEstateCheckpointPaths.Count | Should -BeGreaterThan 0
+            $script:DocsEstateCheckpointPaths | Should -Not -Contain 'artifacts/orchestration/ux-state.json'
+        }
+
+        It 'denies a non-record .json write under .dev/ux/ with no ready checkpoint' {
+            $json = ConvertTo-ImplementationWriteToolInput -FilePath '.dev/ux/fixture-checkout/fixture-notes.json'
             $checkpoint = ConvertTo-CheckpointRaw -RouteId '' -LifecycleReady $false
 
             $decision = Invoke-OrchestrationPreimplementationGateDecision -ToolInputRaw $json -CheckpointRaw $checkpoint

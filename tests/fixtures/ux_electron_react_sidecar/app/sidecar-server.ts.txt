@@ -1,0 +1,19 @@
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { createServer } from 'node:http';
+
+const jobs = [{ id: 'sample-1', name: 'sample-orders.csv', state: 'running' }];
+
+createServer((request, response) => {
+  if (request.method === 'GET' && request.url === '/imports') {
+    response.setHeader('content-type', 'application/json');
+    response.end(JSON.stringify({ items: jobs }));
+    return;
+  }
+  if (request.method === 'DELETE' && request.url?.startsWith('/imports/')) {
+    response.statusCode = 204;
+    response.end();
+    return;
+  }
+  response.statusCode = 404;
+  response.end();
+}).listen(4310, '127.0.0.1');

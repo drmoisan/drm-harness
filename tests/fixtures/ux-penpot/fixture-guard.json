@@ -1,0 +1,13 @@
+{
+  "fixture": true,
+  "label": "FIXTURE: synthetic Penpot MCP response; not a live result",
+  "source": "live",
+  "tool": "execute_code",
+  "ok": true,
+  "error_text": null,
+  "session_id": "fixture-session-0001",
+  "file_id": "fixture-file-0001",
+  "page_id": "fixture-page-0001",
+  "board_id": "fixture-board-0001",
+  "returned_kind": "json"
+}

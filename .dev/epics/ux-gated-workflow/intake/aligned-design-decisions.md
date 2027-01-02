@@ -1,0 +1,29 @@
+# Gated UX workflow: aligned design decisions (2026-12-30)
+
+These decisions were settled with the repository owner during the design interview. They supplement `drm-harness-ux-handoff.md` in the same directory, and they take precedence over it where the two differ.
+
+## Execution
+- D1. Execution runs in Claude Code through `/epic-plan` and then `/epic-run`, in fast mode. The capability ships to all three surfaces (Claude, Codex, and Copilot) through `scripts/harness-generation/Invoke-HarnessGeneration.ps1`, the parity matrix, and the pack manifests. A Codex-only install path is tested explicitly (UX-16).
+- D2. The epic route is small, with at least three children. Candidate areas: workflow foundation; UX skills and agents; design tools; engineering integration. The epic planner owns the final decomposition.
+- D3. Planning starts now, concurrently with the running 12-bug parallel run and #1294. Conflicts in generated files are resolved by regenerating, not by hand-merging.
+- D4. Children merge into the epic integration branch (fast mode). The run stops at the integration-to-main PR. Main is merged only by the owner. Nothing is published and no release is made.
+
+## Design evidence and tools
+- D5. The default visual evidence for G2 and G3 is self-contained HTML/CSS wireframes and screens. Headless Chrome (`/usr/bin/google-chrome`) captures them as PNG at defined window sizes, and their SHA-256 hashes are the reviewed revision. Penpot is an optional, richer canvas. Prose is never accepted as visual evidence.
+- D6. Penpot is wired to the hosted remote MCP endpoint `https://design.penpot.app/mcp/stream`. It is registered in the user-scope Claude config and in `~/.codex/config.toml` as `penpot`. The owner creates the account and completes sign-in. The adapter is built and tested against labeled fixtures. A live check (a scoped read, one reversible change on a designated test board, and an export) runs only once the owner has authenticated. Until then the live check is reported as unverified, and a runbook describes it. Credentials are never committed.
+- D7. Preview tooling for consuming apps is templates and guidance only: a Storybook story pattern, an MSW handler pattern for HTTP, and an IPC or sidecar mock-adapter pattern. No npm dependencies are added to the harness, and nothing is installed into an app unless that app's UX run adopts it.
+- D8. The application profile is a configurable record. Two profiles ship: `electron-react-sidecar` (HTTP, IPC, and sidecar lifecycle checks) and `web-react`. Electron is never assumed by default.
+
+## Roles and scope
+- D9. There are three new agents: `ux-brief-facilitator`, `ux-designer`, and `ux-reviewer`. Each is model-routed like the existing workers. The reviewer is read-only except for writing its findings, and it can never record an approval. The `ux-orchestrate` coordinator runs in the main session, as `orchestrate` does. There are five skills: `ux-orchestrate`, `ux-brief`, `ux-design`, `ux-review`, and `ux-implementation-handoff`.
+- D10. All of UX-01 to UX-16 are required. Only the live portion of UX-12 may remain unverified, pending owner sign-in (D6).
+
+## Approval, state, and enforcement
+- D11. An approval is valid only when it comes from a prompt hook that sees the owner's own typed message, in a fixed form such as `/ux-approve G2 option-b`. The hook writes a receipt outside the workspace. The receipt holds the gate, scope, option, a SHA-256 of the exact text, the session, and the time. This needs a new Claude UserPromptSubmit hook and an extension of the Codex `authorize-root-epic-invocation.ps1` pattern. The coordinator must consume a matching, unexpired receipt to record an approval. The documentation must state that this prevents agent fabrication but is not cryptographic authentication.
+- D12. Each approval binds to a manifest of the reviewed material. The manifest holds a SHA-256 for every evidence file, plus the Penpot file, page, and board IDs and the export hashes when Penpot was used. Every dependent action recomputes the hashes, so a changed file makes the approval stale. The pattern to follow is the pr-body receipt in `enforce-pr-author-skill-helpers.ps1`.
+- D13. In a consuming app, durable records (brief, alternatives, evidence, approval records, and handoff) go in `.dev/ux/<workflow-slug>/` and are committed. Disposable run state goes in `artifacts/orchestration/ux-state.json`. That file is a new validated artifact type, with ports for Python, TypeScript, and the MCP tool valid-type list, and its path is added to the preimplementation gate's `$script:CheckpointPaths`. Approval receipts stay outside the repository.
+- D14. The application profile declares production paths and preview paths. A new PreToolUse hook covers Claude and Codex and ships through the pack manifests. Before G3 it denies writes to preview paths, and before G4 it denies writes to production paths. It covers Edit, Write, Codex `apply_patch`, and Bash commands where the target is visible. Uncovered paths are documented in the skill and recorded in each run.
+- D15. Invalidation uses dependency tags. Each recorded decision carries the gates and inputs it depends on. A change to a tagged input reopens that gate and all downstream gates. Any other change is recorded as a correction, and the `ux-reviewer` states whether it is material. A change to an approval-manifest file always makes that approval stale (D12).
+
+## Engineering handoff
+- D16. After G4, the handoff writes a `.dev/potential/` entry that cites the approved artifacts with their hashes and lists acceptance criteria and return-to-design conditions. That entry feeds the existing `potential_to_issue`, `new_active_feature_folder`, `prd-feature`, and `/orchestrate` (or `/epic-plan`) path. No second scheduler is created.

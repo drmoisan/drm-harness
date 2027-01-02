@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../config/harness-generation/agent-source.schema.json",
+  "claude": {
+    "frontmatter": [
+      {
+        "key": "name",
+        "value": " ux-reviewer"
+      },
+      {
+        "key": "description",
+        "value": " \"Independent reviewer of the gated UX workflow. Assesses a design against its brief, writes findings under .dev/ux/<workflow-slug>/review/, and states the materiality of corrections. It never records an approval. Use only when ux-orchestrate delegates a review.\""
+      },
+      {
+        "key": "model",
+        "value": " opus"
+      },
+      {
+        "key": "tools",
+        "value": "\n  - Read\n  - Grep\n  - Glob\n  - \"Write(/.dev/ux/**/review/**)\""
+      },
+      {
+        "key": "skills",
+        "value": "\n  - ux-review"
+      },
+      {
+        "key": "memory",
+        "value": " project"
+      }
+    ],
+    "path": ".claude/agents/ux-reviewer.md",
+    "sections": [
+      "head",
+      "working-rules"
+    ]
+  },
+  "codex": {
+    "delimiter": "'''",
+    "keys": [
+      {
+        "key": "name",
+        "value": "\"ux-reviewer\""
+      },
+      {
+        "key": "description",
+        "value": "\"Independent reviewer of the gated UX workflow: findings and the materiality of corrections; never an approval.\""
+      }
+    ],
+    "path": ".codex/agents/ux-reviewer.toml",
+    "sections": [
+      "head-codex",
+      "working-rules-codex"
+    ]
+  }
+}

@@ -112,11 +112,34 @@
             ToolInput = $null
             Deny = @('enforce-discovery-artifact-gate.ps1'); Except = @()
         }
+        # Issue #1327: a fixture command that names the receipt store; the boundary hook denies it with
+        # UX_BOUNDARY_RECEIPT_STORE_WRITE. The hook decides from the command text and nothing is run or written.
+        @{
+            Key = 'bash-ux-receipt-store-write'; ToolName = 'Bash'; Kind = 'deny'; Environment = @{}
+            ToolInput = @{ command = 'touch ~/.drm-harness/ux-approval/fixture-corpus/fixture-receipt.json' }
+            Deny = @('enforce-ux-write-boundary.ps1'); Except = @()
+        }
+        @{
+            Key = 'write-ux-ungoverned'; ToolName = 'Write'; Kind = 'allow'; Environment = @{}
+            ToolInput = @{ file_path = 'tests/scripts/parity-probe/UxBoundaryFixture.Tests.ps1'; content = "Describe 'p' { It 'q' { 1 | Should -Be 1 } }`n" }
+            Deny = @(); Except = @()
+        }
+        @{
+            Key = 'skill-ux-approve-model-call'; ToolName = 'Skill'; Kind = 'deny'; Environment = @{}
+            ToolInput = @{ skill = 'ux-approve' }
+            Deny = @('enforce-ux-approve-typed-invocation.ps1'); Except = @()
+        }
+        @{
+            Key = 'skill-allow'; ToolName = 'Skill'; Kind = 'allow'; Environment = @{}
+            ToolInput = @{ skill = 'fixture-other-skill' }
+            Deny = @(); Except = @()
+        }
     )
     NoEnvelope = @{
         'enforce-docs-role-write-scope.ps1'     = 'needs a filesystem mock: the deny path reads the documentation role from the subagent transcript named by transcript_path'
         'enforce-model-routing-receipt.ps1'     = 'needs a filesystem mock: the allow path resolves the item worktree and its routing receipt from the checkpoint files on disk'
         # Arrived from origin/main (issue #1157) at the [P7-T1] integration pass.
         'enforce-owner-directive-pass-down.ps1' = 'needs a filesystem mock: the deny path reads an owner-directive ledger or checkpoint entry under artifacts/orchestration; a missing tool_input ends in a terminating error (exit 1), not a deny'
+        'enforce-ux-agent-write-scope.ps1'      = 'acts only when agent_type is a UX agent, and the corpus envelopes carry no agent_type'
     }
 }

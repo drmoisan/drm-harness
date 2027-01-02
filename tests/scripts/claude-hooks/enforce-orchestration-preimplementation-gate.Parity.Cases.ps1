@@ -23,9 +23,43 @@ $script:PathCases = @(
     @{ Name = 'a case-variant feature documentation path with a json extension'; Input = 'Docs/Features/Active/x/spec.json'; Expected = $true }
     @{ Name = 'a checkpoint file name'; Input = 'artifacts/orchestration/orchestrator-state.json'; Expected = $false }
     @{ Name = 'an absolute checkpoint file name'; Input = '/synthetic-worktrees/item-a/artifacts/orchestration/orchestrator-state.json'; Expected = $false }
+    @{ Name = 'the UX run-state file name'; Input = 'artifacts/orchestration/ux-state.json'; Expected = $false }
     @{ Name = 'a feature documentation path'; Input = '.dev/active/2026-10-01-x-1/plan.md'; Expected = $false }
     @{ Name = 'an evidence path with a json extension'; Input = '.dev/active/x/evidence/qa-gates/result.json'; Expected = $false }
     @{ Name = 'a non-implementation extension'; Input = 'README.md'; Expected = $false }
+    # Issue #1327, DD-15: the UX record path leg (AC-77 exempt forms, AC-78 paths that stay implementation paths).
+    @{ Name = 'AC-77 the UX profile selection record'; Input = '.dev/ux/application-profile.json'; Expected = $false }
+    @{ Name = 'AC-77 a UX approval record'; Input = '.dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $false }
+    @{ Name = 'AC-77 a UX approval manifest'; Input = '.dev/ux/fixture-flow/approvals/G4-12.manifest.json'; Expected = $false }
+    @{ Name = 'AC-77 the UX profile selection record under an absolute prefix'; Input = '/synthetic-worktrees/fixture-item/.dev/ux/application-profile.json'; Expected = $false }
+    @{ Name = 'AC-77 a UX approval record under an absolute prefix'; Input = '/synthetic-worktrees/fixture-item/.dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $false }
+    @{ Name = 'AC-77 a UX approval manifest under an absolute prefix'; Input = '/synthetic-worktrees/fixture-item/.dev/ux/fixture-flow/approvals/G4-12.manifest.json'; Expected = $false }
+    @{ Name = 'AC-78 a code file directly under .dev/ux'; Input = '.dev/ux/fixture-tool.ps1'; Expected = $true }
+    @{ Name = 'AC-78 a code file in an approvals folder'; Input = '.dev/ux/fixture-flow/approvals/G1-1.ps1'; Expected = $true }
+    @{ Name = 'AC-78 a code file in a UX evidence folder'; Input = '.dev/ux/fixture-flow/evidence/fixture-capture.js'; Expected = $true }
+    @{ Name = 'AC-78 an unknown JSON name directly under .dev/ux'; Input = '.dev/ux/fixture-other.json'; Expected = $true }
+    @{ Name = 'AC-78 an unknown JSON name in a workflow folder'; Input = '.dev/ux/fixture-flow/fixture-notes.json'; Expected = $true }
+    @{ Name = 'AC-78 an unknown JSON name in an approvals folder'; Input = '.dev/ux/fixture-flow/approvals/fixture-notes.json'; Expected = $true }
+    @{ Name = 'AC-78 an unknown JSON name in a UX evidence folder'; Input = '.dev/ux/fixture-flow/evidence/fixture-data.json'; Expected = $true }
+    @{ Name = 'AC-78 the look-alike folder .dev/uxx'; Input = '.dev/uxx/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 the look-alike folder .dev/ux-old'; Input = '.dev/ux-old/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 the look-alike folder x.dev/ux'; Input = 'x.dev/ux/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 the look-alike folder dev/ux'; Input = 'dev/ux/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 a .. segment before the .dev/ux segments'; Input = 'fixture/../.dev/ux/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 a .. segment inside the .dev/ux segments'; Input = '.dev/ux/../ux/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 a .. segment after the .dev/ux segments'; Input = '.dev/ux/fixture-flow/approvals/../approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the slug Fixture-Flow'; Input = '.dev/ux/Fixture-Flow/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the slug fixture_flow'; Input = '.dev/ux/fixture_flow/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the slug fixture--flow'; Input = '.dev/ux/fixture--flow/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the slug -fixture'; Input = '.dev/ux/-fixture/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the record file name G5-1.json'; Input = '.dev/ux/fixture-flow/approvals/G5-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the record file name G1-0.json'; Input = '.dev/ux/fixture-flow/approvals/G1-0.json'; Expected = $true }
+    @{ Name = 'AC-78 the record file name G1-01.json'; Input = '.dev/ux/fixture-flow/approvals/G1-01.json'; Expected = $true }
+    @{ Name = 'AC-78 the record file name G1.json'; Input = '.dev/ux/fixture-flow/approvals/G1.json'; Expected = $true }
+    @{ Name = 'AC-78 an extra folder level before approvals'; Input = '.dev/ux/fixture-flow/fixture-sub/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-78 the case variant .dev/UX'; Input = '.dev/UX/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-78 the case variant Application-Profile.json'; Input = '.dev/ux/Application-Profile.json'; Expected = $true }
+    @{ Name = 'AC-78 a doubled manifest suffix'; Input = '.dev/ux/fixture-flow/approvals/G1-1.manifest.manifest.json'; Expected = $true }
     @{ Name = 'an empty string'; Input = ''; Expected = 'THROWS' }
 )
 
@@ -39,6 +73,10 @@ $script:CommandCases = @(
     @{ Name = 'a documentation-only git commit'; Input = 'git commit -m x -- .dev/active/x/plan.md'; Expected = $false }
     @{ Name = 'a read-only file listing'; Input = 'Get-Content README.md'; Expected = $false }
     @{ Name = 'an empty string'; Input = ''; Expected = 'THROWS' }
+    # Issue #1327, DD-15 (AC-80): staging and committing a UX record stay implementation commands.
+    @{ Name = 'AC-80 git add of the UX profile selection record'; Input = 'git add .dev/ux/application-profile.json'; Expected = $true }
+    @{ Name = 'AC-80 git add of a UX approval record'; Input = 'git add .dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $true }
+    @{ Name = 'AC-80 git commit of a UX approval record'; Input = 'git commit -m fixture -- .dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $true }
 )
 
 $script:DelegationCases = @(

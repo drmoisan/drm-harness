@@ -52,7 +52,8 @@ Describe 'Resolve-DelegationModel' {
 
     Context 'Disabled policy clamp' {
         It 'clamps the C4 fable cell to opus with provenance for agent <_>' -ForEach @(
-            'atomic-planner', 'prd-feature', 'feature-review', 'task-researcher', 'atomic-executor', 'pr-author'
+            'atomic-planner', 'prd-feature', 'feature-review', 'task-researcher', 'atomic-executor', 'pr-author',
+            'ux-brief-facilitator', 'ux-designer', 'ux-reviewer'
         ) {
             # Arrange / Act: C4 is a fable cell for every agent; disabled clamps it.
             $result = Resolve-DelegationModel -Agent $_ -Band 'C4' -FablePolicy 'disabled'
@@ -89,7 +90,7 @@ Describe 'Resolve-DelegationModel' {
         }
 
         It 'leaves non-overlay agent <_> C3 at opus under preferred' -ForEach @(
-            'atomic-executor', 'pr-author'
+            'atomic-executor', 'pr-author', 'ux-brief-facilitator', 'ux-designer', 'ux-reviewer'
         ) {
             # Arrange / Act: non-overlay agent at C3 under preferred.
             $result = Resolve-DelegationModel -Agent $_ -Band 'C3' -FablePolicy 'preferred'

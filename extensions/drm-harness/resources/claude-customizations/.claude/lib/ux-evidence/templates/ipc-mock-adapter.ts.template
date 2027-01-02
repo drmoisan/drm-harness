@@ -1,0 +1,49 @@
+// UX-13 PREVIEW DISCLAIMER
+// A preview covers only the behavior it exercises. It is not validation of:
+// - native Electron focus
+// - shortcuts
+// - native dialogs
+// - window sizing or scaling
+// - sidecar lifecycle
+// These checks are recorded as not performed until run in the shell.
+
+// Mock of the Electron IPC boundary. The renderer depends on the typed ElectronApi interface only,
+// so a preview can install this mock where the preload script installs the real one.
+//
+// Preload script of the application, for comparison. It exposes one narrow function per channel and
+// never the IPC object itself:
+//   contextBridge.exposeInMainWorld('electronAPI', {
+//     openFile: () => ipcRenderer.invoke('dialog:openFile'),
+//   });
+
+export type SidecarStatus = 'stopped' | 'starting' | 'ready' | 'crashed';
+
+export interface ElectronApi {
+  openFile(): Promise<string | null>;
+  getSidecarStatus(): Promise<SidecarStatus>;
+  // Returns a function that removes the listener.
+  onSidecarStatus(listener: (status: SidecarStatus) => void): () => void;
+}
+
+declare global {
+  interface Window {
+    electronAPI: ElectronApi;
+  }
+}
+
+// Pass overrides for error cases, for example
+//   createElectronApiMock({ openFile: () => Promise.reject(new Error('Sample IPC error')) })
+export function createElectronApiMock(overrides: Partial<ElectronApi> = {}): ElectronApi {
+  return {
+    openFile: () => Promise.resolve('/sample/document.txt'),
+    getSidecarStatus: () => Promise.resolve('ready'),
+    onSidecarStatus: () => () => undefined,
+    ...overrides,
+  };
+}
+
+// Call this before the component renders. An application that passes the API through a React
+// context gives the mock to its provider instead.
+export function installElectronApiMock(api: ElectronApi = createElectronApiMock()): void {
+  window.electronAPI = api;
+}

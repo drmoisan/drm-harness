@@ -371,3 +371,55 @@ def test_development_docs_resources_match_claude_lib_sources() -> None:
         stored = REPO_ROOT / RESOURCES_RELATIVE / "lib" / "development-docs" / name
         canonical = REPO_ROOT / ".claude" / "lib" / "development-docs" / name
         assert stored.read_bytes() == canonical.read_bytes(), name
+
+
+UX_APPROVAL_DESTINATION_DIR = Path(".codex/lib/ux-approval")
+UX_APPROVAL_NAMES: tuple[str, ...] = (
+    "UxApprovalReceipt.psm1",
+    "UxApprovalReceiptLookup.psm1",
+)
+
+
+def test_ux_approval_directory_publishes_stored_resources() -> None:
+    """Each file under `lib/ux-approval` publishes at `.codex/lib/ux-approval`."""
+    # Arrange
+    module = load_module()
+    repo_root = Path("C:/repo")
+    destination_root = Path("C:/dest")
+    fs = _new_file_system(repo_root, destination_root)
+    seeded: dict[str, str] = {}
+    # Distinct fixture bytes per file prove the directory mapping is per file.
+    for name in UX_APPROVAL_NAMES:
+        text = f"# fixture ux approval {name}\n"
+        fs.files[repo_root / RESOURCES_RELATIVE / "lib" / "ux-approval" / name] = (
+            MemoryFile(text)
+        )
+        seeded[name] = text
+
+    # Act
+    summary = module.push_down_customizations(
+        repo_root=repo_root,
+        destination_root=destination_root,
+        fs=fs,
+        source_root=repo_root,
+        artifact_root=destination_root,
+    )
+
+    # Assert
+    for name, text in seeded.items():
+        destination = destination_root / UX_APPROVAL_DESTINATION_DIR / name
+        assert fs.read_text(destination) == text
+    published = {result.relative_path for result in summary.files}
+    assert {
+        (UX_APPROVAL_DESTINATION_DIR / name).as_posix() for name in UX_APPROVAL_NAMES
+    } <= published
+    assert UX_APPROVAL_DESTINATION_DIR in module.PUBLISHED_ROOT_FOLDERS
+
+
+def test_ux_approval_resources_match_claude_lib_sources() -> None:
+    """The stored ux-approval mirror is byte-identical to `.claude/lib/ux-approval`."""
+    # Compare each stored module with its self-hosted source byte for byte.
+    for name in UX_APPROVAL_NAMES:
+        stored = REPO_ROOT / RESOURCES_RELATIVE / "lib" / "ux-approval" / name
+        canonical = REPO_ROOT / ".claude" / "lib" / "ux-approval" / name
+        assert stored.read_bytes() == canonical.read_bytes(), name

@@ -1,0 +1,9 @@
+{
+  "name": "reject-root-invalid-json",
+  "artifact_type": "ux-state",
+  "checkpoint": "{\"schema_version\": 1,",
+  "expected_errors": [
+    "UX state is not valid JSON."
+  ],
+  "fixture": true
+}

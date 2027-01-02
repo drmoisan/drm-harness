@@ -7,7 +7,7 @@
  *     hook arguments must carry. Each rule names an area; the expansion
  *     functions turn a rule into one literal per known root, so during the
  *     fallback release both the `docs/features` form and the `.dev` form are
- *     required.
+ *     required. The `ux-review` area has only the `.dev` form.
  *
  * Usage:
  *     The contract checker suite and the agent generator of epic child 3
@@ -30,7 +30,8 @@ export type WriteScopeArea =
   | "parallel"
   | "feature-research"
   | "one-off-research"
-  | "docs-broad";
+  | "docs-broad"
+  | "ux-review";
 
 /** One agent `tools:` rule; `leadingSlash` preserves the agent's spelling. */
 export interface WriteScopeRule {
@@ -133,6 +134,12 @@ export const WRITE_SCOPE_RULES: ReadonlyArray<WriteScopeRule> = [
     area: "parallel",
     leadingSlash: false,
   },
+  {
+    agent: "ux-reviewer",
+    tool: "Write",
+    area: "ux-review",
+    leadingSlash: true,
+  },
 ];
 
 /** The settings `permissions.allow` rules. */
@@ -192,13 +199,16 @@ export function writeScopeAreaGlob(
       return `${developmentDocsPath(root, "research")}/**`;
     case "docs-broad":
       return `${siblingBase(root)}/**`;
+    case "ux-review":
+      // The UX records exist only under .dev, so every root has the same glob.
+      return ".dev/ux/**/review/**";
     default:
       throw new Error(`Unknown write-scope area: ${String(area)}`);
   }
 }
 
 /**
- * Expand one rule into its literals, one per root, in root order.
+ * Expand one rule into its literals, one per distinct area glob, in root order.
  *
  * @param rule An agent rule or a settings rule.
  * @param roots The roots to expand for.
@@ -209,9 +219,11 @@ export function expandWriteScopeLiterals(
   roots: ReadonlyArray<DevelopmentDocsRoot>,
 ): string[] {
   const slash = "leadingSlash" in rule && rule.leadingSlash ? "/" : "";
-  return roots.map(
+  const literals = roots.map(
     (root) => `${rule.tool}(${slash}${writeScopeAreaGlob(rule.area, root)})`,
   );
+  // An area with one glob for every root would otherwise repeat its literal.
+  return [...new Set(literals)];
 }
 
 /** Escape regular-expression metacharacters in a literal path segment. */

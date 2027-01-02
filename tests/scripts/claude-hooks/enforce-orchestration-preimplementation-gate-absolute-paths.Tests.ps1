@@ -44,6 +44,7 @@ $CheckpointLiterals = @(
     'artifacts/orchestration/epic-orchestrator-state.json'
     'artifacts/orchestration/powershell-orchestrator-state.json'
     'artifacts/orchestration/csharp-orchestrator-state.json'
+    'artifacts/orchestration/ux-state.json'
 )
 
 # A .json artifact inside a feature folder. The documentation exemption is only

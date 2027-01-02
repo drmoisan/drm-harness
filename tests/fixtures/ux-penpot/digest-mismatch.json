@@ -1,0 +1,15 @@
+{
+  "fixture": true,
+  "label": "FIXTURE: synthetic Penpot MCP response; not a live result",
+  "source": "fixture",
+  "tool": "export_shape",
+  "ok": true,
+  "error_text": null,
+  "session_id": "fixture-session-0001",
+  "file_id": "fixture-file-0001",
+  "page_id": "fixture-page-0001",
+  "board_id": "fixture-board-0001",
+  "returned_kind": "text",
+  "export_text": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>",
+  "plugin_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

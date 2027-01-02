@@ -1,0 +1,9 @@
+{
+  "name": "reject-root-nan-literal",
+  "artifact_type": "ux-state",
+  "checkpoint": "{\"schema_version\": NaN}",
+  "expected_errors": [
+    "UX state is not valid JSON."
+  ],
+  "fixture": true
+}

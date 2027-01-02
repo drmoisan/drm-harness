@@ -1,0 +1,41 @@
+// UX-13 PREVIEW DISCLAIMER
+// A preview covers only the behavior it exercises. It is not validation of:
+// - native Electron focus
+// - shortcuts
+// - native dialogs
+// - window sizing or scaling
+// - sidecar lifecycle
+// These checks are recorded as not performed until run in the shell.
+
+// Storybook story in Component Story Format 3. Replace __COMPONENT__ with the component name and
+// the framework package with the one that the application uses.
+//
+// CSF4 equivalent: import the preview configuration, then
+//   const meta = preview.meta({ component: __COMPONENT__ });
+//   export const Default = meta.story({ args: {} });
+// Use one format per file.
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import { __COMPONENT__ } from './__COMPONENT__';
+import { handlers, serverErrorHandler } from './msw-handlers';
+
+const meta = {
+  title: 'Previews/__COMPONENT__',
+  component: __COMPONENT__,
+  // The msw parameter is read by the msw-storybook-addon package.
+  parameters: { msw: { handlers } },
+} satisfies Meta<typeof __COMPONENT__>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  args: {},
+};
+
+export const ServerError: Story = {
+  args: {},
+  parameters: { msw: { handlers: [serverErrorHandler] } },
+};

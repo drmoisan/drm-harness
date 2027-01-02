@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Structure: hub (fixture)</title>
+    <style>
+      body { font: 16px sans-serif; }
+    </style>
+  </head>
+  <body>
+    <p>One list with a detail area.</p>
+    <ol>
+      <li data-step="list">List</li>
+      <li data-step="detail">Detail</li>
+    </ol>
+    <ul>
+      <li data-task="start">Start an import</li>
+      <li data-task="follow">Follow the running import</li>
+      <li data-task="read">Read the result</li>
+    </ul>
+    <p data-content="job">sample-orders.csv, running, 120 rows</p>
+  </body>
+</html>

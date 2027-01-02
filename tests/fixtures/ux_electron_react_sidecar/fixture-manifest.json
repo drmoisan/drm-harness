@@ -1,0 +1,372 @@
+{
+  "fixture": true,
+  "label": "FIXTURE: synthetic Electron, React, and sidecar application of issue #1330; no approval, receipt, or Penpot response is real",
+  "files": {
+    "app/electron-main.ts.txt": "src/main/index.ts",
+    "app/electron-preload.ts.txt": "src/preload/index.ts",
+    "app/renderer-entry.tsx.txt": "src/renderer/index.tsx",
+    "app/react-import-panel.tsx.txt": "src/renderer/ImportPanel.tsx",
+    "app/sidecar-server.ts.txt": "sidecar/server.ts",
+    "app/preview-mocks.ts.txt": "mocks/import-mocks.ts",
+    "evidence/brief.md.txt": ".dev/ux/sample/brief.md",
+    "evidence/structure-steps.html.txt": ".dev/ux/sample/alternatives/structure-steps/index.html",
+    "evidence/structure-hub.html.txt": ".dev/ux/sample/alternatives/structure-hub/index.html",
+    "evidence/structure-combined.html.txt": ".dev/ux/sample/alternatives/structure-combined/index.html",
+    "evidence/visual-quiet.html.txt": ".dev/ux/sample/alternatives/visual-quiet/index.html",
+    "evidence/visual-dense.html.txt": ".dev/ux/sample/alternatives/visual-dense/index.html",
+    "evidence/states.html.txt": ".dev/ux/sample/alternatives/states/index.html",
+    "evidence/shared-foundation.html.txt": ".dev/ux/shared-foundation/alternatives/foundation/index.html"
+  },
+  "captures": [
+    {
+      "path": ".dev/ux/sample/evidence/structure-steps/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/structure-steps/index.narrow.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": ".dev/ux/sample/evidence/structure-hub/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/structure-hub/index.narrow.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": ".dev/ux/sample/evidence/structure-combined/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/structure-combined/index.narrow.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": ".dev/ux/sample/evidence/visual-quiet/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/visual-quiet/index.narrow.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": ".dev/ux/sample/evidence/visual-dense/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/visual-dense/index.narrow.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "path": ".dev/ux/sample/evidence/states/index.desktop.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": ".dev/ux/sample/evidence/states/index.narrow.png",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "approvals": [
+    {
+      "fixture": true,
+      "gate": "G1",
+      "option": "brief-first",
+      "evidence": [
+        ".dev/ux/sample/brief.md"
+      ],
+      "depends_on": [
+        "input:user-roles"
+      ],
+      "accepted_uncertainties": [
+        "The error texts for support are open."
+      ],
+      "approved_at": "2026-12-31T08:10:00Z"
+    },
+    {
+      "fixture": true,
+      "gate": "G2",
+      "option": "structure-combined",
+      "evidence": [
+        ".dev/ux/sample/alternatives/structure-combined/index.html",
+        ".dev/ux/sample/evidence/structure-combined/index.desktop.png",
+        ".dev/ux/sample/evidence/structure-combined/index.narrow.png"
+      ],
+      "depends_on": [
+        "gate:G1",
+        "input:navigation"
+      ],
+      "accepted_uncertainties": [],
+      "approved_at": "2026-12-31T09:10:00Z",
+      "candidate_lineage": [
+        "structure-steps",
+        "structure-hub"
+      ]
+    },
+    {
+      "fixture": true,
+      "gate": "G3",
+      "option": "visual-quiet",
+      "evidence": [
+        ".dev/ux/sample/alternatives/visual-quiet/index.html",
+        ".dev/ux/sample/evidence/visual-quiet/index.desktop.png",
+        ".dev/ux/sample/evidence/visual-quiet/index.narrow.png"
+      ],
+      "depends_on": [
+        "gate:G2",
+        "input:visual-rules"
+      ],
+      "accepted_uncertainties": [],
+      "approved_at": "2026-12-31T10:10:00Z"
+    },
+    {
+      "fixture": true,
+      "gate": "G4",
+      "option": "states-first",
+      "evidence": [
+        ".dev/ux/sample/alternatives/states/index.html",
+        ".dev/ux/sample/evidence/states/index.desktop.png",
+        ".dev/ux/sample/evidence/states/index.narrow.png"
+      ],
+      "depends_on": [
+        "gate:G3",
+        "input:service-contract"
+      ],
+      "accepted_uncertainties": [
+        "The stop time of a large import is not measured."
+      ],
+      "approved_at": "2026-12-31T11:10:00Z"
+    }
+  ],
+  "receipts": [
+    {
+      "fixture": true,
+      "gate": "G1",
+      "receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "session": "fixture-session-1",
+      "recorded_at": "2026-12-31T08:00:00Z",
+      "expires_at": "2026-12-31T08:30:00Z"
+    },
+    {
+      "fixture": true,
+      "gate": "G2",
+      "receipt_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "session": "fixture-session-2",
+      "recorded_at": "2026-12-31T09:00:00Z",
+      "expires_at": "2026-12-31T09:30:00Z"
+    },
+    {
+      "fixture": true,
+      "gate": "G3",
+      "receipt_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "session": "fixture-session-3",
+      "recorded_at": "2026-12-31T10:00:00Z",
+      "expires_at": "2026-12-31T10:30:00Z"
+    },
+    {
+      "fixture": true,
+      "gate": "G4",
+      "receipt_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "session": "fixture-session-4",
+      "recorded_at": "2026-12-31T11:00:00Z",
+      "expires_at": "2026-12-31T11:30:00Z"
+    }
+  ],
+  "shared_foundation": {
+    "fixture": true,
+    "workflow_slug": "shared-foundation",
+    "gate": "G3",
+    "option": "foundation-first",
+    "evidence": [
+      ".dev/ux/shared-foundation/alternatives/foundation/index.html"
+    ],
+    "depends_on": [
+      "gate:G2",
+      "input:visual-rules"
+    ],
+    "accepted_uncertainties": [],
+    "approved_at": "2026-12-30T10:10:00Z",
+    "receipt": {
+      "fixture": true,
+      "gate": "G3",
+      "receipt_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "session": "fixture-session-5",
+      "recorded_at": "2026-12-30T10:00:00Z",
+      "expires_at": "2026-12-30T10:30:00Z"
+    }
+  },
+  "penpot_responses": {
+    "scope": {
+      "fixture": true,
+      "label": "FIXTURE: synthetic Penpot response; not a live result",
+      "source": "fixture",
+      "tool": "execute_code",
+      "ok": true,
+      "error_text": null,
+      "session_id": "fixture-penpot-session",
+      "file_id": "fixture-file-1",
+      "page_id": "fixture-page-1",
+      "board_id": "fixture-board-1",
+      "returned_kind": "json"
+    },
+    "disconnected": {
+      "fixture": true,
+      "label": "FIXTURE: synthetic Penpot response; not a live result",
+      "source": "fixture",
+      "tool": "execute_code",
+      "ok": false,
+      "error_text": "fixture: the session ended",
+      "session_id": null,
+      "file_id": null,
+      "page_id": null,
+      "board_id": null,
+      "returned_kind": "error"
+    },
+    "export_without_file": {
+      "fixture": true,
+      "label": "FIXTURE: synthetic Penpot response; not a live result",
+      "source": "fixture",
+      "tool": "export_shape",
+      "ok": true,
+      "error_text": null,
+      "session_id": "fixture-penpot-session",
+      "file_id": "fixture-file-1",
+      "page_id": "fixture-page-1",
+      "board_id": "fixture-board-1",
+      "returned_kind": "text",
+      "export_text": null
+    },
+    "probe_without_marker": {
+      "fixture": true,
+      "label": "FIXTURE: synthetic Penpot response; not a live result",
+      "source": "fixture",
+      "tool": "execute_code",
+      "ok": true,
+      "error_text": null,
+      "session_id": "fixture-penpot-session",
+      "file_id": "fixture-file-1",
+      "page_id": "fixture-page-1",
+      "board_id": "fixture-board-1",
+      "returned_kind": "json",
+      "marker_op_ids": []
+    }
+  },
+  "handoff_input": {
+    "workflow_slug": "sample",
+    "slice_number": 1,
+    "screen_state_transition_mapping": [
+      {
+        "screen": "Imports",
+        "states": [
+          "loading",
+          "empty",
+          "default",
+          "error",
+          "unavailable-service"
+        ],
+        "transitions": "loading to default when GET /imports answers; any state to unavailable-service when the sidecar stops"
+      }
+    ],
+    "components_styles_tokens_assets": [
+      "ImportPanel",
+      "token color.text",
+      "token color.surface"
+    ],
+    "platform_boundaries": {
+      "electron_main": "The main process owns the file dialog and the sidecar process.",
+      "electron_preload": "The preload script exposes openFile and onSidecarStatus only.",
+      "electron_renderer": "The renderer has no Node access.",
+      "react": "ImportPanel keeps its sidecarUrl property.",
+      "sidecar_http_ipc": "GET /imports keeps its response shape; sidecar:status stays an IPC event."
+    },
+    "acceptance_criteria": [
+      {
+        "criterion": "The list shows each import with its state.",
+        "evidence": "Component test of ImportPanel"
+      },
+      {
+        "criterion": "A stopped sidecar shows the unavailable-service state.",
+        "evidence": [
+          "Renderer test with the network error response",
+          "Check in the Electron shell"
+        ]
+      }
+    ],
+    "first_slice": "Read-only list of imports with progress.",
+    "exclusions": [
+      "Removal of an import",
+      "Account settings"
+    ]
+  },
+  "ux_state": {
+    "schema_version": 1,
+    "artifact_type": "ux-state",
+    "workflow_slug": "sample",
+    "repository": "fixture-owner/fixture-app",
+    "profile_id": "electron-react-sidecar",
+    "record_root": ".dev/ux/sample/",
+    "stage": "complete",
+    "gates": {
+      "G1": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/sample/approvals/G1-1.json",
+        "manifest_sha256": "1f31c04930dd870daf710e5c44ebae41acf4310ad82e92a6137a80e7afc4358d",
+        "depends_on": [
+          "input:user-roles"
+        ]
+      },
+      "G2": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/sample/approvals/G2-1.json",
+        "manifest_sha256": "7345a8790d2272a6cb3fc31891a5f9c521c31677d868f52e357883a5d4bfdcb5",
+        "depends_on": [
+          "gate:G1",
+          "input:navigation"
+        ]
+      },
+      "G3": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/sample/approvals/G3-1.json",
+        "manifest_sha256": "f1a67ba67576cc870e13c9ce874d7c17331eff169a60c9a150d347c4f8dfb97f",
+        "depends_on": [
+          "gate:G2",
+          "input:visual-rules"
+        ]
+      },
+      "G4": {
+        "status": "approved",
+        "approval_record_path": ".dev/ux/sample/approvals/G4-1.json",
+        "manifest_sha256": "c7651516fc5d589d876d5ed94442f29621d154370219f9e7153da3c6cdfecc43",
+        "depends_on": [
+          "gate:G3",
+          "input:service-contract"
+        ]
+      }
+    },
+    "pending_decision": null,
+    "blocked_reason": "none",
+    "blocker_detail": null,
+    "remaining_questions": [
+      "Which error texts does support need?"
+    ],
+    "target_refs": [
+      "src/renderer/ImportPanel.tsx"
+    ],
+    "blocking_findings": [],
+    "next_action": "Write the implementation handoff of slice 1.",
+    "last_updated": "2026-12-31T11:20:00Z",
+    "fixture": true
+  }
+}

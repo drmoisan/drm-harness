@@ -1,0 +1,9 @@
+{
+  "name": "reject-root-null",
+  "artifact_type": "ux-state",
+  "checkpoint": null,
+  "expected_errors": [
+    "UX state root must be a JSON object."
+  ],
+  "fixture": true
+}

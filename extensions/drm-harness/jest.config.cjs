@@ -43,6 +43,7 @@ module.exports = {
     ...pushDownCoverageThresholds,
     ...legacyIdentityCoverageThresholds,
     ...additiveIndexCoverageThresholds,
+    ...require("./jest.ux-workflow-coverage.json"), // Issue #1326
     // Issue #1162: the three epic validator modules extended with the key-gated
     // cross-epic dependency invariants.
     "./src/lib/validate/epic-orchestrator-state-resolution.ts": {

@@ -49,6 +49,8 @@ The `epic-orchestrate` skill and the `epic-orchestrator` agent schedule a multi-
 
 The `.github/` directory mirrors this model for GitHub Copilot (`copilot-instructions.md`, `instructions/*.instructions.md`, `skills/`, `prompts/`). The `.codex/` and `.agents/` directories provide the Codex-native equivalent (prompts plus `.agents/skills/`). The canonical policy source is the `.github/instructions/*` set; the other surfaces mirror or are generated from it (see the Codex-native converter and the push-down tools). The published MCP server is the runtime bridge that exposes the repository automation tools to all three ecosystems.
 
+The gated UX workflow (brief, structure, visual direction, states, and engineering handoff) is available on Claude Code and Codex. [docs/ux-gated-workflow.md](docs/ux-gated-workflow.md) states which of its rules are enforced mechanically, which are agent policy, and which checks are still open.
+
 ## Root Python tooling
 
 The Poetry project (`drm-harness`, see [pyproject.toml](pyproject.toml)) provides CLI entrypoints and supporting modules for tasks such as:

@@ -1,0 +1,29 @@
+// UX-13 PREVIEW DISCLAIMER
+// A preview covers only the behavior it exercises. It is not validation of:
+// - native Electron focus
+// - shortcuts
+// - native dialogs
+// - window sizing or scaling
+// - sidecar lifecycle
+// These checks are recorded as not performed until run in the shell.
+
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { http, HttpResponse } from 'msw';
+
+export const handlers = [
+  http.get('http://127.0.0.1:4310/imports', () =>
+    HttpResponse.json({ items: [{ id: 'sample-1', name: 'sample-orders.csv', state: 'running' }] }),
+  ),
+];
+
+export const sidecarUnavailable = [
+  http.get('http://127.0.0.1:4310/imports', () => HttpResponse.error()),
+];
+
+export const electronApi = {
+  openFile: () => Promise.resolve('/sample/sample-orders.csv'),
+  onSidecarStatus: (listener: (status: string) => void) => {
+    listener('ready');
+    return () => undefined;
+  },
+};

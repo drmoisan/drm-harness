@@ -1,0 +1,30 @@
+# Brief: sample imports (fixture)
+
+Synthetic fixture brief of issue #1330. The owner statements are fixture text. No owner said them.
+
+## Statements
+
+- Observation: the main process opens the file dialog over the IPC channel `dialog:openFile` (`src/main/index.ts`).
+- Observation: the preload script exposes two functions and no IPC object (`src/preload/index.ts`).
+- Observation: the panel reads the import jobs with an HTTP request to the sidecar (`src/renderer/ImportPanel.tsx`).
+- Observation: the sidecar removes a job with a DELETE request, and no screen offers it (`sidecar/server.ts`).
+- Owner statement: an import must be visible while it runs.
+- Preference: the panel looks calm.
+- Assumption: one import runs at a time. Unverified assumption: a check of the sidecar queue would verify it.
+- Recommendation: show the running job and its next step on one screen.
+- Decision: the first slice covers the list of imports and its progress.
+
+## Areas
+
+| Area | Resolution |
+| --- | --- |
+| Users and setting | Resolved: one operator at a desktop computer |
+| Problem and outcomes | Resolved: the progress of an import is not visible |
+| Priority tasks | Resolved: start an import, follow it, read its result |
+| Scope | Resolved: the import panel; account settings are excluded |
+| Existing application | Resolved: the sidecar routes and the preload functions stay |
+| Information and content | Resolved: file name, state, and row count |
+| Interaction constraints | Resolved: keyboard use and the two window sizes of the profile |
+| Visual direction | Resolved: calm, with the existing color tokens |
+| Success and evidence | Open: Which error texts does support need? |
+| Delivery | Resolved: read-only list and progress first |

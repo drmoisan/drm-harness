@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shared foundation (fixture)</title>
+    <style>
+      body { font: 16px sans-serif; color: #223344; background: #ffffff; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <p>The type scale and the colors that later workflows reuse.</p>
+    <ol>
+      <li data-step="list">List</li>
+    </ol>
+    <ul>
+      <li data-task="start">Start an import</li>
+      <li data-task="follow">Follow the running import</li>
+      <li data-task="read">Read the result</li>
+    </ul>
+    <p data-content="job">sample-orders.csv, running, 120 rows</p>
+  </body>
+</html>
