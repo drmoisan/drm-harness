@@ -29,7 +29,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
 ### Phase 0 — Baseline Capture
 
 - [x] [P0-T1] Capture the static PowerShell baseline (format check and PSScriptAnalyzer) before any edit. Acceptance: `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md` records each command, its exit code, the finding count, and whether the formatter changed a file, as observed from `git status --porcelain` before and after.
-- [ ] [P0-T2] Capture the `Phase 0 baseline` of `pester` with `Invoke-TestCadence.ps1 baseline`. The `ci-merge-base` result is the baseline; only a `local-fallback` result leads to one local full run, with the reason code recorded. Acceptance: `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md` records pass and fail counts, repo-wide line coverage, line coverage of the eight canonical production files in the Write Set, and `Duration seconds:`.
+- [x] [P0-T2] Capture the `Phase 0 baseline` of `pester` with `Invoke-TestCadence.ps1 baseline`. The `ci-merge-base` result is the baseline; only a `local-fallback` result leads to one local full run, with the reason code recorded. Acceptance: `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md` records pass and fail counts, repo-wide line coverage, line coverage of the eight canonical production files in the Write Set, and `Duration seconds:`.
 
 ### Phase 1 — Regression Tests (fail first)
 
