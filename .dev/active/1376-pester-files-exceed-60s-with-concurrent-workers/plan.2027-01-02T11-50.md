@@ -82,7 +82,7 @@
   - `ToleranceZero` gets the tolerance 0 case for its three runs. Helper `BlastRadius.HistoricalRuns.Helpers.ps1`: `Read-HistoricalRun`, `Get-PinnedEdge`, and `Get-ZeroToleranceMember`.
   - `HistoricalIdentity` gets the historical identity case for three runs in two modes. Helper `BlastRadiusScheduling.Helpers.ps1`: `Format-TestEdge`, `Format-TestTolerated`, `Invoke-SafetySchedule`, and `Get-CostClassCount`. Both files import the facade before the scheduling module, as the source does now.
   - Acceptance: the 2 sources and 2 new files pass, and the number of passed cases equals the number of these 2 sources in the "before" inventory. Selection: these 4 files.
-- [ ] [P1-T5] [phase-gate] Run the phase gate (stages 1 to 6 across the repository, unit stage over the union of the selections of [P1-T1] to [P1-T4]) as `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states. Record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` with a clean pass of every stage.
+- [x] [P1-T5] [phase-gate] Run the phase gate (stages 1 to 6 across the repository, unit stage over the union of the selections of [P1-T1] to [P1-T4]) as `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states. Record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` with a clean pass of every stage.
 
 ### Phase 2 — Hook Suites, Codex Suites, and Weights
 
