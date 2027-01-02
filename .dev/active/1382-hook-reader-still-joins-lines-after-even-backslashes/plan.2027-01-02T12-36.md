@@ -143,7 +143,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
 
 The #1391 plan had a separate gate after its failing tests. It is not needed here: [P3-T1] records the named failures, and [P3-T5] passes with none. Each of [P3-T1] to [P3-T4] is its own commit and, apart from plan check-offs and evidence, holds no #1382 change except in [P3-T4]. In a task check, a row added by [P3-T1] may fail, by name, until the task that [P3-T1] names for it.
 
-- [ ] [P3-T1] [expect-fail] Add the rows for the admitted handoff input write, its near misses, and its statements to `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1`, the suite of the same name under `tests/scripts/codex-hooks/`, the shared parity cases, and the UX records parity suite, and record the fail-before run.
+- [x] [P3-T1] [expect-fail] Add the rows for the admitted handoff input write, its near misses, and its statements to `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1`, the suite of the same name under `tests/scripts/codex-hooks/`, the shared parity cases, and the UX records parity suite, and record the fail-before run.
   - Context:
     - Edit: `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | `exempts <Form>`
     - Edit: `tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-ux-records.Tests.ps1` | `AC-79 does not classify a patch with only exempt <Marker> markers`

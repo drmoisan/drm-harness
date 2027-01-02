@@ -35,6 +35,7 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Codex gat
         @{ Form = 'the profile selection'; Path = '.dev/ux/application-profile.json' }
         @{ Form = 'an approval record'; Path = '.dev/ux/fixture-flow/approvals/G1-1.json' }
         @{ Form = 'an approval manifest'; Path = '.dev/ux/fixture-flow/approvals/G4-12.manifest.json' }
+        @{ Form = 'the handoff input'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.json' }
     ) {
         Test-ImplementationPath -NormalizedPath $Path | Should -BeFalse
         Test-ImplementationPath -NormalizedPath "/synthetic-worktrees/fixture-item/$Path" | Should -BeFalse
@@ -51,6 +52,14 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Codex gat
         @{ Condition = 'an extra folder level'; Path = '.dev/ux/fixture-flow/fixture-sub/approvals/G1-1.json' }
         @{ Condition = 'a case variant'; Path = '.dev/UX/application-profile.json' }
         @{ Condition = 'a doubled suffix'; Path = '.dev/ux/fixture-flow/approvals/G1-1.manifest.manifest.json' }
+        @{ Condition = 'the handoff citations file'; Path = '.dev/ux/fixture-flow/handoff/handoff-citations.json' }
+        @{ Condition = 'another file name in the handoff folder'; Path = '.dev/ux/fixture-flow/handoff/fixture-notes.json' }
+        @{ Condition = 'the handoff input with another extension'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.yaml' }
+        @{ Condition = 'a case variant of the handoff input name'; Path = '.dev/ux/fixture-flow/handoff/Handoff-Input.json' }
+        @{ Condition = 'a case variant of the handoff folder'; Path = '.dev/ux/fixture-flow/Handoff/handoff-input.json' }
+        @{ Condition = 'a handoff input under a slug that is not kebab-case'; Path = '.dev/ux/fixture_flow/handoff/handoff-input.json' }
+        @{ Condition = 'a handoff input with an extra folder level'; Path = '.dev/ux/fixture-flow/handoff/fixture-sub/handoff-input.json' }
+        @{ Condition = 'a handoff input with a .. segment'; Path = '.dev/ux/fixture-flow/handoff/../handoff/handoff-input.json' }
     ) {
         Test-ImplementationPath -NormalizedPath $Path | Should -BeTrue -Because "the fixture path keeps its classification by extension: $Condition"
     }
@@ -59,6 +68,7 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Codex gat
         @{ Marker = 'add'; Section = @('*** Add File: .dev/ux/application-profile.json', '+{"fixture": true}') }
         @{ Marker = 'update'; Section = @('*** Update File: .dev/ux/fixture-flow/approvals/G1-1.json', '@@', '-{"fixture": 1}', '+{"fixture": 2}') }
         @{ Marker = 'move-to'; Section = @('*** Update File: .dev/ux/fixture-flow/approvals/G1-1.manifest.json', '*** Move to: .dev/ux/fixture-flow/approvals/G1-2.manifest.json', '@@', '-{"fixture": 1}', '+{"fixture": 2}') }
+        @{ Marker = 'handoff input add'; Section = @('*** Add File: .dev/ux/fixture-flow/handoff/handoff-input.json', '+{"fixture": true}') }
         @{ Marker = 'add, update, and move-to'; Section = @('*** Add File: .dev/ux/application-profile.json', '+{"fixture": true}', '*** Update File: .dev/ux/fixture-flow/approvals/G2-1.json', '*** Move to: .dev/ux/fixture-flow/approvals/G2-2.json', '@@', '-{"fixture": 1}', '+{"fixture": 2}') }
     ) {
         Test-ImplementationCommand -Command (Get-FixturePatch -Section $Section) | Should -BeFalse -Because 'every marker names an exempt record path'
@@ -84,6 +94,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Codex gat
         @{ Command = 'git add .dev/ux/application-profile.json' }
         @{ Command = 'git add .dev/ux/fixture-flow/approvals/G1-1.json' }
         @{ Command = 'git commit -m fixture -- .dev/ux/fixture-flow/approvals/G1-1.json' }
+        @{ Command = 'git add .dev/ux/fixture-flow/handoff/handoff-input.json' }
+        @{ Command = 'git commit -m fixture -- .dev/ux/fixture-flow/handoff/handoff-input.json' }
     ) {
         Test-ImplementationCommand -Command $Command | Should -BeTrue -Because 'git add and git commit are not exempted'
     }

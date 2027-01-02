@@ -26,6 +26,7 @@ BeforeDiscovery {
         @{ Statement = 'the profile selection path form'; Token = '.dev/ux/application-profile.json' }
         @{ Statement = 'the approval record path form'; Token = '.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json' }
         @{ Statement = 'the approval manifest path form'; Token = '.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.manifest.json' }
+        @{ Statement = 'the handoff input path form'; Token = '.dev/ux/<workflow-slug>/handoff/handoff-input.json' }
         @{ Statement = 'that a .. segment is never exempt'; Token = 'a .. segment is never exempt' }
         @{ Statement = 'that the exemption gives no approval authority'; Token = 'the exemption gives no approval authority' }
         @{ Statement = 'that git add and git commit are not exempted'; Token = 'git add and git commit are not exempted' }
@@ -43,6 +44,11 @@ BeforeDiscovery {
         @{ Copy = 'the Claude bundle brief copy'; Path = 'extensions/drm-harness/resources/claude-customizations/.claude/skills/execution-environment/SKILL.md' }
     )
     $script:HelpRow = $statement
+    # Issue #1391: the skills state the admitted write in every copy.
+    $script:SkillRow = @(foreach ($root in '.agents/skills', '.claude/skills', 'extensions/drm-harness/resources/claude-customizations/.claude/skills', 'extensions/drm-harness/resources/codex-and-agents-customizations/.agents/skills') {
+            @{ Label = 'Denied write'; Path = "$root/ux-implementation-handoff/SKILL.md" }
+            @{ Label = 'Preview and production code'; Path = "$root/ux-orchestrate/SKILL.md" }
+        })
     $script:BriefRow = @(foreach ($copy in $brief) { foreach ($item in ($statement + $briefOnly)) { @{ Statement = $item.Statement; Token = $item.Token; Copy = $copy.Copy; Path = $copy.Path } } })
 }
 
@@ -85,6 +91,14 @@ BeforeAll {
         $text = Get-UxRecordsParityText -RelativePath $RelativePath
         if ($RelativePath -match '\.ps1$') { $text = $text.Substring(0, $text.IndexOf('#>', [System.StringComparison]::Ordinal)) }
         return (($text -replace '`', '') -replace '\s+', ' ')
+    }
+
+    function Get-UxRecordsParityBullet {
+        # The one list item of a document that starts with a label.
+        param([Parameter(Mandatory)] [string] $RelativePath, [Parameter(Mandatory)] [string] $Label)
+        $bullets = @((Get-UxRecordsParityText -RelativePath $RelativePath) -split '\r?\n' | Where-Object { $_.StartsWith("- ${Label}:", [System.StringComparison]::Ordinal) })
+        $bullets.Count | Should -Be 1 -Because "$RelativePath has one $Label item"
+        return $bullets[0]
     }
 }
 
@@ -171,5 +185,17 @@ Describe 'UX record path leg parity contracts (issue #1327)' {
         $text = Get-UxRecordsParityCollapsedText -RelativePath $Path
 
         ($text.IndexOf($Token, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) | Should -BeTrue -Because "$Path must state: $Token"
+    }
+
+    It 'states the admitted handoff input write in the <Label> bullet of <Path>' -ForEach $script:SkillRow {
+        Get-UxRecordsParityBullet -RelativePath $Path -Label $Label | Should -BeLike '*handoff/handoff-input.json*'
+    }
+
+    It 'states that staging stays gated in the docs Handoff input bullet' {
+        $bullet = Get-UxRecordsParityBullet -RelativePath 'docs/ux-gated-workflow.md' -Label 'Handoff input'
+
+        foreach ($token in 'handoff-input.json', 'git add', 'git commit') {
+            $bullet.Contains($token) | Should -BeTrue -Because "the item must name $token"
+        }
     }
 }

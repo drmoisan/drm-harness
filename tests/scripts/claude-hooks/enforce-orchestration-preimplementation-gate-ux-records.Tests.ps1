@@ -59,6 +59,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
             @{ Form = 'an approval manifest in absolute spelling'; Path = '/synthetic-worktrees/fixture-item/.dev/ux/fixture-flow/approvals/G4-12.manifest.json' }
             @{ Form = 'the G2-1.json record of the gate classification fixtures'; Path = '.dev/ux/fixture-flow/approvals/G2-1.json' }
             @{ Form = 'the G2-1.manifest.json manifest of the gate classification fixtures'; Path = '.dev/ux/fixture-flow/approvals/G2-1.manifest.json' }
+            @{ Form = 'the handoff input in repository-relative spelling'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.json' }
+            @{ Form = 'the handoff input in absolute spelling'; Path = '/synthetic-worktrees/fixture-item/.dev/ux/fixture-flow/handoff/handoff-input.json' }
         ) {
             Test-OrchestrationGateUxRecordPath -NormalizedPath $Path | Should -BeTrue -Because "$Path is an exempt record path"
             Test-ImplementationPath -NormalizedPath $Path | Should -BeFalse -Because "$Path is not an implementation path"
@@ -81,6 +83,14 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
             @{ Condition = 'a case variant of the file name'; Path = '.dev/ux/Application-Profile.json' }
             @{ Condition = 'a doubled suffix'; Path = '.dev/ux/fixture-flow/approvals/G1-1.manifest.manifest.json' }
             @{ Condition = 'a path with a trailing line break'; Path = ".dev/ux/fixture-flow/approvals/G1-1.json`n" }
+            @{ Condition = 'the handoff citations file'; Path = '.dev/ux/fixture-flow/handoff/handoff-citations.json' }
+            @{ Condition = 'another file name in the handoff folder'; Path = '.dev/ux/fixture-flow/handoff/fixture-notes.json' }
+            @{ Condition = 'the handoff input with another extension'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.yaml' }
+            @{ Condition = 'a case variant of the handoff input name'; Path = '.dev/ux/fixture-flow/handoff/Handoff-Input.json' }
+            @{ Condition = 'a case variant of the handoff folder'; Path = '.dev/ux/fixture-flow/Handoff/handoff-input.json' }
+            @{ Condition = 'a handoff input under a slug that is not kebab-case'; Path = '.dev/ux/fixture_flow/handoff/handoff-input.json' }
+            @{ Condition = 'a handoff input with an extra folder level'; Path = '.dev/ux/fixture-flow/handoff/fixture-sub/handoff-input.json' }
+            @{ Condition = 'a handoff input with a .. segment'; Path = '.dev/ux/fixture-flow/handoff/../handoff/handoff-input.json' }
         ) {
             Test-OrchestrationGateUxRecordPath -NormalizedPath $Path | Should -BeFalse -Because "the fixture path is not an exempt record path: $Condition"
         }
@@ -113,6 +123,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
             @{ Tool = 'Edit'; Form = 'an approval record'; Path = '.dev/ux/fixture-flow/approvals/G1-1.json' }
             @{ Tool = 'Write'; Form = 'an approval manifest'; Path = '.dev/ux/fixture-flow/approvals/G4-12.manifest.json' }
             @{ Tool = 'Edit'; Form = 'an approval manifest'; Path = '.dev/ux/fixture-flow/approvals/G4-12.manifest.json' }
+            @{ Tool = 'Write'; Form = 'the handoff input'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.json' }
+            @{ Tool = 'Edit'; Form = 'the handoff input'; Path = '.dev/ux/fixture-flow/handoff/handoff-input.json' }
         ) {
             $decision = Get-FixtureFileToolDecision -Tool $Tool -FilePath $Path
 
@@ -122,6 +134,14 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
         It 'AC-79 denies a Write of <Path> with PREIMPLEMENTATION_GATE_BLOCKED' -ForEach @(
             @{ Path = '.dev/ux/fixture-flow/approvals/G1-1.ps1' }
             @{ Path = '.dev/ux/fixture-flow/notes.json' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/handoff-citations.json' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/fixture-notes.json' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/handoff-input.yaml' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/Handoff-Input.json' }
+            @{ Path = '.dev/ux/fixture-flow/Handoff/handoff-input.json' }
+            @{ Path = '.dev/ux/fixture_flow/handoff/handoff-input.json' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/fixture-sub/handoff-input.json' }
+            @{ Path = '.dev/ux/fixture-flow/handoff/../handoff/handoff-input.json' }
         ) {
             $decision = Get-FixtureFileToolDecision -Tool 'Write' -FilePath $Path
 
@@ -146,6 +166,8 @@ Describe 'enforce-orchestration-preimplementation-gate-ux-records.ps1 (Claude ga
             @{ Command = 'git add .dev/ux/application-profile.json' }
             @{ Command = 'git add .dev/ux/fixture-flow/approvals/G1-1.json' }
             @{ Command = 'git commit -m fixture -- .dev/ux/fixture-flow/approvals/G1-1.json' }
+            @{ Command = 'git add .dev/ux/fixture-flow/handoff/handoff-input.json' }
+            @{ Command = 'git commit -m fixture -- .dev/ux/fixture-flow/handoff/handoff-input.json' }
         ) {
             Test-ImplementationCommand -Command $Command | Should -BeTrue -Because 'git add and git commit are not exempted'
         }

@@ -60,6 +60,17 @@ $script:PathCases = @(
     @{ Name = 'AC-78 the case variant .dev/UX'; Input = '.dev/UX/application-profile.json'; Expected = $true }
     @{ Name = 'AC-78 the case variant Application-Profile.json'; Input = '.dev/ux/Application-Profile.json'; Expected = $true }
     @{ Name = 'AC-78 a doubled manifest suffix'; Input = '.dev/ux/fixture-flow/approvals/G1-1.manifest.manifest.json'; Expected = $true }
+    # Issue #1391: the handoff input of a workflow is the only admitted file of its folder.
+    @{ Name = '#1391 the UX handoff input'; Input = '.dev/ux/fixture-flow/handoff/handoff-input.json'; Expected = $false }
+    @{ Name = '#1391 the UX handoff input under an absolute prefix'; Input = '/synthetic-worktrees/fixture-item/.dev/ux/fixture-flow/handoff/handoff-input.json'; Expected = $false }
+    @{ Name = '#1391 the handoff citations file'; Input = '.dev/ux/fixture-flow/handoff/handoff-citations.json'; Expected = $true }
+    @{ Name = '#1391 another file name in the handoff folder'; Input = '.dev/ux/fixture-flow/handoff/fixture-notes.json'; Expected = $true }
+    @{ Name = '#1391 the handoff input with another extension'; Input = '.dev/ux/fixture-flow/handoff/handoff-input.yaml'; Expected = $true }
+    @{ Name = '#1391 a case variant of the handoff input name'; Input = '.dev/ux/fixture-flow/handoff/Handoff-Input.json'; Expected = $true }
+    @{ Name = '#1391 a case variant of the handoff folder'; Input = '.dev/ux/fixture-flow/Handoff/handoff-input.json'; Expected = $true }
+    @{ Name = '#1391 a handoff input under a slug that is not kebab-case'; Input = '.dev/ux/fixture_flow/handoff/handoff-input.json'; Expected = $true }
+    @{ Name = '#1391 a handoff input with an extra folder level'; Input = '.dev/ux/fixture-flow/handoff/fixture-sub/handoff-input.json'; Expected = $true }
+    @{ Name = '#1391 a handoff input with a .. segment'; Input = '.dev/ux/fixture-flow/handoff/../handoff/handoff-input.json'; Expected = $true }
     @{ Name = 'an empty string'; Input = ''; Expected = 'THROWS' }
 )
 
@@ -77,6 +88,8 @@ $script:CommandCases = @(
     @{ Name = 'AC-80 git add of the UX profile selection record'; Input = 'git add .dev/ux/application-profile.json'; Expected = $true }
     @{ Name = 'AC-80 git add of a UX approval record'; Input = 'git add .dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $true }
     @{ Name = 'AC-80 git commit of a UX approval record'; Input = 'git commit -m fixture -- .dev/ux/fixture-flow/approvals/G1-1.json'; Expected = $true }
+    @{ Name = '#1391 git add of the UX handoff input'; Input = 'git add .dev/ux/fixture-flow/handoff/handoff-input.json'; Expected = $true }
+    @{ Name = '#1391 git commit of the UX handoff input'; Input = 'git commit -m fixture -- .dev/ux/fixture-flow/handoff/handoff-input.json'; Expected = $true }
 )
 
 $script:DelegationCases = @(
