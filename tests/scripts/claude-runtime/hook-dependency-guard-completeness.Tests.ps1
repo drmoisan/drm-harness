@@ -11,7 +11,8 @@
     recorded through Add-HookDependencyFailure, S3 -ErrorAction Stop, S6 decision-function check)
     and the transitive closure is walked (S4 coverage and termination, S5 runtime pre-loads). The
     only exemptions come from HookImportFailureExemptions.Helpers.ps1. Fixtures F1 to F8 prove each
-    failure condition is reported through in-memory here-strings; no file is written.
+    failure condition is reported through in-memory here-strings; no file is written. S4, S5, and S9
+    read one closure per root and hook (issue #1307); a fixture with its own readers bypasses that cache.
 #>
 
 BeforeDiscovery {
@@ -36,6 +37,8 @@ Describe 'hook dependency guard structural completeness (issue #786)' {
         $script:Exemptions = @(Get-HookImportFailureExemption)
         $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path -replace '\\', '/'
         $script:ShapeCache = @{}
+        $script:ClosureCache = @{}
+        $script:ClosureReader = Get-HookGraphCachedReader
 
         function Get-ShapeFinding {
             # Cached shape findings of one registered hook.
@@ -48,10 +51,22 @@ Describe 'hook dependency guard structural completeness (issue #786)' {
             return $script:ShapeCache[$key]
         }
 
+        function Get-RegisteredClosure {
+            # The dependency closure of one registration, computed once per root and hook with the default
+            # readers; other readers are never cached. Surface and Event do not change which edges exist, and
+            # no caller reads them from an edge. Callers do not modify an edge.
+            param([pscustomobject] $Registration, [scriptblock] $ReadText = $script:HookGraphDefaultReadText, [scriptblock] $TestPath = $script:HookGraphDefaultTestPath)
+            $isDefault = [object]::ReferenceEquals($ReadText, $script:HookGraphDefaultReadText) -and [object]::ReferenceEquals($TestPath, $script:HookGraphDefaultTestPath)
+            if (-not $isDefault) { return @(Get-HookDependencyClosure -Registration $Registration -ReadText $ReadText -TestPath $TestPath) }
+            $key = "$($Registration.Root)|$($Registration.Hook)"
+            if (-not $script:ClosureCache.ContainsKey($key)) { $script:ClosureCache[$key] = @(Get-HookDependencyClosure -Registration $Registration @script:ClosureReader) }
+            return $script:ClosureCache[$key]
+        }
+
         function Get-TransitiveFinding {
             # S4: closure edges (Runtime False) that are uncovered or non-terminating.
             param([pscustomobject] $Registration, [scriptblock] $ReadText = $script:HookGraphDefaultReadText, [scriptblock] $TestPath = $script:HookGraphDefaultTestPath)
-            foreach ($edge in @(Get-HookDependencyClosure -Registration $Registration -ReadText $ReadText -TestPath $TestPath | Where-Object { -not $_.Runtime })) {
+            foreach ($edge in @(Get-RegisteredClosure -Registration $Registration -ReadText $ReadText -TestPath $TestPath | Where-Object { -not $_.Runtime })) {
                 if (-not $edge.Covered) { "S4: $($edge.Via):$($edge.Line) $($edge.Leaf) is neither guarded nor covered" }
                 elseif (-not $edge.Terminating) { "S4: $($edge.Via):$($edge.Line) $($edge.Leaf) is not terminating" }
             }
@@ -60,7 +75,7 @@ Describe 'hook dependency guard structural completeness (issue #786)' {
         function Get-RuntimeFinding {
             # S5: every runtime edge of the closure has a guarded hook-level pre-load of the same target.
             param([pscustomobject] $Registration, [object[]] $Exemption, [scriptblock] $ReadText = $script:HookGraphDefaultReadText, [scriptblock] $TestPath = $script:HookGraphDefaultTestPath)
-            $closure = @(Get-HookDependencyClosure -Registration $Registration -ReadText $ReadText -TestPath $TestPath)
+            $closure = @(Get-RegisteredClosure -Registration $Registration -ReadText $ReadText -TestPath $TestPath)
             $preloads = @($closure | Where-Object { $_.Via -eq $Registration.Hook -and $_.Kind -eq 'Module' -and -not $_.Runtime -and $_.Guarded -and $_.ErrorActionStop } | ForEach-Object Target)
             $designed = @($Exemption | Where-Object { $_.Kind -eq 'Design' -and @($_.HandlerFile) -contains $Registration.Hook } | ForEach-Object { $_.Leaf })
             foreach ($edge in @($closure | Where-Object { $_.Runtime -and $_.Kind -eq 'Module' })) {
@@ -159,7 +174,7 @@ if ($null -ne $dependencyDecision) { $dependencyDecision | ConvertTo-Json -Compr
         # transitively, could only ever receive a validation-required result, so no closure may carry it.
         $loaders = foreach ($row in @($script:HookRows)) {
             $registration = Get-SyntheticRegistration -RootPath $row.RootPath -Surface $row.Surface -HookEvent $row.Event -Hook $row.Hook
-            foreach ($edge in @(Get-HookDependencyClosure -Registration $registration | Where-Object { $_.Leaf -eq 'DiscoveryValidation.psm1' })) {
+            foreach ($edge in @(Get-RegisteredClosure -Registration $registration | Where-Object { $_.Leaf -eq 'DiscoveryValidation.psm1' })) {
                 "$($row.Root) $($row.Surface) $($edge.Via):$($edge.Line)"
             }
         }

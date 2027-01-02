@@ -1,8 +1,8 @@
 # Pester tests for scripts/dev-tools/Measure-HookProcessCost.ps1 (issue #1159).
 # The script is dot-sourced, which defines its functions and runs nothing. Invoke-MeasureHookProcessCost
-# is driven through stub reader, process-starter, clock and writer seams with in-memory data. One
-# integration case runs Invoke-HookCostProcessSet against the committed fixture hook
-# tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1; no test writes a file.
+# is driven through stub reader, process-starter, clock and writer seams with in-memory data. The
+# cases that start processes through Invoke-HookCostProcessSet are in
+# Measure-HookProcessCost.Integration.Tests.ps1; no test writes a file.
 
 BeforeAll {
     $script:ScriptPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../scripts/dev-tools/Measure-HookProcessCost.ps1')).ProviderPath
@@ -62,30 +62,5 @@ Describe 'Invoke-MeasureHookProcessCost' {
 
         @($lines | Where-Object { $_ -like '| claude | bash |*' }).Count | Should -Be 1
         $script:Started.Count | Should -Be 8
-    }
-}
-
-Describe 'Invoke-HookCostProcessSet' -Tag 'Integration' {
-    It 'starts every hook concurrently with the payload on stdin and reports count, CPU, wall and max exit code' {
-        $hook = 'tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1'
-        $allow = [pscustomobject]@{ Hooks = @($hook, $hook); PayloadTemplate = '{"cwd":"{{REPOSITORY_ROOT}}","note":"ok"}' }
-        $deny = [pscustomobject]@{ Hooks = @($hook); PayloadTemplate = '{"note":"deny"}' }
-
-        $allowResult = Invoke-HookCostProcessSet -Scenario $allow -RepositoryRoot $script:RepositoryRoot
-        $denyResult = Invoke-HookCostProcessSet -Scenario $deny -RepositoryRoot $script:RepositoryRoot
-
-        $allowResult.ProcessCount | Should -Be 2
-        $allowResult.ExitCode | Should -Be 0
-        $allowResult.CpuSeconds | Should -BeGreaterThan 0
-        $allowResult.EndTicks | Should -BeGreaterThan $allowResult.StartTicks
-        $denyResult.ProcessCount | Should -Be 1
-        $denyResult.ExitCode | Should -Be 2
-    }
-
-    It 'returns zero processes for a scenario without hooks' {
-        $result = Invoke-HookCostProcessSet -Scenario ([pscustomobject]@{ Hooks = @(); PayloadTemplate = '{}' }) -RepositoryRoot $script:RepositoryRoot
-
-        $result.ProcessCount | Should -Be 0
-        $result.CpuSeconds | Should -Be 0
     }
 }

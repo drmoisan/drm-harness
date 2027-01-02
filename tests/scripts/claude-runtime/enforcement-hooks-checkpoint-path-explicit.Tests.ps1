@@ -33,6 +33,28 @@ BeforeAll {
             -Recurse -File -Include '*.ps1', '*.psm1'
     )
 
+    # The command syntax nodes of every production file by command name, in file and source order. Each
+    # file is parsed once, on first use, and the six call-site cases only read the result (issue #1307).
+    $script:ProductionCommand = $null
+    function Get-ProductionCommand {
+        param([Parameter(Mandatory)] [string] $CommandName)
+        if ($null -eq $script:ProductionCommand) {
+            $byName = [System.Collections.Generic.Dictionary[string, System.Collections.Generic.List[object]]]::new([System.StringComparer]::OrdinalIgnoreCase)
+            foreach ($file in $script:ProductionFile) {
+                $ast = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $null, [ref] $null)
+                foreach ($command in @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true))) {
+                    $name = $command.GetCommandName()
+                    if ([string]::IsNullOrEmpty($name)) { continue }
+                    if (-not $byName.ContainsKey($name)) { $byName[$name] = [System.Collections.Generic.List[object]]::new() }
+                    $byName[$name].Add([pscustomobject]@{ File = $file.Name; Command = $command })
+                }
+            }
+            $script:ProductionCommand = $byName
+        }
+        if ($script:ProductionCommand.ContainsKey($CommandName)) { return $script:ProductionCommand[$CommandName].ToArray() }
+        return @()
+    }
+
     # Return one record per production call to the named command, noting whether it carries
     # an explicit CheckpointPath argument. A command name that is not a bareword yields
     # $null from GetCommandName and is skipped, which is correct: an invocation through a
@@ -40,19 +62,15 @@ BeforeAll {
     function Get-CheckpointCallSite {
         param([Parameter(Mandatory)] [string] $CommandName)
         $found = [System.Collections.Generic.List[object]]::new()
-        foreach ($file in $script:ProductionFile) {
-            $ast = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $null, [ref] $null)
-            foreach ($command in @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true))) {
-                if ($command.GetCommandName() -ne $CommandName) { continue }
-                $explicit = @($command.CommandElements | Where-Object {
-                        $_ -is [System.Management.Automation.Language.CommandParameterAst] -and $_.ParameterName -eq 'CheckpointPath'
-                    }).Count -gt 0
-                $found.Add([pscustomobject]@{
-                        File              = $file.Name
-                        Line              = $command.Extent.StartLineNumber
-                        HasCheckpointPath = $explicit
-                    })
-            }
+        foreach ($call in @(Get-ProductionCommand -CommandName $CommandName)) {
+            $explicit = @($call.Command.CommandElements | Where-Object {
+                    $_ -is [System.Management.Automation.Language.CommandParameterAst] -and $_.ParameterName -eq 'CheckpointPath'
+                }).Count -gt 0
+            $found.Add([pscustomobject]@{
+                    File              = $call.File
+                    Line              = $call.Command.Extent.StartLineNumber
+                    HasCheckpointPath = $explicit
+                })
         }
         return , $found.ToArray()
     }

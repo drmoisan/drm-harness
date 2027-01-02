@@ -21,6 +21,7 @@ POSHQC_PARITY_PATHS = (
     "scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1",
     "scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1",
     "scripts/powershell/PoshQC/PoshQC.Parallel.psm1",
+    "scripts/powershell/PoshQC/PoshQC.Lane.psm1",
     "scripts/powershell/PoshQC/README.md",
     "scripts/powershell/PoshQC/PoshQC.psd1",
     "scripts/powershell/PoshQC/settings/pester.runsettings.psd1",

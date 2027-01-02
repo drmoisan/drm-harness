@@ -157,6 +157,36 @@ Describe 'Merge-PoshQCCoverageReport' {
         & $script:Counter $merged "/report/counter[@type='LINE']" | Should -BeExactly '3/1' -Because 'the LINE counters stay exact'
     }
 
+    It 'CM-MIXED-RUNNER-AND-PESTER merges a report of the concurrent runner with a report that Pester writes (issue #1307)' {
+        # Arrange: the same commands in both reports; each report has a hit that the other one lacks.
+        $commands = @(foreach ($item in @(@('/r/scripts/a.ps1', 1, 1), @('/r/scripts/a.ps1', 1, 9), @('/r/scripts/a.ps1', 2, 1), @('/r/top.psm1', 5, 3), @('/r/top.psm1', 6, 3))) {
+                [pscustomobject]@{ File = $item[0]; StartLine = $item[1]; StartColumn = $item[2] }
+            })
+        $pesterCommands = @($commands | ForEach-Object {
+                $hitCount = [int] ("$($_.File):$($_.StartLine):$($_.StartColumn)" -in '/r/scripts/a.ps1:2:1', '/r/top.psm1:5:3')
+                [pscustomobject]@{ File = $_.File; StartLine = $_.StartLine; StartColumn = $_.StartColumn; Function = 'Get-Thing'; Breakpoint = @{ HitCount = $hitCount } }
+            })
+        $pesterReport = InModuleScope Pester -Parameters @{ Command = $pesterCommands } {
+            param($Command)
+            Get-JaCoCoReportXml -CommandCoverage $Command -CoverageReport ([pscustomobject]@{ NumberOfCommandsAnalyzed = $Command.Count }) -TotalMilliseconds 1 -ReportRoot '/r'
+        }
+        $runnerReport = InModuleScope PoshQC -Parameters @{ Command = $commands } {
+            param($Command)
+            New-PoshQCParallelCoverageReport -Command $Command -HitText @("/r/scripts/a.ps1`t1`t9`n/r/top.psm1`t5`t3`n") -Root '/r'
+        }
+
+        # Act and assert: the order of the reports does not change the union.
+        foreach ($reports in @($runnerReport, $pesterReport), @($pesterReport, $runnerReport)) {
+            [xml] $merged = Merge-PoshQCCoverageReport -CoverageXml $reports
+            (@($merged.SelectNodes('//sourcefile') | ForEach-Object { "$($_.ParentNode.name)/$($_.name)" } | Sort-Object) -join ',') | Should -BeExactly './top.psm1,scripts/a.ps1'
+            & $script:Line $merged 'a.ps1' 1 | Should -BeExactly 'ci=1 mi=1'
+            & $script:Line $merged 'a.ps1' 2 | Should -BeExactly 'ci=1 mi=0'
+            & $script:Line $merged 'top.psm1' 5 | Should -BeExactly 'ci=1 mi=0'
+            & $script:Line $merged 'top.psm1' 6 | Should -BeExactly 'ci=0 mi=1'
+            & $script:Counter $merged "/report/counter[@type='LINE']" | Should -BeExactly '3/1'
+        }
+    }
+
     It 'CM06-MERGE-EMPTY-INPUT-THROWS when no report is supplied' {
         { Merge-PoshQCCoverageReport -CoverageXml @() } | Should -Throw '*requires at least one coverage report*'
     }
