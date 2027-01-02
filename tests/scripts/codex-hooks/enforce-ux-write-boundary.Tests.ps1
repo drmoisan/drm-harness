@@ -419,6 +419,9 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
             @{ Form = 'a span with a store path after >'; Text = "echo fixture > $(& $span $store)" }
             @{ Form = 'a live substitution with a store path as the operand of rm'; Text = "rm `$(echo $store)" }
             @{ Form = 'a store path after a prefix word with an option that is not modelled'; Text = "sudo -s rm $store" }
+            @{ Form = 'a span with a store path before the in-place option of sed'; Text = "sed s/a/b/ $(& $span $store) -i" }
+            @{ Form = 'a span with a store path after a quoted sed script that holds a separator'; Text = "sed 's|a|b|' -i $(& $span $store)" }
+            @{ Form = 'a span with a store path as the operand of rm named by a quoted path with a blank'; Text = "`"/opt/fixture tools/rm`" $(& $span $store)" }
         )
         $script:HiddenDenyRow = @(
             foreach ($row in $notDerivable) { $row + @{ StateCase = 'with a run'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' } }
