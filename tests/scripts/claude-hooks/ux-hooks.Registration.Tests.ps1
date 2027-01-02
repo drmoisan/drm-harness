@@ -172,9 +172,9 @@ Describe 'UX hook registrations (issue #1327)' {
         $entries[0].id | Should -BeExactly "claude:hook-registration:PreToolUse/$([uri]::EscapeDataString($matcher))/invoke-pretooluse-dispatch"
     }
 
-    It 'registers enforce-ux-write-boundary last in the <Runtime> group' -ForEach @(
-        @{ Runtime = 'Claude'; Registry = '.claude/hooks/pretooluse-dispatch.json'; Bundle = 'extensions/drm-harness/resources/claude-customizations' }
-        @{ Runtime = 'Codex'; Registry = '.codex/hooks/pretooluse-dispatch.json'; Bundle = 'extensions/drm-harness/resources/codex-and-agents-customizations' }
+    It 'registers enforce-ux-write-boundary <Position> in the <Runtime> group' -ForEach @(
+        @{ Runtime = 'Claude'; Position = 'directly before the agent write-scope hook'; Registry = '.claude/hooks/pretooluse-dispatch.json'; Bundle = 'extensions/drm-harness/resources/claude-customizations' }
+        @{ Runtime = 'Codex'; Position = 'last'; Registry = '.codex/hooks/pretooluse-dispatch.json'; Bundle = 'extensions/drm-harness/resources/codex-and-agents-customizations' }
     ) {
         $matcher = if ($Runtime -ceq 'Claude') { $script:ClaudeWriteMatcher } else { $script:CodexWriteMatcher }
         foreach ($path in $Registry, "$Bundle/$Registry") {
@@ -185,8 +185,11 @@ Describe 'UX hook registrations (issue #1327)' {
             $group.Count | Should -Be 1 -Because "$path holds one group with matcher $matcher"
             $holding.Count | Should -Be 1 -Because 'one group runs the boundary hook'
             $holding[0].matcher | Should -BeExactly $matcher
-            $group[0].hooks[-1].command | Should -Match 'enforce-ux-write-boundary\.ps1"?$' -Because 'the boundary hook is the last hook of the group'
-            if ($Runtime -ceq 'Codex') {
+            if ($Runtime -ceq 'Claude') {
+                $group[0].hooks[-2].command | Should -Match 'enforce-ux-write-boundary\.ps1"?$' -Because 'the boundary hook is directly before the last hook'
+                $group[0].hooks[-1].command | Should -Match 'enforce-ux-agent-write-scope\.ps1"?$' -Because 'the agent write-scope hook of issue #1328 is the last hook of the group'
+            } else {
+                $group[0].hooks[-1].command | Should -Match 'enforce-ux-write-boundary\.ps1"?$' -Because 'the boundary hook is the last hook of the group'
                 $group[0].hooks[-1].timeout | Should -Be 30
                 $group[0].hooks[-1].command_windows | Should -BeExactly $group[0].hooks[-1].command
             }
