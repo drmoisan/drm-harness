@@ -425,7 +425,8 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): hidden write operands' {
     }
 
     It 'denies <Form> <StateCase> with <Code>' -ForEach $script:HiddenDenyRow {
-        $harness = if ($StateCase -ceq 'with a run') { Get-FixtureHarness -Scope 'production' } else { Get-FixtureHarness -NoRun }
+        $scope = if ($Code -ceq 'UX_BOUNDARY_TARGET_NOT_DERIVABLE') { 'preview' } else { 'production' }
+        $harness = if ($StateCase -ceq 'with a run') { Get-FixtureHarness -Scope $scope } else { Get-FixtureHarness -NoRun }
 
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness $harness
 

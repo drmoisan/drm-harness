@@ -25,6 +25,12 @@
       state unreadable or invalid               deny      deny         none
       internal error while a run is active      deny      deny         none
 
+    A target that cannot be derived from the command text is denied while a run is active, until G1,
+    G2, G3, and G4 each have the recorded status approved. Issue #1386 introduced this exception to
+    AC-36 of issue #1327. It drops no other code, and it does not apply with an unreadable profile
+    or state. A hidden target in a sibling worktree is judged by the state of the session worktree.
+    The receipt store stays denied in every state.
+
     A path in both classes is a production path. A target under the receipt store root is denied at
     all times. When the profile is unreadable, or holds a malformed pattern, while a run is active,
     every target inside the worktree is denied. The deny text starts with UX_WRITE_BOUNDARY_BLOCKED:
@@ -38,7 +44,7 @@
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
         globs outside modelled commands. On a modelled write command such an operand is denied
-        while a run is active.
+        while a run is active, until all four gates are approved (issue #1386).
       - Recognized command forms, reported while a run is active and never denied: script files,
         interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
         scripts, and formatters with a write option.
@@ -320,7 +326,8 @@ function Get-UxWriteBoundaryTargetCode {
         [Parameter(Mandatory)] [bool] $ProfileUnreadable,
         [AllowNull()] [AllowEmptyCollection()] [string[]] $ProductionPattern,
         [AllowNull()] [AllowEmptyCollection()] [string[]] $PreviewPattern,
-        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot,
+        [bool] $EveryGateApproved = $false
     )
 
     $code = $script:UxWriteBoundaryReasonCode
@@ -340,6 +347,8 @@ function Get-UxWriteBoundaryTargetCode {
 
     # A code the entry file assigned (a missing path field, or an operand that cannot be derived).
     $forced = [string] (Get-UxWriteBoundaryTargetValue -Target $Target -Name 'ForcedCode')
+    # With every gate approved no write is withheld, so only the code of a hidden target is dropped (issue #1386).
+    if ($EveryGateApproved -and $forced -ceq $code.TargetNotDerivable -and $StateStatus -ceq 'active' -and -not $ProfileUnreadable) { return $null }
     if ($forced.Length -gt 0) { return $forced }
     if ($outside) { return $null }
 
@@ -370,7 +379,8 @@ function Get-UxWriteBoundaryDecision {
     .PARAMETER Target
         The targets in call order. Each is a dictionary or an object with Path (the text shown in the
         deny reason), AbsolutePath, RelativePath, OutsideRoot, DirectoryCandidate, and, optionally,
-        ForcedCode (a reason code that applies while a run is active).
+        ForcedCode (a reason code that applies while a run is active; the code of a hidden target
+        is dropped with EveryGateApproved).
     .PARAMETER StateStatus
         none (no ux-state.json), active, unreadable, invalid, or internal-error.
     .PARAMETER PermittedScope
@@ -383,6 +393,8 @@ function Get-UxWriteBoundaryDecision {
         The profile could not be read. A malformed pattern has the same effect.
     .PARAMETER StoreRoot
         The receipt store root, or empty when it is unknown.
+    .PARAMETER EveryGateApproved
+        G1, G2, G3, and G4 each have the recorded status approved; no hash is recomputed.
     .OUTPUTS
         PSCustomObject with Decision (deny, or none), Reason (the deny text, or null), and Denied
         (one object with Path and Code per denied target, in call order).
@@ -396,7 +408,8 @@ function Get-UxWriteBoundaryDecision {
         [AllowNull()] [AllowEmptyCollection()] [string[]] $ProductionPattern = @(),
         [AllowNull()] [AllowEmptyCollection()] [string[]] $PreviewPattern = @(),
         [switch] $ProfileUnreadable,
-        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot,
+        [switch] $EveryGateApproved
     )
 
     $unreadable = [bool] $ProfileUnreadable
@@ -414,6 +427,7 @@ function Get-UxWriteBoundaryDecision {
             ProductionPattern = $ProductionPattern
             PreviewPattern    = $PreviewPattern
             StoreRoot         = $StoreRoot
+            EveryGateApproved = [bool] $EveryGateApproved
         }
         $targetCode = Get-UxWriteBoundaryTargetCode @codeArgument
         if ($null -ne $targetCode) {

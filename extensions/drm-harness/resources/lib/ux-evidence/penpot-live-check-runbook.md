@@ -39,7 +39,15 @@ codex mcp add penpot --url https://design.penpot.app/mcp/stream
 
 ## 3. Write observations
 
-After each Penpot tool call, the agent writes one JSON observation file. This one is for a read:
+After each Penpot tool call, the agent writes one JSON observation file. The input-file form is a `.json`
+file that holds one JSON object, in a folder under the temporary folder of the operating system, outside
+every registered worktree. The scratch rule (#1026) of the preimplementation gate admits such a file with no
+checkpoint. The gate refuses it in three cases: with a registered worktree under the temporary folder, on
+Codex through `apply_patch`, and in an epic scope. In the first two cases the step then needs a ready
+checkpoint of the session's feature. In an epic scope, no checkpoint admits the file, so the step then needs
+a session in a feature worktree with a ready checkpoint.
+
+This observation is for a read:
 
 ```json
 {
@@ -79,7 +87,7 @@ A confirmed write is never dispatched again, so a second run of this check uses 
 
 The change is a new property value on a shape that this check creates. A later change restores the value.
 
-1. Write a payload file, for example
+1. Write a payload file in the input-file form of section 3, for example
    `{ "shapes": [ { "name": "ux-live-check", "properties": { "width": 120 } } ] }`.
 2. Run `<adapter> -Action next -SessionId <session> -Kind create -PayloadPath <payload> <target>`. Continue
    only when `next_action` is `dispatch`.
