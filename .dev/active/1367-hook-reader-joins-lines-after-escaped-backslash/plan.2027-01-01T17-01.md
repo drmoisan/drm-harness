@@ -142,7 +142,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
 
 - [x] [P2-T1] Run the final PowerShell format and analyze steps and record `FEATURE/evidence/qa-gates/powershell-static.<timestamp>.md`
   - Acceptance: the formatter changes no file, shown by equal hashes before and after for the PowerShell files in `## Write Set`, and the analyzer reports zero findings. A rewrite or finding restarts Phase 2 here.
-- [ ] [P2-T2] Run the full Pester suite with coverage and record `FEATURE/evidence/qa-gates/pester-full.<timestamp>.md`
+- [x] [P2-T2] Run the full Pester suite with coverage and record `FEATURE/evidence/qa-gates/pester-full.<timestamp>.md`
   - Record the pass and fail counts, repo-wide and per-file line coverage, and the `### Runtime Tiers` evidence fields. Acceptance: zero failures. A failure is fixed and Phase 2 restarts at P2-T1.
 - [ ] [P2-T3] Run the pytest selection and record `FEATURE/evidence/qa-gates/pytest-contracts.<timestamp>.md`
   - Acceptance: zero failures in the five files. A failure is fixed and Phase 2 restarts at P2-T1.
