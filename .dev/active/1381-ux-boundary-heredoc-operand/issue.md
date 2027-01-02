@@ -62,9 +62,9 @@ Constraint, ordinary commit messages: `git commit -m "$(cat <<'EOF' ... EOF )"` 
 - [ ] Unit coverage areas: the span as an operand, as a redirection operand, and at a command-word position, on both runtimes; a commit message with a trailer and a read-only command that stay admitted.
 
 ## Acceptance Criteria
-- [ ] AC-1: The span as the operand, or part of an operand, of a modelled write command is unresolvable and goes through rules Q and S. A test shows the failure first.
+- [x] AC-1: The span as the operand, or part of an operand, of a modelled write command is unresolvable and goes through rules Q and S. A test shows the failure first.
 - [x] AC-2: The same holds for the operand of an output redirection and for the span, or a word that holds it, at a command-word position.
-- [ ] AC-3: With a run active, a protected path in the body is refused on both runtimes. A path under the approval receipt store in the body is refused on both runtimes, with and without a run.
+- [x] AC-3: With a run active, a protected path in the body is refused on both runtimes. A path under the approval receipt store in the body is refused on both runtimes, with and without a run.
 - [x] AC-4: The span as an argument of a command that is not modelled stays admitted: a commit message with a trailer, a pull-request body, and a read-only command each give no record.
 - [x] AC-5: The other forms that the reader treats as plain or opaque were searched once for the same kind of hidden operand. The record names each form checked and its result, and any hidden operand found is corrected here.
 - [x] AC-6: The refusal-rate measurement is repeated with the method of #1327 and the new figure is reported beside the last one (2557 of 21720).
