@@ -142,28 +142,28 @@ Not applicable: no loop or retry is added.
 
 Module (`Install-PoshQCTool`):
 
-- [ ] AC-1: When the registration leaves a non-zero native exit code and both modules are present, the call succeeds and `$global:LASTEXITCODE` equals its entry value.
-- [ ] AC-2: On success, the entry value is preserved: a non-zero entry value is unchanged afterwards, and an unset entry value yields 0 without a strict-mode error.
-- [ ] AC-3: When the registration throws and both modules are present, the call succeeds and logs a warning.
-- [ ] AC-4: When the install of a module throws and a supported version of it is then present, the call succeeds and logs a warning that contains the error text.
-- [ ] AC-5: When PSScriptAnalyzer or Pester is still missing after the install attempt, the call throws an error that names that module (with the install error text when the install threw), and the entry exit code is not restored. The existing message formats are unchanged.
-- [ ] AC-6: The root and bundle copies of `PoshQC.psm1` are byte-identical.
+- [x] AC-1: When the registration leaves a non-zero native exit code and both modules are present, the call succeeds and `$global:LASTEXITCODE` equals its entry value.
+- [x] AC-2: On success, the entry value is preserved: a non-zero entry value is unchanged afterwards, and an unset entry value yields 0 without a strict-mode error.
+- [x] AC-3: When the registration throws and both modules are present, the call succeeds and logs a warning.
+- [x] AC-4: When the install of a module throws and a supported version of it is then present, the call succeeds and logs a warning that contains the error text.
+- [x] AC-5: When PSScriptAnalyzer or Pester is still missing after the install attempt, the call throws an error that names that module (with the install error text when the install threw), and the entry exit code is not restored. The existing message formats are unchanged.
+- [x] AC-6: The root and bundle copies of `PoshQC.psm1` are byte-identical.
 
 Workflow step (`Install Pester and PSScriptAnalyzer`):
 
-- [ ] AC-7: When PSGallery is absent and the registration leaves a non-zero exit code, the step registers it, succeeds with both modules present, and leaves `$global:LASTEXITCODE` at 0.
-- [ ] AC-8: When the registration throws and both modules are present, the step succeeds with a warning.
-- [ ] AC-9: When setting the trust policy fails and both modules are present, the step succeeds with a warning.
-- [ ] AC-10: When an `Install-Module` call throws and that module is present in the supported range, the step succeeds with a warning that contains the error text.
-- [ ] AC-11: When PSScriptAnalyzer or Pester is missing, the step throws an error that names that module and does not reset the exit code.
-- [ ] AC-12: When the only Pester present is a 7.x version, the step throws an error that names Pester.
-- [ ] AC-13: When the only PSScriptAnalyzer present is below 1.25.0, the step throws an error that names PSScriptAnalyzer.
-- [ ] AC-14: The step text contains no `exit` statement and requests Pester 6.2.0 and PSScriptAnalyzer 1.25.0.
+- [x] AC-7: When PSGallery is absent and the registration leaves a non-zero exit code, the step registers it, succeeds with both modules present, and leaves `$global:LASTEXITCODE` at 0.
+- [x] AC-8: When the registration throws and both modules are present, the step succeeds with a warning.
+- [x] AC-9: When setting the trust policy fails and both modules are present, the step succeeds with a warning.
+- [x] AC-10: When an `Install-Module` call throws and that module is present in the supported range, the step succeeds with a warning that contains the error text.
+- [x] AC-11: When PSScriptAnalyzer or Pester is missing, the step throws an error that names that module and does not reset the exit code.
+- [x] AC-12: When the only Pester present is a 7.x version, the step throws an error that names Pester.
+- [x] AC-13: When the only PSScriptAnalyzer present is below 1.25.0, the step throws an error that names PSScriptAnalyzer.
+- [x] AC-14: The step text contains no `exit` statement and requests Pester 6.2.0 and PSScriptAnalyzer 1.25.0.
 
 General:
 
-- [ ] AC-15: Existing tests are unchanged and pass.
-- [ ] AC-16: `PoshQC.psm1` line coverage is at or above 85 percent and does not drop from the baseline.
+- [x] AC-15: Existing tests are unchanged and pass.
+- [x] AC-16: `PoshQC.psm1` line coverage is at or above 85 percent and does not drop from the baseline.
 - [ ] AC-17: The toolchain (format, analyze, test) completes clean in a single pass.
 
 CI-dependent (verifiable only after the pull request exists):
