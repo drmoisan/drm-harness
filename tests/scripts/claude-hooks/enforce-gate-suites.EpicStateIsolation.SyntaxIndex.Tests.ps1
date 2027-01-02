@@ -449,6 +449,26 @@ Describe 'Suite results shared by the guard rows (issue #1307)' {
         $first[0] | Should -BeLike '* loads a.ps1'
         $second[0] | Should -BeLike '* loads b.ps1'
     }
+
+    It 'SIX-SUITE-REQUIREMENT shares the requirements of suites that name the same hooks only' {
+        # Arrange: two suites name the hook a.ps1, and a third one names b.ps1, which holds another seam.
+        $file = @{
+            "$($script:HookFolder)/a.ps1" = $script:SeamText
+            "$($script:HookFolder)/b.ps1" = $script:SeamText.Replace('Fixture', 'Other')
+            'one.Tests.ps1'               = Get-SuiteTextFor -Hook 'a.ps1'
+            'two.Tests.ps1'               = "$(Get-SuiteTextFor -Hook 'a.ps1') # two"
+            'three.Tests.ps1'             = Get-SuiteTextFor -Hook 'b.ps1'
+        }
+        $reader = Get-CountingReader -File $file
+
+        # Act
+        $one, $two, $three = foreach ($name in 'one', 'two', 'three') { Get-EpicStateSuiteState -RepoRoot $script:Root -RelativePath "$name.Tests.ps1" -ReadSource $reader }
+
+        # Assert
+        $one.Requirement[0].Seam | Should -BeExactly 'Get-FixtureCheckpoint'
+        [object]::ReferenceEquals($one.Requirement, $two.Requirement) | Should -BeTrue
+        $three.Requirement[0].Seam | Should -BeExactly 'Get-OtherCheckpoint'
+    }
 }
 
 Describe 'Parsed literals, closure, and census (issue #1307)' {

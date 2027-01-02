@@ -19,7 +19,8 @@
     (issue #1307), as in EpicStateIsolation.Discovery.Helpers.ps1: it is deterministic and keyed by
     reader instance and suite path, so the compliance, probe-seam, and probe rows of one suite share one
     suite state. The report rows read the suite text through the same per-reader memo as the closure and
-    reuse the loads computed for that text. Dot-sourcing this file replaces it with an empty one. Callers do not modify a state.
+    reuse the loads computed for that text. Dot-sourcing this file replaces the memo with an empty one.
+    Callers do not modify a state.
 #>
 . (Join-Path $PSScriptRoot 'EpicStateIsolation.SyntaxIndex.Helpers.ps1')
 
@@ -118,7 +119,7 @@ function Get-EpicStateSuiteState {
 }
 
 function New-EpicStateSuiteState {
-    # Pure over the reader: compute one suite state without the memo of Get-EpicStateSuiteState.
+    # Deterministic over the reader: compute one suite state without the memo of Get-EpicStateSuiteState.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Builds one in-memory object and changes no system state.')]
     [OutputType([pscustomobject])]
     param(

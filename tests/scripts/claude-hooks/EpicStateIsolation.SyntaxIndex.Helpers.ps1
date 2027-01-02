@@ -119,9 +119,10 @@ function Get-EpicStateSyntaxPredicate {
 
 function Get-EpicStateSyntaxKeySelector {
     <#
-        Pure: two compiled functions that give the lower-case binding key of a node. Assignment gives the
-        name of the assigned variable without its scope qualifier, also below a type conversion, and $null
-        for any other target. Pair gives the literal value, or else the source text, of a hashtable key.
+        Deterministic: two compiled functions, built on first use, that give the lower-case binding key of
+        a node. Assignment gives the name of the assigned variable without its scope qualifier, also below
+        a type conversion, and $null for any other target. Pair gives the literal value, or else the source
+        text, of a hashtable key.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
