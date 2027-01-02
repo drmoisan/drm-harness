@@ -61,7 +61,7 @@ Count:
 - The count is the largest over three readings of the line breaks: the text as the reader reads it; every run before a break read as a break; and LF read by parity with every CRLF read as a break. The text is in scope when any reading is in scope. G1 makes the second and third reading itself, so it denies two merges separated by `BS BS LF` although the reader joins them.
 - A text with only `--disable-auto` commands stays out of scope.
 
-Place: after the review guard, which keeps its own reasons, and before every allow that follows it, including the out-of-scope allow for text that could hold a merge. Text without merge words is admitted earlier, as today.
+Place: after the review guard, which keeps its own reasons, and before every allow that follows it, including the out-of-scope allow for text that could hold a merge. Text without merge words that the reader can read is admitted earlier, as today; text that it cannot read, such as an open quote, is in scope as today.
 
 ### G2 Unreadable merge (merge gate, Claude and Codex)
 
@@ -110,6 +110,7 @@ After the existing checks admit a text, it is denied when it holds more than one
 | G1 | A merge inside a text that the reader cannot read in full and that names a second merge in prose | The words are counted |
 | G2 | `$GH pr merge 99 --merge` | The command word is a variable |
 | G2 | `gh pr merge 99 --merge # it's the merge` | The apostrophe leaves a quote unbalanced |
+| G2 | Text with an open quote or an unresolved shell payload and no merge word, such as `echo a # it's`, in a session that holds merge evidence | The gate treats unreadable text as a possible merge. `main` denies it already in a session without evidence |
 | G3 | `git -C /plain merge x; git -C /int merge --no-ff <sha>`, and the same with two pulls | The second command alone is denied |
 | G3 | `git -C /int push origin HEAD:main; git -C /plain merge x` and the other order, also with a pull | The push alone is denied |
 | G3 | The same push beside a merge whose target cannot be read, such as `git -C $B merge y`, in either order, in a session outside the epic | The push alone is denied |
