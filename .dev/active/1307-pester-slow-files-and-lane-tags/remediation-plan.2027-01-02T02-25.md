@@ -112,14 +112,14 @@
   - Acceptance: one clean pass of format, analyze, leak scan, and both selections with zero failures. A correction gets its own commit.
 
 ### Phase 3 — Final QA on the Merged Tree
-- [ ] [P3-T1] Run the final QA loop in order until one clean pass, and record it under `<FEATURE>/evidence/qa-gates/`: PowerShell format, analyze, and leak scan in `remediation2-final-static-powershell.<timestamp>.md`; Black, Ruff, and Pyright in `remediation2-final-static-python.<timestamp>.md`; one full `pester` run with coverage in `remediation2-final-pester.<timestamp>.md`; one full `pytest` run with coverage in `remediation2-final-pytest.<timestamp>.md`.
+- [x] [P3-T1] Run the final QA loop in order until one clean pass, and record it under `<FEATURE>/evidence/qa-gates/`: PowerShell format, analyze, and leak scan in `remediation2-final-static-powershell.<timestamp>.md`; Black, Ruff, and Pyright in `remediation2-final-static-python.<timestamp>.md`; one full `pester` run with coverage in `remediation2-final-pester.<timestamp>.md`; one full `pytest` run with coverage in `remediation2-final-pytest.<timestamp>.md`.
   - Acceptance: format changes no file (`git status --porcelain` equal before and after), zero findings, and zero failing tests. The Pester case count is not below 38193 plus the cases added in this cycle, or each missing case is named as one that `origin/main` removed. Each test artifact carries the evidence fields of `### Runtime Tiers`.
-- [ ] [P3-T2] Verify coverage, scope, and size in `<FEATURE>/evidence/qa-gates/remediation2-coverage-and-scope.<timestamp>.md`.
+- [x] [P3-T2] Verify coverage, scope, and size in `<FEATURE>/evidence/qa-gates/remediation2-coverage-and-scope.<timestamp>.md`.
   - Coverage: baseline, post-change, and new-code line figures of each production file that the branch changes against the merge base of `origin/main` and `HEAD`. Each is at or above 85% and not below its recorded figure.
   - Scope: the files written in this cycle, other than content taken from `origin/main`, equal the `## Write Set` plus the feature folder and any correction of [P1-T4]. None of the files listed as not edited differs from `origin/main`.
   - Size: no file that this branch changes crosses the 700-line tier, and none is above the 800-line limit.
   - Acceptance: every stated check passes.
-- [ ] [P3-T3] Perform the final self-review of this cycle in `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`. Resolve the three templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the merge-base diff, including this plan and its evidence.
+- [x] [P3-T3] Perform the final self-review of this cycle in `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`. Resolve the three templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the merge-base diff, including this plan and its evidence.
   - It includes the rows `Superseded statements` (comments and documents that name the earlier shard command, a job list of four, or the old case numbers) and `Multi-runtime edge values` (the lane suffixes give the same file set in the runner, in the lane selection, and in the launcher).
   - Checked criteria stay checked only where evidence on the merged tree supports them. CI-dependent criteria are left as they are.
   - Acceptance: no FAIL row, and CR-7, CR-8, and CR-10 each name their evidence.

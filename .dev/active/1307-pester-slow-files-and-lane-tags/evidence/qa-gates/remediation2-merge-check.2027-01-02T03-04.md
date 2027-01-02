@@ -35,3 +35,7 @@ Compared: each `Should`, case title, and data row of both parents (104 lines of 
 | main | job-list title and value with four jobs | five jobs |
 | main | merge-job title and `needs` pattern with two jobs | three jobs |
 | main | `Test-PoshQCShardCompleteness` in the merge job | `Test-PoshQCLaneCompleteness -ShardManifest`, which calls the earlier function |
+
+### Later correction
+
+Commit e4543f76a changed the Pester item of the four brief copies back to the text of `origin/main`, because ledger entries 0001 and 0011 quote it (remediation2-final-pester). The common SHA-256 value is now `d79a1819514b8129c7d4a5168ca05bd5b64ae8b5fea81ead4c3742141a113b15`. The generator with `-Check` exits 0, and the [P2-T4] selection with `ProcessReductionChain.Ledger.Tests.ps1` passes (715 cases).
