@@ -87,7 +87,7 @@ No test or configuration was found that enumerates individual `scripts/dev_tools
 
 ### Phase 2 — Fix
 
-- [ ] [P2-T1] Create `scripts/dev_tools/push_down_codex_virtual_resources.py` with the library directory constants, `VIRTUAL_RESOURCE_PAIRS`, `VIRTUAL_RESOURCE_DIRECTORIES`, and `VIRTUAL_ROOT_FOLDERS` (values and order unchanged), the virtual filesystem class, and the completeness check, as items 2 to 4 of `## Design` state. The check raises `ManifestError` with every missing path in sorted order and performs no write. Acceptance: the module has full type hints and the docstrings that the commenting rule requires, imports nothing from the main module, and passes Black, Ruff, and Pyright without a new suppression.
+- [x] [P2-T1] Create `scripts/dev_tools/push_down_codex_virtual_resources.py` with the library directory constants, `VIRTUAL_RESOURCE_PAIRS`, `VIRTUAL_RESOURCE_DIRECTORIES`, and `VIRTUAL_ROOT_FOLDERS` (values and order unchanged), the virtual filesystem class, and the completeness check, as items 2 to 4 of `## Design` state. The check raises `ManifestError` with every missing path in sorted order and performs no write. Acceptance: the module has full type hints and the docstrings that the commenting rule requires, imports nothing from the main module, and passes Black, Ruff, and Pyright without a new suppression.
   - Context:
     - Edit: `scripts/dev_tools/push_down_codex_virtual_resources.py` | `VirtualResourceFileSystem`
     - Edit: `scripts/dev_tools/push_down_codex_virtual_resources.py` | `assert_listed_paths_published`
