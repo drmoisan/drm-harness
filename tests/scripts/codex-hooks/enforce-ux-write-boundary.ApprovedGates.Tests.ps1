@@ -61,6 +61,24 @@ BeforeDiscovery {
         foreach ($state in $script:OtherState) { $script:StoreText[0] + $state }
     )
     $script:ThreeState = @($script:NoRunState, $script:NoGateState, $script:FourGateState)
+    $parent = '/synthetic-profiles/fixture-user/.drm-harness'
+    $script:CwdText = @(
+        foreach ($text in 'rm -rf *', 'rm $F', 'rm -rf "$PWD"', 'for f in a b; do rm $f; done') { @{ Form = $text; Place = 'the store'; Cwd = "$parent/ux-approval" } }
+        foreach ($text in 'rm G4.*.json', 'echo x > "G4.$ID.json"') { @{ Form = $text; Place = 'a folder below the store'; Cwd = "$parent/ux-approval/fixture-key/fixture-flow" } }
+        foreach ($text in 'rm -rf *', 'rm -rf "$X"', 'rm -rf ux-approval/*') { @{ Form = $text; Place = 'the parent folder'; Cwd = $parent } }
+    )
+    $script:CwdRow = @(
+        foreach ($text in $script:CwdText) { foreach ($state in $script:ThreeState) { $text + $state } }
+        foreach ($state in $script:OtherState) { $script:CwdText[1] + $state }
+    )
+    $script:KeptRow = @(
+        foreach ($state in $script:NoRunState, $script:FourGateState) {
+            foreach ($text in 'cat $F', 'ls *', 'cat G4.a.json') { @{ Form = $text; Place = 'the store'; Cwd = "$parent/ux-approval"; Refused = $false } + $state }
+            @{ Form = 'touch notes.txt'; Place = 'the parent folder'; Cwd = $parent; Refused = $false } + $state
+            @{ Form = 'rm G4.a.json'; Place = 'a folder below the store'; Cwd = "$parent/ux-approval/fixture-key/fixture-flow"; Refused = $true } + $state
+            @{ Form = 'rm -rf ux-approval'; Place = 'the parent folder'; Cwd = $parent; Refused = $true } + $state
+        }
+    )
 }
 
 BeforeAll {
@@ -111,10 +129,12 @@ BeforeAll {
     }
 
     function Invoke-FixtureBoundary {
-        <# .SYNOPSIS Run the hook function on a fixture Bash command; return the result, the deny reason, and the context text. #>
-        param([string] $Command, [hashtable] $Setting)
-        $raw = ConvertTo-Json -InputObject @{ tool_name = 'Bash'; tool_input = @{ command = $Command }; cwd = $script:FixtureRoot } -Compress -Depth 5
-        $result = Invoke-UxWriteBoundaryHook -PayloadRaw $raw -SessionRoot $script:FixtureRoot -DecisionArgument (Get-FixtureHarness -Setting $Setting)
+        <# .SYNOPSIS Run the hook function on a fixture Bash command; return the result, the deny reason, and the context text. NoCwd leaves cwd out of the envelope. #>
+        param([string] $Command, [hashtable] $Setting, [string] $Cwd = $script:FixtureRoot, [switch] $NoCwd, [string] $SessionRoot = $script:FixtureRoot)
+        $envelope = @{ tool_name = 'Bash'; tool_input = @{ command = $Command } }
+        if (-not $NoCwd) { $envelope.cwd = $Cwd }
+        $raw = ConvertTo-Json -InputObject $envelope -Compress -Depth 5
+        $result = Invoke-UxWriteBoundaryHook -PayloadRaw $raw -SessionRoot $SessionRoot -DecisionArgument (Get-FixtureHarness -Setting $Setting)
         $context = if ($result.Stdout) { [string] (ConvertFrom-Json -InputObject $result.Stdout -AsHashtable).hookSpecificOutput['additionalContext'] } else { '' }
         $output = if ($result.ExitCode -eq 0 -and -not $result.Stdout -and -not $result.Stderr) { $null } else { $result }
         return @{ Output = $output; Reason = [string] $result.Stderr; Context = $context }
@@ -191,6 +211,84 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt 
         $storeRoot = if ($_.ContainsKey('Root')) { $Root } else { "$($script:FixtureUserProfile)/.drm-harness/ux-approval" }
 
         Test-UxWriteBoundaryEntryStoreNamed -CommandText $Text -StoreRoot $storeRoot | Should -Be $Expected
+    }
+
+    It 'AC-4 refuses <Form> from <Place> as a store write <StateCase>' -ForEach $script:CwdRow {
+        if ($Setting['GateThrows']) { Mock Get-UxGateState { throw 'fixture gate failure' } }
+
+        $run = Invoke-FixtureBoundary -Command $Form -Setting $Setting -Cwd $Cwd
+
+        $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_RECEIPT_STORE_WRITE:'
+    }
+
+    It 'AC-4 refuses a hidden target from a working directory written as <Form>' -ForEach @(
+        @{ Form = 'the parent folder with a trailing slash'; Cwd = '/synthetic-profiles/fixture-user/.drm-harness/' }
+        @{ Form = 'the store with backslashes'; Cwd = '\synthetic-profiles\fixture-user\.drm-harness\ux-approval' }
+        @{ Form = 'the store reached through . and .. segments'; Cwd = '/synthetic-profiles/./fixture-user/fixture-folder/../.drm-harness/ux-approval' }
+        @{ Form = 'a folder beside the store'; Cwd = '/synthetic-profiles/fixture-user/.drm-harness/fixture-folder' }
+    ) {
+        $run = Invoke-FixtureBoundary -Command 'rm $F' -Setting @{ Base = 'approved' } -Cwd $Cwd
+
+        $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_RECEIPT_STORE_WRITE:'
+    }
+
+    It 'AC-4 refuses a hidden target with <CwdCase> when the session root lies below the parent folder' -ForEach @(
+        @{ CwdCase = 'an envelope without cwd'; Argument = @{ NoCwd = $true } }
+        @{ CwdCase = 'a blank cwd'; Argument = @{ Cwd = '  ' } }
+    ) {
+        $run = Invoke-FixtureBoundary -Command 'rm $F' -Setting @{ NoRun = $true } -SessionRoot "$($script:FixtureUserProfile)/.drm-harness/fixture-session" @Argument
+
+        $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_RECEIPT_STORE_WRITE:'
+    }
+
+    It 'names the working directory as the store in the reason' {
+        $run = Invoke-FixtureBoundary -Command 'rm $F' -Setting @{ NoRun = $true } -Cwd "$($script:FixtureUserProfile)/.drm-harness/ux-approval"
+
+        $run.Reason | Should -Match 'the receipt store of the working directory'
+    }
+
+    It 'AC-4 does not refuse a hidden target from <Place> with four gates approved' -ForEach @(
+        @{ Place = '.drm-harness-other beside the parent folder'; Argument = @{ Cwd = '/synthetic-profiles/fixture-user/.drm-harness-other' } }
+        @{ Place = 'a folder reached through .. out of the parent folder'; Argument = @{ Cwd = '/synthetic-profiles/fixture-user/.drm-harness/../fixture-folder' } }
+        @{ Place = 'a folder named .drm-harness in the worktree'; Argument = @{ Cwd = '/synthetic-worktrees/fixture-app/.drm-harness' } }
+        @{ Place = 'the user profile'; Argument = @{ Cwd = '/synthetic-profiles/fixture-user' } }
+        @{ Place = 'an envelope without cwd'; Argument = @{ NoCwd = $true } }
+    ) {
+        $run = Invoke-FixtureBoundary -Command 'rm $F' -Setting @{ Base = 'approved' } @Argument
+
+        $run.Output | Should -BeNullOrEmpty -Because 'the working directory is not the parent folder of the fixture store or below it'
+    }
+
+    It 'AC-4 keeps the result of <Form> from <Place> <StateCase>' -ForEach $script:KeptRow {
+        $run = Invoke-FixtureBoundary -Command $Form -Setting $Setting -Cwd $Cwd
+
+        if ($Refused) { $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_RECEIPT_STORE_WRITE:' } else { $run.Output | Should -BeNullOrEmpty }
+    }
+
+    It 'decides the working directory <Form> as a store folder <Expected>' -ForEach @(
+        @{ Form = 'the parent folder'; Cwd = '/fixture-user/.drm-harness'; Expected = $true }
+        @{ Form = 'the store'; Cwd = '/fixture-user/.drm-harness/ux-approval'; Expected = $true }
+        @{ Form = 'a folder below the store'; Cwd = '/fixture-user/.drm-harness/ux-approval/fixture-key'; Expected = $true }
+        @{ Form = 'with a trailing slash'; Cwd = '/fixture-user/.drm-harness/'; Expected = $true }
+        @{ Form = 'with a trailing backslash'; Cwd = '/fixture-user/.drm-harness\'; Expected = $true }
+        @{ Form = 'with . and .. segments'; Cwd = '/fixture-user/./other/../.drm-harness/.'; Expected = $true }
+        @{ Form = 'with mixed separators'; Cwd = '/fixture-user\.drm-harness/ux-approval\fixture-key'; Expected = $true }
+        @{ Form = 'with a drive letter and backslashes'; Cwd = 'C:\fixture-user\.drm-harness\ux-approval'; Root = 'C:/fixture-user/.drm-harness/ux-approval'; Expected = $true }
+        @{ Form = 'in a profile path with a blank'; Cwd = '/fixture user/.drm-harness/ux-approval'; Root = '/fixture user/.drm-harness/ux-approval'; Expected = $true }
+        @{ Form = '.drm-harness-other'; Cwd = '/fixture-user/.drm-harness-other'; Expected = $false }
+        @{ Form = '.drm-harness in another folder'; Cwd = '/fixture-app/.drm-harness'; Expected = $false }
+        @{ Form = 'above the parent folder'; Cwd = '/fixture-user'; Expected = $false }
+        @{ Form = 'with .. out of the parent folder'; Cwd = '/fixture-user/.drm-harness/../other'; Expected = $false }
+        @{ Form = 'in another letter case'; Cwd = '/fixture-user/.DRM-harness'; Expected = $false }
+        @{ Form = 'with the drive letter in another letter case'; Cwd = 'c:/fixture-user/.drm-harness'; Root = 'C:/fixture-user/.drm-harness/ux-approval'; Expected = $false }
+        @{ Form = 'as a relative path'; Cwd = '.drm-harness'; Expected = $false }
+        @{ Form = 'as an empty text'; Cwd = ''; Expected = $false }
+        @{ Form = 'with an empty store root'; Cwd = '/fixture-user/.drm-harness'; Root = ''; Expected = $false }
+        @{ Form = 'with a store root of one segment'; Cwd = '/fixture-user/.drm-harness'; Root = '/ux-approval'; Expected = $false }
+    ) {
+        $storeRoot = if ($_.ContainsKey('Root')) { $Root } else { '/fixture-user/.drm-harness/ux-approval' }
+
+        Test-UxWriteBoundaryEntryStoreCwd -Cwd $Cwd -StoreRoot $storeRoot | Should -Be $Expected
     }
 
     It 'passes EveryGateApproved <Expected> explicitly for <StateCase>' -ForEach @(

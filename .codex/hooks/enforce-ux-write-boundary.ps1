@@ -215,6 +215,29 @@ function Test-UxWriteBoundaryEntryStoreNamed {
     return (($text.Replace('\', '/') -cmatch $pattern) -or ($text.Replace('\', '') -cmatch $pattern))
 }
 
+function Test-UxWriteBoundaryEntryStoreCwd {
+    <#
+    .SYNOPSIS
+        Return true when a working directory is the parent folder of the receipt store or a folder below it (issue #1386).
+    .DESCRIPTION
+        Both paths are resolved in the text only, and whole segments are compared with letter case.
+        An empty working directory, an empty store root, and a store root with fewer than two
+        segments give false.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $Cwd,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+    )
+
+    $folder = Resolve-UxWriteBoundaryPathText -Path $Cwd
+    $store = Resolve-UxWriteBoundaryPathText -Path $StoreRoot
+    $cut = $store.LastIndexOf('/')
+    if ($folder.Length -eq 0 -or $cut -lt 1) { return $false }
+    return ($folder + '/').StartsWith($store.Substring(0, $cut + 1), [System.StringComparison]::Ordinal)
+}
+
 function Get-UxWriteBoundaryEntryTarget {
     <#
     .SYNOPSIS
@@ -263,9 +286,16 @@ function Get-UxWriteBoundaryEntryTarget {
                     if ($absolute.InStore) { $storeTarget.Add(@{ Path = [string] $word; AbsolutePath = $absolute.Path; ForcedCode = $code.TargetNotDerivable }) }
                 }
             }
-            # A text that names the store folder and holds an operand that cannot be derived is a store write in every state (issue #1386).
-            if ($operandList.Count -gt 0 -and $storeTarget.Count -eq 0 -and (Test-UxWriteBoundaryEntryStoreNamed -CommandText $command -StoreRoot $StoreRoot)) {
-                $storeTarget.Add(@{ Path = 'the receipt store named in the command text'; AbsolutePath = $StoreRoot; ForcedCode = $code.TargetNotDerivable })
+            # An operand that cannot be derived is a store write in every state when the text names the store folder,
+            # or when the working directory is that folder or lies below it (issue #1386).
+            if ($operandList.Count -gt 0 -and $storeTarget.Count -eq 0) {
+                $entry = @{ Path = ''; AbsolutePath = $StoreRoot; ForcedCode = $code.TargetNotDerivable }
+                if (Test-UxWriteBoundaryEntryStoreNamed -CommandText $command -StoreRoot $StoreRoot) {
+                    $entry.Path = 'the receipt store named in the command text'
+                } elseif (Test-UxWriteBoundaryEntryStoreCwd -Cwd $Cwd -StoreRoot $StoreRoot) {
+                    $entry.Path = 'the receipt store of the working directory'
+                }
+                if ($entry.Path) { $storeTarget.Add($entry) }
             }
             $target.AddRange($storeTarget)
             $target.AddRange($otherTarget)
