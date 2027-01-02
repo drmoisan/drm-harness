@@ -10,7 +10,8 @@
     guard proves that every named handler exemption still exists at its handler site (G1), that no
     scoped import-failure handler exists outside the named-exemption list (G2), and that every named
     exemption's deny code still appears in its deny path (G3). Fixtures GF1 to GF4 feed here-string
-    hooks through the ReadText and ListFiles seams, so no file is written.
+    hooks through the ReadText and ListFiles seams, so no file is written. G1 to G3 read one finding
+    list per root, computed on first use (issue #1307).
 #>
 
 BeforeDiscovery {
@@ -28,9 +29,15 @@ Describe 'named import-failure handler exemptions guard (issue #786)' {
             mirror     = @("$repo/extensions/drm-harness/resources/claude-customizations/.claude/hooks", "$repo/extensions/drm-harness/resources/codex-and-agents-customizations/.codex/hooks")
         }
 
+        $script:RootFinding = @{}
+
         function Get-RootFinding {
+            # The findings of both hook roots of one committed root, computed once.
             param([string] $Root)
-            foreach ($hookRoot in $script:HookRoots[$Root]) { Get-HookExemptionFinding -Exemption $script:Exemptions -HookRoot $hookRoot }
+            if (-not $script:RootFinding.ContainsKey($Root)) {
+                $script:RootFinding[$Root] = @(foreach ($hookRoot in $script:HookRoots[$Root]) { Get-HookExemptionFinding -Exemption $script:Exemptions -HookRoot $hookRoot })
+            }
+            return $script:RootFinding[$Root]
         }
 
         $script:SampleEntry = [pscustomobject]@{

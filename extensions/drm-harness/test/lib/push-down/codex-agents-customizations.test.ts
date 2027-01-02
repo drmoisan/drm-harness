@@ -201,6 +201,47 @@ describe("pushDownCustomizations (codex/agents)", () => {
     expect(VIRTUAL_ROOT_FOLDERS).toContain(".codex/lib/development-docs");
   });
 
+  it("publishes the ux-approval library modules (issue #1327)", () => {
+    // Arrange: two fixture modules with distinct bytes prove the mapping is per file.
+    const modules: Record<string, string> = {
+      "lib/ux-approval/UxApprovalReceipt.psm1": "# fixture receipt module\n",
+      "lib/ux-approval/UxApprovalReceiptLookup.psm1":
+        "# fixture receipt lookup module\n",
+    };
+    const seeds: Record<string, string> = {
+      ...seedVirtualResources(RESOURCES),
+      "/src/.codex/config.md": "body",
+    };
+    for (const [resource, content] of Object.entries(modules)) {
+      seeds[`${RESOURCES}/${resource}`] = content;
+    }
+    const fs = buildInMemoryFileSystem(seeds, ["/dest"]);
+
+    // Act
+    const summary = pushDownCustomizations({
+      repoRoot: "/src",
+      destinationRoot: "/dest",
+      fs,
+      sourceRoot: "/src",
+      artifactRoot: "/dest",
+      bundleRoot: BUNDLE_ROOT,
+      clock: CLOCK,
+    });
+
+    // Assert: each stored module publishes under `.codex/lib/ux-approval`.
+    const published = summary.files.map((f) => f.relativePath);
+    expect(published).toContain(
+      ".codex/lib/ux-approval/UxApprovalReceipt.psm1",
+    );
+    expect(published).toContain(
+      ".codex/lib/ux-approval/UxApprovalReceiptLookup.psm1",
+    );
+    for (const [resource, content] of Object.entries(modules)) {
+      expect(fs.readTextFile(`/dest/.codex/${resource}`)).toBe(content);
+    }
+    expect(VIRTUAL_ROOT_FOLDERS).toContain(".codex/lib/ux-approval");
+  });
+
   it("publishes nothing under the helper directory until resources are stored", () => {
     // Arrange: no helper resources exist under `lib/discovery-validation`.
     const fs = buildInMemoryFileSystem(

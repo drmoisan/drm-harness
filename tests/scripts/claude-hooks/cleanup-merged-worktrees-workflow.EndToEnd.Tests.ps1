@@ -99,6 +99,7 @@ BeforeAll {
         'enforce-worktree-poetry-venv.ps1'       = 'denies mutating Poetry commands aimed at an outside VIRTUAL_ENV; the workflow runs no Poetry command'
         'enforce-test-execution-policy.ps1'      = 'denies test-suite runs outside the test-execution launcher; the workflow starts no test suite'
         'enforce-owner-directive-pass-down.ps1'  = 'acts only for worker agent types and for delegations to workers or orchestrator; the workflow delegates only pr-author from the main session'
+        'enforce-ux-write-boundary.ps1'          = 'acts only on a worktree that holds a UX run state file or on a receipt store path; the workflow has no UX run and writes no receipt'
     }
 
     function ConvertTo-WorkflowPayload {

@@ -339,6 +339,27 @@ Describe 'fixture' {
         $references.Count | Should -Be 0 -Because "a Join-Path read by $Reader does not load the hook"
     }
 
+    It 'F-3 skips an ArgumentList.Add call without arguments' {
+        # Arrange: the call without an argument holds no load and stands beside a hook reference.
+        $ast = ConvertTo-HookReferenceFixtureAst -Source @'
+$HookRoot = '.codex/hooks'
+Describe 'fixture' {
+    It 'spawns the hook' {
+        $info = [System.Diagnostics.ProcessStartInfo]::new()
+        $info.ArgumentList.Add()
+        $info.ArgumentList.Add((Join-Path $HookRoot 'gate.ps1'))
+    }
+}
+'@
+
+        # Act
+        $references = @(Get-EpicStateIsolationHookReference -Ast $ast)
+
+        # Assert
+        $references.Count | Should -Be 1 -Because 'only the second call passes a path'
+        "$($references[0].Form):$($references[0].Name):$($references[0].Root)" | Should -BeExactly 'RootVariable:gate.ps1:.codex/hooks'
+    }
+
     It 'F-3 process-spawning report includes a variable-built hook path' {
         # Arrange: a process start description whose arguments are built from a .codex/hooks root.
         $suite = @'

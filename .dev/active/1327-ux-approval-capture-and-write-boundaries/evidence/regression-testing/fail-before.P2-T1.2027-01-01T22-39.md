@@ -1,0 +1,539 @@
+# Fail-before record, [P2-T1] (issue #1327, remediation cycle 3)
+
+Timestamp: 2027-01-01T22-39
+Command: `sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath tests/scripts/claude-hooks/ux-write-boundary-command.ProbeTable.Tests.ps1 tests/scripts/claude-runtime/test-name-uniqueness.Tests.ps1` (the launcher and both files named by absolute path in the item worktree)
+EXIT_CODE: 1
+ExpectedExitCode: 1
+Output Summary: the new suite fails as the task expects. The shard of `ux-write-boundary-command.ProbeTable.Tests.ps1` reports 2 passed and 498 failed (249 per hook copy); the shard of `test-name-uniqueness.Tests.ps1` exited 0. The passing case is `covers every modelled command of the parser` on both copies. Every other case calls `Get-UxWriteBoundaryCommandTarget -CommandText`, a parameter that rule X adds in P2-T6, so each fails at the call on the tree of this task. The launcher writes no merged JUnit file for a failing selection; the counts are read from the shard log of this run.
+
+Static checks of the two new files (format check and analyzer with the repository settings, each named by path): format drift 0, analyzer findings 0. Line counts: `ux-write-boundary-command.ProbeTable.Cases.ps1` 219, `ux-write-boundary-command.ProbeTable.Tests.ps1` 111.
+
+Wrapper list: the 72 templates of the case helper equal, as a set, the 72 templates of `SCRATCH/issue-1327-wrapper-templates.txt` that the preflight checked with `bash -n` (missing 0, extra 0).
+
+## Which cases need rule L, B, H, F12, or F14
+
+Because every call fails on the missing parameter, the table was also run in memory against both copies through the present `-Segment` entry (`sh SCRATCH/issue-1327-r3-table.sh segment <file>`, one process at niceness 15): 2448 rows, 578 differing rows, 0 rows that differ between the copies. The differing rows by wrapper: 18 each for `after-body-with-apostrophe`, `after-comment-with-apostrophe`, `after-shift-next-line`, `body-after-apostrophe`, `body-after-comment`, `body-after-expansion`, `body-after-heredoc`, `body-case-arm`, `body-group`, `body-list`, `body-pipe`, `body-subshell`, `cd-before-quoted-body`, `cd-in-quoted-body`, `heredoc-backtick`, `heredoc-substitution`, `here-string`, `nested-backtick-in-quoted`, `nested-escaped-backtick`, `nested-in-unquoted`, `quoted-after-then`, `quoted-argument`, `quoted-argument-before-list`, `quoted-assignment`, `quoted-backtick-argument`, `quoted-backtick-assignment`, `quoted-beside-redirection`, `quoted-if-condition`, `quoted-redirection-operand`, `quoted-rm-operand`; 34 for `descriptor-join`; 4 for `comment-text`. These rows stay failing after rule X alone and are corrected by P2-T5 to P2-T7.
+
+## Failing cases by name (498)
+
+`gives the derived result for probe row <Id>` fails for each of its 231 ids on each copy; the ids are the named rows that the suite derives (each write command under `plain` with the governed path; each of the 72 wrappers with `touch.governed`, `write-redirection.governed`, and `touch.other`; each read-only command under `quoted-assignment` with the governed path). The other failing cases, each on `.claude/hooks` and on `.codex/hooks`:
+
+- has no differing row in the generated probe table
+- returns the stated result for a read-only quoted body
+- returns the stated result for a revision lookup
+- returns the stated result for a message heredoc that names rm
+- returns the stated result for single-quoted text
+- returns the stated result for the descriptor-join operator before a substitution
+- returns the stated result for the descriptor-join operator and a blank before a substitution
+- returns the stated result for the descriptor-join operator before a backtick body
+- returns the stated result for rm with an escaped space
+- returns the stated result for a redirection with an escaped space
+- returns the stated result for touch with an escaped space in a folder name
+- returns the stated result for a quoted body with the word case and no esac before rm
+- returns the stated result for rm before a trailing comment
+- returns the stated result for an expanded heredoc body that holds a touch substitution
+- returns the stated result for a redirection beside a quoted read-only substitution
+- returns the stated result for rm with a substitution in a quoted operand
+- returns the stated result for an unquoted backtick body that holds rm
+- returns the stated result for a package script in a quoted substitution
+
+## Failing probe-row cases, full names
+
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.has no differing row in the generated probe table
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.append-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.cp.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.mv.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.tee.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.sed.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.mkdir.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.rm.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row plain.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row if-then.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row if-then.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row if-then.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row while-do.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row while-do.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row while-do.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row negation.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row negation.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row negation.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row env-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row env-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row env-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row sudo-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row sudo-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row sudo-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row assignment-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row assignment-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row assignment-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row leading-redirection.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row leading-redirection.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row leading-redirection.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-target.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-target.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-target.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-source.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-source.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row pipe-source.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row and-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row and-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row and-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row next-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row next-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row next-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row background.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row background.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row background.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row subshell.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row subshell.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row subshell.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row group.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row group.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row group.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row function-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row function-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row function-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row case-arm.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row case-arm.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row case-arm.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-input.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-input.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-input.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-output.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-output.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row process-output.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-nested.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-nested.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-nested.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-redirection-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-redirection-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row unquoted-redirection-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row backtick-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument-before-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument-before-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-argument-before-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row here-string.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row here-string.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row here-string.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-if-condition.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-if-condition.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-if-condition.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-after-then.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-after-then.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-after-then.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-backtick-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-redirection-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-redirection-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-redirection-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row descriptor-join.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row descriptor-join.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row descriptor-join.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-rm-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-rm-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-rm-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-beside-redirection.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-beside-redirection.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-beside-redirection.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-in-unquoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-in-unquoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-in-unquoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-backtick-in-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-backtick-in-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-backtick-in-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-escaped-backtick.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-escaped-backtick.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row nested-escaped-backtick.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-pipe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-pipe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-pipe.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-subshell.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-subshell.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-subshell.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-group.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-group.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-group.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-body-with-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-body-with-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-body-with-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-case-arm.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-case-arm.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-case-arm.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-comment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-comment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-comment.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-heredoc.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-heredoc.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row body-after-heredoc.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-substitution.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-substitution.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-substitution.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-backtick.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-backtick.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row heredoc-backtick.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-quoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-quoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-quoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-unquoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-unquoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-in-unquoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-before-quoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-before-quoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row cd-before-quoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-comment-with-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-comment-with-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-comment-with-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-default-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-default-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-default-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-length-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-length-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-length-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-array-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-array-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-array-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-escaped-quote.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-escaped-quote.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-escaped-quote.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-hash-in-word.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-hash-in-word.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-hash-in-word.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-quoted-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-quoted-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-quoted-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-same-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-same-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-same-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-next-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-next-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row after-shift-next-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row single-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row single-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row single-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row escaped-dollar.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row escaped-dollar.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row escaped-dollar.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row double-quoted-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row double-quoted-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row double-quoted-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row comment-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row comment-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row comment-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-heredoc-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-heredoc-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-heredoc-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row message-heredoc.touch.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row message-heredoc.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row message-heredoc.touch.other
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-cat.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-grep.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-ls.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-sed.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-test.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-echo.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-revision.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.gives the derived result for probe row quoted-assignment.read-date.governed
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a read-only quoted body
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a revision lookup
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a message heredoc that names rm
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for single-quoted text
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for the descriptor-join operator before a substitution
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for the descriptor-join operator and a blank before a substitution
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for the descriptor-join operator before a backtick body
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for rm with an escaped space
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a redirection with an escaped space
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for touch with an escaped space in a folder name
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a quoted body with the word case and no esac before rm
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for rm before a trailing comment
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for an expanded heredoc body that holds a touch substitution
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a redirection beside a quoted read-only substitution
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for rm with a substitution in a quoted operand
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for an unquoted backtick body that holds rm
+- ux-write-boundary-command.ps1 probe table in .claude/hooks.returns the stated result for a package script in a quoted substitution
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.has no differing row in the generated probe table
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.append-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.cp.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.mv.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.tee.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.sed.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.mkdir.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.rm.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row plain.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row if-then.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row if-then.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row if-then.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row while-do.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row while-do.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row while-do.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row negation.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row negation.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row negation.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row env-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row env-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row env-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row sudo-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row sudo-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row sudo-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row assignment-prefix.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row assignment-prefix.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row assignment-prefix.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row leading-redirection.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row leading-redirection.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row leading-redirection.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-target.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-target.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-target.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-source.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-source.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row pipe-source.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row and-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row and-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row and-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row next-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row next-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row next-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row background.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row background.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row background.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row subshell.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row subshell.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row subshell.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row group.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row group.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row group.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row function-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row function-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row function-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row case-arm.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row case-arm.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row case-arm.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-input.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-input.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-input.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-output.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-output.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row process-output.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-nested.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-nested.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-nested.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-redirection-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-redirection-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row unquoted-redirection-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row backtick-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument-before-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument-before-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-argument-before-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row here-string.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row here-string.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row here-string.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-if-condition.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-if-condition.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-if-condition.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-after-then.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-after-then.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-after-then.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-argument.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-argument.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-argument.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-assignment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-assignment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-backtick-assignment.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-redirection-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-redirection-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-redirection-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row descriptor-join.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row descriptor-join.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row descriptor-join.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-rm-operand.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-rm-operand.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-rm-operand.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-beside-redirection.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-beside-redirection.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-beside-redirection.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-in-unquoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-in-unquoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-in-unquoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-backtick-in-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-backtick-in-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-backtick-in-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-escaped-backtick.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-escaped-backtick.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row nested-escaped-backtick.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-pipe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-pipe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-pipe.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-list.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-list.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-list.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-subshell.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-subshell.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-subshell.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-group.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-group.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-group.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-body-with-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-body-with-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-body-with-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-case-arm.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-case-arm.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-case-arm.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-comment.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-comment.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-comment.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-heredoc.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-heredoc.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row body-after-heredoc.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-substitution.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-substitution.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-substitution.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-backtick.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-backtick.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row heredoc-backtick.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-quoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-quoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-quoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-unquoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-unquoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-in-unquoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-before-quoted-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-before-quoted-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row cd-before-quoted-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-comment-with-apostrophe.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-comment-with-apostrophe.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-comment-with-apostrophe.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-default-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-default-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-default-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-length-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-length-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-length-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-array-expansion.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-array-expansion.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-array-expansion.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-escaped-quote.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-escaped-quote.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-escaped-quote.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-hash-in-word.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-hash-in-word.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-hash-in-word.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-quoted-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-quoted-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-quoted-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-same-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-same-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-same-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-next-line.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-next-line.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row after-shift-next-line.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row single-quoted.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row single-quoted.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row single-quoted.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row escaped-dollar.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row escaped-dollar.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row escaped-dollar.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row double-quoted-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row double-quoted-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row double-quoted-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row comment-text.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row comment-text.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row comment-text.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-heredoc-body.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-heredoc-body.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-heredoc-body.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row message-heredoc.touch.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row message-heredoc.write-redirection.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row message-heredoc.touch.other
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-cat.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-grep.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-ls.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-sed.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-test.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-echo.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-revision.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.gives the derived result for probe row quoted-assignment.read-date.governed
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a read-only quoted body
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a revision lookup
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a message heredoc that names rm
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for single-quoted text
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for the descriptor-join operator before a substitution
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for the descriptor-join operator and a blank before a substitution
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for the descriptor-join operator before a backtick body
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for rm with an escaped space
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a redirection with an escaped space
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for touch with an escaped space in a folder name
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a quoted body with the word case and no esac before rm
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for rm before a trailing comment
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for an expanded heredoc body that holds a touch substitution
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a redirection beside a quoted read-only substitution
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for rm with a substitution in a quoted operand
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for an unquoted backtick body that holds rm
+- ux-write-boundary-command.ps1 probe table in .codex/hooks.returns the stated result for a package script in a quoted substitution

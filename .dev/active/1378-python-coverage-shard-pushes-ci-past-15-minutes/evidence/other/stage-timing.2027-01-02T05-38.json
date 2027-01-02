@@ -1,0 +1,59 @@
+{
+  "issue-num": "1378",
+  "stage_timing": [
+    {
+      "stage": "S2_research",
+      "attempt": 1,
+      "started_at": "2027-01-02T04:29:35Z",
+      "ended_at": "2027-01-02T04:34:37Z"
+    },
+    {
+      "stage": "S3_spec",
+      "attempt": 1,
+      "started_at": "2027-01-02T04:34:37Z",
+      "ended_at": "2027-01-02T04:36:12Z"
+    },
+    {
+      "stage": "S4_plan",
+      "attempt": 1,
+      "started_at": "2027-01-02T04:36:12Z",
+      "ended_at": "2027-01-02T04:41:11Z"
+    },
+    {
+      "stage": "S5_execution",
+      "attempt": 1,
+      "started_at": "2027-01-02T04:41:11Z",
+      "ended_at": "2027-01-02T04:59:34Z"
+    },
+    {
+      "stage": "S7_review",
+      "attempt": 1,
+      "started_at": "2027-01-02T04:59:34Z",
+      "ended_at": "2027-01-02T05:04:28Z"
+    },
+    {
+      "stage": "S8_pr",
+      "attempt": 1,
+      "started_at": "2027-01-02T05:04:28Z",
+      "ended_at": "2027-01-02T05:05:44Z"
+    },
+    {
+      "stage": "S9_ci",
+      "attempt": 1,
+      "started_at": "2027-01-02T05:05:44Z",
+      "ended_at": "2027-01-02T05:32:31Z"
+    },
+    {
+      "stage": "S7_review",
+      "attempt": 2,
+      "started_at": "2027-01-02T05:32:31Z",
+      "ended_at": "2027-01-02T05:38:04Z"
+    },
+    {
+      "stage": "S9_ci",
+      "attempt": 2,
+      "started_at": "2027-01-02T05:38:04Z",
+      "ended_at": null
+    }
+  ]
+}

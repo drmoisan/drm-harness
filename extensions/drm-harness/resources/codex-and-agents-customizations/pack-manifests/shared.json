@@ -149,6 +149,8 @@
     ".agents/skills/translate-copilot-to-claude/references/standard.md",
     ".agents/skills/update-status/SKILL.md",
     ".agents/skills/update-status/references/standard.md",
+    ".agents/skills/ux-approve/SKILL.md",
+    ".agents/skills/ux-approve/references/standard.md",
     ".agents/skills/validate-discovery-artifacts/SKILL.md",
     ".agents/skills/validate-discovery-artifacts/references/standard.md",
     "AGENTS.md",

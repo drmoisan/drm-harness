@@ -163,11 +163,14 @@ function Get-DocsPythonToken {
     $depth = 0
     $counted = 0
     $match = $null
+    $matchEnd = 0
+    $tokenLimit = $script:DocsPythonTokenLimit
+    $keywordList = $script:DocsPythonKeywordList
     while ($position -lt $source.Length) {
         # NextMatch continues at the previous match end through \G and passes no argument. A Match call passes
         # the whole source, which costs time proportional to its length per call on an AMSI-enabled host, so it
         # runs only for the first token and after a string token, whose body the pattern does not consume.
-        if ($null -ne $match -and $match.Index + $match.Length -eq $position) {
+        if ($null -ne $match -and $matchEnd -eq $position) {
             $match = $match.NextMatch()
         } else {
             $match = $script:DocsPythonTokenPattern.Match($source, $position)
@@ -176,7 +179,8 @@ function Get-DocsPythonToken {
             $diagnostics.Add(@{ Code = 'PYTHON_LEXER_UNCLASSIFIED'; Severity = 'error'; Blocking = $true; Line = $line })
             return @{ Tokens = $tokens.ToArray(); Diagnostics = $diagnostics.ToArray() }
         }
-        if ($windowStart + $source.Length -lt $sourceText.Length -and $match.Index + $match.Length -gt $source.Length - $script:DocsPythonTokenWindowMargin) {
+        $matchEnd = $match.Index + $match.Length
+        if ($matchEnd -gt $source.Length - $script:DocsPythonTokenWindowMargin -and $windowStart + $source.Length -lt $sourceText.Length) {
             $windowSize = if ($position -eq 0) { $windowSize * 2 } else { $script:DocsPythonTokenWindowSize }
             $windowStart += $position
             $lineStart -= $position
@@ -186,6 +190,25 @@ function Get-DocsPythonToken {
             continue
         }
         $column = $position - $lineStart
+        $groups = $match.Groups
+        $isName = $groups['name'].Success
+        if ($isName -or $groups['whitespace'].Success) {
+            # A NAME or WHITESPACE token holds no newline, so its end line is its start line and the newline
+            # accounting below does not apply (issue #1307). WHITESPACE tokens are not counted.
+            $text = $match.Value
+            $position = $matchEnd
+            if ($isName) {
+                $counted++
+                if ($counted -gt $tokenLimit) {
+                    $diagnostics.Add(@{ Code = 'PYTHON_TOKEN_LIMIT'; Severity = 'error'; Blocking = $true; Line = $line })
+                    return @{ Tokens = $tokens.ToArray(); Diagnostics = $diagnostics.ToArray() }
+                }
+                $tokens.Add(@{ Type = 'NAME'; Text = $text; IsKeyword = ($keywordList -ccontains $text); Line = $line; Column = $column; EndLine = $line })
+            } else {
+                $tokens.Add(@{ Type = 'WHITESPACE'; Text = $text; Line = $line; Column = $column; EndLine = $line })
+            }
+            continue
+        }
         $token = $null
         if ($match.Groups['string'].Success) {
             $prefix = $match.Groups['prefix'].Value
@@ -202,8 +225,6 @@ function Get-DocsPythonToken {
             }
             $text = $sourceText.Substring($windowStart + $position, $scan['End'] - $windowStart - $position)
             $token = @{ Type = 'STRING'; Text = $text; Prefix = $prefix; Quote = $quote; IsTriple = ($quote.Length -eq 3); HasEscape = $scan['HasEscape']; IsBytes = ($prefix.IndexOfAny([char[]]@('b', 'B')) -ge 0); IsFormat = $isFormat; IsRaw = ($prefix.IndexOfAny([char[]]@('r', 'R')) -ge 0) }
-        } elseif ($match.Groups['name'].Success) {
-            $token = @{ Type = 'NAME'; Text = $match.Value; IsKeyword = ($script:DocsPythonKeywordList -ccontains $match.Value) }
         } elseif ($match.Groups['op'].Success) {
             $text = $match.Value
             if ($text -eq '(' -or $text -eq '[' -or $text -eq '{') {
@@ -226,10 +247,8 @@ function Get-DocsPythonToken {
             $token = @{ Type = 'COMMENT'; Text = $match.Value }
         } elseif ($match.Groups['newline'].Success) {
             $token = @{ Type = 'NEWLINE'; Text = $match.Value; Depth = $depth }
-        } elseif ($match.Groups['continuation'].Success) {
-            $token = @{ Type = 'CONTINUATION'; Text = $match.Value }
         } else {
-            $token = @{ Type = 'WHITESPACE'; Text = $match.Value }
+            $token = @{ Type = 'CONTINUATION'; Text = $match.Value }
         }
         $token['Line'] = $line
         $token['Column'] = $column
@@ -242,12 +261,10 @@ function Get-DocsPythonToken {
         }
         $line += $newlineCount
         $token['EndLine'] = $line - $(if ($token['Type'] -eq 'NEWLINE' -or $token['Type'] -eq 'CONTINUATION') { 1 } else { 0 })
-        if ($token['Type'] -ne 'WHITESPACE') {
-            $counted++
-            if ($counted -gt $script:DocsPythonTokenLimit) {
-                $diagnostics.Add(@{ Code = 'PYTHON_TOKEN_LIMIT'; Severity = 'error'; Blocking = $true; Line = $token['Line'] })
-                return @{ Tokens = $tokens.ToArray(); Diagnostics = $diagnostics.ToArray() }
-            }
+        $counted++
+        if ($counted -gt $script:DocsPythonTokenLimit) {
+            $diagnostics.Add(@{ Code = 'PYTHON_TOKEN_LIMIT'; Severity = 'error'; Blocking = $true; Line = $token['Line'] })
+            return @{ Tokens = $tokens.ToArray(); Diagnostics = $diagnostics.ToArray() }
         }
         $tokens.Add($token)
         if ($token['Type'] -ceq 'STRING') {

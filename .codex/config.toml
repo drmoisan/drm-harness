@@ -109,6 +109,15 @@ command_windows = 'pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/.code
 timeout = 15
 statusMessage = "Authorizing root epic entry"
 
+[[hooks.UserPromptSubmit]]
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/.codex/hooks/record-ux-approval.ps1"'
+command_windows = 'pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/.codex/hooks/record-ux-approval.ps1"'
+timeout = 15
+statusMessage = "Recording UX approval receipt"
+
 [[hooks.SubagentStart]]
 matcher = "epic-planner|epic-orchestrator|orchestrator|atomic-planner|atomic-executor|feature-review|feature-reviewer|task-researcher|prd-feature|pr-author|typed-engineer|-c|legacy-parity-analyst|runtime-characterization-analyst|requirements-reconciler|migration-coverage-reviewer"
 
@@ -126,7 +135,7 @@ matcher = "^(Bash|shell_command|apply_patch|Edit|Write|mcp__.*|Agent|Task|spawn_
 type = "command"
 command = 'pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/.codex/hooks/invoke-pretooluse-dispatch.ps1"'
 command_windows = 'pwsh -NoProfile -File "$(git rev-parse --show-toplevel)/.codex/hooks/invoke-pretooluse-dispatch.ps1"'
-timeout = 720
+timeout = 750
 
 [[hooks.SubagentStop]]
 matcher = "epic-planner|epic-orchestrator|orchestrator|atomic-planner|atomic-executor|feature-review|feature-reviewer|task-researcher|prd-feature|pr-author|typed-engineer|-c|legacy-parity-analyst|runtime-characterization-analyst|requirements-reconciler|migration-coverage-reviewer"

@@ -63,11 +63,13 @@ _REQUIRED_CONTEXTS = (
     "build-check / Build Package",
     "CI Required Gate",
 )
-# Issue #1190 contexts: shards 4 to 6 and the Python 3.13 static and shard jobs.
+# Issue #1190 contexts: shards 4 to 6 and the Python 3.13 static and shard jobs,
+# and the integration lane job of issue #1307.
 # They are not in the ruleset, so they stay out of _REQUIRED_CONTEXTS, which
 # records the 2026-11-04 list.
 _ADDED_CONTEXTS = (
     *(f"poshqc / PowerShell QC shard {n}" for n in (4, 5, 6)),
+    "poshqc / PowerShell QC integration lane",
     "quality-checks7 / Python 3.13 static",
     *(f"quality-checks7 / Python 3.13 coverage shard {n}" for n in (1, 2)),
 )
@@ -342,6 +344,26 @@ def test_brief_ci_section_names_jobs_and_required_contexts() -> None:
     # Assert
     assert missing == [], f"CI section lacks {missing}"
     assert _REMOVED_DOCS_ONLY_CLAIM not in section, "the false docs-only claim remains"
+
+
+def test_brief_names_pester_integration_lane_job() -> None:
+    """The brief names the CI job of the Pester integration lane (issue #1307)."""
+
+    # Arrange
+    job = "`poshqc / PowerShell QC integration lane`"
+    ci_facts = (
+        f"{job} (job `poshqc-integration-lane`, issue #1307",
+        "requires the static, shard, and integration lane jobs to succeed",
+        "the single required context is `CI Required Gate`",
+    )
+    policy_facts = (f"The Pester integration lane runs in the CI job {job}",)
+
+    # Act
+    missing = _missing(_section("## CI Shape and Required Checks"), ci_facts)
+    missing += _missing(_section("## Test Execution Policy"), policy_facts)
+
+    # Assert
+    assert missing == [], f"brief lacks integration lane facts {missing}"
 
 
 def test_brief_is_preloaded_by_four_claude_agents() -> None:

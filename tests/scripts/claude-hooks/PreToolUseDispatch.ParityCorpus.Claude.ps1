@@ -3,7 +3,7 @@
     In-memory PreToolUse parity envelopes for the Claude dispatcher registry (issue #1159).
 
 .DESCRIPTION
-    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Tests.ps1, this script returns one
+    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Integration.Tests.ps1, this script returns one
     hashtable and defines no function or variable in the caller's scope:
 
       Runtime     'claude'.
@@ -111,6 +111,28 @@
             Key = 'mcp-missing-tool-input'; ToolName = 'mcp__drm-harness__run_poshqc_format'; Kind = 'deny'; Environment = @{}
             ToolInput = $null
             Deny = @('enforce-discovery-artifact-gate.ps1'); Except = @()
+        }
+        # Issue #1327: a fixture command that names the receipt store; the boundary hook denies it with
+        # UX_BOUNDARY_RECEIPT_STORE_WRITE. The hook decides from the command text and nothing is run or written.
+        @{
+            Key = 'bash-ux-receipt-store-write'; ToolName = 'Bash'; Kind = 'deny'; Environment = @{}
+            ToolInput = @{ command = 'touch ~/.drm-harness/ux-approval/fixture-corpus/fixture-receipt.json' }
+            Deny = @('enforce-ux-write-boundary.ps1'); Except = @()
+        }
+        @{
+            Key = 'write-ux-ungoverned'; ToolName = 'Write'; Kind = 'allow'; Environment = @{}
+            ToolInput = @{ file_path = 'tests/scripts/parity-probe/UxBoundaryFixture.Tests.ps1'; content = "Describe 'p' { It 'q' { 1 | Should -Be 1 } }`n" }
+            Deny = @(); Except = @()
+        }
+        @{
+            Key = 'skill-ux-approve-model-call'; ToolName = 'Skill'; Kind = 'deny'; Environment = @{}
+            ToolInput = @{ skill = 'ux-approve' }
+            Deny = @('enforce-ux-approve-typed-invocation.ps1'); Except = @()
+        }
+        @{
+            Key = 'skill-allow'; ToolName = 'Skill'; Kind = 'allow'; Environment = @{}
+            ToolInput = @{ skill = 'fixture-other-skill' }
+            Deny = @(); Except = @()
         }
     )
     NoEnvelope = @{

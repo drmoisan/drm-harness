@@ -13,10 +13,49 @@
       - TestPath: path in, $true when the file exists.
     Paths are composed and normalized textually (no host path resolution), so synthetic roots such as
     /synthetic-root/... resolve the same way on every host. No function writes a file.
+
+    $script:HookScriptEdgeMemo is a deliberate memo exception to the no-mutable-state rule (issue #1307):
+    it is deterministic, because the edges of a script depend only on its text and its source path, which
+    are the key. Dot-sourcing this file replaces it with an empty one. Callers do not modify an edge.
 #>
 
 $script:HookGraphDefaultReadText = { param([string] $Path) if (Test-Path -LiteralPath $Path -PathType Leaf) { Get-Content -LiteralPath $Path -Raw } else { $null } }
 $script:HookGraphDefaultTestPath = { param([string] $Path) Test-Path -LiteralPath $Path -PathType Leaf }
+
+$script:HookScriptEdgeMemo = [System.Collections.Generic.Dictionary[string, object[]]]::new([System.StringComparer]::Ordinal)
+
+function Get-HookGraphCachedReader {
+    # A ReadText and TestPath pair over the default readers that reads each path once. The caller keeps the
+    # pair for one scan of committed files, which do not change during it (issue #1307).
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param()
+    $readText = $script:HookGraphDefaultReadText
+    $testPath = $script:HookGraphDefaultTestPath
+    $texts = @{}
+    $known = @{}
+    return @{
+        ReadText = { param([string] $Path) if (-not $texts.ContainsKey($Path)) { $texts[$Path] = & $readText $Path }; $texts[$Path] }.GetNewClosure()
+        TestPath = { param([string] $Path) if (-not $known.ContainsKey($Path)) { $known[$Path] = & $testPath $Path }; $known[$Path] }.GetNewClosure()
+    }
+}
+
+class HookGraphEdgeVisitor : System.Management.Automation.Language.AstVisitor {
+    # Collects the commands and the assignments of one syntax tree, nested script blocks included, in source
+    # order, in one walk. FindAll calls its predicate for every node, so two FindAll walks cost much more.
+    [System.Collections.Generic.List[System.Management.Automation.Language.CommandAst]] $Command = [System.Collections.Generic.List[System.Management.Automation.Language.CommandAst]]::new()
+    [System.Collections.Generic.List[System.Management.Automation.Language.AssignmentStatementAst]] $Assignment = [System.Collections.Generic.List[System.Management.Automation.Language.AssignmentStatementAst]]::new()
+
+    [System.Management.Automation.Language.AstVisitAction] VisitCommand([System.Management.Automation.Language.CommandAst] $node) {
+        $this.Command.Add($node)
+        return [System.Management.Automation.Language.AstVisitAction]::Continue
+    }
+
+    [System.Management.Automation.Language.AstVisitAction] VisitAssignmentStatement([System.Management.Automation.Language.AssignmentStatementAst] $node) {
+        $this.Assignment.Add($node)
+        return [System.Management.Automation.Language.AstVisitAction]::Continue
+    }
+}
 
 function ConvertTo-HookGraphNormalPath {
     <#
@@ -209,6 +248,7 @@ function Get-HookScriptEdge {
     .SYNOPSIS
         Returns every Import-Module and dot-source edge of one script text.
     .DESCRIPTION
+        The edges of each distinct pair of source path and script text are computed once (issue #1307).
         One object per resolved target with Kind (Module or DotSource), Target (normalized, or
         'UNRESOLVED: <text>'), Leaf, ChildPathLiteral (the string-literal second Join-Path operand of a
         dot-source, VARIABLE when the target expression is a variable, otherwise $null), Line,
@@ -224,16 +264,37 @@ function Get-HookScriptEdge {
         [Parameter(Mandatory)] [string] $SourcePath
     )
 
+    $key = "$($SourcePath.Length):$SourcePath$ScriptText"
+    $known = $null
+    if (-not $script:HookScriptEdgeMemo.TryGetValue($key, [ref]$known)) {
+        $known = [object[]]@(Find-HookScriptEdge -ScriptText $ScriptText -SourcePath $SourcePath)
+        $script:HookScriptEdgeMemo[$key] = $known
+    }
+    return $known
+}
+
+function Find-HookScriptEdge {
+    # Pure: the edges of one script text, computed without the memo of Get-HookScriptEdge.
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $ScriptText,
+        [Parameter(Mandatory)] [string] $SourcePath
+    )
+
     $tokens = $null
     $parseErrors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseInput($ScriptText, [ref]$tokens, [ref]$parseErrors)
     $directory = ConvertTo-HookGraphNormalPath -Path (($SourcePath -replace '\\', '/') -replace '/[^/]*$', '')
+    $visitor = [HookGraphEdgeVisitor]::new()
+    $ast.Visit($visitor)
     $variables = @{}
-    foreach ($assignment in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.AssignmentStatementAst] -and $n.Left -is [System.Management.Automation.Language.VariableExpressionAst] }, $true)) {
+    foreach ($assignment in $visitor.Assignment) {
+        if ($assignment.Left -isnot [System.Management.Automation.Language.VariableExpressionAst]) { continue }
         $values = @(Resolve-HookGraphStaticPath -Node $assignment.Right -Directory $directory -Variables $variables)
         if ($values.Count -eq 1) { $variables[($assignment.Left.VariablePath.UserPath -replace '^script:', '')] = [string]$values[0] }
     }
-    foreach ($command in $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)) {
+    foreach ($command in $visitor.Command) {
         $childLiteral = $null
         if ($command.InvocationOperator -eq [System.Management.Automation.Language.TokenKind]::Dot) {
             $kind = 'DotSource'
@@ -281,9 +342,10 @@ function Get-HookScriptEdge {
 function Test-HookGraphStopPreference {
     # True when a script-scope $ErrorActionPreference = 'Stop' line precedes the given line.
     param([string] $ScriptText, [int] $Line)
-    $lines = $ScriptText -split "`r?`n"
-    for ($i = 0; $i -lt [Math]::Min($Line - 1, $lines.Count); $i++) { if ($lines[$i] -match '^\s*\$ErrorActionPreference\s*=\s*''Stop''') { return $true } }
-    return $false
+    # The first such line decides, because every later line is further from the start. [^\S\n] is white space
+    # within one line.
+    $first = [regex]::Match($ScriptText, '(?im)^[^\S\n]*\$ErrorActionPreference[^\S\n]*=[^\S\n]*''Stop''')
+    return $first.Success -and ($ScriptText.Substring(0, $first.Index) -split "`n").Count -lt $Line
 }
 
 function Get-HookDependencyClosure {

@@ -502,6 +502,11 @@ function Invoke-Seam {
     }
 
     Context 'repository scan' -Tag 'RepositoryScan' {
+        BeforeAll {
+            # One scan of the guarded tree serves both assertion cases, which only read it (issue #1307).
+            $script:RepositoryFinding = Get-RepositoryPythonInvocationFinding
+        }
+
         It 'enumerates only the guarded roots and never the bundled mirror' {
             # Arrange / Act
             $files = Get-GuardedPowerShellFile
@@ -525,7 +530,7 @@ function Invoke-Seam {
 
         It 'reports no Python invocation beyond the allowlist across the guarded tree' {
             # Assertion A. Arrange
-            $findings = Get-RepositoryPythonInvocationFinding
+            $findings = $script:RepositoryFinding
             $allowlist = Get-PythonInvocationAllowlist
 
             # Act
@@ -539,7 +544,7 @@ function Invoke-Seam {
         It 'carries no stale allowlist entry' {
             # Assertion B. The D3 entry is matched by the three class-5 findings of
             # Invoke-DocsPythonNativeInterpreter; a stale entry fails the suite. Arrange:
-            $findings = Get-RepositoryPythonInvocationFinding
+            $findings = $script:RepositoryFinding
             $allowlist = Get-PythonInvocationAllowlist
 
             # Act

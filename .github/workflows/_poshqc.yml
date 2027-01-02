@@ -61,6 +61,8 @@ jobs:
   # only place the shard count is written; the poshqc job verifies shard completeness and merges coverage.
   # Issue #1370: each shard runs its files in concurrent child processes of Invoke-PoshQCParallelTest. Its duration
   # limit is below the job limit, so that a slow run ends with the child logs.
+  # Issue #1307: the shards exclude the test files of every excluded lane by the suffixes of
+  # config/test-execution-policy.json; the poshqc-integration-lane job runs exactly those files.
   poshqc-shard:
     name: PowerShell QC shard ${{ matrix.shard }}
     if: ${{ inputs.run-heavy }}
@@ -85,7 +87,10 @@ jobs:
         shell: pwsh
         run: |
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
-          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -ShardIndex ${{ matrix.shard }} -ShardCount ${{ strategy.job-total }} -ShardFileListPath artifacts/pester/shard-files.json -WorkerCount 4 -DurationLimitMinutes 12
+          . ./.claude/hooks/test-execution-policy.ps1
+          $policy = Get-TestExecutionPolicy -ReadText { Get-Content -Raw -LiteralPath config/test-execution-policy.json }
+          $laneSuffixes = [string[]] @(Get-TestExecutionExcludedLane -Policy $policy | ForEach-Object { $_.Lane['fileNameSuffixes'] })
+          $result = Invoke-PoshQCParallelTest -Root "${{ github.workspace }}" -ShardIndex ${{ matrix.shard }} -ShardCount ${{ strategy.job-total }} -ShardFileListPath artifacts/pester/shard-files.json -WorkerCount 4 -DurationLimitMinutes 12 -ExcludeTestFileSuffix $laneSuffixes
           # Issue #1370: print both logs of each child that did not exit 0. A stopped child has no exit code.
           foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {
             foreach ($log in $child.LogPath, "$($child.LogPath).err") {
@@ -116,11 +121,49 @@ jobs:
             artifacts/pester/parallel/shard-*/shard.log.err
           if-no-files-found: ignore
 
+  # Issue #1307: runs only the lane test files that the shards exclude, with coverage. A selection that
+  # matches no file fails the job. The poshqc job requires this job and merges its coverage.
+  poshqc-integration-lane:
+    name: PowerShell QC integration lane
+    if: ${{ inputs.run-heavy }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install PoshQC tooling
+        shell: pwsh
+        run: |
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          Install-PoshQCTools
+
+      - name: Test PowerShell integration lane
+        shell: pwsh
+        run: |
+          Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
+          . ./.claude/hooks/test-execution-policy.ps1
+          $policy = Get-TestExecutionPolicy -ReadText { Get-Content -Raw -LiteralPath config/test-execution-policy.json }
+          $laneSuffixes = [string[]] @(Get-TestExecutionExcludedLane -Policy $policy | ForEach-Object { $_.Lane['fileNameSuffixes'] })
+          Invoke-PoshQCTest -Root "${{ github.workspace }}" -IncludeTestFileSuffix $laneSuffixes -LaneFileListPath artifacts/pester/lane-files.json -DisableKoverageCopy
+
+      - name: Upload PowerShell integration lane test artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: poshqc-test-results-integration-lane
+          path: |
+            artifacts/pester/pester-junit.xml
+            artifacts/pester/powershell-coverage.xml
+            artifacts/pester/lane-files.json
+          if-no-files-found: ignore
+
   poshqc:
     name: PowerShell QC
     runs-on: windows-latest
     timeout-minutes: 15
-    needs: [poshqc-static, poshqc-shard]
+    needs: [poshqc-static, poshqc-shard, poshqc-integration-lane]
     if: always()
 
     steps:
@@ -132,6 +175,11 @@ jobs:
           $shardResult = '${{ needs.poshqc-shard.result }}'
           Write-Output "poshqc-static: $staticResult; poshqc-shard: $shardResult"
           if ($staticResult -ne 'success' -or $shardResult -ne 'success') {
+            exit 1
+          }
+          $laneResult = '${{ needs.poshqc-integration-lane.result }}'
+          Write-Output "poshqc-integration-lane: $laneResult"
+          if ($laneResult -ne 'success') {
             exit 1
           }
 
@@ -153,6 +201,13 @@ jobs:
           pattern: poshqc-test-results-shard-*
           path: artifacts/shards
 
+      - name: Download PowerShell integration lane test artifacts
+        if: ${{ inputs.run-heavy }}
+        uses: actions/download-artifact@v8
+        with:
+          name: poshqc-test-results-integration-lane
+          path: artifacts/lane
+
       - name: Verify shard completeness
         if: ${{ inputs.run-heavy }}
         shell: pwsh
@@ -160,16 +215,17 @@ jobs:
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
           Import-Module Pester -MinimumVersion 6.2.0 -MaximumVersion 6.99.99
           $manifests = @(Get-ChildItem -LiteralPath artifacts/shards -Recurse -Filter shard-files.json | ForEach-Object { Get-Content -Raw -LiteralPath $_.FullName | ConvertFrom-Json })
-          Test-PoshQCShardCompleteness -ShardManifest $manifests | Out-Null
+          $laneManifest = Get-Content -Raw -LiteralPath artifacts/lane/lane-files.json | ConvertFrom-Json
+          Test-PoshQCLaneCompleteness -ShardManifest $manifests -LaneManifest $laneManifest | Out-Null
           $discovery = New-PesterConfiguration
-          $discovery.Run.Path = [string[]] @($manifests[0].all)
+          $discovery.Run.Path = [string[]] @($laneManifest.all)
           $discovery.Run.SkipRun = $true
           $discovery.Run.PassThru = $true
           $discovery.Output.Verbosity = 'None'
           $discovered = Invoke-Pester -Configuration $discovery
-          $shardTestCounts = @(Get-ChildItem -LiteralPath artifacts/shards -Recurse -Filter pester-junit.xml | ForEach-Object { [int] ([xml] (Get-Content -Raw -LiteralPath $_.FullName)).testsuites.tests })
+          $shardTestCounts = @(Get-ChildItem -LiteralPath artifacts/shards, artifacts/lane -Recurse -Filter pester-junit.xml | ForEach-Object { [int] ([xml] (Get-Content -Raw -LiteralPath $_.FullName)).testsuites.tests })
           Test-PoshQCShardTestCount -ShardTestCount $shardTestCounts -DiscoveryCount $discovered.TotalCount | Out-Null
-          Write-Output "Shard completeness verified: $($manifests.Count) shards, $(@($manifests[0].all).Count) test files, shard tests $($shardTestCounts -join ' + ') = discovery $($discovered.TotalCount)."
+          Write-Output "Shard completeness verified: $($manifests.Count) shards and the integration lane ($(@($laneManifest.selected).Count) files), $(@($laneManifest.all).Count) test files, tests $($shardTestCounts -join ' + ') = discovery $($discovered.TotalCount)."
 
       - name: Merge PowerShell shard coverage
         if: ${{ inputs.run-heavy }}
@@ -178,13 +234,14 @@ jobs:
           Import-Module "${{ github.workspace }}/scripts/powershell/PoshQC/PoshQC.psm1"
           New-Item -ItemType Directory -Force -Path artifacts/pester | Out-Null
           $shardCount = [int] (Get-Content -Raw -LiteralPath artifacts/shards/poshqc-test-results-shard-1/shard-files.json | ConvertFrom-Json).shardCount
-          $coverageXml = @(1..$shardCount | ForEach-Object { Get-Content -Raw -LiteralPath "artifacts/shards/poshqc-test-results-shard-$_/powershell-coverage.xml" })
+          $coverageXml = @(1..$shardCount | ForEach-Object { Get-Content -Raw -LiteralPath "artifacts/shards/poshqc-test-results-shard-$_/powershell-coverage.xml" }) + @(Get-Content -Raw -LiteralPath artifacts/lane/powershell-coverage.xml)
           $merged = Merge-PoshQCCoverageReport -CoverageXml $coverageXml
           Set-Content -LiteralPath artifacts/pester/powershell-coverage.xml -Value $merged -Encoding utf8 -NoNewline
           Convert-PoshQCCoverageToRelative -InputPath artifacts/pester/powershell-coverage.xml -OutputPath artifacts/pester/powershell-coverage.koverage.xml -RepoRoot "${{ github.workspace }}"
           foreach ($shardNumber in 1..$shardCount) {
             Copy-Item -LiteralPath "artifacts/shards/poshqc-test-results-shard-$shardNumber/pester-junit.xml" -Destination "artifacts/pester/pester-junit-shard-$shardNumber.xml"
           }
+          Copy-Item -LiteralPath artifacts/lane/pester-junit.xml -Destination artifacts/pester/pester-junit-integration-lane.xml
           $summary = Get-PoshQCCoverageLineSummary -CoverageXml $merged
           Write-Output "Merged PowerShell line coverage: $($summary.covered) of $($summary.total) lines ($($summary.percent)%), $($summary.missed) missed."
 
@@ -197,6 +254,7 @@ jobs:
             artifacts/pester/powershell-coverage.xml
             artifacts/pester/powershell-coverage.koverage.xml
             artifacts/pester/pester-junit-shard-*.xml
+            artifacts/pester/pester-junit-integration-lane.xml
           if-no-files-found: ignore
 
   # Issue #1370: 3 workers, because the runner has 4 virtual processors and the tests start further processes. One batch

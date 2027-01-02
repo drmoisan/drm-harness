@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1307",
+  "branch_name": "bug/pester-slow-files-and-lane-tags-1307",
+  "research_path": ".dev/active/1307-pester-slow-files-and-lane-tags/research/research.2026-12-31T01-25.md",
+  "spec_path": ".dev/active/1307-pester-slow-files-and-lane-tags/spec.md",
+  "plan_path": ".dev/active/1307-pester-slow-files-and-lane-tags/plan.2027-01-01T01-58.md",
+  "plan_hash": "62abdf1be39204c23c96c54237d710cff5c98b7d",
+  "plan_hash_kind": "git blob hash (git hash-object) of the plan file as committed",
+  "base_commit": "49c91879da73b0a3426f20b094fc602209864462",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 2,
+  "runtime_tiers": {
+    "pester": "CURRENT",
+    "pytest": "CURRENT"
+  },
+  "recorded_at": "2027-01-01T07:21:52Z"
+}
