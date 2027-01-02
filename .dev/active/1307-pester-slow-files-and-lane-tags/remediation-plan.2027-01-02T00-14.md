@@ -86,7 +86,7 @@
   - Acceptance: two runs of each snapshot script give equal SHA-256 values, and the artifact records the values, the suite count, and every figure.
 
 ### Phase 1 — Epic-State Guard (CR-1)
-- [ ] [P1-T1] [expect-fail] Add `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.SyntaxIndex.Tests.ps1` with the `SIX-*` cases of the inventory, over in-memory fixtures, and record the failures in `<FEATURE>/evidence/regression-testing/remediation-fail-before-index.<timestamp>.md`.
+- [x] [P1-T1] [expect-fail] Add `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.SyntaxIndex.Tests.ps1` with the `SIX-*` cases of the inventory, over in-memory fixtures, and record the failures in `<FEATURE>/evidence/regression-testing/remediation-fail-before-index.<timestamp>.md`.
   - The file loads no hook and composes at run time any fixture text that the guard would read as a hook load. Reuse is observed by object identity, by a counting reader, or by a mock of the computing function.
   - Acceptance: the cases that need the index or the shared results fail because that code is missing, each is named in the artifact, and any case that describes present behavior passes.
 - [ ] [P1-T2] Implement DD-1, DD-2, and DD-4 in `tests/scripts/claude-hooks/EpicStateIsolation.SyntaxIndex.Helpers.ps1` (new) and `tests/scripts/claude-hooks/EpicStateIsolation.HookReference.Helpers.ps1`, so that each tree is walked natively and references are found from candidates.
