@@ -6,9 +6,9 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Integration branch: epic/ux-gated-workflow-integration
 - Current wave: 4
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: await_1385
+- Next step: await_final_ci_then_update_pr_1384
 - Blocked reason: none
-- Last updated: 2027-01-02T14:54:46Z
+- Last updated: 2027-01-02T15:54:35Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 | .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | worktree_removed | none (fast mode direct merge) | e4769101242e4e158d6dda0ae3aad1a2b79a878c | 2027-01-02T08:44:11Z | - | 2027-01-02T12:08:34Z | 2027-01-02T12:08:45Z |
 | .dev/active/1369-ux-penpot-live-check-corrections | 1369 | 2 | worktree_removed | none (fast mode direct merge) | 76cdf21578dd5a87df7969be4fd7a1fe04ecb845 | 2027-01-01T19:25:43Z | - | 2027-01-01T21:16:24Z | 2027-01-01T21:16:44Z |
 | .dev/active/1381-ux-boundary-heredoc-operand | 1381 | 2 | worktree_removed | none (fast mode direct merge) | 146732b954200e5320805e8b46dfe718ae40b9c9 | 2027-01-02T07:07:55Z | - | 2027-01-02T09:54:46Z | 2027-01-02T09:54:53Z |
-| .dev/active/1385-ux-boundary-option-span | 1385 | 4 | worktree_created | - | - | 2027-01-02T12:44:31Z | - | - | - |
+| .dev/active/1385-ux-boundary-option-span | 1385 | 4 | worktree_removed | none (fast mode direct merge) | 09b78e0701b0bad99b7bd2d2ac4715c9e36917cc | 2027-01-02T12:44:31Z | - | 2027-01-02T15:54:31Z | 2027-01-02T15:54:35Z |
 | .dev/active/1386-ux-review-corrections | 1386 | 4 | worktree_removed | none (fast mode direct merge) | 3b19e131cdf37286d28b017483b6023838aff5cf | 2027-01-02T12:46:21Z | - | 2027-01-02T14:54:37Z | 2027-01-02T14:54:46Z |
 
 - Integration PR into main: - (merge commit: -)
