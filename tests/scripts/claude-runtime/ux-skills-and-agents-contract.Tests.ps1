@@ -152,7 +152,7 @@ BeforeDiscovery {
         Get-LabelRow -Name 'assigns the optional Penpot step to the coordinator in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot step owner') -Token @{ 'Penpot step owner' = 'ux-orchestrate', 'ux-designer' }
         Get-LabelRow -Name 'keeps Penpot input files outside the repository in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot step owner', 'Penpot input files') -Token @{ 'Penpot input files' = '-ObservationPath', '-PayloadPath', 'temporary folder' }
         Get-LabelRow -Name 'returns uncovered events to the coordinator in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot input files', 'Uncovered event') -Token @{ 'Uncovered event' = 'UX_WRITE_BOUNDARY_UNCOVERED:', 'ux-orchestrate' }
-        Get-LabelRow -Name 'states the Codex gap of the evidence library in Visual Evidence' -Heading '## Visual Evidence' -Label @('Codex availability') -Token @{ 'Codex availability' = '#1330' }
+        Get-LabelRow -Name 'states the Codex folder of the evidence library in Visual Evidence' -Heading '## Visual Evidence' -Label @('Codex availability') -Token @{ 'Codex availability' = '.codex/lib/ux-evidence/' }
         Get-LabelRow -Name 'references a reused foundation by manifest_sha256 and depends_on in Shared Visual Foundation Reuse' -Heading '## Shared Visual Foundation Reuse' -Label @('Reused decisions cited', 'New decisions gated') -Token @{ 'Reused decisions cited' = 'manifest_sha256', 'depends_on' }
     )
     $script:ReviewRow = @(

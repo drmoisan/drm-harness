@@ -69,7 +69,7 @@ pwsh -NoProfile -File .claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1 -Work
 - Penpot step owner: the coordinator performs the Penpot step in `ux-orchestrate`. `ux-designer` has no Penpot tool and no permission entry for the adapter, so it returns the intended change and the board to the coordinator.
 - Penpot input files: the coordinator writes the files for `-ObservationPath` and `-PayloadPath` to a folder under the temporary folder of the operating system, outside the repository. The preimplementation gate treats such a JSON file under `.dev/ux/` as an implementation write.
 - Uncovered event: while a run is active, the capture command returns a context text that starts with `UX_WRITE_BOUNDARY_UNCOVERED:`. `ux-designer` cannot write the run state, so it returns each such text unchanged to the coordinator, which records it under `ux-orchestrate`.
-- Codex availability: the evidence library has no Codex copy until issue #1330. Until then, the capture command, the adapter, and the templates are not available on a Codex destination. Report the missing evidence there, and leave the gate open.
+- Codex availability: on a Codex destination, the same files are under `.codex/lib/ux-evidence/`. There, use that folder in each command and path of this section and for the preview templates.
 
 ## Shared Visual Foundation Reuse
 
