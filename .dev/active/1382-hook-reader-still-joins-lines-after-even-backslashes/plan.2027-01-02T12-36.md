@@ -126,7 +126,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
   - Tests, with the runner mocked: each condition without a second run; at most two runner calls; output without a retained second-run result equal to today; token first and added sentence; `ask`, `defer`, context, empty reason, and trace; an injected error in the trigger, rewrite, payload build, read-back, and second run.
   - Existing tests: `invoke-pretooluse-dispatch.Tests.ps1` pins one runner call and the number of trace entries for `git status`, which has no trigger; the parity, dependency-guard, and registration tests read registrations or derive their rows from the load statements. All stay unchanged. The dependency-guard tests gain the row for the new helper automatically.
   - Acceptance: all cases pass, the existing dispatcher, parity, and dependency-guard tests pass unchanged, and the bundle copy is byte-identical.
-- [ ] [P2-T2] Add the same step to `.codex/hooks/invoke-pretooluse-dispatch.ps1` and its bundle copy under `E/codex-and-agents-customizations/.codex/hooks/`, for the tool names `Bash` and `shell_command`, with tests in a new file.
+- [x] [P2-T2] Add the same step to `.codex/hooks/invoke-pretooluse-dispatch.ps1` and its bundle copy under `E/codex-and-agents-customizations/.codex/hooks/`, for the tool names `Bash` and `shell_command`, with tests in a new file.
   - Context:
     - Edit: `.codex/hooks/invoke-pretooluse-dispatch.ps1` | `Invoke-CodexPreToolUseDispatchShellReading`
     - Edit: `.codex/hooks/invoke-pretooluse-dispatch.ps1` | `Invoke-CodexPreToolUseDispatchDecision`
