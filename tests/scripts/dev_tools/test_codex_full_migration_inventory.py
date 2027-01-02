@@ -38,6 +38,10 @@ BESPOKE_AGENT_WRAPPERS = {
     "python-atomic-executor",
     "python-atomic-planning",
     "python-orchestrator",
+    # Sourced from a skill; these agents have no .github/agents source.
+    "ux-brief-facilitator",
+    "ux-designer",
+    "ux-reviewer",
 }
 
 WRAPPER_REQUIRED_FRAGMENTS = (

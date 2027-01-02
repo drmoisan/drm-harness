@@ -140,5 +140,6 @@
         'enforce-model-routing-receipt.ps1'     = 'needs a filesystem mock: the allow path resolves the item worktree and its routing receipt from the checkpoint files on disk'
         # Arrived from origin/main (issue #1157) at the [P7-T1] integration pass.
         'enforce-owner-directive-pass-down.ps1' = 'needs a filesystem mock: the deny path reads an owner-directive ledger or checkpoint entry under artifacts/orchestration; a missing tool_input ends in a terminating error (exit 1), not a deny'
+        'enforce-ux-agent-write-scope.ps1'      = 'acts only when agent_type is a UX agent, and the corpus envelopes carry no agent_type'
     }
 }

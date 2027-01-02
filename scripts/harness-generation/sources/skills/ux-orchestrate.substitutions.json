@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../config/harness-generation/skill-substitutions.schema.json",
+  "substitutions": [
+    {
+      "file": "SKILL.md",
+      "find": "description: Coordinate a gated UX workflow from the root session - start, resume, status, revise, select, approve, and handoff operations over the gates G1 brief, G2 structure, G3 visual direction, and G4 interaction and readiness, with owner-typed approvals bound to hashed review material.\n",
+      "replace": "description: Coordinate a gated UX workflow from the root session - start, resume, status, revise, select, approve, and handoff operations over the gates G1 brief, G2 structure, G3 visual direction, and G4 interaction and readiness, with owner-typed approvals bound to hashed review material.\nargument-hint: \"[start|resume|status|revise|select|approve|handoff] [workflow-slug] [args]\"\n"
+    },
+    {
+      "file": "SKILL.md",
+      "find": "## Operations\n",
+      "replace": "## Invocation Argument\n\nA user invocation has the form `/ux-orchestrate <operation> <workflow-slug> [args]`. The arguments of this invocation are:\n\n$ARGUMENTS\n\nThe operation `handoff` is `### Handoff Request`. The argument `approve` asks for `### Approve`; it is not an approval.\n\n## Operations\n"
+    },
+    {
+      "file": "SKILL.md",
+      "find": "- Root session: run this skill in the root session and delegate from there. Read the operation, the workflow slug, and the remaining arguments from the invoking user request. When the user request names no operation, perform `### Status` if a run exists, and otherwise ask which workflow to start.",
+      "replace": "- Root session: run this skill in the main session and delegate from there, because a subagent cannot relay questions to the owner. Read the operation, the workflow slug, and the remaining arguments from `## Invocation Argument`, or from the user request when the skill was not called with arguments. When neither names an operation, perform `### Status` if a run exists, and otherwise ask which workflow to start."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../config/harness-generation/agent-source.schema.json",
+  "claude": {
+    "frontmatter": [
+      {
+        "key": "name",
+        "value": " ux-brief-facilitator"
+      },
+      {
+        "key": "description",
+        "value": " \"Brief specialist of the gated UX workflow. Audits the application, prepares interview batches for the coordinator, and writes the G1 brief under .dev/ux/<workflow-slug>/. Use only when ux-orchestrate delegates brief work.\""
+      },
+      {
+        "key": "model",
+        "value": " sonnet"
+      },
+      {
+        "key": "tools",
+        "value": "\n  - Read\n  - Grep\n  - Glob\n  - Write\n  - Edit"
+      },
+      {
+        "key": "skills",
+        "value": "\n  - ux-brief"
+      },
+      {
+        "key": "memory",
+        "value": " project"
+      }
+    ],
+    "path": ".claude/agents/ux-brief-facilitator.md",
+    "sections": [
+      "head",
+      "working-rules"
+    ]
+  },
+  "codex": {
+    "delimiter": "'''",
+    "keys": [
+      {
+        "key": "name",
+        "value": "\"ux-brief-facilitator\""
+      },
+      {
+        "key": "description",
+        "value": "\"Brief specialist of the gated UX workflow: application audit, interview batches, and the G1 brief.\""
+      }
+    ],
+    "path": ".codex/agents/ux-brief-facilitator.toml",
+    "sections": [
+      "head-codex",
+      "working-rules-codex"
+    ]
+  }
+}

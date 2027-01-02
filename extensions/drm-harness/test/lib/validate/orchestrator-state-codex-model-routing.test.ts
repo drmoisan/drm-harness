@@ -94,6 +94,24 @@ describe("Codex model-routing checkpoint receipts", () => {
     expect(validate(state)).toEqual([]);
   });
 
+  it.each(["ux-brief-facilitator", "ux-designer", "ux-reviewer"])(
+    "accepts an exact receipt naming each UX agent family: %s",
+    (family) => {
+      // Arrange
+      const state = baseState(family);
+      state["codex_model_routing_receipts"] = [codexReceipt(family)];
+
+      // Act / Assert
+      expect(validate(state)).toEqual([]);
+      state["codex_model_routing_receipts"] = [
+        { ...codexReceipt(family), deployment_agent: `${family}-c1` },
+      ];
+      expect(
+        validate(state).some((error) => error.includes("deployment_agent")),
+      ).toBe(true);
+    },
+  );
+
   it("requires Codex routing evidence for canonical mixed agents", () => {
     // Arrange
     const state = baseState();

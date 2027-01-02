@@ -50,23 +50,23 @@ The ux-gated-workflow epic (#1325) adds a gated UX workflow to drm-harness. Wave
 
 ## Acceptance Criteria
 
-- [ ] UX-01: `ux-orchestrate` provides the operations Start, Resume, Status, Revise, Select, Approve, and Handoff Request as `###` subsections of `## Operations` on every surface copy, verified by a heading-structure test.
-- [ ] UX-01: `ux-orchestrate` runs in the main session (Claude copy has `argument-hint` and `$ARGUMENTS`, no `context` or `agent` key), verified by a frontmatter parse test.
-- [ ] UX-01: `ux-brief` requires an application audit before questions, small interview batches, fact and assumption labels, the ten brief areas of handoff section 3, and no invented findings, verified by heading and table-row tests.
-- [ ] Gate order G1, G2, G3, G4 is stated in `ux-orchestrate` `## Gate Order` with the rule that a gate is presented only after every earlier gate is approved and not stale, verified by a table-order test.
-- [ ] Every gate presentation lists review material with hashes, recommendation, tradeoffs, uncertainties, and next permitted scope, verified by a label-order test.
-- [ ] An approval is recorded only after the coordinator consumes a receipt with gate match, option match, scope match, unexpired status, and manifest hash match; `## Not Consent` lists recommendation, planning directive, owner-directive block, validator success, hash existence, approval of a different candidate, and reviewer output, verified by label tests.
-- [ ] UX-03: `ux-design` requires two or three structurally different alternatives with equivalent tasks and content, visual alternatives on the selected structure, and rendered evidence through the wave-1 capture command, verified by heading and cross-reference tests.
-- [ ] UX-04: `ux-design` requires revised and combined candidates to be rendered and captured before presentation, with no transfer of a previous approval, verified by heading tests.
-- [ ] UX-10: `ux-orchestrate` `## Readiness` and `ux-review` `## Blocking Findings and Readiness` prevent a readiness claim when material is missing or a blocking finding is unresolved and state the next required action, verified by heading tests.
-- [ ] UX-15: shared visual foundation reuse is explicit, by approval reference and `depends_on` tags, with new workflow-specific decisions reviewed, verified by heading and cross-reference tests.
-- [ ] The agents `ux-brief-facilitator`, `ux-designer`, and `ux-reviewer` exist on Claude and Codex (base alias and the variants `-c1`, `-c2`, `-c3`, `-c3-elevated`, `-c4`), each preloading its phase skill, verified by frontmatter tests and the variant generator `--check`.
-- [ ] The three agents resolve through Codex model routing in Python, PowerShell, and TypeScript and through Claude model routing with no configuration change, verified by extended routing tests and the family parity tests.
-- [ ] `ux-reviewer` has no Bash, Edit, MultiEdit, NotebookEdit, or MCP tool and one `Write(...)` entry under `.dev/ux/`, verified by a frontmatter parse test.
-- [ ] The Claude hook `enforce-ux-agent-write-scope.ps1` passes through non-UX payloads, denies reviewer Bash and reviewer writes outside `.dev/ux/<workflow-slug>/review/`, and denies all three agents writes to approval records, `ux-state.json`, and the receipt store, verified by Pester with synthetic in-memory payloads at no less than 85% line coverage.
-- [ ] The Codex policy-only reviewer restriction and the Copilot CLI and cloud agent gap are disclosed in the skills, verified by heading and label tests.
-- [ ] `Invoke-HarnessGeneration.ps1 -Check` is clean, the parity-matrix gate passes with the new entries, and the push-down resource, completeness, and dependency-closure tests pass with this child's files in the pack manifests.
-- [ ] Phase 0 records each upstream Planned Contract Name as resolved on `origin/epic/ux-gated-workflow-integration` or `BLOCKED`.
+- [x] UX-01: `ux-orchestrate` provides the operations Start, Resume, Status, Revise, Select, Approve, and Handoff Request as `###` subsections of `## Operations` on every surface copy, verified by a heading-structure test.
+- [x] UX-01: `ux-orchestrate` runs in the main session (Claude copy has `argument-hint` and `$ARGUMENTS`, no `context` or `agent` key), verified by a frontmatter parse test.
+- [x] UX-01: `ux-brief` requires an application audit before questions, small interview batches, fact and assumption labels, the ten brief areas of handoff section 3, and no invented findings, verified by heading and table-row tests.
+- [x] Gate order G1, G2, G3, G4 is stated in `ux-orchestrate` `## Gate Order` with the rule that a gate is presented only after every earlier gate is approved and not stale, verified by a table-order test.
+- [x] Every gate presentation lists review material with hashes, recommendation, tradeoffs, uncertainties, and next permitted scope, verified by a label-order test.
+- [x] An approval is recorded only after the coordinator consumes a receipt with gate match, option match, scope match, unexpired status, and manifest hash match; `## Not Consent` lists recommendation, planning directive, owner-directive block, validator success, hash existence, approval of a different candidate, and reviewer output, verified by label tests.
+- [x] UX-03: `ux-design` requires two or three structurally different alternatives with equivalent tasks and content, visual alternatives on the selected structure, and rendered evidence through the wave-1 capture command, verified by heading and cross-reference tests.
+- [x] UX-04: `ux-design` requires revised and combined candidates to be rendered and captured before presentation, with no transfer of a previous approval, verified by heading tests.
+- [x] UX-10: `ux-orchestrate` `## Readiness` and `ux-review` `## Blocking Findings and Readiness` prevent a readiness claim when material is missing or a blocking finding is unresolved and state the next required action, verified by heading tests.
+- [x] UX-15: shared visual foundation reuse is explicit, by approval reference and `depends_on` tags, with new workflow-specific decisions reviewed, verified by heading and cross-reference tests.
+- [x] The agents `ux-brief-facilitator`, `ux-designer`, and `ux-reviewer` exist on Claude and Codex (base alias and the variants `-c1`, `-c2`, `-c3`, `-c3-elevated`, `-c4`), each preloading its phase skill, verified by frontmatter tests and the variant generator `--check`.
+- [x] The three agents resolve through Codex model routing in Python, PowerShell, and TypeScript and through Claude model routing with no configuration change, verified by extended routing tests and the family parity tests.
+- [x] `ux-reviewer` has no Bash, Edit, MultiEdit, NotebookEdit, or MCP tool and one `Write(...)` entry under `.dev/ux/`, verified by a frontmatter parse test.
+- [x] The Claude hook `enforce-ux-agent-write-scope.ps1` passes through non-UX payloads, denies reviewer Bash and reviewer writes outside `.dev/ux/<workflow-slug>/review/`, and denies all three agents writes to approval records, `ux-state.json`, and the receipt store, verified by Pester with synthetic in-memory payloads at no less than 85% line coverage.
+- [x] The Codex policy-only reviewer restriction and the Copilot CLI and cloud agent gap are disclosed in the skills, verified by heading and label tests.
+- [x] `Invoke-HarnessGeneration.ps1 -Check` is clean, the parity-matrix gate passes with the new entries, and the push-down resource, completeness, and dependency-closure tests pass with this child's files in the pack manifests.
+- [x] Phase 0 records each upstream Planned Contract Name as resolved on `origin/epic/ux-gated-workflow-integration` or `BLOCKED`.
 - [ ] The Linux hook-suite job passes the new hook tests on the integration branch (pending integration CI).
 - [ ] `CI Required Gate` is green on the integration pull request into `main` (pending integration CI).
 

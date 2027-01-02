@@ -86,11 +86,12 @@ describe("WRITE_SCOPE_RULES rule table", () => {
         "Edit(.dev/parallel/**)",
       ],
     ],
+    ["ux-reviewer", ["Write(/.dev/ux/**/review/**)"]],
   ])("expands the %s row into its required literals", (agent, expected) => {
     expect(literalsOf(agent)).toEqual(expected);
   });
 
-  it("holds exactly the ten agents of the rule table", () => {
+  it("holds exactly the eleven agents of the rule table", () => {
     const agents = [...new Set(WRITE_SCOPE_RULES.map((rule) => rule.agent))];
     expect(agents).toEqual([
       "atomic-planner",
@@ -103,6 +104,7 @@ describe("WRITE_SCOPE_RULES rule table", () => {
       "epic-orchestrator",
       "parallel-orchestrator",
       "parallel-planner",
+      "ux-reviewer",
     ]);
   });
 
@@ -127,6 +129,18 @@ describe("WRITE_SCOPE_RULES rule table", () => {
     };
     expect(expandWriteScopeLiterals(rule, [".dev"])).toEqual(["Edit(.dev/**)"]);
     expect(expandWriteScopeLiterals(rule, [])).toEqual([]);
+  });
+
+  it("expands a ux-review rule into a single literal over both roots", () => {
+    const rule: WriteScopeRule = {
+      agent: "x",
+      tool: "Write",
+      area: "ux-review",
+      leadingSlash: false,
+    };
+    expect(
+      expandWriteScopeLiterals(rule, KNOWN_DEVELOPMENT_DOCS_ROOTS),
+    ).toEqual(["Write(.dev/ux/**/review/**)"]);
   });
 });
 
@@ -188,7 +202,12 @@ describe("REQUIRED_ARTIFACT_RULES", () => {
     ).toBe("^(?:\\.dev)/a\\.md$");
   });
 
-  it.each(["feature-research", "one-off-research", "docs-broad"] as const)(
+  it.each([
+    "feature-research",
+    "one-off-research",
+    "docs-broad",
+    "ux-review",
+  ] as const)(
     "rejects the %s area, which is not directly below a root",
     (area) => {
       expect(() =>
@@ -211,6 +230,7 @@ describe("writeScopeAreaGlob", () => {
     ["feature-research", "docs/features/**/research/**", ".dev/**/research/**"],
     ["one-off-research", "docs/research/**", ".dev/research/**"],
     ["docs-broad", "docs/**", ".dev/**"],
+    ["ux-review", ".dev/ux/**/review/**", ".dev/ux/**/review/**"],
   ] as const)(
     "maps the %s area to its glob under both roots",
     (area, docsFeatures, dev) => {

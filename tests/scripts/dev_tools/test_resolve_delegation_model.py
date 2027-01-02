@@ -45,7 +45,9 @@ _LOCAL_BASE_TABLE = cast("dict[str, str]", _model_policy()["complexity_to_model"
 _LOCAL_OVERLAY_AGENTS = tuple(
     str(agent) for agent in _model_policy()["preferred_overlay"]["agents"]
 )
-_NON_OVERLAY_AGENTS = ("atomic-executor", "pr-author")
+# The agents of the gated UX workflow (#1328) follow the base table like the others.
+_UX_AGENTS = ("ux-brief-facilitator", "ux-designer", "ux-reviewer")
+_NON_OVERLAY_AGENTS = ("atomic-executor", "pr-author", *_UX_AGENTS)
 
 
 @pytest.mark.parametrize(
@@ -117,7 +119,7 @@ def test_preferred_resolves_overlay_agent_c3_to_fable(agent: str) -> None:
 
 @pytest.mark.parametrize("agent", _NON_OVERLAY_AGENTS)
 def test_preferred_leaves_non_overlay_agent_c3_at_opus(agent: str) -> None:
-    """Under ``preferred`` ``atomic-executor``/``pr-author`` C3 stays ``opus``."""
+    """Under ``preferred`` the C3 cell of a non-overlay agent stays ``opus``."""
 
     # Arrange / Act: non-overlay agent at C3 under preferred.
     result = resolve_delegation_model(agent, "C3", "preferred")
@@ -125,6 +127,41 @@ def test_preferred_leaves_non_overlay_agent_c3_at_opus(agent: str) -> None:
     # Assert: the overlay does not apply; C3 stays at the base opus.
     assert result["table_model"] == "opus"
     assert result["model"] == "opus"
+
+
+@pytest.mark.parametrize("agent", _UX_AGENTS)
+@pytest.mark.parametrize("band", ["C1", "C2", "C3", "C4"])
+@pytest.mark.parametrize("policy", ["available", "preferred"])
+def test_ux_agents_resolve_to_the_base_table_model(
+    agent: str, band: str, policy: str
+) -> None:
+    """Each UX agent resolves to the base table cell when no clamp applies."""
+
+    # Arrange / Act
+    result = resolve_delegation_model(agent, band, policy)
+
+    # Assert
+    assert result["model"] == _LOCAL_BASE_TABLE[band]
+    assert result["clamped_from"] is None
+
+
+def test_ux_agents_absent_from_preferred_overlay() -> None:
+    """No UX agent is an overlay agent, a logical alias, or a forced persona."""
+
+    # Arrange
+    matrix = load_routing_matrix()
+    codex = cast("dict[str, Any]", matrix["codex_model_policy"])
+
+    # Act
+    special = {
+        *_LOCAL_OVERLAY_AGENTS,
+        *codex["logical_agent_aliases"],
+        *codex["logical_agent_aliases"].values(),
+        *codex["forced_personas"],
+    }
+
+    # Assert
+    assert special.isdisjoint(_UX_AGENTS)
 
 
 def test_determinism_across_repeated_calls() -> None:

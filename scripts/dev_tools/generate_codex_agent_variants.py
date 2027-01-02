@@ -40,6 +40,10 @@ CORE_FAMILIES = (
     "commit-steward",
     # The four discovery specialist roles ship in the always-included core pack.
     *DISCOVERY_GENERATED_AGENT_FAMILIES,
+    # The three agents of the gated UX workflow.
+    "ux-brief-facilitator",
+    "ux-designer",
+    "ux-reviewer",
 )
 PACK_FAMILIES: dict[str, tuple[str, ...]] = {
     "core.json": CORE_FAMILIES,

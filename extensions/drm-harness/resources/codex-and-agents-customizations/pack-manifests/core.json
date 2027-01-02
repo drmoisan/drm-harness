@@ -336,6 +336,24 @@
     ".codex/prompts/feature-review-remediate.md",
     ".codex/prompts/generate-commit-message-repo.md",
     ".codex/hooks/subagentstop-envelope.ps1",
-    ".codex/hooks/validate-pr-author-output.ps1"
+    ".codex/hooks/validate-pr-author-output.ps1",
+    ".codex/agents/ux-brief-facilitator.toml",
+    ".codex/agents/ux-designer.toml",
+    ".codex/agents/ux-reviewer.toml",
+    ".codex/agents/ux-brief-facilitator-c1.toml",
+    ".codex/agents/ux-brief-facilitator-c2.toml",
+    ".codex/agents/ux-brief-facilitator-c3.toml",
+    ".codex/agents/ux-brief-facilitator-c3-elevated.toml",
+    ".codex/agents/ux-brief-facilitator-c4.toml",
+    ".codex/agents/ux-designer-c1.toml",
+    ".codex/agents/ux-designer-c2.toml",
+    ".codex/agents/ux-designer-c3.toml",
+    ".codex/agents/ux-designer-c3-elevated.toml",
+    ".codex/agents/ux-designer-c4.toml",
+    ".codex/agents/ux-reviewer-c1.toml",
+    ".codex/agents/ux-reviewer-c2.toml",
+    ".codex/agents/ux-reviewer-c3.toml",
+    ".codex/agents/ux-reviewer-c3-elevated.toml",
+    ".codex/agents/ux-reviewer-c4.toml"
   ]
 }
