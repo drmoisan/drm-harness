@@ -48,3 +48,10 @@ Several gates use this reader. The measurement of which gates admit a command be
 ## Source
 
 GitHub issue #1367, filed before orchestration and adopted by this run. Acceptance criteria are in `spec.md`.
+
+## Status of This Change
+
+- **The reader defect is still open.** The shared reader is unchanged. A governed command on the line after an escaped backslash is still read as part of the command before it. This change does not close issue #1367.
+- **What this change delivers:** stricter gate rules only. The merge gates accept one readable merge for each command text. The direct merge leg evaluates each merge, each pull, and each push to `main`. The pull request author gate accepts one create or body edit for each text. `spec.md` states the rules G1 to G4.
+- **Why:** each corrected form of the reader that was measured lost at least one correct denial.
+- **Evidence:** the history table in `spec.md` names the stop records in `evidence/other/`. The text for the follow-up work is `evidence/other/follow-up-issue-text.2027-01-02T07-15.md`.
