@@ -32,7 +32,7 @@ The stop records and measurements are in `evidence/other/`.
 ## Context
 
 - The reader replaces a backslash, an optional carriage return, and LF by one space. It does not count the run and does not regard quotes or comments. In `echo a BS BS LF <governed command>` a POSIX shell runs the second line as its own command, but the gates read it as operands of `echo` and admit it. This is the open defect.
-- Separately, some gates prove one target and then admit the whole text. The merge gate resolves one pull request number. The direct leg resolves the target of the first merge or pull, and reads a push to `main` only when the text holds no merge or pull. The pull request author gate reads only the first command. A second command in the same text is therefore admitted without its own check, also with a plain `;` between the commands. G1 to G4 close this.
+- Separately, some gates prove one target and then admit the whole text. The merge gate resolves one pull request number. The direct leg resolves the target of the first merge or pull, and reads a push to `main` only when the text holds no merge or pull. The pull request author gate reads only the first command. A second command in the same text is therefore admitted without its own check, also with a plain `;` between the commands. G1 to G4 close this for commands that the reader reads separately. G1 also closes it across a run before a break; G3 and G4 do not (see Open items).
 
 ## Scope
 
@@ -129,7 +129,9 @@ The reader of `main` decides these texts. G3 and G4 use only that reading.
 | `pwsh -c 'gh pr merge 12 --merge BS LF --squash'` | Denied as today for missing evidence, not by G2, because the joined text names 12 |
 | A merge in `/plain`, `BS BS LF`, then a merge in `/int` that is denied alone; the same with two pulls | Admitted as today (open item), because the leg reads one command |
 | A push to `main` from `/int`, then `BS BS LF` after a comment, an option value, or a redirection target, then a merge or pull in `/plain` | Denied as today with the stage X reason, because the push stands first |
-| An admissible label edit, `BS BS LF`, then a create or a body edit with a valid body file | Admitted as today (open item), because the gate reads one edit |
+| An admissible label or title edit, `BS BS LF`, then a create without any body option, or a create or body edit with a valid body file | Admitted as today (open item), because the gate reads one edit |
+| An admissible create or body edit whose body path ends the line, `BS BS LF`, then another create or edit | Admitted as today (open item), because the path is normalized and the gate reads one command |
+| An admissible title edit, `BS BS LF`, then an edit with an inline `--body` | Denied as today for the inline body, not by G4 |
 | Two commands separated by CRLF without a backslash | Two commands, so G1, G3, and G4 apply |
 
 **The `if` block case.** An earlier version would have admitted `git -C /int push origin topic BS BS LF --mirror LF if true; then git -C /int merge --no-ff <sha>; fi`. With the reader of `main` this text stays denied as today, so nothing is admitted there.

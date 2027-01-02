@@ -11,7 +11,7 @@ BS is one backslash, LF a line feed, CRLF a carriage return and a line feed. A r
 
 The shared command reader of the enforcement hooks joins two lines whenever the first line ends in a backslash. A POSIX shell joins them only when the number of backslashes is odd. After an even run the shell runs the next line as its own command, and the gates read that command as arguments of the first one.
 
-The work on #1367 tried four corrected readings. Each one lost at least one correct denial, so the reader of `main` was kept. That work delivered only the stricter gate rules: one merge for each command text, each direct merge and each push to `main` evaluated, and one pull request command for each text.
+The work on #1367 tried four corrected readings. Each one lost at least one correct denial, so the reader of `main` was kept. That work delivered only the stricter gate rules: one merge for each command text, each direct merge, each pull, and each push to `main` evaluated, and one pull request command for each text that holds a create or a body edit. The rules for the direct leg and for the pull request author gate count only the commands that the reader reads separately. A second command after an even run is therefore still admitted there when the joined text is admissible, for example a label edit or a create with a valid body file, BS BS LF, and then another create.
 
 ## Location
 
