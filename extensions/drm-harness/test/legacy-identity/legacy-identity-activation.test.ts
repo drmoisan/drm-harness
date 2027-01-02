@@ -1,7 +1,7 @@
 /**
- * Tests of the legacy-identity activation entry (issue #1256): the settings
- * migration runs whether or not the legacy extension is installed, and one
- * alias disposable is returned per legacy command id when it is absent.
+ * Tests of the legacy-identity activation entry (issues #1256 and #1389): it
+ * runs the settings migration, sets the marker of each scope, and reports a
+ * failure to read the configuration synchronously.
  */
 
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
@@ -11,25 +11,18 @@ import {
   type LegacyIdentityHost,
 } from "../../src/legacy-identity/legacy-identity-activation";
 import {
-  LEGACY_COMMAND_IDS,
-  LEGACY_EXTENSION_ID,
   LEGACY_SETTINGS_KEYS,
   SETTINGS_MIGRATION_MARKER_KEY,
 } from "../../src/legacy-identity/legacy-identity-map";
 import {
   TEST_CONFIGURATION_TARGET,
   createContextMementos,
-  createGetExtension,
   createInspectableConfiguration,
   type InspectableConfiguration,
 } from "./activation-test-doubles";
 
-interface FakeDisposable {
-  readonly commandId: string;
-}
-
 interface Fixture {
-  readonly host: LegacyIdentityHost<FakeDisposable>;
+  readonly host: LegacyIdentityHost;
   readonly configuration: InspectableConfiguration;
   readonly lines: string[];
 }
@@ -42,28 +35,16 @@ function firstSettingsPair(): { oldId: string; newId: string } {
   return pair;
 }
 
-function createFixture(legacyInstalled: boolean): Fixture {
+function createFixture(): Fixture {
   const pair = firstSettingsPair();
   const configuration = createInspectableConfiguration({
     [pair.oldId]: { globalValue: "C:/scripts/pre.ps1" },
   });
   const lines: string[] = [];
-  const host: LegacyIdentityHost<FakeDisposable> = {
+  const host: LegacyIdentityHost = {
     workspace: {
       getConfiguration: () => configuration,
       workspaceFile: undefined,
-    },
-    extensions: {
-      getExtension: createGetExtension(
-        legacyInstalled ? [LEGACY_EXTENSION_ID] : [],
-      ),
-    },
-    commands: {
-      registerCommand: (commandId) => ({ commandId }),
-      executeCommand: () => Promise.resolve(undefined),
-    },
-    window: {
-      showWarningMessage: () => Promise.resolve(undefined),
     },
     ConfigurationTarget: TEST_CONFIGURATION_TARGET,
   };
@@ -72,7 +53,7 @@ function createFixture(legacyInstalled: boolean): Fixture {
 
 function activate(fixture: Fixture) {
   const mementos = createContextMementos();
-  const result = activateLegacyIdentity({
+  const migration = activateLegacyIdentity({
     host: fixture.host,
     globalState: mementos.globalState,
     workspaceState: mementos.workspaceState,
@@ -82,7 +63,7 @@ function activate(fixture: Fixture) {
       },
     },
   });
-  return { result, mementos };
+  return { migration, mementos };
 }
 
 describe("activateLegacyIdentity", () => {
@@ -90,14 +71,14 @@ describe("activateLegacyIdentity", () => {
     jest.resetAllMocks();
   });
 
-  it("runs the settings migration when the legacy extension is installed", async () => {
+  it("runs the settings migration and sets the global marker", async () => {
     // Arrange
-    const fixture = createFixture(true);
+    const fixture = createFixture();
     const pair = firstSettingsPair();
 
     // Act
-    const { result, mementos } = activate(fixture);
-    await result.migration;
+    const { migration, mementos } = activate(fixture);
+    await migration;
 
     // Assert
     expect(fixture.configuration.updates).toEqual([
@@ -108,17 +89,16 @@ describe("activateLegacyIdentity", () => {
       },
     ]);
     expect(mementos.globalState.get(SETTINGS_MIGRATION_MARKER_KEY)).toBe(true);
-    expect(result.disposables).toEqual([]);
   });
 
-  it("runs the settings migration when the legacy extension is absent", async () => {
+  it("runs the settings migration and sets the workspace marker", async () => {
     // Arrange
-    const fixture = createFixture(false);
+    const fixture = createFixture();
     const pair = firstSettingsPair();
 
     // Act
-    const { result, mementos } = activate(fixture);
-    await result.migration;
+    const { migration, mementos } = activate(fixture);
+    await migration;
 
     // Assert
     expect(fixture.configuration.updates).toEqual([
@@ -133,18 +113,23 @@ describe("activateLegacyIdentity", () => {
     );
   });
 
-  it("returns one alias disposable per legacy command id when the legacy extension is absent", async () => {
+  it("throws synchronously when getConfiguration throws", () => {
     // Arrange
-    const fixture = createFixture(false);
+    const fixture = createFixture();
+    const failing: Fixture = {
+      ...fixture,
+      host: {
+        ...fixture.host,
+        workspace: {
+          getConfiguration: () => {
+            throw new Error("configuration unavailable");
+          },
+          workspaceFile: undefined,
+        },
+      },
+    };
 
-    // Act
-    const { result } = activate(fixture);
-    await result.migration;
-
-    // Assert
-    expect(LEGACY_COMMAND_IDS.length).toBeGreaterThan(0);
-    expect(result.disposables).toEqual(
-      LEGACY_COMMAND_IDS.map((pair) => ({ commandId: pair.oldId })),
-    );
+    // Act and assert: an async entry would return a rejected promise instead.
+    expect(() => activate(failing)).toThrow("configuration unavailable");
   });
 });

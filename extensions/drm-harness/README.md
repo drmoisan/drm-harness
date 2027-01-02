@@ -35,15 +35,20 @@ The extension continues to contribute these stable command IDs:
 
 The interactive VS Code flows keep their current prompts and branch/file pickers, but now delegate through the shared repo-automation service used by the MCP bridge.
 
-## Deprecated command ids
+## Removed command ids
 
-The previous extension contributed its commands under the deprecated prefix `drmCopilotExtension.`. This release keeps those deprecated ids as aliases:
+Version 3.0.0 no longer registers the command ids with the deprecated prefix `drmCopilotExtension.`. A keybinding, task, or script that uses one of these ids stops working and shows no replacement warning.
 
-- Each deprecated `drmCopilotExtension.<command>` id runs the matching `drmHarnessExtension.<command>` command with the same arguments, shows a warning that names both ids, and writes a line to the `drm-harness` output channel.
-- The aliases are not listed in the Command Palette; keybindings, tasks, and scripts that use the old ids keep working.
-- The aliases are removed in the next release. Update keybindings, tasks, and scripts to the `drmHarnessExtension.` ids.
-- When the previous extension is already installed when the new extension activates, the aliases are not registered, because the previous extension owns those ids; uninstall it to use the aliases.
-- When the previous extension is installed after the new extension activates, its activation fails on its own command ids in that session, because the aliases already hold them; reload the window or uninstall the previous extension.
+Replace the old prefix with `drmHarnessExtension.` in each place. The part after the prefix stays the same:
+
+```jsonc
+"command": "drmCopilotExtension.runPoshQCSuite" // old: deprecated, no longer registered
+"command": "drmHarnessExtension.runPoshQCSuite" // new
+```
+
+- Keybindings: VS Code gives extensions no supported way to edit the user's keybindings file. Run `Preferences: Open Keyboard Shortcuts (JSON)` from the Command Palette and edit the `command` values.
+- Tasks: search `.vscode/tasks.json` and the user tasks for the old prefix, and replace it.
+- Scripts: search scripts and other extensions' settings that run a command id for the old prefix, and replace it.
 
 Settings stored under the old prefix are copied once to the matching `drmHarnessExtension.` settings at the user and workspace level. Folder-level values in a multi-root workspace are reported in the output channel and are not copied.
 

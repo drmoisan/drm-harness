@@ -417,15 +417,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const showSubagentTreeDisposable = registerSubagentTreeCommand({ output });
 
-  // Issue #1256: after every new command id is registered, start the settings
-  // migration and register the deprecated command aliases.
-  const legacyIdentity = activateLegacyIdentity({
+  // Issue #1256: after every command id is registered, start the settings
+  // migration without waiting for it.
+  void activateLegacyIdentity({
     host: vscode,
     globalState: context.globalState,
     workspaceState: context.workspaceState,
     output,
   });
-  void legacyIdentity.migration;
 
   context.subscriptions.push(
     helloPythonDisposable,
@@ -445,7 +444,6 @@ export function activate(context: vscode.ExtensionContext): void {
     ...repoAutomationDisposables,
     ...mcpDisposables,
     ...discoveryDisposables,
-    ...legacyIdentity.disposables,
     output,
   );
 }

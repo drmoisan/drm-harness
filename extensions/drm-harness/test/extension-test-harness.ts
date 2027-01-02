@@ -1,6 +1,6 @@
 import { jest } from "@jest/globals";
-import { LEGACY_EXTENSION_ID } from "../src/legacy-identity/legacy-identity-map";
 import {
+  PREVIOUS_EXTENSION_ID,
   TEST_CONFIGURATION_TARGET,
   createContextMementos,
 } from "./legacy-identity/activation-test-doubles";
@@ -138,7 +138,7 @@ jest.mock(
     },
     extensions: {
       getExtension: jest.fn((extensionId: string) => {
-        if (legacyExtensionInstalled && extensionId === LEGACY_EXTENSION_ID) {
+        if (legacyExtensionInstalled && extensionId === PREVIOUS_EXTENSION_ID) {
           return { id: extensionId };
         }
         const openAiCodexExtensionIds = new Set([
@@ -379,7 +379,7 @@ export function setCodexExecutablePathConfig(value: string | undefined): void {
 }
 
 /**
- * Controls whether `vscode.extensions.getExtension(LEGACY_EXTENSION_ID)`
+ * Controls whether `vscode.extensions.getExtension(PREVIOUS_EXTENSION_ID)`
  * reports the previous extension as installed (issue #1256).
  *
  * @param value `true` to report the previous extension as installed.
