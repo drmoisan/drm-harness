@@ -176,10 +176,10 @@ Modeled on `.claude/hooks/enforce-docs-role-write-scope.ps1` (dependency guard, 
 
 ## Upstream Contract Verification
 
-Status on 2027-01-02, from `.dev/active/1328-ux-skills-and-agents/evidence/other/contract-reconciliation.2027-01-02T01-37.md`:
+Status on 2027-01-02, from `.dev/active/1328-ux-skills-and-agents/evidence/other/contract-reconciliation.2027-01-02T01-37.md` and, on the merged tree, `.dev/active/1328-ux-skills-and-agents/evidence/other/upstream-contracts.2027-01-02T06-54.md`:
 
-- Merged into `epic/ux-gated-workflow-integration`, with final names: #1326 (ux-run-state-and-approval-manifest), #1329 (ux-visual-evidence-and-design-tools), and #1369 (Penpot adapter changes).
-- Not merged: #1327 (ux-approval-capture-and-write-boundaries). Its names are read from its unmerged branch and are confirmed after it merges.
+- Merged into `epic/ux-gated-workflow-integration`, with final names: #1326 (ux-run-state-and-approval-manifest), #1327 (ux-approval-capture-and-write-boundaries), #1329 (ux-visual-evidence-and-design-tools), and #1369 (Penpot adapter changes).
+- Not merged: none.
 
 Resolved names:
 
@@ -192,11 +192,11 @@ Resolved names:
 | Evidence capture | `.claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1` | #1329, merged |
 | Penpot adapter | `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`; runbook `.claude/lib/ux-evidence/penpot-live-check-runbook.md` | #1329 and #1369, merged |
 | Preview templates | `.claude/lib/ux-evidence/templates/` | #1329, merged |
-| Receipt library | `.claude/lib/ux-approval/UxApprovalReceipt.psm1` and `UxApprovalReceiptLookup.psm1`: `Find-UxApprovalReceipt`, `Get-UxApprovalReceiptByHash` and `Get-UxApprovalReceiptLookup` (epic coordinator decision CD-1), `Get-UxApprovalRepositoryKey`, `Get-UxApprovalReceiptStoreRoot` | #1327, read from its unmerged branch |
-| Receipt store | normally `<user profile>/.drm-harness/ux-approval`, outside the repository; receipt lifetime 60 minutes | #1327, read from its unmerged branch |
-| Owner command | skill `ux-approve`, typed only by the owner; its `## Uncovered Paths` section | #1327, read from its unmerged branch |
-| Write-boundary hook | `enforce-ux-write-boundary.ps1`, last hook of the `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash` group; context prefix `UX_WRITE_BOUNDARY_UNCOVERED:` | #1327, read from its unmerged branch |
-| Preimplementation gate exemption | `.dev/ux/application-profile.json` and the record and manifest files under `approvals/` only; `git add` and `git commit` are not exempt (CD-2) | #1327, read from its unmerged branch |
+| Receipt library | `.claude/lib/ux-approval/UxApprovalReceipt.psm1` and `UxApprovalReceiptLookup.psm1`: `Find-UxApprovalReceipt`, `Get-UxApprovalReceiptByHash` and `Get-UxApprovalReceiptLookup` (epic coordinator decision CD-1), `Get-UxApprovalRepositoryKey`, `Get-UxApprovalReceiptStoreRoot` | #1327, merged |
+| Receipt store | normally `<user profile>/.drm-harness/ux-approval`, outside the repository; receipt lifetime 60 minutes | #1327, merged |
+| Owner command | skill `ux-approve`, typed only by the owner; its `## Uncovered Paths` section | #1327, merged |
+| Write-boundary hook | `enforce-ux-write-boundary.ps1`, last hook of the `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash` group; context prefix `UX_WRITE_BOUNDARY_UNCOVERED:` | #1327, merged |
+| Preimplementation gate exemption | `.dev/ux/application-profile.json` and the record and manifest files under `approvals/` only; `git add` and `git commit` are not exempt (CD-2) | #1327, merged |
 
 CD-1 and CD-2 are decisions of the epic coordinator, not owner approvals.
 
@@ -344,7 +344,7 @@ Per-surface inventory from research section 1 and section 2.
 
 ## Constraints & Risks
 
-- Upstream status: #1326, #1329, and #1369 are merged into the integration branch. #1327 is not merged, and its names may change before it merges; Phase 0 confirms them on the integration branch and records `BLOCKED` when one is absent.
+- Upstream status: #1326, #1327, #1329, and #1369 are merged into the integration branch. Phase 0 confirmed their names on the merged tree and found none absent.
 - Generated files are never hand-edited; a conflict in a generated file is resolved by regenerating (D3).
 - Synthetic fixtures only; every simulated receipt and approval is labeled as a fixture. Tests verify structure, behavior, and integration, not exact prompt wording. No test creates a temporary file.
 - Production-file batch budget: five PowerShell production files (the hook and its bundle copy; `CodexDeployment.psm1` and two bundle copies) exceed the direct-mode cap of three; the run requires the large, preparation, or epic route exemption (execution-environment `## Batch Budget`).
