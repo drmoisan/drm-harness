@@ -26,21 +26,25 @@ BeforeAll {
     # builds mock metadata from the real command.
     function Get-PSRepository {
         [CmdletBinding()]
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '', Justification = 'Test stub that keeps the step from reaching PowerShellGet.')]
         param([string] $Name)
         $null = $Name
     }
     function Register-PSRepository {
         [CmdletBinding()]
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '', Justification = 'Test stub that keeps the step from reaching PowerShellGet.')]
         param([switch] $Default)
         $null = $Default
     }
     function Set-PSRepository {
         [CmdletBinding(SupportsShouldProcess)]
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '', Justification = 'Test stub that keeps the step from reaching PowerShellGet.')]
         param([string] $Name, [string] $InstallationPolicy)
         if ($PSCmdlet.ShouldProcess($Name, $InstallationPolicy)) { $null = $Name }
     }
     function Install-Module {
         [CmdletBinding()]
+        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '', Justification = 'Test stub that keeps the step from reaching PowerShellGet.')]
         param([string] $Name, [string] $RequiredVersion, [string] $Scope, [switch] $Force, [switch] $SkipPublisherCheck)
         $null = $Name, $RequiredVersion, $Scope, $Force, $SkipPublisherCheck
     }
