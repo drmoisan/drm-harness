@@ -134,7 +134,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - For each text that changes from denied to allowed, decide whether it contains a command that runs and that its gate denies on its own in the same state. Use the dash, bash, and PowerShell readings recorded as measured.
   - Stop condition: if one such text exists, stop, write `FEATURE/evidence/other/safety-stop-comparison.<timestamp>.md`, and report. Otherwise list each kind of lost denial with its count and the reason why the denial was incorrect.
   - Acceptance: every function and runtime has recorded counts, every lost denial has a kind and a reason, and the stop condition did not occur. A later change to a production file repeats this task.
-- [ ] [P1-T12] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
+- [x] [P1-T12] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.P1.<timestamp>.md`
   - Run inline, because the final phase follows: format, analyze, the `Invoke-PoshQCLeakScan` leak scan, then both selections. Restart after any failure or rewrite.
   - Acceptance: one clean pass of every stage with zero failures and no expected failure left.
 
