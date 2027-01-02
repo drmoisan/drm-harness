@@ -1,0 +1,20 @@
+L1	deny
+if block text	deny
+Text 1	deny
+Text 1, the merge alone	deny
+Text 1, the merge with its comment and run alone	
+Text 1, plain break after line 2	
+Text 1, lines 1 and 2	
+Text 2	deny
+Text 2, the merge alone	deny
+Text 2, lines 2 to 4	
+payload: the merge alone	deny
+payload: the two pushes alone	deny
+payload: lines 1 and 2 alone	
+payload, then the two pushes	deny
+the two pushes, then the payload	deny
+encoded payload with a comment alone	
+encoded payload with a comment, then the two pushes	deny
+encoded payload with CRLF, then the two pushes	deny
+payload that assembles a heredoc, then the two pushes	
+payload with a plain break, then the two pushes	

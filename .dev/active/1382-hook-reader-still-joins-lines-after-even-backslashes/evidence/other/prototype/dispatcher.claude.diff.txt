@@ -1,0 +1,23 @@
+@@ -32,6 +32,7 @@
+     [switch] $PerHookTrace
+ )
+ $script:HookDependencyGuardLoadFailed = $false; try { . (Join-Path $PSScriptRoot 'hook-dependency-guard.ps1') } catch { $script:HookDependencyGuardLoadFailed = $true }
++try { . (Join-Path $PSScriptRoot 'hook-command-shell-reading.ps1') } catch { Add-HookDependencyFailure -Name 'hook-command-shell-reading.ps1' -ErrorRecord $_ }
+ try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-payload/HookPayload.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookPayload.psm1' -ErrorRecord $_ }
+ try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-dispatch/HookDispatch.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookDispatch.psm1' -ErrorRecord $_ }
+ try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-dispatch/HookDispatchRunner.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookDispatchRunner.psm1' -ErrorRecord $_ }
+@@ -102,6 +103,14 @@
+ 
+     $results = @(Invoke-HookDispatchRunner -PayloadText $PayloadText -Registry $registry -ToolName $toolName)
+     if ($null -ne $ResultSink) { foreach ($item in $results) { $ResultSink.Add($item) } }
++    if (@('Bash', 'shell_command') -ccontains $toolName -and @($results | Where-Object { $_.Decision -eq 'deny' }).Count -eq 0) {
++        $secondPayload = ConvertTo-HookCommandShellReadingPayload -PayloadText $PayloadText
++        if (-not [string]::IsNullOrEmpty($secondPayload)) {
++            $second = @(Invoke-HookDispatchRunner -PayloadText $secondPayload -Registry $registry -ToolName $toolName)
++            if ($null -ne $ResultSink) { foreach ($item in $second) { $ResultSink.Add($item) } }
++            $results += @($second | Where-Object { @('deny', 'defer', 'ask') -ccontains $_.Decision })
++        }
++    }
+     return (Join-HookDispatchDecision -Result $results)
+ }
+ 

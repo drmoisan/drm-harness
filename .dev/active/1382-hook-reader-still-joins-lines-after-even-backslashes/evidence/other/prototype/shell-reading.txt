@@ -1,0 +1,110 @@
+function ConvertTo-HookCommandShellReadingText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string] $CommandText,
+        [ValidateRange(0, 8)][int] $Depth = 0
+    )
+    if ([string]::IsNullOrEmpty($CommandText) -or -not [regex]::IsMatch($CommandText, '\\\r?\n')) { return [string]$CommandText }
+    $text = $CommandText
+    $out = [System.Text.StringBuilder]::new($text.Length + 16)
+    $token = [regex]::new('(?<run>\\+)(?<cr>\r?)(?<lf>\n)?|[''"#<\n;&|()]')
+    $segmentStart = 0; $index = 0; $inDouble = $false; $doubleStart = 0; $pending = [System.Collections.Generic.List[object]]::new()
+    $shellHost = '(?:^|[\s/\\])(?:pwsh|powershell)(?:\.exe)?[''"]?\s'
+    $posixHost = '(?:^|[\s/\\])(?:sh|bash|zsh|dash|ksh|eval)(?:\.exe)?[''"]?\s'
+    while ($index -lt $text.Length) {
+        $match = $token.Match($text, $index)
+        if (-not $match.Success) { [void]$out.Append($text, $index, $text.Length - $index); break }
+        [void]$out.Append($text, $index, $match.Index - $index)
+        $index = $match.Index + $match.Length
+        if ($match.Groups['run'].Success) {
+            $run = $match.Groups['run'].Length
+            if (-not $match.Groups['lf'].Success) {
+                # A run before any other character: an odd run escapes that character.
+                [void]$out.Append($match.Groups['run'].Value)
+                $index = $match.Index + $run
+                if ($run % 2 -eq 1 -and $index -lt $text.Length) { [void]$out.Append($text[$index]); $index++ }
+                continue
+            }
+            $break = $match.Groups['cr'].Length -gt 0 -or $run % 2 -eq 0
+            if ($break -and $inDouble -and $match.Groups['cr'].Length -eq 0 -and $run % 4 -eq 2) {
+                # Inside double quotes a shell halves the run, so an inner POSIX shell still joins an odd remainder.
+                $head = $text.Substring($segmentStart, [Math]::Min(512, $doubleStart - $segmentStart))
+                $body = $text.Substring($doubleStart, $match.Index - $doubleStart)
+                if ($head -match $posixHost -and $body -notmatch '[`#]|\$\(') { $break = $false }
+            }
+            [void]$out.Append($match.Groups['run'].Value)
+            if ($break) { [void]$out.Append(' ') }
+            [void]$out.Append($match.Groups['cr'].Value).Append("`n")
+            if ($break -and -not $inDouble) { $segmentStart = $index }
+            if (-not ($break -and -not $inDouble -and $pending.Count -gt 0)) { continue }
+            # fall through to the heredoc bodies that start after this line
+        } elseif ($inDouble) {
+            [void]$out.Append($match.Value)
+            if ($match.Value -eq '"') { $inDouble = $false }
+            continue
+        }
+        switch -CaseSensitive ($match.Value) {
+            '"' { $inDouble = $true; $doubleStart = $index; [void]$out.Append('"') }
+            "'" {
+                $close = $text.IndexOf("'", $index)
+                if ($close -lt 0) { $close = $text.Length }
+                $span = $text.Substring($index, $close - $index)
+                if ($text.Substring($segmentStart, [Math]::Min(512, $match.Index - $segmentStart)) -match $shellHost) { $span = [regex]::Replace($span, '\\(?=\r?\n)', '\ ') }
+                elseif ($Depth -lt 4) { $span = ConvertTo-HookCommandShellReadingText -CommandText $span -Depth ($Depth + 1) }
+                [void]$out.Append("'").Append($span)
+                if ($close -lt $text.Length) { [void]$out.Append("'") }
+                $index = $close + 1
+            }
+            '#' {
+                if ($match.Index -gt 0 -and " `t`r`n;&|()".IndexOf($text[$match.Index - 1]) -lt 0) { [void]$out.Append('#'); break }
+                $end = $text.IndexOf("`n", $index)
+                if ($end -lt 0) { $end = $text.Length }
+                $comment = $text.Substring($match.Index, $end - $match.Index)
+                # Only a comment that the join of today would extend is rewritten.
+                if ($comment -match '\\\r?$' -and $end -lt $text.Length) { $comment = [regex]::Replace($comment, '[''"`$(){}<>;&|]', ' ') -replace '(\r?)$', ' $1' }
+                [void]$out.Append($comment)
+                $index = $end
+            }
+            '<' {
+                $header = [regex]::new('\G<<(?<tab>-?)[ \t]*(?<word>(?:''[^'']*''|"[^"]*"|\\.|[^\s;&|()<>''"\\])+)').Match($text, $match.Index)
+                if ($match.Index + 2 -lt $text.Length -and $text.Substring($match.Index, 3) -eq '<<<') { [void]$out.Append('<<<'); $index = $match.Index + 3; break }
+                if (-not $header.Success) { [void]$out.Append('<'); break }
+                $word = $header.Groups['word'].Value
+                $pending.Add([pscustomobject]@{ Strip = $header.Groups['tab'].Length -gt 0; Quoted = $word -match '[''"\\]'; Delimiter = [regex]::Replace($word, '[''"]|\\(.)', '$1') })
+                [void]$out.Append($header.Value)
+                $index = $header.Index + $header.Length
+            }
+            default {
+                if (-not $match.Groups['run'].Success) { [void]$out.Append($match.Value) }
+                $segmentStart = $index
+                if (-not $match.Value.EndsWith("`n") -or $pending.Count -eq 0) { break }
+                foreach ($document in $pending) {
+                    $bodyStart = $index; $bodyEnd = -1
+                    while ($index -lt $text.Length) {
+                        $lineEnd = $text.IndexOf("`n", $index)
+                        if ($lineEnd -lt 0) { $lineEnd = $text.Length }
+                        $line = $text.Substring($index, $lineEnd - $index).TrimEnd("`r")
+                        if ($document.Strip) { $line = $line.TrimStart("`t") }
+                        if ($line -ceq $document.Delimiter) { $bodyEnd = $index; break }
+                        $index = [Math]::Min($lineEnd + 1, $text.Length)
+                    }
+                    if ($bodyEnd -lt 0) { $bodyEnd = $index }
+                    $body = $text.Substring($bodyStart, $bodyEnd - $bodyStart)
+                    if ($Depth -lt 4) { $body = ConvertTo-HookCommandShellReadingText -CommandText $body -Depth ($Depth + 1) }
+                    if ($document.Quoted -and $bodyEnd -lt $text.Length) { $body = [regex]::Replace($body, '\\(\r?\n)\z', '\ $1') }
+                    [void]$out.Append($body)
+                    if ($bodyEnd -lt $text.Length) {
+                        $lineEnd = $text.IndexOf("`n", $bodyEnd)
+                        $stop = if ($lineEnd -lt 0) { $text.Length } else { $lineEnd + 1 }
+                        [void]$out.Append($text, $bodyEnd, $stop - $bodyEnd)
+                        $index = $stop
+                    }
+                }
+                $pending.Clear()
+                $segmentStart = $index
+            }
+        }
+    }
+    return $out.ToString()
+}

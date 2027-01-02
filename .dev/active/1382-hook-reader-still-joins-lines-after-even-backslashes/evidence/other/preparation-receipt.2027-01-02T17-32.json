@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1382",
+  "branch": "bug/hook-reader-still-joins-lines-after-even-backslashes-1382",
+  "research_path": ".dev/active/1382-hook-reader-still-joins-lines-after-even-backslashes/research/research.2027-01-02T17-10.md",
+  "spec_path": ".dev/active/1382-hook-reader-still-joins-lines-after-even-backslashes/spec.md",
+  "plan_path": ".dev/active/1382-hook-reader-still-joins-lines-after-even-backslashes/plan.2027-01-02T11-52.md",
+  "plan_hash": "e37e34ec61e11ccf4e232237a190e173d785d458",
+  "plan_hash_algorithm": "git blob object id",
+  "base_commit": "5dcb9339ef5d012be12b24990b7e1d0db2a1c44c",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 1,
+  "recorded_at": "2027-01-02T17:32:33Z"
+}

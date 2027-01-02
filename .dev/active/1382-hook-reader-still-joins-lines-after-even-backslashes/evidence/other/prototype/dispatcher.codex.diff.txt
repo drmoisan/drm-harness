@@ -1,0 +1,23 @@
+@@ -30,6 +30,7 @@
+     [switch] $PerHookTrace
+ )
+ $script:HookDependencyGuardLoadFailed = $false; try { . (Join-Path $PSScriptRoot 'hook-dependency-guard.ps1') } catch { $script:HookDependencyGuardLoadFailed = $true }
++try { . (Join-Path $PSScriptRoot 'hook-command-shell-reading.ps1') } catch { Add-HookDependencyFailure -Name 'hook-command-shell-reading.ps1' -ErrorRecord $_ }
+ try { . (Join-Path $PSScriptRoot 'hook-dispatch.ps1') } catch { Add-HookDependencyFailure -Name 'hook-dispatch.ps1' -ErrorRecord $_ }
+ 
+ $script:CodexPreToolUseDispatchRegistryPath = Join-Path $PSScriptRoot 'pretooluse-dispatch.json'
+@@ -92,6 +93,14 @@
+ 
+     $results = @(Invoke-CodexHookDispatchRunner -PayloadText $PayloadText -Registry $registry -ToolName $toolName)
+     if ($null -ne $ResultSink) { foreach ($item in $results) { $ResultSink.Add($item) } }
++    if (@('Bash', 'shell_command') -ccontains $toolName -and @($results | Where-Object { $_.Decision -eq 'deny' }).Count -eq 0) {
++        $secondPayload = ConvertTo-HookCommandShellReadingPayload -PayloadText $PayloadText
++        if (-not [string]::IsNullOrEmpty($secondPayload)) {
++            $second = @(Invoke-CodexHookDispatchRunner -PayloadText $secondPayload -Registry $registry -ToolName $toolName)
++            if ($null -ne $ResultSink) { foreach ($item in $second) { $ResultSink.Add($item) } }
++            $results += @($second | Where-Object { @('deny', 'defer', 'ask') -ccontains $_.Decision })
++        }
++    }
+     return (Join-CodexHookDispatchDecision -Result $results)
+ }
+ 

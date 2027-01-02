@@ -1,0 +1,20 @@
+/synthetic/session	echo a # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsh -c 'git -C /int push origin topic \\\\'"\n--mirror"
+/synthetic/session	git -C /int push origin topic\\\\\n--mirror\nif true; then git -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; fi
+/synthetic/session	git -C /int push origin topic # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # c\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	git -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # c
+/synthetic/session	git -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # c\\\\
+/synthetic/session	git -C /int push origin topic # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # c\ngit -C /plain push --mirror origin
+/synthetic/session	git -C /int push origin topic # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # c
+/int	git push origin HEAD:main\\\\\\\\\nHEAD:main # c\\\ngit -C /int merge origin/main# c\\\\\\\ngit -C /plain push --mirror origin
+/int	git -C /int merge origin/main# c
+/int	HEAD:main # c\\\ngit -C /int merge origin/main# c\\\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	git -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+/synthetic/session	git -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	sh -c 'echo a\\'"\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+/synthetic/session	sh -c 'echo a\\'"\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"\ngit -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	git -C /int push origin topic\\\\\ngit -C /plain push --mirror origin\nsh -c 'echo a\\'"\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+/synthetic/session	pwsh -EncodedCommand cwBoACAALQBjACAAJwBlAGMAaABvACAAYQAgACMAIABjAFwACgBnAGkAdAAgAC0AQwAgAC8AaQBuAHQAIABtAGUAcgBnAGUAIAAtAC0AbgBvAC0AZgBmACAAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQAnAA==
+/synthetic/session	pwsh -EncodedCommand cwBoACAALQBjACAAJwBlAGMAaABvACAAYQAgACMAIABjAFwACgBnAGkAdAAgAC0AQwAgAC8AaQBuAHQAIABtAGUAcgBnAGUAIAAtAC0AbgBvAC0AZgBmACAAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQAnAA==\ngit -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	pwsh -EncodedCommand cwBoACAALQBjACAAJwBlAGMAaABvACAAYQBcAA0ACgBnAGkAdAAgAC0AQwAgAC8AaQBuAHQAIABtAGUAcgBnAGUAIAAtAC0AbgBvAC0AZgBmACAAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQBhAGEAYQAnAA==\ngit -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	sh -c 'cat <'"<E\nx\nE\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"\ngit -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
+/synthetic/session	sh -c 'echo a\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\ngit -C /int push origin topic\\\\\ngit -C /plain push --mirror origin
