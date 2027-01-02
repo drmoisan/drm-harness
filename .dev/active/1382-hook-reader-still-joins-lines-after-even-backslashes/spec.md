@@ -5,8 +5,8 @@
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-02
 - **Status:** Draft
-- **Version:** 0.2
-- **Work Mode:** full-bug (this file is the only source of acceptance criteria)
+- **Version:** 0.3
+- **Work Mode:** full-bug (this file is the only source of the #1382 acceptance criteria)
 
 ## Context
 The shared command reader of the enforcement hooks replaces each backslash that stands directly before a line break, and the break, by one blank. It does not count the backslashes and does not regard quotes, comments, or CRLF. A POSIX shell joins two lines only after an odd run. After an even run the shell runs the next line as its own command, and the gates read that command as arguments of the first one.
@@ -16,6 +16,18 @@ The work on #1367 tried corrected readings that replaced the reading of today. E
 Notation: BS is one backslash, LF a line feed, CRLF a carriage return and a line feed. A run is the group of backslashes directly before a line break. T is the command text and T' is its shell reading. `SCRATCH` is the scratch directory of the issue. "The research" is `research/research.2027-01-02T17-10.md` in this folder.
 
 Impact / Severity: Medium. All supported systems are affected, in the Claude and the Codex runtime.
+
+## Combined Item
+This item is delivered together with #1391: one plan, one child, and one pull request that closes both issues. "The #1391 spec" is `.dev/active/1391-ux-handoff-input-needs-orchestration-checkpoint/spec.md`. It is the source of the 4 acceptance criteria of #1391, which are checked off in that file.
+
+The #1382 design and the #1391 design are unchanged. Only Phase 0, the `execution-environment` edit, the gates, and the final QA are shared.
+
+Effect of #1391 on the comparison:
+
+- The #1391 admission concerns a file-tool write. `Test-OrchestrationGateUxRecordPath` is reached only through `Test-ImplementationPath`. For a command text, the Claude gate never calls it. The Codex gate calls it only for the path of an `apply_patch` marker line (`*** Add File:`, `*** Update File:`, `*** Delete File:`, or `*** Move to:`) inside the command.
+- The pattern change can therefore affect only a command text with such a marker line that names `handoff/handoff-input.json`. When neither T nor T' holds `handoff-input`, #1391 cannot change the decision. Execution verifies this for every text of the set by a recorded count of zero.
+- The admitted write is a file-tool call and not a command text. It is not part of the comparison and is proven by the tests of #1391.
+- The stop rule has no exception. A command text that changes from denied to allowed stops the work, whatever its cause.
 
 ## Repro & Evidence
 Each text is `echo a BS BS LF` followed by the command.
@@ -44,7 +56,7 @@ Expected: in each of these forms the gate evaluates the command that the shell r
 - Out of scope:
   - Removal of the join of today (step 3 of the issue). Measured denials depend on it.
   - Commands after `if`, `then`, `do`, `else`, `!`, or `{` (part of step 1 of the issue): a separate follow-up.
-  - Any change of a reader file (`hook-command-*.ps1` of today) or of a gate file.
+  - Any change of a reader file (`hook-command-*.ps1` of today) or of a gate file, except the allowlist hook and the change of `enforce-orchestration-preimplementation-gate-ux-records.ps1` that the #1391 spec states.
   - Adding the Codex gates that are registered for `Bash` only to `shell_command`. The second run on `shell_command` covers only the hooks already registered for it.
 - Known limits, unchanged from today, with no lost denial: a command formed only by concatenated quoted parts; a payload in `-EncodedCommand`; a heredoc delimiter word with an attached even run; comments inside `"$(...)"`; ANSI-C quotes; a command after `if`, `then`, `do`, `else`, `!`, or `{`; a plain line break after a comment with an apostrophe.
 - Further limits of the added reading: a command supplied as an array gets no second run, and a hook that exceeds the host timeout does not block the call, as today.
@@ -68,7 +80,7 @@ A new pure helper computes T' from T. It changes T only so that the unchanged re
 
 ### Boundaries and invariants to preserve:
 1. Every deny on T stays a deny with the same output. No second run takes place after it.
-2. The reader files and the gate files stay byte-identical.
+2. The reader files and the gate files stay byte-identical, except the allowlist hook and the copies of `enforce-orchestration-preimplementation-gate-ux-records.ps1`, which change only as the #1391 spec states.
 3. When the second run leaves no deny, defer, or ask, the output is byte-identical to the output of today.
 4. There is at most one extra run for each tool call.
 5. Only the decision uses T'. The command that the host executes is not changed.
@@ -79,12 +91,14 @@ None. PR #1374 is merged. Commands after `if` and the other words above need a s
 ### Implementation strategy (what changes, not sequencing):
 
 #### Files/modules to change:
+This list covers #1382. The files of #1391 are listed in the #1391 spec.
+
 - New: `.claude/hooks/hook-command-shell-reading.ps1` and an identical `.codex/hooks/hook-command-shell-reading.ps1`.
 - Changed: `.claude/hooks/invoke-pretooluse-dispatch.ps1`, `.codex/hooks/invoke-pretooluse-dispatch.ps1`, `.claude/hooks/enforce-pr-author-command-allowlist.ps1`.
 - Bundle copies: each new or changed hook file byte-identical under `extensions/drm-harness/resources/claude-customizations/` or `extensions/drm-harness/resources/codex-and-agents-customizations/`.
 - Pack manifests: the helper path in `pack-manifests/core.json` of both bundles.
 - Explicit Pester lists: the helper name in `tests/scripts/codex-hooks/cross-tree-helper-identity.Tests.ps1` and in `$SharedModuleNames` of `tests/scripts/codex-hooks/legacy-codex-hook-contracts.Tests.ps1`. An omission there does not fail by itself.
-- Documentation: the statement "PreToolUse dispatcher (#1159)" in the four copies of `execution-environment/SKILL.md` (`.agents/skills/`, `.claude/skills/`, and both bundles). It must state that a second run can take place, when it does, that a failure of the shell reading denies with `HOOK_DISPATCH_BLOCKED:`, and that a PreToolUse hook must tolerate a second run for one call. Edit the source and run the harness generator.
+- Documentation: the statement "PreToolUse dispatcher (#1159)" in the four copies of `execution-environment/SKILL.md` (`.agents/skills/`, `.claude/skills/`, and both bundles). It must state that a second run can take place, when it does, that a failure of the shell reading denies with `HOOK_DISPATCH_BLOCKED:`, and that a PreToolUse hook must tolerate a second run for one call. The shared source is edited once, for this statement and for the #1391 statement; then the harness generator is run.
 - No change of a hook registration: both dispatcher registrations, both registries, and the frontmatter of `.claude/agents/pr-author.md` stay as they are. Section 4 of the research lists every check that was examined.
 
 #### Functions/classes/CLI commands impacted:
@@ -93,7 +107,7 @@ Consumers of the reader by group. Section 2 of the research holds the full list 
 | Group | Disposition |
 |---|---|
 | Reader, scanner, and invocation helpers | unchanged; they read T, then T' |
-| `validate-bash`, promotion gate, and preimplementation gate family | unchanged; second run through the dispatcher |
+| `validate-bash`, promotion gate, and preimplementation gate family | unchanged by #1382; second run through the dispatcher |
 | Merge gate family (direct and review legs, docs-only, docs-complete) and pull request author gate | unchanged; second run through the dispatcher |
 | Worktree removal, parallel abandon, test execution, Poetry worktree, and UX write boundary gates | unchanged; second run through the dispatcher |
 | `enforce-pr-author-command-allowlist.ps1` | **changed**; evaluates T and T' itself |
@@ -122,7 +136,7 @@ Values: helpers that return a value (pull request number, selector, target path,
 - Trace output changes only when a second run took place.
 
 #### Rollback/feature-flag considerations (if applicable):
-No flag. Reverting the change restores the single reading, because no reader or gate file changes.
+No flag. #1382 and #1391 are in separate commits, so each part can be reverted alone. Reverting the #1382 commits restores the single reading, because #1382 changes no reader file and no gate file other than the allowlist hook. The shared `execution-environment` edit holds both statements; when one part is reverted, only its statement is restored there.
 
 ### Technical specifications (interfaces/contracts):
 
@@ -171,7 +185,7 @@ A dispatcher run takes about 1.2 s. The second run added 0.24 s median and 0.48 
 - External dependencies: none.
 
 ## Data / API / Config Impact
-- User-facing changes: some calls in the classes above are newly denied, and the reason names the shell reading.
+- User-facing changes: some calls in the classes above are newly denied, and the reason names the shell reading. #1391 newly admits one file-tool write.
 - Data, migration, telemetry, and configuration: none.
 
 ## Test Strategy
@@ -208,7 +222,7 @@ Comparison results are stored in `evidence/regression-testing/`. Evidence uses t
 - [ ] AC-8: Dispatcher tests in both runtimes show that output without a retained second-run result is byte-identical to today, and that a second-run deny keeps the token of the gate first and adds the sentence that names the shell reading.
 - [ ] AC-9: In both dispatchers, an injected error in the trigger, the rewrite, the payload build, the read-back, or the second run gives a deny that starts with `HOOK_DISPATCH_BLOCKED:` and names the shell-reading step, and a missing helper gives the dependency-failure deny.
 - [ ] AC-10: The allowlist hook denies `git log BS BS LF rm x`, `git log BS CRLF rm x`, and `git log # c BS LF rm x`, decides `git log BS LF --oneline` and a `gh pr create` continued by BS LF as today, and denies with `PR_AUTHOR_COMMAND_NOT_ALLOWED:` when the helper cannot be loaded or the rewriter fails.
-- [ ] AC-11: The branch diff changes no existing `hook-command-*.ps1` file, no gate file other than the allowlist hook, and no hook registration.
+- [ ] AC-11: The branch diff changes no existing `hook-command-*.ps1` file, no gate file other than the allowlist hook and the copies of `enforce-orchestration-preimplementation-gate-ux-records.ps1` in both hook trees and both bundles, which change only as the #1391 spec states, and no hook registration.
 - [ ] AC-12: The helper is identical in both hook trees, all bundle copies are byte-identical, both pack manifests and both explicit Pester lists name the helper, and the parity and manifest checks pass.
 - [ ] AC-13: The dispatcher statement (#1159) in all `execution-environment` copies describes the second run, its trigger, its failure denial, and the duty of a hook to tolerate a second run, and the harness generator reports no drift.
 - [ ] AC-14: The real-command measurement is repeated on the final files and records no changed decision.
@@ -226,4 +240,4 @@ Comparison results are stored in `evidence/regression-testing/`. Evidence uses t
 ## Rollout & Follow-up
 - Release: ordinary push-down of both bundles. No migration.
 - Follow-up: one issue for commands after `if`, `then`, `do`, `else`, `!`, and `{`. Removal of the join of today stays optional and needs its own comparison.
-- Links: #1382, #1367, PR #1374, `issue.md`, and the research in this folder.
+- Links: #1382, #1391, #1367, PR #1374, `issue.md`, and the research in this folder.
