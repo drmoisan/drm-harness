@@ -68,6 +68,16 @@ function Register-EpicStateBaselineMock {
     if ($Surface -eq 'Claude' -and $Seam -contains 'Get-WorktreeRunCheckpointText' -and (Get-Command -Name 'Get-PlannerWorktreeCheckpointText' -ErrorAction SilentlyContinue)) {
         Mock -CommandName 'Get-PlannerWorktreeCheckpointText' -MockWith { @() }
     }
+    # Issue #1298: the standalone adapter has one checkpoint seam in the same script scope.
+    if ($Surface -eq 'Claude' -and $Seam -contains 'Get-WorktreeRunCheckpointText' -and (Get-Command -Name 'Get-StandaloneWorktreeCheckpointText' -ErrorAction SilentlyContinue)) {
+        Mock -CommandName 'Get-StandaloneWorktreeCheckpointText' -MockWith { $null }
+    }
+    # Issue #1298 (F2): the state check of both new branches reads through two script-scope seams. The
+    # baseline gives one synthetic live root and no checkpoint, so no suite reads the state of the host.
+    if ($Surface -eq 'Claude' -and $Seam -contains 'Get-WorktreeRunCheckpointText' -and (Get-Command -Name 'Get-RemovalGateStateRead' -ErrorAction SilentlyContinue)) {
+        Mock -CommandName 'Get-RemovalGateStateRead' -MockWith { [pscustomobject]@{ Presence = 'Absent'; Text = $null } }
+        Mock -CommandName 'Get-RemovalGateLiveRoot' -MockWith { '/synthetic-worktrees/main' }
+    }
     # Issue #1010: the gate's single-feature read resolves its target from the worktree
     # listing. A suite that requests the Get-CheckpointContent baseline also gets a
     # script-scope mock of the listing wrapper (a gate function on both surfaces) naming

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "plan",
+  "research_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/research/2026-12-31T01-24-worktree-lifecycle-cleanup-research.md",
+  "spec_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/spec.md",
+  "plan_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/plan.2026-12-30T20-22.md",
+  "plan_hash": "1db5e9317565c4749d6d04d209cc9c6521ede35c",
+  "base_commit": "e263b616525934a2f9b958e7e3bde4051e751574",
+  "preflight_status": "revisions_required",
+  "recorded_at": "2026-12-31T02:11:41Z"
+}

@@ -321,53 +321,55 @@ function Get-PlannerWorktreeRemovalDecision {
         Decide the planner branch for one removal target from already-collected facts.
     .DESCRIPTION
         Evaluates in the spec order and returns the first refusal: listing failure,
-        no record (NoRecord), ambiguity, eligibility, in use U1 to U5, clean, then
+        no record (NoRecord), ambiguity, eligibility, in use U1 to U6, clean, then
         committed and pushed. A git fact that is still $null yields Pending naming it,
         so the adapter runs git only as far as the decision needs.
     .PARAMETER Facts
         Hashtable or object with ListingExitCode, Branch, MatchCount, BranchRootCount,
-        Record, IntegrationBranch, U1 to U5, StatusExitCode, StatusOutput, HeadExitCode,
-        Head, IntegrationAncestorExitCode, and BranchAncestorExitCode.
+        Record, IntegrationBranch, U1 to U6, StatusExitCode, StatusOutput, HeadExitCode,
+        Head, IntegrationAncestorExitCode, and BranchAncestorExitCode. The optional Label
+        replaces the text branch '<Branch>' in every detail (issue #1298).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] $Facts)
 
-    $branch = [string] $Facts.Branch
+    $label = if ([string]::IsNullOrWhiteSpace([string] $Facts.Label)) { "branch '$([string] $Facts.Branch)'" } else { [string] $Facts.Label }
     if ($null -ne $Facts.ListingExitCode -and [int] $Facts.ListingExitCode -ne 0) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git worktree list exited $($Facts.ListingExitCode)"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "${label}: git worktree list exited $($Facts.ListingExitCode)"
     }
     if ([int] $Facts.MatchCount -eq 0) { return Get-PlannerWorktreeOutcome -Outcome NoRecord }
     if ([int] $Facts.MatchCount -gt 1 -or [int] $Facts.BranchRootCount -gt 1) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code AMBIGUOUS -Detail "branch '$branch' is ambiguous: $($Facts.MatchCount) matching planner records, $($Facts.BranchRootCount) live roots with it checked out"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code AMBIGUOUS -Detail "$label is ambiguous: $($Facts.MatchCount) matching planner records, $($Facts.BranchRootCount) live roots with it checked out"
     }
     if (-not (Test-PlannerWorktreeRecordEligible -Record $Facts.Record)) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code NOT_ELIGIBLE -Detail "branch '$branch' needs purpose preparation and preparation_status prepared or fanned_in"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code NOT_ELIGIBLE -Detail "$label needs purpose preparation and preparation_status prepared or fanned_in"
     }
     # The in-use conditions are evaluated in their fixed order; the first that holds refuses.
     $inUse = [ordered]@{
-        U1 = "U1 the worktree of branch '$branch' is or encloses the session root, or holds the planner checkpoint"
-        U2 = "U2 the worktree of branch '$branch' is the main checkout"
-        U3 = "U3 the worktree of branch '$branch' is locked"
-        U4 = "U4 the worktree of branch '$branch' holds an orchestrator checkpoint that is unparseable or not at S5_atomic_execution"
-        U5 = "U5 a live epic checkpoint records the worktree of branch '$branch'"
+        U1 = "U1 the worktree of $label is or encloses the session root, or holds the planner checkpoint"
+        U2 = "U2 the worktree of $label is the main checkout"
+        U3 = "U3 the worktree of $label is locked"
+        U4 = "U4 the worktree of $label holds an orchestrator checkpoint that is unparseable or not at S5_atomic_execution"
+        U5 = "U5 a live epic checkpoint records the worktree of $label"
+        U6 = "U6 a live parallel-orchestrator checkpoint records the worktree of $label on an unfinished item"
     }
     foreach ($condition in $inUse.Keys) {
         if ([bool] $Facts.$condition) { return Get-PlannerWorktreeOutcome -Outcome Refuse -Code IN_USE -Detail $inUse[$condition] }
     }
     if ($null -eq $Facts.StatusExitCode) { return Get-PlannerWorktreeOutcome -Outcome Pending -Pending Status }
     if ([int] $Facts.StatusExitCode -ne 0) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git status exited $($Facts.StatusExitCode)"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "${label}: git status exited $($Facts.StatusExitCode)"
     }
     if (-not [string]::IsNullOrWhiteSpace([string] $Facts.StatusOutput)) {
         # Issue #1273: name the paths when every porcelain v1 entry (both sides of a rename) is agent memory.
         $dirtyPaths = @(([string] $Facts.StatusOutput) -split "`r?`n" | Where-Object { $_.Length -gt 3 } | ForEach-Object { $_.Substring(3) -split ' -> ' })
         $memoryNote = if ($dirtyPaths.Count -gt 0 -and @($dirtyPaths | Where-Object { -not ($_.Length -gt '.claude/agent-memory/'.Length -and $_.StartsWith('.claude/agent-memory/', [System.StringComparison]::Ordinal)) }).Count -eq 0) { "; every change is agent memory under .claude/agent-memory/: $($dirtyPaths -join ', ')" } else { '' }
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code DIRTY -Detail "branch '$branch' has uncommitted or untracked changes$memoryNote"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code DIRTY -Detail "$label has uncommitted or untracked changes$memoryNote"
     }
     if ($null -eq $Facts.HeadExitCode) { return Get-PlannerWorktreeOutcome -Outcome Pending -Pending Head }
     if ([int] $Facts.HeadExitCode -ne 0 -or [string]::IsNullOrWhiteSpace([string] $Facts.Head)) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git rev-parse --verify HEAD exited $($Facts.HeadExitCode)"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "${label}: git rev-parse --verify HEAD exited $($Facts.HeadExitCode)"
     }
     # The integration ref is tried first when recorded; exit 1 falls through to the branch ref.
     if (-not [string]::IsNullOrEmpty([string] $Facts.IntegrationBranch)) {
@@ -375,16 +377,16 @@ function Get-PlannerWorktreeRemovalDecision {
         $code = [int] $Facts.IntegrationAncestorExitCode
         if ($code -eq 0) { return Get-PlannerWorktreeOutcome -Outcome Allow }
         if ($code -ne 1) {
-            return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git merge-base --is-ancestor against the integration ref exited $code"
+            return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "${label}: git merge-base --is-ancestor against the integration ref exited $code"
         }
     }
     if ($null -eq $Facts.BranchAncestorExitCode) { return Get-PlannerWorktreeOutcome -Outcome Pending -Pending BranchAncestor }
     $code = [int] $Facts.BranchAncestorExitCode
     if ($code -eq 0) { return Get-PlannerWorktreeOutcome -Outcome Allow }
     if ($code -eq 1) {
-        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code NOT_PUSHED -Detail "branch '$branch' HEAD is on neither the integration nor the branch remote-tracking ref"
+        return Get-PlannerWorktreeOutcome -Outcome Refuse -Code NOT_PUSHED -Detail "$label HEAD is on neither the integration nor the branch remote-tracking ref"
     }
-    return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "branch '$branch': git merge-base --is-ancestor against the branch ref exited $code"
+    return Get-PlannerWorktreeOutcome -Outcome Refuse -Code GIT_FAILED -Detail "${label}: git merge-base --is-ancestor against the branch ref exited $code"
 }
 
 function Format-PlannerWorktreeRefusalSentence {
@@ -446,7 +448,8 @@ function Get-PlannerWorktreeGitFactArgument {
     .PARAMETER WorktreePath
         The removal target, passed to git as -C.
     .PARAMETER Facts
-        The facts collected so far (Head, IntegrationBranch, Branch).
+        The facts collected so far (Head, IntegrationBranch, Branch, and the optional BranchRef,
+        which replaces Branch in the branch-ancestor ref).
     #>
     [CmdletBinding()]
     [OutputType([string[]], [object[]])]
@@ -456,7 +459,7 @@ function Get-PlannerWorktreeGitFactArgument {
         'Status' { return , [string[]] @('-C', $WorktreePath, 'status', '--porcelain=v1', '--untracked-files=all') }
         'Head' { return , [string[]] @('-C', $WorktreePath, 'rev-parse', '--verify', 'HEAD') }
         'IntegrationAncestor' { return , [string[]] @('-C', $WorktreePath, 'merge-base', '--is-ancestor', [string] $Facts.Head, "refs/remotes/origin/$($Facts.IntegrationBranch)") }
-        default { return , [string[]] @('-C', $WorktreePath, 'merge-base', '--is-ancestor', [string] $Facts.Head, "refs/remotes/origin/$($Facts.Branch)") }
+        default { return , [string[]] @('-C', $WorktreePath, 'merge-base', '--is-ancestor', [string] $Facts.Head, "refs/remotes/origin/$(if ([string]::IsNullOrWhiteSpace([string] $Facts.BranchRef)) { $Facts.Branch } else { $Facts.BranchRef })") }
     }
 }
 
