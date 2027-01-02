@@ -90,7 +90,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
 
 ### Phase 3 — Final QA
 
-- [ ] [P3-T1] Run format, lint, and type check of `extensions/drm-harness`, including `typecheck:test`. Run Prettier in check mode last, so that the result shows that no file needs a rewrite.
+- [x] [P3-T1] Run format, lint, and type check of `extensions/drm-harness`, including `typecheck:test`. Run Prettier in check mode last, so that the result shows that no file needs a rewrite.
   - Acceptance: all steps exit 0 with zero findings, recorded in `<FEATURE>/evidence/qa-gates/final-static-typescript.<timestamp>.md`. A failure or a rewrite restarts this phase.
 - [ ] [P3-T2] Run the full `jest-extension` suite of `extensions/drm-harness` with coverage and compare it with the P0-T2 baseline.
   - Acceptance: zero failing tests and every `coverageThreshold` entry met. `<FEATURE>/evidence/qa-gates/final-jest-extension.<timestamp>.md` holds baseline, post-change, and changed-code coverage for the suite and for the three files of P0-T2, each at 85% line and 75% branch coverage or more. It also holds `Pass type: full`, `Tier: CURRENT`, `Restart reason:`, `Trigger files:`, and `Duration seconds:`.
