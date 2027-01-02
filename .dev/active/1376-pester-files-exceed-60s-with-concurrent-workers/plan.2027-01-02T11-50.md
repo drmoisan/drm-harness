@@ -86,7 +86,7 @@
 
 ### Phase 2 — Hook Suites, Codex Suites, and Weights
 
-- [ ] [P2-T1] Divide the four merge-gate suites `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate.ReviewGuard.Tests.ps1`, and `tests/scripts/claude-hooks/enforce-epic-merge-gate.MultipleMerge.Tests.ps1` (research 3.7, 3.10, 3.14, 3.15).
+- [x] [P2-T1] Divide the four merge-gate suites `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Tests.ps1`, `tests/scripts/claude-hooks/enforce-epic-merge-gate.ReviewGuard.Tests.ps1`, and `tests/scripts/claude-hooks/enforce-epic-merge-gate.MultipleMerge.Tests.ps1` (research 3.7, 3.10, 3.14, 3.15).
   - Context:
     - Edit: `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct-planner.Tests.ps1` | `uses the git calls of the spec table for every row`
     - Edit: `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.Tests.ps1` | `<AlternativeId> decides as its entry records (AC-4, AC-6 to AC-9)`

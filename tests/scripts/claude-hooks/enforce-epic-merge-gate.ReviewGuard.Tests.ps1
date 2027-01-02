@@ -6,15 +6,17 @@
     Decision rows of the review guard through the Claude merge gate (issue #1097).
 
 .DESCRIPTION
-    Drives every row of EpicMergeGateReview.Cases.Helpers.ps1 through Invoke-EpicMergeGateDecision
-    with mocked target resolvers, checkpoint read seams, and process seams. No row starts a process,
-    runs git or gh, or writes a file.
+    Drives the rows of EpicMergeGateReview.Cases.Helpers.ps1 through Invoke-EpicMergeGateDecision with
+    mocked target resolvers, checkpoint read seams, and process seams.
+    enforce-epic-merge-gate.ReviewGuardDeny.Tests.ps1 holds the rows whose name starts with nokey- and the
+    token check of every denial row (issue #1376). No row starts a process, runs git or gh, or writes a
+    file.
 #>
 
 BeforeDiscovery {
     . (Join-Path $PSScriptRoot 'EpicMergeGateReview.Cases.Helpers.ps1')
-    $script:ReviewCaseRow = @(Get-EpicMergeGateReviewCaseRow)
-    $script:ReviewDenyRow = @($script:ReviewCaseRow | Where-Object { $_.Expected -clike 'REVIEW_GATE_*' })
+    # The rows whose name starts with nokey- are in enforce-epic-merge-gate.ReviewGuardDeny.Tests.ps1.
+    $script:ReviewCaseRow = @(Get-EpicMergeGateReviewCaseRow | Where-Object { $_.Name -cnotlike 'nokey-*' })
 }
 
 Describe 'enforce-epic-merge-gate review guard (issue #1097)' {
@@ -23,6 +25,7 @@ Describe 'enforce-epic-merge-gate review guard (issue #1097)' {
         . $script:UnderTest
         . (Join-Path $PSScriptRoot 'EpicStateIsolation.Baseline.Helpers.ps1')
         . (Join-Path $PSScriptRoot 'EpicMergeGateReview.Cases.Helpers.ps1')
+        . (Join-Path $PSScriptRoot 'EpicMergeGateReviewGuard.Helpers.ps1')
         Import-Module (Resolve-Path (Join-Path $PSScriptRoot '../../../.claude/lib/worktree-resolution/WorktreeItemResolution.psm1')).Path -ErrorAction Stop
         Import-Module (Resolve-Path (Join-Path $PSScriptRoot '../../../.claude/lib/worktree-resolution/WorktreeRunResolution.psm1')).Path -ErrorAction Stop
         Mock Get-ChildOrchestratorCheckpointContent { $null }
@@ -41,53 +44,12 @@ Describe 'enforce-epic-merge-gate review guard (issue #1097)' {
         Mock Get-EpicMergeGateSessionWorktreeRoot -MockWith ({ $sessionRootValue }.GetNewClosure())
         Mock Resolve-EpicMergeGateItemTarget -MockWith ({ [pscustomobject]@{ Status = 'OtherWorktree'; WorktreeRoot = $itemRootValue; ReasonCode = $null; Detail = 'item OtherWorktree (issue #1097)' } }.GetNewClosure())
         Mock Resolve-EpicMergeGateRunTarget { [pscustomobject]@{ Status = 'NoTarget'; WorktreeRoot = $null; ReasonCode = 'TARGET_WORKTREE_NOT_DERIVABLE'; Detail = 'run NoTarget (issue #1097)' } }
-
-        function Invoke-ReviewGuardRow {
-            <#
-            .SYNOPSIS
-                Run one row through the gate and return the decision text and its reason.
-            #>
-            [CmdletBinding()]
-            param([Parameter(Mandatory)][hashtable] $Row)
-
-            $checkpoint = ConvertTo-EpicMergeGateReviewCheckpointJson -Override $Row.Override -Remove $Row.Remove -CiHeadSha $Row.LiveHead
-            Mock Get-ChildOrchestratorCheckpointContent -MockWith ({ $checkpoint }.GetNewClosure())
-            Register-EpicMergeGateReviewRowSeam -Row $Row
-            # An allowed epic-child merge now needs a verified CI run (issue #1130); the child-CI seams are mocked green by name.
-            if ($Row.Expected -ceq 'allow') { Register-EpicMergeGateReviewChildCiSeam -HeadSha $Row.LiveHead }
-            $envelope = @{ session_id = 'session-1097'; tool_name = 'Bash'; tool_input = @{ command = $Row.Command } } | ConvertTo-Json -Depth 5 -Compress
-            $decision = Invoke-EpicMergeGateDecision -ToolInputRaw $envelope
-            return [pscustomobject]@{ Decision = [string]$decision.hookSpecificOutput.permissionDecision; Reason = [string]$decision.hookSpecificOutput.permissionDecisionReason }
-        }
-
-        function Get-ReviewGuardRow {
-            <#
-            .SYNOPSIS
-                Return the shared row with the given name.
-            #>
-            [CmdletBinding()]
-            [OutputType([hashtable])]
-            param([Parameter(Mandatory)][string] $Name)
-
-            return (Get-EpicMergeGateReviewCaseRow | Where-Object { $_.Name -ceq $Name })
-        }
     }
 
     It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }
 
     It 'RG-<Name>' -ForEach $script:ReviewCaseRow {
-        # Arrange and act
-        $result = Invoke-ReviewGuardRow -Row $_
-
-        # Assert
-        if ($Expected -ceq 'allow') {
-            $result.Decision | Should -Be 'allow' -Because "reason: $($result.Reason)"
-        } else {
-            $result.Decision | Should -Be 'deny'
-            $result.Reason.StartsWith("EPIC_MERGE_GATE_BLOCKED: ${Expected}: ", [System.StringComparison]::Ordinal) | Should -BeTrue -Because $result.Reason
-        }
-        if ($ReasonNames) { $result.Reason.Contains($ReasonNames) | Should -BeTrue -Because $result.Reason }
-        Assert-EpicMergeGateReviewRowProcessCount -Row $_
+        Assert-ReviewGuardRow -Row $_
     }
 
     It 'RG-LIVE-HEAD-SEAM-USES-ONE-GH-CALL' {
@@ -117,15 +79,6 @@ Describe 'enforce-epic-merge-gate review guard (issue #1097)' {
         # Assert: gh runs in the session worktree; both git calls run in the item worktree.
         Should -Invoke Invoke-DocsOnlyGhExe -Times 1 -Exactly -ParameterFilter { $WorkingRoot -ceq $sessionRoot }
         Should -Invoke Invoke-DocsOnlyGitExe -Times 2 -Exactly -ParameterFilter { $WorktreeRoot -ceq $itemRoot }
-    }
-
-    It 'RG-GATE-TOKEN-LEADS-EVERY-DENY (<Name>)' -ForEach $script:ReviewDenyRow {
-        # Act
-        $result = Invoke-ReviewGuardRow -Row $_
-
-        # Assert: the gate returns the guard's reason unchanged, with its token first.
-        $result.Decision | Should -Be 'deny'
-        $result.Reason.StartsWith('EPIC_MERGE_GATE_BLOCKED: REVIEW_GATE_', [System.StringComparison]::Ordinal) | Should -BeTrue -Because $result.Reason
     }
 
     Context 'shape rule checkpoint reads' {

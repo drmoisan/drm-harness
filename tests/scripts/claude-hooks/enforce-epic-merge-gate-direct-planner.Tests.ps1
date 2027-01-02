@@ -6,14 +6,20 @@
     Rows of the Claude copy of enforce-epic-merge-gate-direct-planner.ps1 (issue #1331).
 
 .DESCRIPTION
-    Every entry of tests/fixtures/epic_merge_gate_direct_planner/decision-table.json is one It that
-    drives Get-EpicMergeGateDirectMergeDecision of the Claude gate. Row logic, readers, and git answers
-    are in EpicMergeGateDirectPlanner.Cases.Helpers.ps1. No row starts a process or writes a file.
+    Every entry of tests/fixtures/epic_merge_gate_direct_planner/decision-table.json is one It that drives
+    Get-EpicMergeGateDirectMergeDecision of the Claude gate. Row logic, readers, and git answers are in
+    EpicMergeGateDirectPlanner.Cases.Helpers.ps1. No row starts a process or writes a file.
+
+    The entries are divided into three parts (issue #1376). This file holds part 1 and the cases of the
+    whole table. enforce-epic-merge-gate-direct-planner.RowsPart2.Tests.ps1 and
+    enforce-epic-merge-gate-direct-planner.RowsPart3.Tests.ps1 hold parts 2 and 3, and each file runs both
+    aggregate cases on its own rows.
 #>
 
 BeforeDiscovery {
+    . (Join-Path $PSScriptRoot 'RowPartition.Helpers.ps1')
     $tablePath = Join-Path $PSScriptRoot '../../fixtures/epic_merge_gate_direct_planner/decision-table.json'
-    $script:PlannerRows = @((Get-Content -Raw -LiteralPath $tablePath | ConvertFrom-Json).entries | ForEach-Object { @{ Id = $_.id; Expect = $_.expect } })
+    $script:PlannerRows = @(Select-TestRowPartition -Part 1 -PartCount 3 -Row @((Get-Content -Raw -LiteralPath $tablePath | ConvertFrom-Json).entries | ForEach-Object { @{ Id = $_.id; Expect = $_.expect } }))
 }
 
 BeforeAll {
@@ -22,6 +28,7 @@ BeforeAll {
     Register-EpicStateBaselineMock -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' -Surface 'Claude'
     Register-EpicStateBaselineMock -Seam 'Get-ChildOrchestratorCheckpointContent', 'Get-EpicOrchestratorCheckpointContent', 'Get-ParallelOrchestratorCheckpointContent' -Surface 'Codex'
     . (Join-Path $PSScriptRoot 'EpicMergeGateDirectPlanner.Cases.Helpers.ps1')
+    . (Join-Path $PSScriptRoot 'RowPartition.Helpers.ps1')
     Register-EpicMergeGateDirectPlannerMock
 }
 
@@ -39,7 +46,7 @@ Describe 'Claude planning fan-in route of the direct-merge leg (issue #1331)' {
 
     It 'uses the git calls of the spec table for every row' {
         # Arrange
-        $entries = @((Import-EpicMergeGateDirectPlannerTable).entries)
+        $entries = @(Select-TestRowPartition -Part 1 -PartCount 3 -Row @((Import-EpicMergeGateDirectPlannerTable).entries))
 
         # Act
         $wrong = @(foreach ($entry in $entries) {
@@ -60,7 +67,7 @@ Describe 'Claude planning fan-in route of the direct-merge leg (issue #1331)' {
     It 'makes no git call beyond the listing for orders 1 to 8' {
         # Arrange
         $early = @('T', 'F', 'K1-READ', 'K1-TWO', 'K2', 'K3')
-        $entries = @((Import-EpicMergeGateDirectPlannerTable).entries | Where-Object { $early -ccontains $_.expect })
+        $entries = @(Select-TestRowPartition -Part 1 -PartCount 3 -Row @((Import-EpicMergeGateDirectPlannerTable).entries) | Where-Object { $early -ccontains $_.expect })
         $entries.Count | Should -BeGreaterThan 0
 
         # Act
@@ -71,6 +78,18 @@ Describe 'Claude planning fan-in route of the direct-merge leg (issue #1331)' {
 
         # Assert
         $wrong | Should -BeNullOrEmpty
+    }
+
+    It 'holds every entry id in exactly one of the three row parts' {
+        # Arrange
+        $entries = @((Import-EpicMergeGateDirectPlannerTable).entries)
+
+        # Act
+        $held = @(foreach ($part in 1, 2, 3) { (Select-TestRowPartition -Row $entries -Part $part -PartCount 3).id })
+
+        # Assert
+        $held.Count | Should -Be $entries.Count
+        @(Compare-Object -ReferenceObject @($entries.id) -DifferenceObject $held -CaseSensitive) | Should -BeNullOrEmpty
     }
 
     It 'keeps the fixture free of duplicate ids, unused keys, and unused reasons' {
