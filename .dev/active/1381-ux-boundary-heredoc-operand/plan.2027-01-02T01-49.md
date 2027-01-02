@@ -96,7 +96,7 @@ No path of `## Write Set` below is in those lists, and this plan edits none of t
     - Test: `tests/scripts/claude-hooks/ux-write-boundary-command-structure.Tests.ps1` | `writes the span of a message heredoc as one quoted word of the same length`
   - Existing tests: the named test is updated, because its expected character changes from `x` to `$`. Unchanged, because a SPAN there is an argument of `git`: `has no differing row among the plain rows`, `gives the exact result for plain row <Id>`, the ProbeTable row `a message heredoc that names rm`, and the row of the same name in both `enforce-ux-write-boundary.Targets.Tests.ps1` files.
   - Acceptance: the structure test file passes on both copies, the four copies have equal hashes, and no case fails outside the fail-before artifacts.
-- [ ] [P1-T5] Add `Test-UxWriteBoundaryCommandSpanOperand`, the one place of the scope choice, to `.claude/hooks/ux-write-boundary-command-structure.ps1` and its three copies, with its help statement.
+- [x] [P1-T5] Add `Test-UxWriteBoundaryCommandSpanOperand`, the one place of the scope choice, to `.claude/hooks/ux-write-boundary-command-structure.ps1` and its three copies, with its help statement.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command-structure.ps1` | `Test-UxWriteBoundaryCommandSpanOperand`
     - Edit: `tests/scripts/claude-hooks/ux-write-boundary-command-structure.Tests.ps1` | `decides <Position> as <Expected>`

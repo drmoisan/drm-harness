@@ -224,10 +224,70 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
             @{ Item = 'the shape name'; Text = 'outside-plain-forms' }
             @{ Item = 'rule Q'; Text = 'Rule Q (quote-blind read):' }
             @{ Item = 'rule S'; Text = 'Rule S (receipt-store operand):' }
+            @{ Item = 'rule M'; Text = 'Rule M (message-heredoc operand):' }
+            @{ Item = 'the limit of a text that a shell runs'; Text = 'sh -c, bash -c, and eval' }
         ) {
             $help = (Get-FixtureAst -Path $script:StructurePath).GetHelpContent()
 
             ($help.Description + $help.Notes).Contains($Text) | Should -BeTrue -Because "the help block states $Item"
+        }
+    }
+
+    Context 'span positions' {
+        BeforeAll {
+            . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
+            . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
+            $script:FixtureValueOption = $script:UxWriteBoundaryCommandValueOption
+        }
+
+        # {M} is the run of $ that stands for a message-heredoc span.
+        It 'decides <Position> as <Expected>' -ForEach @(
+            @{ Position = 'an operand of rm'; Word = 'rm'; Argument = @('{M}'); Expected = $true }
+            @{ Position = 'a part of an operand of rm'; Word = 'rm'; Argument = @('src/{M}'); Expected = $true }
+            @{ Position = 'an operand after an option'; Word = 'rm'; Argument = @('-f', 'docs/fixture.md', '{M}'); Expected = $true }
+            @{ Position = 'an operand after --'; Word = 'rm'; Argument = @('--', '-{M}'); Expected = $true }
+            @{ Position = 'an operand of RM'; Word = 'RM'; Argument = @('{M}'); Expected = $true }
+            @{ Position = 'an operand of tee'; Word = 'tee'; Argument = @('-a', '{M}'); Expected = $true }
+            @{ Position = 'an operand of touch after an option value'; Word = 'touch'; Argument = @('-d', 'now', '{M}'); Expected = $true }
+            @{ Position = 'an operand of mkdir'; Word = 'mkdir'; Argument = @('-p', '{M}'); Expected = $true }
+            @{ Position = 'the source of cp'; Word = 'cp'; Argument = @('{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the destination of cp'; Word = 'cp'; Argument = @('docs/fixture.md', '{M}'); Expected = $true }
+            @{ Position = 'the source of mv'; Word = 'mv'; Argument = @('{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the separate target directory -t of cp'; Word = 'cp'; Argument = @('-t', '{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the attached target directory -t of mv'; Word = 'mv'; Argument = @('-t{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the clustered target directory -rt of cp'; Word = 'cp'; Argument = @('-rt', '{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the inline target directory of cp'; Word = 'cp'; Argument = @('--target-directory={M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the separate long target directory of mv'; Word = 'mv'; Argument = @('--target-directory', '{M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the abbreviated target directory of cp'; Word = 'cp'; Argument = @('--target={M}', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the file of sed -i'; Word = 'sed'; Argument = @('-i', 's/a/b/', '{M}'); Expected = $true }
+            @{ Position = 'the file of sed -i after a script option'; Word = 'sed'; Argument = @('-i', '-e', 's/a/b/', '{M}'); Expected = $true }
+            @{ Position = 'the file of sed --in-place after an inline script option'; Word = 'sed'; Argument = @('--in-place', '--expression=s/a/b/', '{M}'); Expected = $true }
+            @{ Position = 'the operand of an output redirection'; Word = 'echo'; Argument = @('fixture'); Redirect = @('{M}'); Expected = $true }
+            @{ Position = 'a part of the operand of an output redirection'; Word = 'echo'; Redirect = @('docs/fixture.md', 'src/{M}'); Expected = $true }
+            @{ Position = 'a command word'; Word = '{M}'; Expected = $true }
+            @{ Position = 'a part of a command word'; Word = 'r{M}'; Argument = @('docs/fixture.md'); Expected = $true }
+            @{ Position = 'an argument after a prefix word with an option that is not modelled'; Argument = @('fixture-tool', '{M}'); PrefixWord = 'sudo'; Expected = $true }
+            @{ Position = 'the script of sed -i'; Word = 'sed'; Argument = @('-i', '{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the script of sed -i after -e'; Word = 'sed'; Argument = @('-i', '-e', '{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the file of sed without an in-place option'; Word = 'sed'; Argument = @('-n', 's/a/b/p', '{M}'); Expected = $false }
+            @{ Position = 'the value of touch -d'; Word = 'touch'; Argument = @('-d', '{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the value of touch -r'; Word = 'touch'; Argument = @('-r', '{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the value of mkdir -m'; Word = 'mkdir'; Argument = @('-m', '{M}', 'docs/fixture'); Expected = $false }
+            @{ Position = 'the value of cp -S'; Word = 'cp'; Argument = @('-S', '{M}', 'docs/fixture-a.md', 'docs/fixture-b.md'); Expected = $false }
+            @{ Position = 'an argument of a command that is not modelled'; Word = 'git'; Argument = @('commit', '-m', '{M}'); Expected = $false }
+            @{ Position = 'an ordinary variable as the operand of rm'; Word = 'rm'; Argument = @('$NAME'); Expected = $false }
+            @{ Position = 'a command without arguments'; Word = 'rm'; Expected = $false }
+        ) {
+            $mark = '$' * 15
+            $decision = @{
+                Word        = ([string] $Word).Replace('{M}', $mark)
+                Argument    = [string[]] @($Argument | Where-Object { $null -ne $_ } | ForEach-Object { ([string] $_).Replace('{M}', $mark) })
+                Redirect    = [string[]] @($Redirect | Where-Object { $null -ne $_ } | ForEach-Object { ([string] $_).Replace('{M}', $mark) })
+                PrefixWord  = $PrefixWord
+                ValueOption = $script:FixtureValueOption
+            }
+
+            Test-UxWriteBoundaryCommandSpanOperand @decision | Should -Be $Expected -Because "$Position is $(if ($Expected) { 'a counted' } else { 'not a counted' }) position of rule M"
         }
     }
 
