@@ -1,0 +1,41 @@
+{
+  "issue-num": "1377",
+  "stage_timing": [
+    {
+      "stage": "startup",
+      "attempt": 1,
+      "started_at": "2027-01-02T17:52:55Z",
+      "ended_at": "2027-01-02T17:54:17Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-02T17:54:17Z",
+      "ended_at": "2027-01-02T18:36:55Z"
+    },
+    {
+      "stage": "pr_authoring",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:36:55Z",
+      "ended_at": "2027-01-02T18:38:33Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:38:33Z",
+      "ended_at": "2027-01-02T18:42:14Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:42:14Z",
+      "ended_at": "2027-01-02T18:52:19Z"
+    },
+    {
+      "stage": "ci",
+      "attempt": 2,
+      "started_at": "2027-01-02T18:52:19Z",
+      "ended_at": null
+    }
+  ]
+}
