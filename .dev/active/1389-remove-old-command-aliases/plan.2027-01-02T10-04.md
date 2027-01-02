@@ -97,7 +97,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
   - Comparison rule: no uncovered line or branch count is higher than in the baseline. Deleting covered code can lower a percentage without any loss of coverage. Record such a case with both counts; it is not a regression.
 - [x] [P3-T3] Check off each met acceptance criterion in `.dev/active/1389-remove-old-command-aliases/spec.md`, and in `user-story.md` and the acceptance criteria section of `issue.md` in the same folder.
   - Acceptance: every checked item has an evidence path in `<FEATURE>/evidence/other/acceptance-criteria.<timestamp>.md`, and no criterion is unchecked.
-- [ ] [P3-T4] Write the self-review under `<FEATURE>/evidence/qa-gates/` as the `atomic-plan-contract` skill requires: resolve the templates with the selectors `template`, `code-review-template`, and `feature-audit-template`, and check them against the branch diff from the merge base of `origin/main` and `HEAD`.
+- [x] [P3-T4] Write the self-review under `<FEATURE>/evidence/qa-gates/` as the `atomic-plan-contract` skill requires: resolve the templates with the selectors `template`, `code-review-template`, and `feature-audit-template`, and check them against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Acceptance: `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` has one PASS, FAIL, or N/A row per item, including `Superseded statements` and `Multi-runtime edge values`, and no FAIL row.
 
 ## Requirement Test Inventory
