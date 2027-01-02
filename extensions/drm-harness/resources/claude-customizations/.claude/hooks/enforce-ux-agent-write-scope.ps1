@@ -14,21 +14,34 @@
       U1  ux-reviewer and Bash: deny;
       U3  a file tool and a protected target: deny;
       U2  ux-reviewer, a file tool, and a target outside .dev/ux/<workflow-slug>/review/: deny;
-      U4  ux-brief-facilitator or ux-designer, and a Bash text that names a protected path: deny;
+      U4  ux-brief-facilitator or ux-designer, and a Bash text that names ux-state.json, a path
+          with a segment 'approvals', or the receipt store, also as a relative name: deny;
       U5  any other call: no output, other hooks decide.
 
     Protected paths: every file under .dev/ux/<workflow-slug>/approvals/, the run state
     artifacts/orchestration/ux-state.json, and the receipt store. When the store root cannot be
     derived, a call that reaches the store check is denied.
 
-    Comparison is ordinal and case-sensitive on forward-slash paths. U3 judges the resolved path, so
-    a '..' segment cannot hide a protected file, and it finds a protected path below any folder, so
-    a record of another worktree is protected as well. U2 judges the path as written: a '..', '.',
-    or empty segment lies outside the findings path. Resolution is lexical and follows no link.
+    U2 and U3 compare ordinally and case-sensitively on forward-slash paths. U3 judges the resolved
+    path, so a '..' segment cannot hide a protected file, and it finds a protected path below any
+    folder, so a record of another worktree is protected as well. U2 judges the path as written: a
+    '..', '.', or empty segment lies outside the findings path. Resolution is lexical and follows no
+    link.
+
+    U4 judges the command text as written, before '.' and '..' segments are collapsed, because a
+    command can change the directory and then use a relative name. Quotes and backslash line
+    continuations are removed first. The two names compare without regard to letter case, and one
+    backslash before any character of a name is accepted. A name counts only when no word character,
+    '.', or '-' stands directly before or after it; directly after a one-letter option such as -C it
+    counts as well. No command form that names such a file is admitted; the agents read with Read.
 
 .NOTES
-    U4 reads literal text only. A path that a command holds in a variable or builds at run time is
-    out of scope, as decisions D14 and D18 state for the other command readers.
+    U4 reads literal text only. These forms stay outside it, as decisions D14 and D18 state for the
+    other command readers: globs, brace lists, variables, and names built at run time.
+
+    U4 has two consequences. A text that names an 'approvals' segment elsewhere, for example under
+    evidence/, is denied, although U3 admits the file write. A workflow slug that is exactly
+    'approvals' is not usable with the capture command.
 
     The repository root comes from the seam Get-UxAgentWriteScopeRepositoryRoot (payload cwd) and the
     store root from the seam Get-UxAgentWriteScopeStoreRoot (injectable profile resolver).
@@ -45,6 +58,8 @@ $script:UxAgentWriteScopeReviewer = 'ux-reviewer'
 $script:UxAgentWriteScopeAgents = @('ux-brief-facilitator', 'ux-designer', $script:UxAgentWriteScopeReviewer)
 $script:UxAgentWriteScopeFileTools = @('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 $script:UxAgentWriteScopeDependencyPrefix = 'UX_AGENT_WRITE_SCOPE_BLOCKED: rule U6 -'
+# The shell removes one backslash before any character, so each character of a name may follow one.
+$script:UxAgentWriteScopeProtectedName = '(?:(?<![\w.-])|(?<=(?<![\w.-])-[a-z]))(?:{0})(?![\w.-])' -f (@('ux-state.json', 'approvals' | ForEach-Object { @($_.ToCharArray() | ForEach-Object { '\\?' + [regex]::Escape([string] $_) }) -join '' }) -join '|')
 
 function Get-UxAgentWriteScopeRepositoryRoot {
     <#
@@ -161,19 +176,21 @@ function Get-UxAgentWriteScopeFindingsDecision {
 }
 
 function Get-UxAgentWriteScopeCommandDecision {
-    # Rule U4: a shell command of the facilitator or the designer names no protected path as literal text.
+    # Rule U4: a shell command of the facilitator or the designer names no protected file as literal text.
     [CmdletBinding()]
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
     param([Parameter(Mandatory)] [string] $Agent, [AllowEmptyString()] [string] $Command, [Parameter(Mandatory)] [string] $RepositoryRoot, [AllowNull()] [scriptblock] $ProfileResolver)
 
-    # Quotes inside a path, repeated slashes, and '.' and '..' segments spell the same path.
-    $text = (($Command -replace '[''"]', '').Replace('\', '/') -replace '/(\./)+', '/') -replace '/{2,}', '/'
-    do { $before = $text; $text = $text -creplace '(?<![^\s=;|&<>()/])(?!\.\.?/)[^\s=;|&<>()/]+/\.\./', '' } while ($text -cne $before)
-    if ($text -cmatch '\.dev/ux/[^/\s]+/approvals(?![\w.-])' -or $text.Contains('artifacts/orchestration/ux-state.json')) {
+    # The names are judged before the segments are collapsed, which would drop the name in 'approvals/../x'.
+    $written = $Command -replace '[''"]', '' -replace '\\\r?\n', ''
+    if ([regex]::IsMatch($written, $script:UxAgentWriteScopeProtectedName, 'IgnoreCase, CultureInvariant')) {
         return Get-UxAgentWriteScopeDenyDecision -Rule 'U4' -Detail "the Bash command of $Agent names an approval record or the run state; only the ux-orchestrate coordinator writes these files."
     }
     $store = Get-UxAgentWriteScopeStoreRoot -RepositoryRoot $RepositoryRoot -ProfileResolver $ProfileResolver
     if (-not $store) { return Get-UxAgentWriteScopeDenyDecision -Rule 'U4' -Detail "the receipt store root could not be derived, so the Bash command of $Agent cannot be checked; the gate fails closed." }
+    # Quotes inside a path, repeated slashes, and '.' and '..' segments spell the same path.
+    $text = (($Command -replace '[''"]', '').Replace('\', '/') -replace '/(\./)+', '/') -replace '/{2,}', '/'
+    do { $before = $text; $text = $text -creplace '(?<![^\s=;|&<>()/])(?!\.\.?/)[^\s=;|&<>()/]+/\.\./', '' } while ($text -cne $before)
     # The absolute root and its '~/' spelling both end in the last two segments of the root.
     if ($text.Contains($store.Split('/')[-2..-1] -join '/')) {
         return Get-UxAgentWriteScopeDenyDecision -Rule 'U4' -Detail "the Bash command of $Agent names the receipt store; only the typed /ux-approve command of the owner creates a receipt."

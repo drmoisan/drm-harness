@@ -30,6 +30,22 @@ BeforeDiscovery {
     $script:SpellingRow = @(
         foreach ($agent in $agents[0..1]) { foreach ($spelling in 'absolute', 'absolute with backslashes', 'home-relative') { @{ Agent = $agent; Spelling = $spelling } } }
     )
+    # Relative and respelled names that rule U4 denies after a directory change or as an operand.
+    $relative = [ordered]@{
+        'a record after a directory change'            = 'cd .dev/ux/w && cat approvals/G1-1.json'
+        'the run state after a directory change'       = 'cd artifacts/orchestration && tee ux-state.json'
+        'a record operand of git -C'                   = 'git -C .dev/ux/w checkout approvals/G1-1.json'
+        'a bare folder operand of a recursive removal' = 'cd .dev/ux/w && rm -r approvals'
+        'quotes inside the name'                       = 'cd .dev/ux/w && cat app"rov"als/G1-1.json'
+        'a backslash before a character of the name'   = 'cd artifacts/orchestration && cat ux-st\ate.js\on'
+        'backslash separators'                         = 'cat ux\w\approvals\G1-1.json'
+        'a line continuation inside the name'          = "cd artifacts/orchestration && cat ux-sta\`nte.json"
+        'the name directly after a one-letter option'  = 'cd .dev/ux/w && git -Capprovals status'
+        'an upper-case folder name'                    = 'cd .dev/ux/w && ls APPROVALS/'
+        'a mixed-case state name'                      = 'cd artifacts/orchestration && cat UX-State.json'
+        'a path that leaves the segment again'         = 'cd .dev/ux/w && cat approvals/../x'
+    }
+    $script:RelativeRow = @(foreach ($agent in $agents[0..1]) { foreach ($name in $relative.Keys) { @{ Agent = $agent; Case = $name; Command = $relative[$name] } } })
     $script:OutsideRow = @(
         @{ Case = 'a path with a .. segment'; Target = '.dev/ux/w/review/../brief.md' }
         @{ Case = 'a path with a .. segment that resolves to the findings path'; Target = '.dev/ux/w/brief/../review/f.md' }
@@ -117,6 +133,15 @@ Describe 'enforce-ux-agent-write-scope decisions' {
             }
         }
 
+        It 'emits nothing for <Caller> that names a protected file in Bash (U0)' -ForEach @(
+            @{ Caller = 'another agent type'; Agent = 'atomic-executor' }
+            @{ Caller = 'a payload without agent_type'; Agent = '' }
+        ) {
+            foreach ($command in 'cd .dev/ux/w && cat approvals/G1-1.json', 'cat ux-state.json') {
+                Invoke-UxScopeCall -Agent $Agent -Tool 'Bash' -Target $command | Should -BeNullOrEmpty
+            }
+        }
+
         It 'reads no tool_input for a non-UX agent_type (U0)' {
             Mock Get-ClaudeHookToolInput { throw 'fixture: tool_input was read' }
 
@@ -137,6 +162,12 @@ Describe 'enforce-ux-agent-write-scope decisions' {
     Context 'ux-reviewer (U1, U2)' {
         It 'denies ux-reviewer Bash (U1)' {
             Assert-UxScopeDenial -Rule 'U1' -Decision (Invoke-UxScopeCall -Agent 'ux-reviewer' -Tool 'Bash' -Target 'ls')
+        }
+
+        It 'denies ux-reviewer a Bash command that names a protected file (U1)' {
+            foreach ($command in 'cat approvals/G1-1.json', 'cat artifacts/orchestration/ux-state.json') {
+                Assert-UxScopeDenial -Rule 'U1' -Decision (Invoke-UxScopeCall -Agent 'ux-reviewer' -Tool 'Bash' -Target $command)
+            }
         }
 
         It 'denies a ux-reviewer <Tool> outside the findings path (U2)' -ForEach @(@{ Tool = 'Write' }, @{ Tool = 'Edit' }, @{ Tool = 'MultiEdit' }, @{ Tool = 'NotebookEdit' }) {
@@ -228,12 +259,24 @@ Describe 'enforce-ux-agent-write-scope decisions' {
             }
         }
 
+        It 'denies <Agent> a Bash command with a relative protected name: <Case> (U4)' -ForEach $script:RelativeRow {
+            Assert-UxScopeDenial -Rule 'U4' -Decision (Invoke-UxScopeCall -Agent $Agent -Tool 'Bash' -Target $Command)
+        }
+
         It 'denies <Agent> a Bash command when the profile resolver throws (fail closed)' -ForEach $script:ShellAgentRow {
             Assert-UxScopeDenial -Rule 'U4' -Decision (Invoke-UxScopeCall -Agent $Agent -Tool 'Bash' -Target 'ls' -ProfileResolver $script:ThrowingResolver)
         }
 
         It 'emits nothing for a designer Bash command whose protected path is variable-held (U4 scope, D18)' {
-            Invoke-UxScopeCall -Agent 'ux-designer' -Tool 'Bash' -Target 'd=.dev/ux/w; n=approvals; cat "$d/$n/G1-1.json"' | Should -BeNullOrEmpty
+            Invoke-UxScopeCall -Agent 'ux-designer' -Tool 'Bash' -Target 'd=.dev/ux/w; a=appr; b=ovals; cat "$d/$a$b/G1-1.json"' | Should -BeNullOrEmpty
+        }
+
+        It 'help names the forms outside U4' {
+            $notes = [regex]::Match((Get-Content -LiteralPath $script:Hook -Raw), '(?s)\.NOTES(.*?)#>').Groups[1].Value -replace '\s+', ' '
+
+            foreach ($form in 'globs', 'brace lists', 'variables', 'names built at run time') {
+                $notes.Contains($form) | Should -BeTrue -Because "the notes name $form as outside U4"
+            }
         }
     }
 
@@ -243,6 +286,12 @@ Describe 'enforce-ux-agent-write-scope decisions' {
             @{ Agent = 'ux-designer'; Tool = 'Bash'; Target = 'pwsh -NoProfile -File .claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1 -WorkflowSlug w' }
         ) {
             Invoke-UxScopeCall -Agent $Agent -Tool $Tool -Target $Target | Should -BeNullOrEmpty
+        }
+
+        It 'emits nothing for a designer Bash command with the look-alike <Name> (U5)' -ForEach @(
+            @{ Name = 'approvals-notes.md' }, @{ Name = 'my-ux-state.json.md' }, @{ Name = 'preapprovals/x' }
+        ) {
+            Invoke-UxScopeCall -Agent 'ux-designer' -Tool 'Bash' -Target "cd .dev/ux/w && cat $Name" | Should -BeNullOrEmpty
         }
 
         It 'emits nothing for a tool outside the rules and for a designer write without a target' {
