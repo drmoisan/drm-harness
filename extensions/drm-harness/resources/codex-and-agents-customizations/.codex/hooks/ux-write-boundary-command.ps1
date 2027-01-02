@@ -6,9 +6,9 @@
     Functions-only file, dot-sourced by enforce-ux-write-boundary.ps1 on each runtime. It imports
     nothing, performs no I/O, and reads no environment variable. The entry file passes the command
     text, the envelope cwd, and the user profile path, and the function reads the text with the
-    lexical pass of ux-write-boundary-command-scan.ps1 and the shared command scanner
-    (Read-CommandLineSegment of hook-command-scanner.ps1). The copies under .claude/hooks,
-    .codex/hooks, and both bundles are byte-identical.
+    structure reader of ux-write-boundary-command-structure.ps1, the lexical pass of
+    ux-write-boundary-command-scan.ps1, and the shared scanner (Read-CommandLineSegment of
+    hook-command-scanner.ps1). The copies in both hook trees and both bundles are byte-identical.
 
     Covered forms (modelled write commands with literal operands): output redirection (> and >>),
     cp (destination), mv (source and destination), tee, sed -i, touch, mkdir, and rm. A relative
@@ -46,17 +46,16 @@
     (the words after the operand are also read as a command of their own). The >| form stays
     unresolvable.
 
-    Text entry: with -CommandText the function runs the lexical pass
-    (ConvertTo-UxWriteBoundaryCommandText of the scan file) and reads its text with
-    Read-CommandLineSegment. Each body that the pass returns (a double-quoted $( ) or backtick
-    substitution, and one in an expanded heredoc body) is then read as a command text of its own,
-    and its records follow those of the enclosing text. A body starts with the directory-change
-    state that the enclosing text has at its end, so a cd anywhere in the enclosing command makes
-    a relative operand of the body unresolvable. A body without its closer, and the text that a
-    heredoc without its delimiter line hides (the lines after $((1<<2)), which the scanner reads
-    as a heredoc), are read fail closed: each target in them is returned as an unresolvable
-    record of the kind substitution, and no target. With -Segment alone no lexical pass runs and
-    no body is read.
+    Text entry: with -CommandText the function calls Read-UxWriteBoundaryCommandStructure of the
+    structure file, whose help block lists the plain forms and states rule Q. A text of plain forms
+    is read exactly: the lexical pass (ConvertTo-UxWriteBoundaryCommandText) writes its comments as
+    spaces and Read-CommandLineSegment reads the result. Every other text, and a plain text on
+    which the readings disagree (the pass returns a body, a record is not balanced, or a command
+    word holds a $), is unresolvable: it returns no target, its records come from the three blind
+    texts of rule Q, each read through -Segment with -FailClosed, and the result carries Word, the
+    words of those texts. Under -FailClosed every unit is opaque, every record has the kind
+    substitution, and the prefix rules (a) to (c) of rule Q apply. With -Segment alone no
+    structure is read and no lexical pass runs.
 
     The command word is read after the redirections of the segment are removed, so a redirection
     before the command word (>out rm a, env >out rm a) does not hide it. Before the command word,
@@ -121,9 +120,7 @@ function Get-UxWriteBoundaryCommandLeaf {
     param([AllowNull()] [AllowEmptyString()] [string] $Word)
 
     if ([string]::IsNullOrEmpty($Word)) { return '' }
-    $index = $Word.LastIndexOf('/')
-    if ($index -lt 0) { return $Word }
-    return $Word.Substring($index + 1)
+    return $Word.Substring($Word.LastIndexOf('/') + 1)
 }
 
 function Resolve-UxWriteBoundaryCommandOperand {
@@ -189,12 +186,9 @@ function Get-UxWriteBoundaryCommandUncoveredForm {
     <#
     .SYNOPSIS
         Return the name of the recognized uncovered form of one command, or null.
-    .PARAMETER Word
-        The effective command word, as its file name part.
-    .PARAMETER RawWord
-        The effective command word as written.
-    .PARAMETER Argument
-        The tokens after the command word.
+    .DESCRIPTION
+        Word is the effective command word as its file name part, RawWord is that word as written,
+        and Argument holds the tokens after it.
     #>
     [CmdletBinding()]
     [OutputType([string])]
@@ -206,12 +200,8 @@ function Get-UxWriteBoundaryCommandUncoveredForm {
 
     $first = if ($Argument.Length -gt 0) { $Argument[0] } else { '' }
     if ($script:UxWriteBoundaryCommandShell -ccontains $Word -or $script:UxWriteBoundaryCommandInterpreter -ccontains $Word) {
-        foreach ($token in $Argument) {
-            if ($script:UxWriteBoundaryCommandInlineFlag -ccontains $token) { return 'inline-program' }
-        }
-        foreach ($token in $Argument) {
-            if (-not $token.StartsWith('-', [System.StringComparison]::Ordinal)) { return 'script-file' }
-        }
+        foreach ($token in $Argument) { if ($script:UxWriteBoundaryCommandInlineFlag -ccontains $token) { return 'inline-program' } }
+        foreach ($token in $Argument) { if (-not $token.StartsWith('-', [System.StringComparison]::Ordinal)) { return 'script-file' } }
         return $null
     }
     if ($Word -ceq 'source' -or $Word -ceq '.') { return 'script-file' }
@@ -220,9 +210,7 @@ function Get-UxWriteBoundaryCommandUncoveredForm {
     }
     if ($Word -ceq 'xargs') { return 'xargs' }
     if ($Word -ceq 'find') {
-        foreach ($token in $Argument) {
-            if (@('-exec', '-execdir', '-ok', '-okdir') -ccontains $token) { return 'find-exec' }
-        }
+        foreach ($token in $Argument) { if (@('-exec', '-execdir', '-ok', '-okdir') -ccontains $token) { return 'find-exec' } }
         return $null
     }
     if ($Word -ceq 'git') {
@@ -231,8 +219,7 @@ function Get-UxWriteBoundaryCommandUncoveredForm {
             $token = $Argument[$index]
             if (@('-C', '-c', '--git-dir', '--work-tree') -ccontains $token) { $index++; continue }
             if ($token.StartsWith('-', [System.StringComparison]::Ordinal)) { continue }
-            if ($token -ceq 'checkout') { return 'git-checkout' }
-            if ($token -ceq 'apply') { return 'git-apply' }
+            if ($token -ceq 'checkout' -or $token -ceq 'apply') { return "git-$token" }
             return $null
         }
         return $null
@@ -262,14 +249,17 @@ function Read-UxWriteBoundaryCommandPrefix {
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
-    param([Parameter(Mandatory)] [AllowEmptyCollection()] [string[]] $Token)
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [string[]] $Token, [switch] $FailClosed)
 
     $index = 0
     $directory = $false
     while ($index -lt $Token.Length) {
         # A backslash in the word at the command position is removed before the word is compared.
         $word = $Token[$index].Replace('\', '')
-        if ($word -cmatch '^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=' -or $script:UxWriteBoundaryCommandReservedWord -ccontains $word) { $index++; continue }
+        if ($script:UxWriteBoundaryCommandReservedWord -ccontains $word) { $index++; continue }
+        # Rule Q (a) and (b): a word of $NAME forms, a subscripted name, and a word that holds ]= are consumed.
+        $blind = $FailClosed -and $word -cmatch '^(?:\$(?:[A-Za-z_][A-Za-z0-9_]*|[?$!@*0-9])?)+\z|^[A-Za-z_][A-Za-z0-9_]*\[|\]\+?='
+        if ($blind -or $word -cmatch '^[A-Za-z_][A-Za-z0-9_]*(?:\[[^\]]*\])?\+?=') { $index++; continue }
         # A prefix word is compared by its file name part (env for /usr/bin/env), as the command word is.
         $word = Get-UxWriteBoundaryCommandLeaf -Word $word
         if ($script:UxWriteBoundaryCommandPrefixWord -cnotcontains $word) { break }
@@ -299,28 +289,49 @@ function Read-UxWriteBoundaryCommandPrefix {
     return [pscustomobject]@{ Start = [Math]::Min($index, $Token.Length); Directory = $directory; Word = $null; Option = $null; Always = $false }
 }
 
+function Get-UxWriteBoundaryCommandBlindTarget {
+    <#
+    .SYNOPSIS
+        Return the result of an unresolvable command text: the records of the quote-blind read of rule Q, and its words.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([AllowNull()] [AllowEmptyString()] [string] $CommandText, [AllowNull()] [AllowEmptyString()] [string] $Cwd, [AllowNull()] [AllowEmptyString()] [string] $ProfilePath)
+
+    $unresolvable = [System.Collections.Generic.List[object]]::new()
+    $uncovered = [System.Collections.Generic.List[object]]::new()
+    $word = [System.Collections.Generic.List[string]]::new()
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    foreach ($text in @(ConvertTo-UxWriteBoundaryCommandBlindText -CommandText $CommandText)) {
+        $read = Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText $text) -Cwd $Cwd -ProfilePath $ProfilePath -FailClosed
+        # A record of a later text that equals one of an earlier text is dropped.
+        $key = [System.Collections.Generic.List[string]]::new()
+        foreach ($found in $read.Unresolvable) { $key.Add("$($found.Command)`n$($found.Kind)`n$($found.Operand)"); if (-not $seen.Contains($key[$key.Count - 1])) { $unresolvable.Add($found) } }
+        foreach ($found in $read.Uncovered) { $key.Add("`n$($found.Form)`n$($found.Command)"); if (-not $seen.Contains($key[$key.Count - 1])) { $uncovered.Add($found) } }
+        foreach ($item in $key) { [void] $seen.Add($item) }
+        foreach ($item in ($text -split '[ \t\n;&|<>]+')) { if ($item.Length -gt 0 -and $seen.Add("`n`n`n$item")) { $word.Add($item) } }
+    }
+    return [pscustomobject]@{ Target = @(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray(); Word = $word.ToArray() }
+}
+
 function Get-UxWriteBoundaryCommandTarget {
     <#
     .SYNOPSIS
         Return the write targets, the unresolvable operands, and the uncovered forms of one Bash command.
     .PARAMETER CommandText
-        The command text of one Bash call. The lexical pass of ux-write-boundary-command-scan.ps1
-        runs on it, the shared scanner reads the result, and each returned body is read in turn.
+        The command text of one Bash call: a text of plain forms is read exactly, every other text blind.
     .PARAMETER Segment
-        The segment records of Read-CommandLineSegment for the command, in source order, for a caller
-        that holds records. No lexical pass runs, so no quoted body is read.
+        The segment records of Read-CommandLineSegment, in source order; no structure is read and no lexical pass runs.
     .PARAMETER Cwd
         The envelope cwd, the base of a relative operand.
     .PARAMETER ProfilePath
         The user profile path, the base of an operand that starts with ~/.
-    .PARAMETER AfterDirectoryChange
-        Private to the read of a body: the enclosing text holds a directory change.
     .PARAMETER FailClosed
-        Private to the read of a body: each target is returned as an unresolvable record.
+        Private to the quote-blind read: every unit is opaque, and the prefix rules of rule Q apply.
     .OUTPUTS
         PSCustomObject with Target (objects with Operand, Path, Command, DirectoryCandidate),
         Unresolvable (objects with Operand, Command, Kind), and Uncovered (objects with Form,
-        Command, Text), each in call order.
+        Command, Text), each in call order, and, for an unresolvable command text, Word.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -329,34 +340,29 @@ function Get-UxWriteBoundaryCommandTarget {
         [AllowNull()] [AllowEmptyString()] [string] $Cwd,
         [AllowNull()] [AllowEmptyString()] [string] $ProfilePath,
         [AllowNull()] [AllowEmptyString()] [string] $CommandText,
-        [bool] $AfterDirectoryChange,
         [switch] $FailClosed
     )
 
     $target = [System.Collections.Generic.List[object]]::new()
     $unresolvable = [System.Collections.Generic.List[object]]::new()
     $uncovered = [System.Collections.Generic.List[object]]::new()
-    $afterDirectoryChange = $AfterDirectoryChange
-    # Texts that are read after the records: the quoted bodies of the lexical pass and the text that a heredoc without its delimiter line hides.
-    $inner = [System.Collections.Generic.List[object]]::new()
-    # The written text of each token that holds a quoted body, which the lexical pass wrote as spaces.
-    $written = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
-    $quoted = [System.Collections.Generic.Queue[object]]::new()
+    # The text holds a directory change; under rule Q (c), a trigger was read in this blind text.
+    $afterDirectoryChange = $triggered = $false
     $lexical = $PSBoundParameters.ContainsKey('CommandText')
     if ($lexical) {
-        $converted = ConvertTo-UxWriteBoundaryCommandText -CommandText $CommandText
-        $Segment = @(Read-CommandLineSegment -CommandText $converted.Text)
-        foreach ($item in $converted.Body) { $inner.Add($item); if ($item.Quoted) { $quoted.Enqueue($item) } }
+        $structure = Read-UxWriteBoundaryCommandStructure -CommandText $CommandText
+        $converted = if ($structure.Resolved) { ConvertTo-UxWriteBoundaryCommandText -CommandText $structure.Text } else { $null }
+        if ($null -ne $converted) { $Segment = @(Read-CommandLineSegment -CommandText $converted.Text) }
+        # A text outside the plain forms, and a plain text on which the readings disagree, is unresolvable.
+        if ($null -eq $converted -or @($converted.Body).Count -gt 0 -or @($Segment | Where-Object { $_.Unbalanced }).Count -gt 0) {
+            return Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath
+        }
     }
-
     # A unit is one simple command: the tokens of one record, or of the records that an & inside an operator split.
     $unit = [System.Collections.Generic.List[object]]::new()
     foreach ($record in @($Segment)) {
         if ($null -eq $record) { continue }
         $scanned = ConvertTo-UxWriteBoundaryCommandUnitToken -Record $record
-        if ($lexical) { Add-UxWriteBoundaryCommandOperandText -Map $written -Token $scanned.Token -Body $quoted }
-        $hidden = if ($lexical) { Get-UxWriteBoundaryCommandHiddenText -Record $record } else { '' }
-        if ($hidden.Length -gt 0) { $inner.Add([pscustomobject]@{ Text = $hidden; Terminated = $false }) }
         $token = $scanned.Token
         $entry = [pscustomobject]@{ Token = $token; Delimiter = [string] $record.Delimiter; Opaque = [bool] $record.Unbalanced -or [bool] $record.HasLiveSubstitution; RawText = [string] $record.RawText; FailClosed = $scanned.FailClosed }
         $last = if ($unit.Count -gt 0) { $unit[$unit.Count - 1] } else { $null }
@@ -382,7 +388,14 @@ function Get-UxWriteBoundaryCommandTarget {
         $redirect = [System.Collections.Generic.List[string]]::new()
         $fed = [System.Collections.Generic.List[string]]::new()
         $pending = ''
+        # Rule Q (c): the words of the unit in order, the place of each plain word in them, and the place of the first trigger.
+        $sequence = [System.Collections.Generic.List[string]]::new()
+        $place = [System.Collections.Generic.List[int]]::new()
+        $triggerAt = if ($triggered) { 0 } else { -1 }
         foreach ($item in $entry.Token) {
+            $operator = $pending -ceq '' -and $item -cmatch '^[0-9]*\x01$|^(?:[0-9]*|&)>{1,2}\S*$'
+            if ($triggerAt -lt 0 -and ($operator -or ($pending -ceq '' -and $item.StartsWith('#', [System.StringComparison]::Ordinal)))) { $triggerAt = $sequence.Count }
+            if (-not $operator) { $sequence.Add($item) }
             if ($pending -cne '') { if ($pending -ceq '>') { $redirect.Add($item) } else { $fed.Add($item) }; $pending = ''; continue }
             # A marker token is an input operator: its word feeds the command and is no target.
             if ($item -cmatch '^[0-9]*\x01$') { $pending = '<'; continue }
@@ -393,28 +406,27 @@ function Get-UxWriteBoundaryCommandTarget {
                 if ($rest.Length -gt 0) { $redirect.Add($rest) } else { $pending = '>' }
                 continue
             }
+            $place.Add($sequence.Count - 1)
             $plain.Add($item)
         }
-        if ($pending -ceq '>' -and $entry.Delimiter -cne '&') {
-            # The operand is not in this segment (a substitution, a group, or the >| form).
-            $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' })
-        }
+        # The operand is not in this segment (a substitution, a group, or the >| form).
+        if ($pending -ceq '>' -and $entry.Delimiter -cne '&') { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'redirection'; Kind = 'substitution' }) }
         # Skip the assignments, the reserved words, and the prefix words, with their options, that stand before the command word.
-        $prefix = Read-UxWriteBoundaryCommandPrefix -Token $plain.ToArray()
+        $prefix = Read-UxWriteBoundaryCommandPrefix -Token $plain.ToArray() -FailClosed:$FailClosed
         $start = $prefix.Start
         $rawWord = if ($null -eq $prefix.Word -and $start -lt $plain.Count) { $plain[$start].Replace('\', '') } else { '' }
+        # A $ in the command word of a plain text: Bash runs what the variable holds, so the readings disagree.
+        if ($lexical -and $rawWord.Contains('$')) { return Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath }
         $word = Get-UxWriteBoundaryCommandLeaf -Word $rawWord
         $argument = [string[]] @($plain | Select-Object -Skip ($start + 1))
         if ($null -ne $prefix.Word) {
             # An option that is not modelled hides the command word, so the word is not read. The
             # segment is unresolvable when a later token is named like a modelled command.
             $later = @($argument | Where-Object { $script:UxWriteBoundaryCommandValueOption.ContainsKey((Get-UxWriteBoundaryCommandLeaf -Word $_)) })
-            if ($prefix.Always -or $later.Count -gt 0) {
-                $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' })
-            }
+            if ($prefix.Always -or $later.Count -gt 0) { $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' }) }
         }
         $relativeUnknown = $afterDirectoryChange -or $prefix.Directory
-        $opaque = $entry.Opaque
+        $opaque = $FailClosed -or $entry.Opaque
         $openEnded = @('$(', '`', '{', '(') -ccontains $entry.Delimiter
         foreach ($operand in $redirect) {
             $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange
@@ -424,69 +436,62 @@ function Get-UxWriteBoundaryCommandTarget {
                 $target.Add([pscustomobject]@{ Operand = $operand; Path = $resolved.Path; Command = 'redirection'; DirectoryCandidate = $false })
             }
         }
-
-        if (@('cd', 'pushd', 'popd') -ccontains $word) { $afterDirectoryChange = $true; continue }
-
-        $form = Get-UxWriteBoundaryCommandUncoveredForm -Word $word -RawWord $rawWord -Argument ([string[]] @($argument + $fed))
-        if ($null -ne $form) {
-            $uncovered.Add([pscustomobject]@{ Form = $form; Command = $word; Text = $entry.RawText.Trim() })
-            continue
-        }
-        if (-not $script:UxWriteBoundaryCommandValueOption.ContainsKey($word)) { continue }
-
-        if ($word -ceq 'sed') {
-            $inPlace = @($argument | Where-Object { $_ -cmatch '^(-i|--i)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' -or $_ -cmatch '^-[A-Za-dg-km-z]*i' }).Count -gt 0
-            if (-not $inPlace) { continue }
-        }
-        $operandList = @(Get-UxWriteBoundaryCommandOperand -Argument $argument -ValueOption $script:UxWriteBoundaryCommandValueOption[$word])
-        if ($word -ceq 'sed') {
-            $scriptByOption = @($argument | Where-Object { @('-e', '-f', '--expression', '--file') -ccontains $_ -or $_ -cmatch '^--(?:e|fi)[a-z-]*=' -or $_ -cmatch '^-[A-Za-dghjkm-z]*[ef].+$' }).Count -gt 0
-            if (-not $scriptByOption -and $operandList.Count -gt 0) { $operandList = @($operandList | Select-Object -Skip 1) }
-        }
-        if ($word -ceq 'cp' -or $word -ceq 'mv') {
-            # The target directory option: a short cluster that ends in t, or a long option whose name is a
-            # prefix of target-directory; the folder is attached, inline, or the next token.
-            $targetDirectory = $null
-            for ($index = 0; $index -lt $argument.Length -and $argument[$index] -cne '--'; $index++) {
-                $folder = $null
-                if ($argument[$index] -cmatch '^-[A-RT-Za-su-z]*t(?<rest>.*)$') { $folder = $Matches['rest'] }
-                elseif ($argument[$index] -cmatch '^--(?<name>[a-z-]+)(?:=(?<rest>.*))?$' -and 'target-directory'.StartsWith($Matches['name'], [System.StringComparison]::Ordinal)) { $folder = [string] $Matches['rest'] }
-                if ($null -eq $folder) { continue }
-                if ($folder.Length -gt 0) { $targetDirectory = $folder } elseif ($index + 1 -lt $argument.Length) { $targetDirectory = $argument[$index + 1] }
+        $changes = @('cd', 'pushd', 'popd') -ccontains $word
+        if ($changes) { $afterDirectoryChange = $true }
+        $form = if ($changes) { $null } else { Get-UxWriteBoundaryCommandUncoveredForm -Word $word -RawWord $rawWord -Argument ([string[]] @($argument + $fed)) }
+        if ($null -ne $form) { $uncovered.Add([pscustomobject]@{ Form = $form; Command = $word; Text = $entry.RawText.Trim() }) }
+        # The commands of the unit: its command word, and under rule Q (c) each word from the first trigger on that names a modelled command.
+        $command = [System.Collections.Generic.List[object]]::new()
+        if (-not $changes -and $null -eq $form -and $script:UxWriteBoundaryCommandValueOption.ContainsKey($word)) { $command.Add(@($word, $argument)) }
+        if ($FailClosed) {
+            # The first word before the command word that is no reserved word is an assignment word or a prefix word.
+            $first = 0
+            while ($first -lt $start -and $script:UxWriteBoundaryCommandReservedWord -ccontains $plain[$first].Replace('\', '')) { $first++ }
+            if ($first -lt $start -and ($triggerAt -lt 0 -or $place[$first] -lt $triggerAt)) { $triggerAt = $place[$first] }
+            $own = if ($start -lt $place.Count) { $place[$start] } else { -1 }
+            for ($index = $triggerAt; $index -ge 0 -and $index -lt $sequence.Count -and @('find-exec', 'xargs') -cnotcontains $form; $index++) {
+                $name = Get-UxWriteBoundaryCommandLeaf -Word $sequence[$index].Replace('\', '')
+                if ($index -ne $own -and $script:UxWriteBoundaryCommandValueOption.ContainsKey($name)) { $command.Add(@($name, [string[]] @($sequence | Select-Object -Skip ($index + 1)))) }
             }
-            # For cp the folder is the only target; for mv it is a target beside the sources.
-            if ($word -ceq 'mv') { if ($null -ne $targetDirectory -and $operandList -cnotcontains $targetDirectory) { $operandList = @($operandList) + $targetDirectory } }
-            elseif ($null -ne $targetDirectory) { $operandList = @($targetDirectory) }
-            elseif ($operandList.Count -ge 2) { $operandList = @($operandList[$operandList.Count - 1]) }
-            else { $operandList = @() }
+            $triggered = $triggerAt -ge 0
         }
-        if ($opaque -or $openEnded) {
-            $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = $word; Kind = 'substitution' })
-        }
-        $directoryCandidate = @('mkdir', 'rm', 'cp', 'mv') -ccontains $word
-        foreach ($operand in $operandList) {
-            $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $relativeUnknown
-            if ($opaque -or $openEnded -or $null -ne $resolved.Kind) {
-                # An operand beside a substitution, a group, or a brace expansion is not a literal target.
-                $unresolvable.Add([pscustomobject]@{ Operand = $operand; Command = $word; Kind = if ($null -ne $resolved.Kind) { $resolved.Kind } else { 'substitution' } })
-            } else {
-                $target.Add([pscustomobject]@{ Operand = $operand; Path = $resolved.Path; Command = $word; DirectoryCandidate = $directoryCandidate })
+        foreach ($read in $command) {
+            $word = [string] $read[0]
+            $argument = [string[]] @($read[1])
+            if ($word -ceq 'sed' -and @($argument | Where-Object { $_ -cmatch '^(-i|--i)' -or $_ -cmatch '^-[A-Za-z]*i[A-Za-z]*$' -or $_ -cmatch '^-[A-Za-dg-km-z]*i' }).Count -eq 0) { continue }
+            $operandList = @(Get-UxWriteBoundaryCommandOperand -Argument $argument -ValueOption $script:UxWriteBoundaryCommandValueOption[$word])
+            if ($word -ceq 'sed') {
+                $scriptByOption = @($argument | Where-Object { @('-e', '-f', '--expression', '--file') -ccontains $_ -or $_ -cmatch '^--(?:e|fi)[a-z-]*=' -or $_ -cmatch '^-[A-Za-dghjkm-z]*[ef].+$' }).Count -gt 0
+                if (-not $scriptByOption -and $operandList.Count -gt 0) { $operandList = @($operandList | Select-Object -Skip 1) }
+            }
+            if ($word -ceq 'cp' -or $word -ceq 'mv') {
+                # The target directory option (a short cluster that ends in t, or a prefix of --target-directory): attached, inline, or the next token.
+                $targetDirectory = $null
+                for ($index = 0; $index -lt $argument.Length -and $argument[$index] -cne '--'; $index++) {
+                    $folder = $null
+                    if ($argument[$index] -cmatch '^-[A-RT-Za-su-z]*t(?<rest>.*)$') { $folder = $Matches['rest'] }
+                    elseif ($argument[$index] -cmatch '^--(?<name>[a-z-]+)(?:=(?<rest>.*))?$' -and 'target-directory'.StartsWith($Matches['name'], [System.StringComparison]::Ordinal)) { $folder = [string] $Matches['rest'] }
+                    if ($null -eq $folder) { continue }
+                    if ($folder.Length -gt 0) { $targetDirectory = $folder } elseif ($index + 1 -lt $argument.Length) { $targetDirectory = $argument[$index + 1] }
+                }
+                # For cp the folder is the only target; for mv it is a target beside the sources.
+                if ($word -ceq 'mv') { if ($null -ne $targetDirectory -and $operandList -cnotcontains $targetDirectory) { $operandList = @($operandList) + $targetDirectory } }
+                elseif ($null -ne $targetDirectory) { $operandList = @($targetDirectory) }
+                elseif ($operandList.Count -ge 2) { $operandList = @($operandList[$operandList.Count - 1]) }
+                else { $operandList = @() }
+            }
+            if ($opaque -or $openEnded) { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = $word; Kind = 'substitution' }) }
+            $directoryCandidate = @('mkdir', 'rm', 'cp', 'mv') -ccontains $word
+            foreach ($operand in $operandList) {
+                $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $relativeUnknown
+                if ($opaque -or $openEnded -or $null -ne $resolved.Kind) {
+                    # An operand beside a substitution, a group, or a brace expansion is not a literal target.
+                    $unresolvable.Add([pscustomobject]@{ Operand = $operand; Command = $word; Kind = if ($null -ne $resolved.Kind -and -not $FailClosed) { $resolved.Kind } else { 'substitution' } })
+                } else {
+                    $target.Add([pscustomobject]@{ Operand = $operand; Path = $resolved.Path; Command = $word; DirectoryCandidate = $directoryCandidate })
+                }
             }
         }
-    }
-
-    # An operand beside a quoted body is named as it was written.
-    foreach ($found in $unresolvable) { if ($written.ContainsKey([string] $found.Operand)) { $found.Operand = $written[[string] $found.Operand] } }
-    # Each body starts with the directory-change state that this text has at its end. A body without its closer is read fail closed.
-    foreach ($item in $inner) {
-        $read = Get-UxWriteBoundaryCommandTarget -CommandText $item.Text -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange -FailClosed:($FailClosed -or -not $item.Terminated)
-        foreach ($found in $read.Target) { $target.Add($found) }
-        foreach ($found in $read.Unresolvable) { $unresolvable.Add($found) }
-        foreach ($found in $read.Uncovered) { $uncovered.Add($found) }
-    }
-    if ($FailClosed) {
-        foreach ($found in $target) { $unresolvable.Add([pscustomobject]@{ Operand = $found.Operand; Command = $found.Command; Kind = 'substitution' }) }
-        $target.Clear()
     }
 
     return [pscustomobject]@{ Target = $target.ToArray(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray() }

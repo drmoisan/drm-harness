@@ -33,6 +33,11 @@
         commands, a human edit outside the agent, and Copilot, which has no PreToolUse twin.
       - On a file system that ignores case, a path spelled in another case.
 
+    Receipt-store operand of a command text outside the plain forms (rule S of
+    ux-write-boundary-command-structure.ps1): the operand of each unresolvable record, and each
+    word of the blind texts, is resolved against the envelope cwd and the profile path, and a path
+    under the receipt store root is denied with and without a run.
+
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.
     A process that writes the store directly is not prevented.
@@ -122,6 +127,39 @@ function Get-UxWriteBoundaryEntryWorktreeState {
     return $result
 }
 
+function Resolve-UxWriteBoundaryEntryStoreOperand {
+    <#
+    .SYNOPSIS
+        Resolve the operand of an unresolvable record, or a word of the blind texts, and test it against the receipt store root.
+    .DESCRIPTION
+        The operand is resolved against the envelope cwd and the profile path with no directory
+        change. When the store root holds a blank or a tab, the blind texts split a path under it,
+        so a resolved path equal to the part of the store root before the blank is the store root.
+    .OUTPUTS
+        PSCustomObject with Path (the absolute path, or empty) and InStore (the path is the store root or under it).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $Operand,
+        [AllowNull()] [AllowEmptyString()] [string] $Cwd,
+        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+    )
+
+    $path = ''
+    if (-not [string]::IsNullOrEmpty($Operand)) {
+        $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $Operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $false
+        $path = Resolve-UxWriteBoundaryPathText -Path ([string] $resolved.Path)
+    }
+    $store = Resolve-UxWriteBoundaryPathText -Path $StoreRoot
+    if ($path.Length -eq 0 -or $store.Length -eq 0) { return [pscustomobject]@{ Path = $path; InStore = $false } }
+    $blank = $store.IndexOfAny([char[]] @(' ', "`t"))
+    if ($blank -gt 0 -and [string]::Equals($path, $store.Substring(0, $blank), [System.StringComparison]::Ordinal)) { $path = $store }
+    $inStore = [string]::Equals($path, $store, [System.StringComparison]::Ordinal) -or $path.StartsWith($store + '/', [System.StringComparison]::Ordinal)
+    return [pscustomobject]@{ Path = $path; InStore = $inStore }
+}
+
 function Get-UxWriteBoundaryEntryTarget {
     <#
     .SYNOPSIS
@@ -129,6 +167,11 @@ function Get-UxWriteBoundaryEntryTarget {
     .OUTPUTS
         PSCustomObject with Target (hashtables with Path, AbsolutePath, DirectoryCandidate, and,
         for a target that cannot be derived, ForcedCode) and Uncovered (the recognized uncovered forms).
+        The targets of unresolvable records under the receipt store root stand after the exact
+        targets and before the other unresolvable targets.
+    .PARAMETER StoreRoot
+        The receipt store root, or empty when it is unknown; an operand of an unresolvable record
+        is resolved against it.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -136,7 +179,8 @@ function Get-UxWriteBoundaryEntryTarget {
         [AllowNull()] [string] $ToolName,
         [AllowNull()] [object] $ToolInput,
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Cwd,
-        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath
+        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
     )
 
     $code = $script:UxWriteBoundaryReasonCode
@@ -159,10 +203,24 @@ function Get-UxWriteBoundaryEntryTarget {
             foreach ($item in @($parsed.Target)) {
                 $target.Add(@{ Path = [string] $item.Operand; AbsolutePath = [string] $item.Path; DirectoryCandidate = [bool] $item.DirectoryCandidate })
             }
+            # Rule S: the operand of an unresolvable record, and each word of the blind texts, is resolved against the receipt store.
+            $storeTarget = [System.Collections.Generic.List[hashtable]]::new()
+            $otherTarget = [System.Collections.Generic.List[hashtable]]::new()
+            $operandList = @($parsed.Unresolvable | ForEach-Object { [string] $_.Operand })
             foreach ($item in @($parsed.Unresolvable)) {
                 $label = if ([string]::IsNullOrEmpty([string] $item.Operand)) { "$($item.Command) operand ($($item.Kind))" } else { [string] $item.Operand }
-                $target.Add(@{ Path = $label; AbsolutePath = ''; ForcedCode = $code.TargetNotDerivable })
+                $absolute = Resolve-UxWriteBoundaryEntryStoreOperand -Operand ([string] $item.Operand) -Cwd $Cwd -ProfilePath $ProfilePath -StoreRoot $StoreRoot
+                $entry = @{ Path = $label; AbsolutePath = $absolute.Path; ForcedCode = $code.TargetNotDerivable }
+                if ($absolute.InStore) { $storeTarget.Add($entry) } else { $otherTarget.Add($entry) }
             }
+            if ($operandList.Count -gt 0 -and $null -ne $parsed.PSObject.Properties['Word']) {
+                foreach ($word in @($parsed.Word | Where-Object { $operandList -cnotcontains $_ })) {
+                    $absolute = Resolve-UxWriteBoundaryEntryStoreOperand -Operand ([string] $word) -Cwd $Cwd -ProfilePath $ProfilePath -StoreRoot $StoreRoot
+                    if ($absolute.InStore) { $storeTarget.Add(@{ Path = [string] $word; AbsolutePath = $absolute.Path; ForcedCode = $code.TargetNotDerivable }) }
+                }
+            }
+            $target.AddRange($storeTarget)
+            $target.AddRange($otherTarget)
             $uncovered = @($parsed.Uncovered)
         }
     }
@@ -221,7 +279,7 @@ function Invoke-UxWriteBoundaryDecision {
         try { $profilePath = [string] (& $ProfileResolver) } catch { $profilePath = '' }
         try { $storeRoot = [string] (Get-UxApprovalReceiptStoreRoot -RepositoryRoot $SessionRoot -ProfileResolver $ProfileResolver) } catch { $storeRoot = '' }
 
-        $extracted = Get-UxWriteBoundaryEntryTarget -ToolName $toolName -ToolInput $envelope['tool_input'] -Cwd $cwd -ProfilePath $profilePath
+        $extracted = Get-UxWriteBoundaryEntryTarget -ToolName $toolName -ToolInput $envelope['tool_input'] -Cwd $cwd -ProfilePath $profilePath -StoreRoot $storeRoot
         $uncovered = @($extracted.Uncovered)
         $decisionList = [System.Collections.Generic.List[object]]::new()
         foreach ($target in @($extracted.Target)) {
