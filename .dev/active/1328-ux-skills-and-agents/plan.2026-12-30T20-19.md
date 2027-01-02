@@ -159,7 +159,7 @@
 - [x] [P3-T5] Write the local final-QC record `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/local-final-qc.<timestamp>.md` for the fast-mode merge gate.
   - Files: `evidence/qa-gates/local-final-qc.<timestamp>.md`.
   - Acceptance: the file carries `Timestamp:`, `Command:`, a first `EXIT_CODE: 0`, `Output Summary:` naming the [P3-T1] to [P3-T4] artifacts, and the line `Head: <sha>` for the commit the QA ran against; it confirms every new file of the branch is listed in spec `## Scope Note for Wave 3`; and it lists the CI-dependent acceptance criteria (Linux hook-suite job, `drm-harness-extension-tests` on both runners, `CI Required Gate` on the integration pull request) as unchecked and pending integration CI.
-- [ ] [P3-T6] Write the final self-review `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P3-T6] Write the final self-review `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/self-review.<timestamp>.md`.
   - Behavior: resolve the templates only through `resolve_policy_audit_template_asset` with selectors `template`, `code-review-template`, and `feature-audit-template` (record the selector names, never a returned path), walk them against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Acceptance: `evidence/qa-gates/self-review.<timestamp>.md` has one PASS, FAIL, or N/A row per checklist item and no FAIL row; a FAIL is fixed and the QA loop of the affected language is re-run before the file is rewritten.
 
