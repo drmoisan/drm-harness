@@ -155,7 +155,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Acceptance: exit code 0, zero failures, and the counts and repo-wide line coverage are stated. A correction restarts the loop at `[P2-T2]`.
 - [x] [P2-T4] Run the full pytest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pytest.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
-- [ ] [P2-T5] Run the full extension Jest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-jest-extension.<timestamp>.md`.
+- [x] [P2-T5] Run the full extension Jest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-jest-extension.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
 - [ ] [P2-T6] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
   - Subjects: the repo-wide values of each suite; each production file of condition (c) in `[P0-T3]`; WORDS in `.claude/hooks` and `.codex/hooks`; and each production file that `[P2-T1]` changed.

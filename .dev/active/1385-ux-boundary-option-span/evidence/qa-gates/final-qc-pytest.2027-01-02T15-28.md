@@ -9,6 +9,6 @@ Pass type: full
 Tier: CURRENT
 Restart reason: none (first pass)
 Trigger files: none
-Head: f49278273cae11eee8821e654848b81ff6213d4f
+Head: 107d24041ab2d453d8e20cbdb11f9df0ceea4dcc (the record commits after it change evidence files only)
 
 - The measured files are those of the baseline: the totals of statements and branches are equal.
