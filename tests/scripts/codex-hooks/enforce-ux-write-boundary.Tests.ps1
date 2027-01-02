@@ -400,3 +400,50 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): state existence seam and state 
         Should -Invoke Get-UxApplicationProfile -Times 2 -Exactly -ParameterFilter { $SelectionPath -ceq "$($script:FixtureRoot)/.dev/ux/application-profile.json" -and $ProfileRoot -ceq $script:FixtureProfileRoot }
     }
 }
+
+Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
+    BeforeDiscovery {
+        # Fixture texts of issue #1381: a message heredoc span and a live substitution that hide the written path.
+        $span = { param([string] $Body) "`"`$(cat <<'FIXTURE'`n$Body`nFIXTURE`n)`"" }
+        $path = 'src/main/fixture.ts'
+        $store = '~/.drm-harness/ux-approval/fixture.json'
+        $message = & $span "fixture note`n`nCo-Authored-By: Fixture Name <fixture@example.com>"
+        $notDerivable = @(
+            @{ Form = 'a span as the operand of rm'; Text = "rm $(& $span $path)" }
+            @{ Form = 'a span after >'; Text = "echo fixture > $(& $span $path)" }
+            @{ Form = 'a span as the command word'; Text = "$(& $span 'rm') $path" }
+            @{ Form = 'a live substitution attached to a redirection operand'; Text = 'echo fixture > src/ma$(echo in/fixture.ts)' }
+        )
+        $storeWrite = @(
+            @{ Form = 'a span with a store path as the operand of rm'; Text = "rm $(& $span $store)" }
+            @{ Form = 'a span with a store path after >'; Text = "echo fixture > $(& $span $store)" }
+            @{ Form = 'a live substitution with a store path as the operand of rm'; Text = "rm `$(echo $store)" }
+            @{ Form = 'a store path after a prefix word with an option that is not modelled'; Text = "sudo -s rm $store" }
+        )
+        $script:HiddenDenyRow = @(
+            foreach ($row in $notDerivable) { $row + @{ StateCase = 'with a run'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' } }
+            foreach ($row in $storeWrite) { foreach ($case in 'with a run', 'without a run') { $row + @{ StateCase = $case; Code = 'UX_BOUNDARY_RECEIPT_STORE_WRITE' } } }
+        )
+        $script:AdmittedRow = @(
+            @{ Form = 'a commit message with a trailer'; Text = "git commit -m $message" }
+            @{ Form = 'a commit message that names a governed path and a store path'; Text = "git commit -m $(& $span "fixture note on $path and $store`n`nCo-Authored-By: Fixture Name <fixture@example.com>")" }
+            @{ Form = 'a pull-request body'; Text = "gh pr create --body $message" }
+            @{ Form = 'a grep pattern'; Text = "grep $(& $span 'rm src') fixture-notes.txt" }
+        )
+    }
+
+    It 'denies <Form> <StateCase> with <Code>' -ForEach $script:HiddenDenyRow {
+        $harness = if ($StateCase -ceq 'with a run') { Get-FixtureHarness -Scope 'production' } else { Get-FixtureHarness -NoRun }
+
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness $harness
+
+        $run.ExitCode | Should -Be 2
+        ([string] $run.Reason).StartsWith("UX_WRITE_BOUNDARY_BLOCKED: $($Code):", [System.StringComparison]::Ordinal) | Should -BeTrue -Because "the reason is '$($run.Reason)'"
+    }
+
+    It 'gives no output during a run for <Form>' -ForEach $script:AdmittedRow {
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'none')
+
+        $run.Output | Should -BeNullOrEmpty -Because 'the span is an argument of a command that is not modelled'
+    }
+}
