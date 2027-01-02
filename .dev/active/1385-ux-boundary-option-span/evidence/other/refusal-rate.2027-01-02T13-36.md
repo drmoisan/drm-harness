@@ -5,7 +5,7 @@ Command: sh SCRATCH/issue-1385-rate.sh rate1 old pre new1, then python3 SCRATCH/
 EXIT_CODE: 0
 Output Summary: Of 24354 recorded commands the old reader refuses 2910, the reader before this item 2921, and the new reader 2921. This item refuses no further recorded command. Against the old reader 11 commands are newly refused, each for the cause that #1381 recorded.
 
-Population: the distinct Bash command strings in the local Claude Code transcripts of this repository at 2027-01-02T13-22 UTC (999 transcript files). Limit: one owner, one machine, one repository, and agent commands only.
+Population: the distinct Bash command strings in the local Claude Code transcripts of this repository at 2027-01-02T13-20 UTC (999 transcript files). Limit: one owner, one machine, one repository, and agent commands only.
 
 COMMANDS: 24354
 REFUSED_OLD: 2910 (4e067b323f3284ad7cd7f720ebba74cb9d900e29)
