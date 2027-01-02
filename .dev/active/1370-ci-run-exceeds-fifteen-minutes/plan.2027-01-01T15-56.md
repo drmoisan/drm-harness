@@ -98,11 +98,11 @@ Each test suite runs once. It is repeated only after a fix or a launcher queue t
 - [x] [P4-T1] Run the final static checks and record `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/python-static.<timestamp>.md`
   - PowerShell: format, analyzer, and leak scan. Python: Black in check mode, Ruff, and Pyright.
   - Acceptance: zero reformatted files and zero findings in both artifacts.
-- [ ] [P4-T2] Run the full Pester suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md`
+- [x] [P4-T2] Run the full Pester suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md`
   - Acceptance: zero failed tests; line coverage is at least 85% for the repository and for both changed PoshQC modules. The artifact records pass type, tier, restart reason, trigger files, duration, counts, and the CI baseline figures. A difference from the CI baseline that comes from the platform is reported, not judged; CI makes that comparison.
-- [ ] [P4-T3] Run the full pytest suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pytest-full.<timestamp>.md`
+- [x] [P4-T3] Run the full pytest suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pytest-full.<timestamp>.md`
   - Acceptance: zero failed tests; line coverage is at least 85% and branch coverage at least 75%. The artifact has the same fields as the Pester artifact.
-- [ ] [P4-T4] Walk the review templates against the branch and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
+- [x] [P4-T4] Walk the review templates against the branch and write `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`. Compare with the merge base of `origin/main` and `HEAD`.
   - Include the rows `Superseded statements` and `Multi-runtime edge values` (the latter N/A: the changed rule exists only in PowerShell).
   - Acceptance: every checklist item has a PASS, FAIL, or N/A row, and no FAIL row remains. CI-dependent criteria are marked as open for the orchestrator.

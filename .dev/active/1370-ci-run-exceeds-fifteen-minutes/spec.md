@@ -115,7 +115,7 @@ If a target is missed, the measurement is reported and the criterion stays open.
 - [x] AC6: `config/poshqc-shard-weights.json` holds the per-file medians of the runs named in section 4, and the PoshQC README states how to refresh them.
 - [x] AC7: Every job in the scope of section 5 has `timeout-minutes`. The contract test derives the jobs from `ci.yml`, fails for a job without a limit, and names the `harness-*.yml` exception.
 - [x] AC8: The documents in section 6 match the new behavior, and the mirror and brief contract tests pass.
-- [ ] AC9: The full local toolchain passes, and the temporary workflow and the failing probe test are not in the pull request diff.
+- [x] AC9: The full local toolchain passes, and the temporary workflow and the failing probe test are not in the pull request diff.
 - [ ] AC10 (CI-dependent): The shard matrix, job names, check names, existing artifact names, and the number of jobs in a full run equal those before the change, compared with a full run of the same event type (38 jobs on `main`, 32 to 38 on a pull request, depending on the harness self-test selection).
 - [ ] AC11 (CI-dependent): The number of discovered tests equals that of the merge-base run, apart from tests that this change adds, and the completeness and count checks pass. The same comparison holds for the Linux job.
 - [ ] AC12 (CI-dependent): Merged PowerShell line coverage is not below the merge-base run (97.3%), and no changed PowerShell production file is below 85%.
