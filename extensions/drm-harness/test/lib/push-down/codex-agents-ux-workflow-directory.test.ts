@@ -73,6 +73,46 @@ describe("ux-workflow virtual resource directory (issue #1326)", () => {
     }
   });
 
+  it("publishes the handoff writer files under .codex/lib/ux-workflow", () => {
+    // Arrange
+    const writer = [
+      "Invoke-UxImplementationHandoff.ps1",
+      "UxHandoffDocument.psm1",
+      "UxImplementationHandoff.psm1",
+    ];
+    const fs = buildInMemoryFileSystem(
+      {
+        ...Object.fromEntries(
+          writer.map((name) => [
+            `${RESOURCES}/lib/ux-workflow/${name}`,
+            `# fixture ${name}\n`,
+          ]),
+        ),
+        "/src/.codex/config.md": "body",
+      },
+      ["/dest"],
+    );
+
+    // Act
+    const summary = pushDownCustomizations({
+      repoRoot: "/src",
+      destinationRoot: "/dest",
+      fs,
+      sourceRoot: "/src",
+      artifactRoot: "/dest",
+      bundleRoot: `${RESOURCES}/codex-and-agents-customizations`,
+      clock: CLOCK,
+    });
+
+    // Assert
+    const published = summary.files.map((file) => file.relativePath);
+    for (const name of writer) {
+      const path = `.codex/lib/ux-workflow/${name}`;
+      expect(published.filter((item) => item === path)).toHaveLength(1);
+      expect(fs.readTextFile(`/dest/${path}`)).toBe(`# fixture ${name}\n`);
+    }
+  });
+
   it("publishes each stored ux-workflow file once in pack-selected mode", () => {
     // Arrange: the source root and the bundle root are both the bundle root.
     const manifest = (name: string): string =>

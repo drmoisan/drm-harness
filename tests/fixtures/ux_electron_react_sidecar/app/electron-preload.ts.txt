@@ -1,0 +1,11 @@
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { contextBridge, ipcRenderer } from 'electron';
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  openFile: () => ipcRenderer.invoke('dialog:openFile'),
+  onSidecarStatus: (listener: (status: string) => void) => {
+    const handler = (_event: unknown, status: string): void => listener(status);
+    ipcRenderer.on('sidecar:status', handler);
+    return () => ipcRenderer.removeListener('sidecar:status', handler);
+  },
+});

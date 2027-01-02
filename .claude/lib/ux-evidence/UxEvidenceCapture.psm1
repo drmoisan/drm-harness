@@ -413,7 +413,10 @@ function Invoke-UxEvidenceCaptureRun {
     $root = [System.IO.Path]::GetFullPath($RepositoryRoot, (Get-Location).ProviderPath).Replace([System.IO.Path]::DirectorySeparatorChar, [char]'/').TrimEnd('/')
 
     $viewportArgument = if ($PSBoundParameters.ContainsKey('Viewport')) { @{ Viewport = $Viewport } } else {
-        @{ Profile = Get-UxApplicationProfile -SelectionPath '.dev/ux/application-profile.json' -ProfileRoot '.claude/lib/ux-workflow/profiles' -ByteReader { param($Path) Read-UxEvidenceBytes -Path "$root/$Path" } }
+        # A Codex-only installation has the library and its profiles below .codex/ only.
+        $codexOnly = -not (Test-UxEvidenceFile -Path "$root/.claude/lib/ux-workflow/UxWorkflow.psm1") -and (Test-UxEvidenceFile -Path "$root/.codex/lib/ux-workflow/UxWorkflow.psm1")
+        $profileRoot = if ($codexOnly) { '.codex/lib/ux-workflow/profiles' } else { '.claude/lib/ux-workflow/profiles' }
+        @{ Profile = Get-UxApplicationProfile -SelectionPath '.dev/ux/application-profile.json' -ProfileRoot $profileRoot -ByteReader { param($Path) Read-UxEvidenceBytes -Path "$root/$Path" } }
     }
     $viewports = @(Resolve-UxEvidenceViewport @viewportArgument)
 

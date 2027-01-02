@@ -90,7 +90,7 @@ BeforeDiscovery {
         Get-LabelRow -Name 'states that a selection is not an approval in Select' -Heading '### Select' -Label @('Candidate for approval', 'Selection is not approval')
         Get-LabelRow -Name 'routes Approve to Approval Recording' -Heading '### Approve' -Text '## Approval Recording'
         Get-LabelRow -Name 'lists the three Handoff Request preconditions in order' -Heading '### Handoff Request' $handoff
-        Get-LabelRow -Name 'names ux-implementation-handoff and G4 in Handoff Request' -Heading '### Handoff Request' -Label ($handoff + @('Unavailable skill', 'No handoff performed')) -Token @{ 'Unavailable skill' = 'ux-implementation-handoff'; 'G4 approved' = 'G4' }
+        Get-LabelRow -Name 'names ux-implementation-handoff and G4 in Handoff Request' -Heading '### Handoff Request' -Label ($handoff + @('Handoff skill', 'No engineering run')) -Token @{ 'Handoff skill' = 'ux-implementation-handoff'; 'G4 approved' = 'G4' }
 
         Get-LabelRow -Name 'lists the five Approval Recording condition labels in order' -Heading '## Approval Recording' $condition
         Get-LabelRow -Name 'states the replay condition after the five conditions in Approval Recording' -Heading '## Approval Recording' -Label ($condition + 'Not replayed') -Token @{ 'Not replayed' = 'gate_opened_at', '-NotBefore', '-UsedReceiptSha256' }
@@ -152,7 +152,7 @@ BeforeDiscovery {
         Get-LabelRow -Name 'assigns the optional Penpot step to the coordinator in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot step owner') -Token @{ 'Penpot step owner' = 'ux-orchestrate', 'ux-designer' }
         Get-LabelRow -Name 'keeps Penpot input files outside the repository in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot step owner', 'Penpot input files') -Token @{ 'Penpot input files' = '-ObservationPath', '-PayloadPath', 'temporary folder' }
         Get-LabelRow -Name 'returns uncovered events to the coordinator in Visual Evidence' -Heading '## Visual Evidence' -Label @('Penpot input files', 'Uncovered event') -Token @{ 'Uncovered event' = 'UX_WRITE_BOUNDARY_UNCOVERED:', 'ux-orchestrate' }
-        Get-LabelRow -Name 'states the Codex gap of the evidence library in Visual Evidence' -Heading '## Visual Evidence' -Label @('Codex availability') -Token @{ 'Codex availability' = '#1330' }
+        Get-LabelRow -Name 'states the Codex folder of the evidence library in Visual Evidence' -Heading '## Visual Evidence' -Label @('Codex availability') -Token @{ 'Codex availability' = '.codex/lib/ux-evidence/' }
         Get-LabelRow -Name 'references a reused foundation by manifest_sha256 and depends_on in Shared Visual Foundation Reuse' -Heading '## Shared Visual Foundation Reuse' -Label @('Reused decisions cited', 'New decisions gated') -Token @{ 'Reused decisions cited' = 'manifest_sha256', 'depends_on' }
     )
     $script:ReviewRow = @(

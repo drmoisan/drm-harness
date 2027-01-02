@@ -25,6 +25,12 @@ SEEDED_FILES: dict[str, str] = {
     "profiles/web-react.json": '{"profile_id": "web-react", "fixture": true}\n',
 }
 
+WRITER_FILES = (
+    "Invoke-UxImplementationHandoff.ps1",
+    "UxHandoffDocument.psm1",
+    "UxImplementationHandoff.psm1",
+)
+
 
 def _tree_bytes(root: Path) -> dict[str, bytes]:
     """Return every file under a directory as relative path to content bytes."""
@@ -62,6 +68,41 @@ def test_ux_workflow_directory_publishes_stored_resources() -> None:
     # Assert
     published = [result.relative_path for result in summary.files]
     for name, text in SEEDED_FILES.items():
+        assert published.count((DESTINATION_DIR / name).as_posix()) == 1, name
+        assert fs.read_text(destination_root / DESTINATION_DIR / name) == text, name
+
+
+def test_ux_workflow_directory_publishes_writer_files() -> None:
+    """Full-tree mode publishes the stored files of the handoff writer (issue #1330)."""
+    # Arrange
+    module = load_module()
+    repo_root = Path("C:/repo")
+    destination_root = Path("C:/dest")
+    fs = RecordingFileSystem(
+        files={repo_root / ".codex" / "config.toml": MemoryFile("trusted = true\n")}
+    )
+    fs.directories.update({repo_root, repo_root / ".codex", destination_root})
+    stored_root = REPO_ROOT / RESOURCES_RELATIVE / LIBRARY_RELATIVE
+    writer = {
+        name: (stored_root / name).read_bytes().decode("utf-8") for name in WRITER_FILES
+    }
+    for name, text in writer.items():
+        fs.files[repo_root / RESOURCES_RELATIVE / LIBRARY_RELATIVE / name] = MemoryFile(
+            text
+        )
+
+    # Act
+    summary = module.push_down_customizations(
+        repo_root=repo_root,
+        destination_root=destination_root,
+        fs=fs,
+        source_root=repo_root,
+        artifact_root=destination_root,
+    )
+
+    # Assert
+    published = [result.relative_path for result in summary.files]
+    for name, text in writer.items():
         assert published.count((DESTINATION_DIR / name).as_posix()) == 1, name
         assert fs.read_text(destination_root / DESTINATION_DIR / name) == text, name
 

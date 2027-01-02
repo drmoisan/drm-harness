@@ -112,8 +112,10 @@ Describe 'UxWorkflow' {
 
     Context 'static' {
         # The tokens are concatenated, so this file does not contain the text it scans for.
+        # Invoke-UxImplementationHandoff.ps1 is omitted: a command-line entry script holds the default file
+        # and clock seams, while the library modules stay free of them.
         It 'uses-no-direct-file-or-clock-api' {
-            $file = @(Get-ChildItem -LiteralPath $script:LibraryRoot -File -Recurse | ForEach-Object { $_.FullName })
+            $file = @(Get-ChildItem -LiteralPath $script:LibraryRoot -File -Recurse | Where-Object { $_.Name -cne 'Invoke-UxImplementationHandoff.ps1' } | ForEach-Object { $_.FullName })
             $token = @(('Get-' + 'Content'), ('Set-' + 'Content'), ('Out-' + 'File'), ('Test-' + 'Path'), ('Get-' + 'Item'), ('Get-' + 'ChildItem'), ('New-' + 'Item'), ('IO.' + 'File'), ('Get-' + 'Date'), ('::' + 'Now'), ('::' + 'UtcNow'), ('::' + 'Today'))
             $file.Count | Should -BeGreaterThan 2
             Get-TokenMatch -Path $file -Token $token | Should -BeNullOrEmpty

@@ -1,0 +1,305 @@
+{
+  "fixture": true,
+  "scenarios": [
+    {
+      "id": "UX-01",
+      "primary_owner": "ux-skills-and-agents",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DiscoveryToHandoff.Tests.ps1",
+          "name": "UX-01 brief separates facts from assumptions (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-runtime/ux-skills-and-agents-contract.Tests.ps1",
+          "name": "lists the ten Brief Content rows in order"
+        }
+      ],
+      "status": "verified",
+      "note": "The brief is fixture text that follows the labels and areas of the ux-brief skill. No live interview was run."
+    },
+    {
+      "id": "UX-02",
+      "primary_owner": "ux-engineering-handoff-and-distribution",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DiscoveryToHandoff.Tests.ps1",
+          "name": "UX-02 drives G1 to G4 and hands off the approved scope (fixture)"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DiscoveryToHandoff.Tests.ps1",
+          "name": "UX-02 writes fixture receipts only to the in-memory seam"
+        },
+        {
+          "path": "tests/scripts/claude-hooks/record-ux-approval.Tests.ps1",
+          "name": "AC-01 writes one receipt for the Claude envelope fixture"
+        },
+        {
+          "path": "tests/scripts/codex-hooks/record-ux-approval.Tests.ps1",
+          "name": "AC-02 writes one receipt for the Codex envelope fixture"
+        }
+      ],
+      "status": "verified",
+      "note": "The prompts are fixture envelopes. The live /ux-approve check in an owner session is not performed."
+    },
+    {
+      "id": "UX-03",
+      "primary_owner": "ux-visual-evidence-and-design-tools",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DiscoveryToHandoff.Tests.ps1",
+          "name": "UX-03 alternatives are inspectable outputs (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-evidence/UxEvidenceCapture.Tests.ps1",
+          "name": "returns one html-source per source and one png-capture per source and viewport"
+        }
+      ],
+      "status": "verified",
+      "note": "The captures use a fixture in place of Chrome."
+    },
+    {
+      "id": "UX-04",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Candidates.Tests.ps1",
+          "name": "UX-04 approval does not transfer to a revised or combined candidate (fixture)"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Candidates.Tests.ps1",
+          "name": "UX-04 a combined candidate is presented with its own material (fixture)"
+        }
+      ],
+      "status": "verified",
+      "note": "A combined candidate has its own evidence, manifest, and approval."
+    },
+    {
+      "id": "UX-05",
+      "primary_owner": "ux-approval-capture-and-write-boundaries",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.WriteBoundaries.Tests.ps1",
+          "name": "UX-05 write boundary denies production writes before G4 (fixture)"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.WriteBoundaries.Tests.ps1",
+          "name": "UX-05 write boundary denies a preview before G3 and permits it afterward (fixture)"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Handoff.Tests.ps1",
+          "name": "UX-05 handoff refuses a state without G4 (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1",
+          "name": "AC-25 <Outcome> <Tool> of a <PathKind> path when <State>"
+        },
+        {
+          "path": "tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1",
+          "name": "AC-25 <Outcome> <Tool> of a <PathKind> path when <State>"
+        }
+      ],
+      "status": "verified",
+      "note": "docs/ux-gated-workflow.md lists the uncovered write paths."
+    },
+    {
+      "id": "UX-06",
+      "primary_owner": "ux-approval-capture-and-write-boundaries",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.WriteBoundaries.Tests.ps1",
+          "name": "UX-06 preview expansion is routed to approval (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1",
+          "name": "AC-27 denies a call over a preview and a production path"
+        }
+      ],
+      "status": "verified",
+      "note": "The denial names the target and the gate that permits it."
+    },
+    {
+      "id": "UX-07",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.ApprovalValidity.Tests.ps1",
+          "name": "UX-07 rejects <Case> approval data (fixture)"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.ApprovalValidity.Tests.ps1",
+          "name": "UX-07 rejects an approval without an owner decision: <Case> (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-approval/UxApprovalReceipt.Lookup.Tests.ps1",
+          "name": "AC-20 Malformed: <Condition>"
+        }
+      ],
+      "status": "verified",
+      "note": "The validator and the handoff writer both reject the approval."
+    },
+    {
+      "id": "UX-08",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.InvalidationResume.Tests.ps1",
+          "name": "UX-08 a change invalidates affected approvals only (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-workflow/UxGateState.Tests.ps1",
+          "name": "two-step-closure"
+        }
+      ],
+      "status": "verified",
+      "note": "A change of one input reopens the gates that depend on it, and no earlier gate."
+    },
+    {
+      "id": "UX-09",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.InvalidationResume.Tests.ps1",
+          "name": "UX-09 resume recovers state and detects changed evidence (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-workflow/UxResumption.Tests.ps1",
+          "name": "changed-path"
+        }
+      ],
+      "status": "verified",
+      "note": "The run is recovered from its files."
+    },
+    {
+      "id": "UX-10",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.InvalidationResume.Tests.ps1",
+          "name": "UX-10 missing material or blocking finding blocks readiness (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-workflow/UxGateState.Readiness.Tests.ps1",
+          "name": "ready-next-action"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-workflow/UxImplementationHandoff.Refusal.Tests.ps1",
+          "name": "BLOCKING_FINDING_OPEN for <Case> (fixture)"
+        }
+      ],
+      "status": "verified",
+      "note": "The readiness result names the next action."
+    },
+    {
+      "id": "UX-11",
+      "primary_owner": "ux-visual-evidence-and-design-tools",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DesignTools.Tests.ps1",
+          "name": "UX-11 reports the missing Penpot capability (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-evidence/UxPenpotObservation.Tests.ps1",
+          "name": "reports not_configured when there is no observation"
+        }
+      ],
+      "status": "verified",
+      "note": "The handoff runs without Penpot."
+    },
+    {
+      "id": "UX-12",
+      "primary_owner": "ux-visual-evidence-and-design-tools",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DesignTools.Tests.ps1",
+          "name": "UX-12 <Case> is reported and scope is preserved (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-evidence/UxPenpotJournal.Tests.ps1",
+          "name": "releases one re-dispatch for the fixture without a marker, and then blocks"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-evidence/UxPenpotObservation.Tests.ps1",
+          "name": "refuses a stored export that is <Name>"
+        }
+      ],
+      "status": "unverified-live",
+      "note": "The fixture tests are not live results. The scoped read, create, property change, and SVG export were verified live on 2027-01-01. The interrupted write was not exercised live and needs the owner's authenticated session. Missing prerequisite: owner Penpot authentication. Runbook: .claude/lib/ux-evidence/penpot-live-check-runbook.md."
+    },
+    {
+      "id": "UX-13",
+      "primary_owner": "ux-visual-evidence-and-design-tools",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DesignTools.Tests.ps1",
+          "name": "UX-13 previews handle HTTP and IPC and claim no native validation (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-evidence/UxPreviewTemplates.Tests.ps1",
+          "name": "starts <_> with the disclaimer"
+        }
+      ],
+      "status": "verified",
+      "note": "Preview evidence is not validation of native Electron behavior."
+    },
+    {
+      "id": "UX-14",
+      "primary_owner": "ux-engineering-handoff-and-distribution",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Handoff.Tests.ps1",
+          "name": "UX-14 handoff output equals the golden fixture entry"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Handoff.Tests.ps1",
+          "name": "UX-14 handoff rerun over the fixture reports Unchanged"
+        },
+        {
+          "path": "tests/scripts/dev_tools/test_ux_handoff_potential_consumability.py",
+          "name": "test_golden_entry_promotes_with_every_subsection_and_citation"
+        }
+      ],
+      "status": "verified",
+      "note": "The unchanged promotion path consumes the entry. No second scheduler exists."
+    },
+    {
+      "id": "UX-15",
+      "primary_owner": "ux-run-state-and-approval-manifest",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.DiscoveryToHandoff.Tests.ps1",
+          "name": "UX-15 reuses a shared foundation with its own approval (fixture)"
+        },
+        {
+          "path": "tests/scripts/claude-lib/ux-workflow/UxApprovalRecord.Binding.Tests.ps1",
+          "name": "does-not-satisfy-own-gate"
+        }
+      ],
+      "status": "verified",
+      "note": "The foundation is cited with its own record. The gates of the new workflow stay required."
+    },
+    {
+      "id": "UX-16",
+      "primary_owner": "ux-engineering-handoff-and-distribution",
+      "tests": [
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Distribution.Tests.ps1",
+          "name": "UX-16 <_> approval hook emits nothing for a non-UX fixture prompt"
+        },
+        {
+          "path": "tests/scripts/ux-workflow/acceptance/UxAcceptance.Distribution.Tests.ps1",
+          "name": "UX-16 write-boundary hook emits no decision without fixture state"
+        },
+        {
+          "path": "extensions/drm-harness/test/lib/push-down/codex-only-ux-install.test.ts",
+          "name": "publishes every path of the Codex-only expected list"
+        },
+        {
+          "path": "tests/scripts/dev_tools/test_ux_epic_pack_manifest_placement.py",
+          "name": "test_ux_epic_paths_listed_in_core_manifests"
+        }
+      ],
+      "status": "verified",
+      "note": "The installation tests publish to memory."
+    }
+  ]
+}
