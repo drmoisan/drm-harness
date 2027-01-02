@@ -51,6 +51,8 @@ No test or configuration was found that enumerates individual `scripts/dev_tools
 - `scripts/dev_tools/push_down_codex_virtual_resources.py` (create)
 - `scripts/dev_tools/push_down_codex_and_agents_customizations.py` (modify)
 - `tests/scripts/dev_tools/test_push_down_codex_pack_publication.py` (create)
+- `docs/ux-gated-workflow.md` (modify)
+- `tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1` (modify)
 - `.dev/active/1375-codex-publisher-core-pack-omits-library-folders/**` (modify)
 
 ## Pre-Mortem

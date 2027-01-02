@@ -49,7 +49,7 @@ The orchestration `Phase 0 baseline` is the latest `<FEATURE>/evidence/baseline/
 
 ### Phase 1 — Correction
 
-- [ ] [P1-T1] Add the guide and the traceability test file, each marked `(modify)`, to `## Write Set` of `<FEATURE>/plan.2027-01-02T11-50.md`; remove from `## Limits` of `docs/ux-gated-workflow.md` the one bullet that begins `- Python publisher:`; and remove from `tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1` the one case `the Python core packs`. Acceptance: relative to `HEAD`, the guide and the test file each show one deleted line and no added line, and the main plan's `## Write Set` lists both paths; the task check runs the three files of [P1-T2]'s Pester list with zero failures.
+- [x] [P1-T1] Add the guide and the traceability test file, each marked `(modify)`, to `## Write Set` of `<FEATURE>/plan.2027-01-02T11-50.md`; remove from `## Limits` of `docs/ux-gated-workflow.md` the one bullet that begins `- Python publisher:`; and remove from `tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1` the one case `the Python core packs`. Acceptance: relative to `HEAD`, the guide and the test file each show one deleted line and no added line, and the main plan's `## Write Set` lists both paths; the task check runs the three files of [P1-T2]'s Pester list with zero failures.
   - Context:
     - Edit: `tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1` | `limits state the present behavior of <Case>`
     - Test: `tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1` | `limits state the present behavior of <Case>`
