@@ -73,12 +73,8 @@ function ConvertTo-CommandLineNormalizedText {
     .SYNOPSIS
         Pre-normalize POSIX command text before it is segmented.
     .DESCRIPTION
-        R1: an odd run of backslashes before LF is a continuation: its last backslash and the break
-        become one space. An even run is kept. R2: a closed single-quoted span is kept. R3: text
-        that holds '<<', or a backslash directly before CRLF, keeps the older join: every backslash
-        directly before LF or CRLF and its break become one space. In other text, a word-start '#',
-        or an unclosed quote up to the end, applies R1 in single quotes too.
-        Also quotes an unquoted standalone '{}' word as '{}': the shell reads it as a literal (the
+        Replaces each backslash + optional CR + LF with one space (design item 1), and quotes an
+        unquoted standalone '{}' word as '{}': the shell reads that word as a literal (the
         xargs -I and find -exec placeholder), but the scanner treats every brace as a group
         delimiter, which would detach an xargs payload from its xargs word.
     #>
@@ -87,18 +83,7 @@ function ConvertTo-CommandLineNormalizedText {
     param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string] $CommandText)
 
     if ([string]::IsNullOrEmpty($CommandText)) { return '' }
-    $join = '(?<!\\)((?:\\\\)*)\\\r?\n'
-    $text = if ($CommandText.Contains('<<') -or $CommandText.Contains("\`r`n")) {
-        [regex]::Replace($CommandText, '\\\r?\n', ' ')
-    } elseif ([regex]::IsMatch($CommandText, '(?:^|[\s;&|()])#')) {
-        [regex]::Replace($CommandText, $join, '$1 ')
-    } else {
-        [regex]::Replace($CommandText, "(?<literal>'[^']*')|(?:[^'""\\]|\\[\s\S])+|""(?:[^""\\]|\\[\s\S])*""|['""][\s\S]*", {
-                param($match)
-                if ($match.Groups['literal'].Success) { return $match.Value }
-                return [regex]::Replace($match.Value, $join, '$1 ')
-            })
-    }
+    $text = [regex]::Replace($CommandText, '\\\r?\n', ' ')
     $builder = [System.Text.StringBuilder]::new()
     $quote = [char]0
     for ($index = 0; $index -lt $text.Length; $index++) {

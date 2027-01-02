@@ -4,14 +4,20 @@
 <#
 .SYNOPSIS
     One pull request command for each text through the pull request author gate (issue #1367), rows
-    PA-01 to PA-03.
+    PA-01 to PA-04.
 
 .DESCRIPTION
     Rule G4 of the issue #1367 spec: after the existing checks admit a text, it is denied when it
     holds more than one create or edit command and one of them is a create or carries a body. The
     mocks supply a body file, a matching receipt, and a passing preflight, so each first command is
-    admitted on its own. No row starts a process, runs git or gh, or writes a file; every text is
-    data for the decision function.
+    admitted on its own.
+
+    The command reader joins two backslashes before a line break and the next line to the command
+    before them, so the gate reads one command in such a text and rule G4 does not apply. The PA-04
+    rows are the texts of this kind that the existing body check denies. They keep that denial.
+
+    No row starts a process, runs git or gh, or writes a file; every text is data for the decision
+    function.
 #>
 
 BeforeDiscovery {
@@ -33,10 +39,10 @@ BeforeDiscovery {
         'body edit, then other edit' = @($bodyEdit, 'gh pr edit 6 --body-file artifacts/pr_body_12.md')
     }
     $script:PairRows = @(
-        foreach ($name in $pairs.Keys) {
-            & $newRow "$name, semicolon" ($pairs[$name] -join '; ')
-            & $newRow "$name, 2 before LF" ($pairs[$name] -join "\\$lf")
-        }
+        foreach ($name in $pairs.Keys) { & $newRow "$name, semicolon" ($pairs[$name] -join '; ') }
+    )
+    $script:InlineBodyRows = @(
+        foreach ($name in 'title edit, then --body', 'title edit, then --body=y') { & $newRow "$name, 2 before LF" ($pairs[$name] -join "\\$lf") }
     )
     $script:UnreadRows = @(
         & $newRow 'edit with a variable command word and a body' "gh pr edit 5 --title t; `$GH pr edit 6 --body y"
@@ -119,5 +125,13 @@ Describe 'enforce-pr-author-skill one command for each text (issue #1367)' {
 
         $result.Decision | Should -Be 'deny'
         $result.Reason | Should -BeLike 'PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: *'
+    }
+
+    It 'PA-04 denies the inline body of <Name>' -ForEach $script:InlineBodyRows {
+        $result = Invoke-PullRequestGate -Command $Text
+
+        $result.Decision | Should -Be 'deny'
+        $result.Reason | Should -BeLike 'PR_AUTHOR_SKILL_BLOCKED: *'
+        $result.Reason | Should -Not -BeLike '*PR_AUTHOR_MULTIPLE_COMMANDS*'
     }
 }

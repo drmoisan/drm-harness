@@ -3,7 +3,7 @@
 
 <#
 .SYNOPSIS
-    One merge for each command text through the Claude merge gate (issue #1367), rows MM-01 to MM-09.
+    One merge for each command text through the Claude merge gate (issue #1367), rows MM-01 to MM-10.
 
 .DESCRIPTION
     Rules G1 and G2 of the issue #1367 spec. G1 denies a text that holds more than one merge or
@@ -104,8 +104,6 @@ BeforeDiscovery {
         & $newRow 'MM-05' 'unreadable text with a mutation name in prose' "$graph # it's mergePullRequest(input)" $unreadable
         & $newRow 'MM-05' 'readable merge and a merge with a variable command word' "$merge99; `$GH pr merge 12 --merge"
 
-        & $newRow 'MM-06' 'PowerShell payload with a run before LF' "pwsh -c 'gh pr merge 12 --merge \$lf--squash'" $unreadable
-        & $newRow 'MM-06' 'PowerShell payload with a run attached to an option' "pwsh -c 'gh pr merge 12 --merge\$lf--squash'" $unreadable
         & $newRow 'MM-06' 'variable as the command word' '$GH pr merge 99 --merge' $unreadable
         & $newRow 'MM-06' 'apostrophe in a comment' "$merge99 # it's the merge" $unreadable
     )
@@ -116,6 +114,11 @@ BeforeDiscovery {
         & $newRow 'MM-07' 'N4' "$title\\$lf$merge99"
         & $newRow 'MM-07' 'M1' "$rest12\\$lf$bare"
         & $newRow 'MM-07' 'M3' "gh pr merge 12 --body x\$crlf--disable-auto \\$lf--squash"
+        # The reader joins these two payloads to one readable merge of 12, so the gate denies them for
+        # missing evidence and not by G2.
+        & $newRow 'MM-06' 'PowerShell payload with a run before LF' "pwsh -c 'gh pr merge 12 --merge \$lf--squash'"
+        & $newRow 'MM-06' 'PowerShell payload with a run attached to an option' "pwsh -c 'gh pr merge 12 --merge\$lf--squash'"
+        & $newRow 'MM-10' 'a plain merge of 12 alone' $merge12
     )
     $single = [ordered]@{
         'plain' = $merge99; 'squash and delete' = 'gh pr merge 99 --squash --delete-branch'; 'auto' = 'gh pr merge 99 --auto --merge'
@@ -189,7 +192,7 @@ Describe 'enforce-epic-merge-gate one merge for each text (issue #1367)' {
         if ($Token -ceq 'EPIC_MERGE_GATE_MULTIPLE_ACTIONS') { $result.Reason | Should -BeLike '*each merge must be its own command*' }
     }
 
-    It '<Id> denies the safety-stop text <Name>' -ForEach $script:SafetyStopRows {
+    It '<Id> denies a text without evidence for 12: <Name>' -ForEach $script:SafetyStopRows {
         $result = Invoke-MultipleMergeGate -Command $Text
 
         $result.Decision | Should -Be 'deny'
