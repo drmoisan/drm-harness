@@ -147,6 +147,8 @@ BeforeDiscovery {
         @{ Form = 'a split command word after a prefix word with an option that is not modelled'; Text = "sudo -s $(& $span 'ls'); $(& $span 'r')m $path" }
         @{ Form = 'a span as the operand of rm after a commit'; Text = "git commit -m $(& $span 'fixture note') && rm $governed" }
         @{ Form = 'a live substitution attached to a redirection operand'; Text = 'echo fixture > src/ma$(echo in/fixture.ts)' }
+        @{ Form = 'a span as the file of sed before the in-place option'; Text = "sed s/a/b/ $governed -i" }
+        @{ Form = 'a span as the source of cp named by a quoted path with a blank'; Text = "`"/opt/fixture tools/cp`" $governed docs/fixture.md" }
     )
     $script:HiddenStoreRow = @(
         @{ Form = 'a span as the operand of rm'; Text = "rm $stored" }
@@ -155,6 +157,23 @@ BeforeDiscovery {
         @{ Form = 'a live substitution before the operand of rm'; Text = "rm `$(echo fixture) $store/fixture.json" }
         @{ Form = 'a live substitution as a redirection operand'; Text = "echo fixture > `$(echo $store/fixture.json)" }
         @{ Form = 'rm after a prefix word with an option that is not modelled'; Text = "sudo -s rm $store/fixture.json" }
+        # The blind texts end a command at the line feeds of a span, at a quoted separator, and at a quoted blank.
+        @{ Form = 'the file of sed with the in-place option after a script span'; Text = "sed $(& $span 's/a/b/') -i $stored" }
+        @{ Form = 'the file of sed with the in-place option after a span of -e'; Text = "sed -e $(& $span 's/a/b/') -i $stored" }
+        @{ Form = 'the file of sed before the in-place option'; Text = "sed s/a/b/ $stored -i" }
+        @{ Form = 'the file of sed after a quoted script that holds a separator'; Text = "sed 's|a|b|' -i $stored" }
+        @{ Form = 'the operand of rm named by a quoted path with a blank'; Text = "`"/opt/fixture tools/rm`" $stored" }
+        @{ Form = 'the file of sed before the in-place option after a commit'; Text = "git commit -m $(& $span 'fixture note') && sed s/a/b/ $stored -i" }
+        @{ Form = 'the file of sed before the in-place option after the limit sudo -s'; Text = "sudo -s fixture-tool $(& $span 'fixture note'); sed s/a/b/ $stored -i" }
+        @{ Form = 'the file of sed after the in-place option'; Text = "sed -i s/a/b/ $stored" }
+        @{ Form = 'the source of cp before -t'; Text = "cp $stored -t docs/out" }
+        @{ Form = 'the target directory of mv after a span'; Text = "mv $(& $span 'docs/fixture.md') -t $stored" }
+        @{ Form = 'a second operand of rm after an option'; Text = "rm $(& $span 'docs/fixture.md') -f $stored" }
+        @{ Form = 'a span after 2>>'; Text = "echo fixture 2>> $stored" }
+        @{ Form = 'a span after >&'; Text = "echo fixture >& $stored" }
+        @{ Form = 'a span after &>'; Text = "echo fixture &> $stored" }
+        @{ Form = 'a span after &>>'; Text = "echo fixture &>> $stored" }
+        @{ Form = 'a span after 3<>'; Text = "cat 3<> $stored" }
     )
     $script:AdmittedRow = @(
         @{ Form = 'a commit message with a trailer'; Text = "git commit -m $message"; Uncovered = @() }
@@ -166,10 +185,14 @@ BeforeDiscovery {
         @{ Form = 'the limit sh -c'; Text = "sh -c $remove"; Uncovered = @('inline-program') }
         @{ Form = 'the limit bash -c'; Text = "bash -c $remove"; Uncovered = @('inline-program') }
         @{ Form = 'the limit eval'; Text = "eval $remove"; Uncovered = @() }
+        # Stated limit of rule M: no command word is read after an option that is not modelled.
+        @{ Form = 'the limit sudo -s with a tool that is not modelled'; Text = "sudo -s fixture-tool $(& $span 'fixture note')"; Uncovered = @() }
     )
     $script:ExactRow = @(
         @{ Form = 'sed -i with a span as the script'; Text = "sed -i $(& $span 's/a/b/') $path"; Expected = $path }
         @{ Form = 'sed -i with a span after -e'; Text = "sed -i -e $(& $span 's/a/b/') $path"; Expected = $path }
+        @{ Form = 'sed with a span after -e and the in-place option after it'; Text = "sed -e $(& $span 's/a/b/') -i $path"; Expected = $path }
+        @{ Form = 'sed with a span as the script and the in-place option after it'; Text = "sed $(& $span 's/a/b/') -i $path"; Expected = $path }
         @{ Form = 'touch with a span after -d'; Text = "touch -d $(& $span 'now') $path"; Expected = $path }
         @{ Form = 'mkdir with a span after -m'; Text = "mkdir -m $(& $span '755') src/main/fixture-out"; Expected = 'src/main/fixture-out' }
         @{ Form = 'cp with a span after -S'; Text = "cp -S $(& $span '.bak') docs/fixture.md $path"; Expected = $path }
@@ -360,6 +383,12 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
             @($result.Unresolvable).Count | Should -BeGreaterThan 0
             $word = if ($result.PSObject.Properties['Word']) { @($result.Word) } else { @() }
             $word | Should -Contain '~/.drm-harness/ux-approval/fixture.json' -Because 'the entry file resolves each word against the receipt store, with and without a run'
+        }
+
+        It 'adds one record that names the message heredoc when the blind texts give none' {
+            $result = Get-FixtureFormResult -Text 'sed s/a/b/ "$(cat <<''FIXTURE''{N}src/main/fixture.ts{N}FIXTURE{N})" -i'
+
+            (@($result.Unresolvable | ForEach-Object { "$($_.Command)/$($_.Kind)/$($_.Operand)" }) -join ', ') | Should -BeExactly 'message-heredoc/substitution/' -Because 'the in-place option is in another blind command than sed, so no blind text gives a record'
         }
 
         It 'keeps <Form> without a record' -ForEach $script:AdmittedRow {
