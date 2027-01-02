@@ -33,8 +33,8 @@ Only a Windows runner can confirm that `Register-PSRepository -Default` yields a
 
 ### Phase 0 — Baseline
 
-- [ ] [P0-T1] Capture the PowerShell static baseline (PoshQC format, then PSScriptAnalyzer) into `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`. Acceptance: the artifact holds each step's command, exit code, and finding count, and `git status --porcelain` output from before and after the format step.
-- [ ] [P0-T2] Capture the Pester `Phase 0 baseline` with `Invoke-TestCadence.ps1 baseline -Suite pester` (evidence format, run from a script under `SCRATCH`) into `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md`. On source `ci-merge-base` that evidence is the baseline; on `local-fallback` make one full launcher `pester` run and record its result and the reason code in `<FEATURE>/evidence/baseline/pester-local.<timestamp>.md`. Acceptance: the artifact records the source, pass and fail counts, repository-wide line coverage, `scripts/powershell/PoshQC/PoshQC.psm1` line coverage, and `Duration seconds:`.
+- [x] [P0-T1] Capture the PowerShell static baseline (PoshQC format, then PSScriptAnalyzer) into `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`. Acceptance: the artifact holds each step's command, exit code, and finding count, and `git status --porcelain` output from before and after the format step.
+- [x] [P0-T2] Capture the Pester `Phase 0 baseline` with `Invoke-TestCadence.ps1 baseline -Suite pester` (evidence format, run from a script under `SCRATCH`) into `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md`. On source `ci-merge-base` that evidence is the baseline; on `local-fallback` make one full launcher `pester` run and record its result and the reason code in `<FEATURE>/evidence/baseline/pester-local.<timestamp>.md`. Acceptance: the artifact records the source, pass and fail counts, repository-wide line coverage, `scripts/powershell/PoshQC/PoshQC.psm1` line coverage, and `Duration seconds:`.
 
 ### Phase 1 — Tests First
 
