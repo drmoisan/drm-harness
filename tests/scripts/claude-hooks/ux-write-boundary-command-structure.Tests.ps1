@@ -227,6 +227,8 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
             @{ Item = 'rule S'; Text = 'Rule S (receipt-store operand):' }
             @{ Item = 'rule M'; Text = 'Rule M (message-heredoc operand):' }
             @{ Item = 'the limit of a text that a shell runs'; Text = 'sh -c, bash -c, and eval' }
+            @{ Item = 'the name rule of rule M'; Text = '- Name rule:' }
+            @{ Item = 'the old-form rule of rule M'; Text = '- Old-form rule:' }
         ) {
             $help = (Get-FixtureAst -Path $script:StructurePath).GetHelpContent()
 
@@ -269,6 +271,24 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
             @{ Position = 'a command word'; Word = '{M}'; Expected = $true }
             @{ Position = 'a part of a command word'; Word = 'r{M}'; Argument = @('docs/fixture.md'); Expected = $true }
             @{ Position = 'an argument after a prefix word with an option that is not modelled'; Argument = @('fixture-tool', '{M}'); PrefixWord = 'sudo'; Expected = $true }
+            # Issue #1385: a span in an option name of cp, mv, or sed, and the option values that stay outside rule M.
+            @{ Position = 'a span before t in a cluster of cp'; Word = 'cp'; Argument = @('-{M}t', 'docs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span before t in a cluster of mv with an attached folder'; Word = 'mv'; Argument = @('-f{M}tdocs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span as a whole short option of cp'; Word = 'cp'; Argument = @('-{M}', 'docs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span as the name of a long option of cp'; Word = 'cp'; Argument = @('--{M}=docs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span in the name of a long option of mv'; Word = 'mv'; Argument = @('--target-{M}', 'docs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span in the option-like token after a separate -S of cp'; Word = 'cp'; Argument = @('-S', '-{M}t', 'docs/out', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span before i in a cluster of sed'; Word = 'sed'; Argument = @('-{M}i', 's/a/b/', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span in the name of a long option of sed'; Word = 'sed'; Argument = @('--in-{M}', 's/a/b/', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span between e and i in one token of sed'; Word = 'sed'; Argument = @('-e{M}i', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'a span in an option-like token of sed after --'; Word = 'sed'; Argument = @('s/a/b/', 'docs/fixture.md', '--', '-{M}i'); Expected = $true }
+            @{ Position = 'a span in an option-like script of sed -i after --'; Word = 'sed'; Argument = @('-i', '--', '-{M}es/a/b/', 'docs/fixture.md'); Expected = $true }
+            @{ Position = 'the value attached to -S of cp'; Word = 'cp'; Argument = @('-S{M}', 'docs/fixture-a.md', 'docs/fixture-b.md'); Expected = $false }
+            @{ Position = 'the value attached to --suffix= of mv'; Word = 'mv'; Argument = @('--suffix={M}', 'docs/fixture-a.md'); Expected = $false }
+            @{ Position = 'the script attached to -e of sed -i'; Word = 'sed'; Argument = @('-i', '-e{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the script attached to -e of sed without an in-place option'; Word = 'sed'; Argument = @('-e{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the script of sed -n'; Word = 'sed'; Argument = @('-n', '{M}', 'docs/fixture.md'); Expected = $false }
+            @{ Position = 'the value of --expression= of sed -i'; Word = 'sed'; Argument = @('-i', '--expression={M}', 'docs/fixture.md'); Expected = $false }
             @{ Position = 'the script of sed -i'; Word = 'sed'; Argument = @('-i', '{M}', 'docs/fixture.md'); Expected = $false }
             @{ Position = 'the script of sed -i after -e'; Word = 'sed'; Argument = @('-i', '-e', '{M}', 'docs/fixture.md'); Expected = $false }
             @{ Position = 'the file of sed without an in-place option'; Word = 'sed'; Argument = @('-n', 's/a/b/p', '{M}'); Expected = $false }
