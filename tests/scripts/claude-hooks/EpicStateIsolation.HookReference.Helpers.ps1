@@ -465,7 +465,8 @@ function Get-EpicStateIsolationLoadExpression {
     }
     foreach ($invoke in (Get-EpicStateSyntaxNode -Node $Ast -Kind MemberCall)) {
         if ((Get-EpicStateIsolationElementText -Element $invoke.Member) -ne 'Add') { continue }
-        if ((Get-EpicStateIsolationElementText -Element $invoke.Expression.Member) -eq 'ArgumentList') { $invoke.Arguments }
+        # Arguments is $null for a call without arguments; such a call holds no load.
+        if ((Get-EpicStateIsolationElementText -Element $invoke.Expression.Member) -eq 'ArgumentList' -and $null -ne $invoke.Arguments) { $invoke.Arguments }
     }
 }
 

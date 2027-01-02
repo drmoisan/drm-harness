@@ -71,7 +71,7 @@
   - Acceptance: `<FEATURE>/evidence/regression-testing/remediation2-fail-before.<timestamp>.md` shows the out-of-order row, `BC-END-BEFORE-BEGIN`, `BC-TRAP-ORDER`, and the `F-3` case failing for the reasons in CR-8 and CR-10, and every other case passing.
 - [x] [P1-T2] Correct `Get-EpicStateIsolationOrderedCommand` in `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` as DD-1 states.
   - Acceptance: the three `BC-` cases pass, and all cases of the `BlockContext`, `Memo`, `Branches`, `Predicate`, and `SyntaxIndex` suites pass.
-- [ ] [P1-T3] Correct `Get-EpicStateIsolationLoadExpression` in `tests/scripts/claude-hooks/EpicStateIsolation.HookReference.Helpers.ps1` as DD-2 states.
+- [x] [P1-T3] Correct `Get-EpicStateIsolationLoadExpression` in `tests/scripts/claude-hooks/EpicStateIsolation.HookReference.Helpers.ps1` as DD-2 states.
   - Acceptance: the new `F-3` case passes, and all cases of the `HookReference` and `SyntaxIndex` suites pass.
 - [ ] [P1-T4] Audit every helper and module that this branch rewrote, as DD-3 states, repeat the snapshot of [P0-T2] with the corrected helpers, and record both in `<FEATURE>/evidence/regression-testing/remediation2-after-epic-guard.<timestamp>.md`.
   - The file list comes from `git diff --name-only origin/main...HEAD`, which compares with the merge base, and `git status --porcelain` confirms that no other file is pending. It is limited to PowerShell files that are not test suites and not new lane files. It includes `HookDependencyGraph.Helpers.ps1`, the merge-gate observation helpers of R20, `DocsSchema.psm1`, `DocsPythonTokens.psm1`, `DiscoveryEncoding.psm1`, `BlastRadiusConflict.psm1`, `BlastRadiusSpeedFirst.psm1`, `TestCadenceDiagnostic.psm1`, and `PoshQC.Lane.psm1`.
