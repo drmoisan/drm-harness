@@ -76,7 +76,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
 
 ### Phase 1 — Shell-Reading Helper and Allowlist Hook
 
-- [ ] [P1-T1] Create `.claude/hooks/hook-command-shell-reading.ps1` and a byte-identical `.codex/hooks/hook-command-shell-reading.ps1` with the functions of "Code Structure", and their tests in a new file that runs every case against both copies.
+- [x] [P1-T1] Create `.claude/hooks/hook-command-shell-reading.ps1` and a byte-identical `.codex/hooks/hook-command-shell-reading.ps1` with the functions of "Code Structure", and their tests in a new file that runs every case against both copies.
   - Context:
     - Edit: `.claude/hooks/hook-command-shell-reading.ps1` | `ConvertTo-HookCommandShellReadingText`
     - Edit: `.claude/hooks/hook-command-shell-reading.ps1` | `ConvertTo-HookCommandShellReadingPayload`
