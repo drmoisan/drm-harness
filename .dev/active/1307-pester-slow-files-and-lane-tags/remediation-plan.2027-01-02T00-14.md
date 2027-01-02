@@ -122,7 +122,7 @@
 - [x] [P2-T1] [expect-fail] Add `tests/scripts/claude-lib/blast-radius/BlastRadiusSpeedFirst.ModuleReadOnly.Tests.ps1` with the `SMR-*` cases of the inventory, and record the failures in `<FEATURE>/evidence/regression-testing/remediation-fail-before-module-read-only.<timestamp>.md`.
   - Verdicts and errors are observed through `Get-BlastRadiusSpeedFirstPairDecision`. Work is observed by module-scoped mocks of `Resolve-BlastRadiusModule` and `Get-ConfigModuleEntry`.
   - Acceptance: the cases that count module resolutions or configuration reads fail, each is named in the artifact, and the verdict and error cases, which describe present behavior, pass.
-- [ ] [P2-T2] Implement DD-5 in `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, copy it byte for byte to `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, then compare and measure.
+- [x] [P2-T2] Implement DD-5 in `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, copy it byte for byte to `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, then compare and measure.
   - Context:
     - Edit: `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1` | `Test-SpeedFirstModuleReadOnly`
     - Match: `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1` | `Test-SpeedFirstAccessMatch`
