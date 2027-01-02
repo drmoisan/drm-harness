@@ -61,7 +61,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Match: `.claude/lib/docs/DocsSurface.psm1` | `New-DocsSurfaceElement`
     - Match: `.claude/lib/docs/DocsSurface.psm1` | `New-DocsDiagnostic`
     - Test: `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1` | `returns elements by element_id and diagnostics by id, each with its own fields`
-- [ ] [P1-T5] [expect-fail] Add `Context 'New-UxHandoffCitationList'` to `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1`. One gate has two Penpot boards in descending order and one reused foundation under `.dev/`. The case checks the raw `Row` order (foundation first, then the boards ascending), the hash and approval record path of each row, and the same target order in `Text`. Acceptance: the case fails on the row order.
+- [x] [P1-T5] [expect-fail] Add `Context 'New-UxHandoffCitationList'` to `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1`. One gate has two Penpot boards in descending order and one reused foundation under `.dev/`. The case checks the raw `Row` order (foundation first, then the boards ascending), the hash and approval record path of each row, and the same target order in `Text`. Acceptance: the case fails on the row order.
   - Context:
     - Edit: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `Context 'New-UxHandoffCitationList'`
     - Match: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `New-UxHandoffCitationList`
