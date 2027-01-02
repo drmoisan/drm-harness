@@ -406,6 +406,11 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): hidden write operands' {
             @{ Form = 'a span with a store path before the in-place option of sed'; Text = "sed s/a/b/ $(& $span $store) -i" }
             @{ Form = 'a span with a store path after a quoted sed script that holds a separator'; Text = "sed 's|a|b|' -i $(& $span $store)" }
             @{ Form = 'a span with a store path as the operand of rm named by a quoted path with a blank'; Text = "`"/opt/fixture tools/rm`" $(& $span $store)" }
+            @{ Form = 'a store path in cp --target-directory= after a span'; Text = "cp $(& $span 'docs/a.md') --target-directory=$store" }
+            @{ Form = 'a store path in the cluster mv -ft after a span'; Text = "mv $(& $span 'docs/a.md') -ft$store" }
+            @{ Form = 'a store path in cp --target-directory= after a live substitution'; Text = "cp `$(echo docs/a.md) --target-directory=$store" }
+            @{ Form = 'a quoted store path with a blank and a dot segment after a span'; Text = "rm $(& $span 'docs/a.md') `"/synthetic dir/../synthetic-profiles/fixture-user/.drm-harness/ux-approval/fixture.json`"" }
+            @{ Form = 'a store path in cp --target-directory= before a span'; Text = "cp --target-directory=$store $(& $span 'docs/a.md')" }
         )
         $script:HiddenDenyRow = @(
             foreach ($row in $notDerivable) { $row + @{ StateCase = 'with a run'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' } }

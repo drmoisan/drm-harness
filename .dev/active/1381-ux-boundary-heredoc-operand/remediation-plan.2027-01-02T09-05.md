@@ -78,7 +78,7 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
   - Pass before, rows of `returns the store path as a word for <Form>` (5): `cp SPAN(docs/a.md) -t STORE`; `cp SPAN(docs/a.md) -t"STORE"`; `rm SPAN(docs/a.md) 2>STORE`; `sudo -D docs/out rm SPAN(docs/a.md) STORE`; `rm SPAN(docs/a.md); touch STORE`.
   - Pass before, a row of `keeps <Form> without a record`: `grep SPAN(rm src) --file=STORE`, with an empty uncovered list.
   - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before.R2-P1-T1.<timestamp>.md` records a non-zero `EXIT_CODE:`, the same `ExpectedExitCode:`, and by name exactly the 22 failing cases on each of the two copies; every other case of the file passes. A planned row with another result is reported, and no row is removed or reworded to match.
-- [ ] [P1-T2] [expect-fail] Add five forms to the `$storeWrite` list of the `hidden write operands` block in `tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1` and `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1`, before the hook edit.
+- [x] [P1-T2] [expect-fail] Add five forms to the `$storeWrite` list of the `hidden write operands` block in `tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1` and `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1`, before the hook edit.
   - Context:
     - Edit: `tests/scripts/claude-hooks/enforce-ux-write-boundary.Tests.ps1` | `Describe 'enforce-ux-write-boundary.ps1 (Claude): hidden write operands'`
     - Edit: `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1` | `Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands'`
