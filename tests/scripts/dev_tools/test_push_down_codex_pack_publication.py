@@ -17,7 +17,10 @@ import pytest
 from scripts.dev_tools.push_down_copilot_customizations import RealPushDownFileSystem
 from tests.scripts.dev_tools.push_down_customizations_test_support import (
     CODEX_BUNDLE_ROOT,
+    MemoryFile,
+    RecordingFileSystem,
     load_module,
+    write_manifest,
 )
 
 if TYPE_CHECKING:
@@ -175,3 +178,215 @@ def test_pack_selection_publishes_every_manifest_path(
     assert not missing, f"listed but not published: {missing}"
     unexpected = sorted(published - expected - pair_destinations)
     assert not unexpected, f"published but not listed: {unexpected}"
+
+
+SYNTHETIC_ROOT = Path("C:/repo")
+SYNTHETIC_TARGET = Path("C:/dest")
+CONFIG_PATH = ".codex/config.toml"
+LIBRARY_PATH = ".codex/lib/discovery-validation/Listed.psm1"
+LEGACY_CANONICAL_PATH = ".agents/skills/csharp/SKILL.md"
+
+
+def _library_resource(destination: str) -> Path:
+    """Return the bundle-parent location that stores one `.codex/lib` file.
+
+    Args:
+        destination: Destination-relative path beginning with `.codex/lib/`.
+
+    Returns:
+        Path: Source-rooted path of the stored resource.
+    """
+    resources_root = (SYNTHETIC_ROOT / CODEX_BUNDLE_ROOT).parent
+    return resources_root / "lib" / destination.removeprefix(".codex/lib/")
+
+
+def _synthetic_tree(
+    core_paths: list[str], *, stored: tuple[str, ...] = ()
+) -> RecordingFileSystem:
+    """Build an in-memory source tree whose root contains the bundle.
+
+    Args:
+        core_paths: Paths listed by the synthetic core manifest.
+        stored: Extra `.codex/lib` destinations whose resource file exists.
+
+    Returns:
+        RecordingFileSystem: Tree holding one physical `.codex` file, the core
+        manifest, the requested resources, and an empty destination.
+    """
+    fs = RecordingFileSystem(
+        files={SYNTHETIC_ROOT / CONFIG_PATH: MemoryFile("trusted = true\n")}
+    )
+    fs.directories.update({SYNTHETIC_ROOT, SYNTHETIC_TARGET})
+    write_manifest(fs, SYNTHETIC_ROOT, "core", core_paths)
+    # Each stored library file lives under the bundle parent, not under `.codex`.
+    for destination in stored:
+        fs.files[_library_resource(destination)] = MemoryFile(f"# {destination}\n")
+    return fs
+
+
+def _snapshot(fs: RecordingFileSystem) -> tuple[dict[Path, str], set[Path]]:
+    """Capture every file and directory of the recording file system.
+
+    Args:
+        fs: File system to capture.
+
+    Returns:
+        tuple[dict[Path, str], set[Path]]: File contents and directories.
+    """
+    # Copy the content so a later overwrite is also detected.
+    files = {path: entry.content for path, entry in fs.files.items()}
+    return files, set(fs.directories)
+
+
+def _publish(
+    fs: RecordingFileSystem,
+    *,
+    packs: frozenset[str] | None = frozenset({"core"}),
+    csharp_variant: CSharpVariant = "modern",
+) -> None:
+    """Run the publisher over the synthetic tree.
+
+    Args:
+        fs: Synthetic source tree and destination.
+        packs: Selected pack names, or None for full-tree mode.
+        csharp_variant: C# variant the run selects.
+
+    Returns:
+        None.
+    """
+    load_module().push_down_customizations(
+        repo_root=SYNTHETIC_ROOT,
+        destination_root=SYNTHETIC_TARGET,
+        fs=fs,
+        source_root=SYNTHETIC_ROOT,
+        artifact_root=SYNTHETIC_TARGET,
+        packs=packs,
+        csharp_variant=csharp_variant,
+    )
+
+
+def test_listed_library_file_is_published_in_pack_mode() -> None:
+    """A listed library file is published when the source holds the bundle."""
+    # Arrange
+    fs = _synthetic_tree([CONFIG_PATH, LIBRARY_PATH], stored=(LIBRARY_PATH,))
+
+    # Act
+    _publish(fs)
+
+    # Assert
+    assert fs.is_file(SYNTHETIC_TARGET / LIBRARY_PATH), "listed file not published"
+    assert fs.read_text(SYNTHETIC_TARGET / LIBRARY_PATH) == f"# {LIBRARY_PATH}\n"
+
+
+def test_unlisted_library_file_is_not_published_in_pack_mode() -> None:
+    """A stored library file that no selected manifest lists is not published."""
+    # Arrange
+    fs = _synthetic_tree([CONFIG_PATH], stored=(LIBRARY_PATH,))
+
+    # Act
+    _publish(fs)
+
+    # Assert
+    assert not fs.is_file(SYNTHETIC_TARGET / LIBRARY_PATH)
+
+
+@pytest.mark.parametrize(
+    ("unpublishable", "stored"),
+    [
+        pytest.param(".agents/skills/missing/SKILL.md", (), id="physical-source"),
+        pytest.param(
+            ".codex/lib/discovery-validation/Missing.psm1", (), id="library-source"
+        ),
+        pytest.param(
+            ".codex/lib/unmapped/Tool.psm1",
+            (".codex/lib/unmapped/Tool.psm1",),
+            id="unmapped-library-folder",
+        ),
+    ],
+)
+def test_unpublishable_listed_path_raises_before_any_write(
+    unpublishable: str, stored: tuple[str, ...]
+) -> None:
+    """A listed path that cannot be published fails the run without a write."""
+    # Arrange
+    module = load_module()
+    fs = _synthetic_tree([CONFIG_PATH, unpublishable], stored=stored)
+    before = _snapshot(fs)
+
+    # Act
+    with pytest.raises(module.ManifestError) as error:
+        _publish(fs)
+
+    # Assert
+    assert unpublishable in str(error.value)
+    assert _snapshot(fs) == before
+
+
+def test_error_names_every_missing_path_in_sorted_order() -> None:
+    """The error lists all missing paths, sorted, whatever the manifest order."""
+    # Arrange
+    module = load_module()
+    missing = [
+        ".codex/lib/discovery-validation/Zulu.psm1",
+        ".agents/skills/alpha/SKILL.md",
+        ".codex/agents/mike.toml",
+    ]
+    fs = _synthetic_tree([CONFIG_PATH, *missing])
+    before = _snapshot(fs)
+
+    # Act
+    with pytest.raises(module.ManifestError) as error:
+        _publish(fs)
+
+    # Assert
+    message = str(error.value)
+    # Every path must be named; its position then shows the reporting order.
+    positions = [message.index(path) for path in sorted(missing)]
+    assert positions == sorted(positions)
+    assert CONFIG_PATH not in message
+    assert _snapshot(fs) == before
+
+
+def test_missing_legacy_variant_source_raises_before_any_write() -> None:
+    """A canonical C# path without its legacy read source fails before writes."""
+    # Arrange
+    module = load_module()
+    fs = _synthetic_tree([CONFIG_PATH])
+    fs.files[SYNTHETIC_ROOT / LEGACY_CANONICAL_PATH] = MemoryFile("modern\n")
+    write_manifest(fs, SYNTHETIC_ROOT, "csharp-legacy", [LEGACY_CANONICAL_PATH])
+    before = _snapshot(fs)
+
+    # Act
+    with pytest.raises(module.ManifestError) as error:
+        _publish(fs, packs=frozenset({"csharp"}), csharp_variant="legacy")
+
+    # Assert
+    assert LEGACY_CANONICAL_PATH in str(error.value)
+    assert _snapshot(fs) == before
+
+
+def test_main_propagates_manifest_error_for_missing_path() -> None:
+    """The CLI entry point lets the error escape, so the process exits non-zero."""
+    # Arrange
+    module = load_module()
+    fs = _synthetic_tree([CONFIG_PATH, LIBRARY_PATH])
+
+    # Act / Assert
+    with pytest.raises(module.ManifestError, match="Listed.psm1"):
+        module.main(
+            ["--destination", str(SYNTHETIC_TARGET), "--packs", "core"],
+            repo_root=SYNTHETIC_ROOT,
+            fs=fs,
+        )
+
+
+def test_full_tree_mode_ignores_unpublishable_manifest_path() -> None:
+    """Full-tree mode runs no completeness check."""
+    # Arrange
+    fs = _synthetic_tree([CONFIG_PATH, ".agents/skills/missing/SKILL.md"])
+
+    # Act
+    _publish(fs, packs=None)
+
+    # Assert
+    assert fs.is_file(SYNTHETIC_TARGET / CONFIG_PATH)
