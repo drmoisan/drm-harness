@@ -3,7 +3,7 @@
 Timestamp: 2027-01-02T00-13
 Command: `env -u VIRTUAL_ENV sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest -n auto --cov=scripts.dev_tools --cov-branch --cov-report=term-missing --cov-report=json:SCRATCH/issue-1327-r3-pytest-confirm.json` (the launcher named by its absolute path in the item worktree)
 EXIT_CODE: 0
-Head SHA: a7384e2180c0d8aa07d1c67dcc4bbcf5c3bb8a1f
+Head SHA: a7384e21834d711eb4ad6b0e6a1144a94e7c8ca3
 Pass type: confirmation
 Tier: CURRENT
 Restart reason: none. One full run of the cycle; the commits after 761d3d1fb change the plan, two checkboxes, and evidence only.
