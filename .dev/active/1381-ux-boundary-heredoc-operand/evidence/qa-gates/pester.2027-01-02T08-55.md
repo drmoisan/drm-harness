@@ -8,7 +8,7 @@ Head: ad1feb3a49588e11f8c9cbf1c772a73e3a32e799
 Pass type: full
 Tier: CURRENT
 Restart reason: none (new run, because the integration branch moved and was merged)
-Trigger files: the 164 files of the merge, listed by group in integration-sync.R1 under evidence/other/
+Trigger files: the 164 files that the merge commit b3830421e changed against its first parent
 Duration seconds: 451
 
 - 24 shards, 4 workers, each shard exit code 0. Failing tests: none. Queue timeouts: 0.
