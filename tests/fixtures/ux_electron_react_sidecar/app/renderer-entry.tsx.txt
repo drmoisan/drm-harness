@@ -1,0 +1,9 @@
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { createRoot } from 'react-dom/client';
+
+import { ImportPanel } from './ImportPanel';
+
+const host = document.getElementById('root');
+if (host) {
+  createRoot(host).render(<ImportPanel sidecarUrl="http://127.0.0.1:4310" />);
+}

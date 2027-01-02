@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>States and interactions (fixture)</title>
+    <style>
+      body { font: 16px sans-serif; color: #223344; background: #ffffff; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <p data-state="default">sample-orders.csv, running, 120 rows</p>
+    <p data-state="loading">Loading the imports</p>
+    <p data-state="empty">No imports. Choose a file.</p>
+    <p data-state="success">The import is complete.</p>
+    <p data-state="error">The import failed. The file is kept.</p>
+    <p data-state="cancellation">The import was stopped.</p>
+    <p data-state="recovery">Continue the import</p>
+    <p data-state="unavailable-service">The import service is not available.</p>
+  </body>
+</html>

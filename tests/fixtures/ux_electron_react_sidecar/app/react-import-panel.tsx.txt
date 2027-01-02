@@ -1,0 +1,33 @@
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { useEffect, useState } from 'react';
+
+interface ImportJob {
+  id: string;
+  name: string;
+  state: 'waiting' | 'running' | 'done' | 'failed';
+}
+
+export function ImportPanel({ sidecarUrl }: { sidecarUrl: string }) {
+  const [jobs, setJobs] = useState<ImportJob[]>([]);
+  const [status, setStatus] = useState('starting');
+
+  useEffect(() => window.electronAPI.onSidecarStatus(setStatus), []);
+  useEffect(() => {
+    fetch(`${sidecarUrl}/imports`)
+      .then((response) => response.json())
+      .then((body) => setJobs(body.items));
+  }, [sidecarUrl]);
+
+  return (
+    <section aria-label="Imports" data-status={status}>
+      <button onClick={() => window.electronAPI.openFile()}>Choose file</button>
+      <ul>
+        {jobs.map((job) => (
+          <li key={job.id}>
+            {job.name}: {job.state}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

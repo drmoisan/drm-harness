@@ -101,7 +101,7 @@ function Get-UxHandoffFixtureSeam {
     $log = @{}
     foreach ($name in 'ReadBytes', 'ReadText', 'WriteText', 'TestPath', 'DocsRootReadText', 'DocsRootTestDirectory', 'Receipt') { $log[$name] = [System.Collections.Generic.List[string]]::new() }
     $file = @{}
-    foreach ($path in $Fixture.File.Keys) { $file[$path] = ConvertTo-UxFixtureByte -Content $Fixture.File[$path] }
+    foreach ($path in $Fixture.File.Keys) { $file[$path] = if ($Fixture.File[$path] -is [byte[]]) { , $Fixture.File[$path] } else { ConvertTo-UxFixtureByte -Content $Fixture.File[$path] } }
     if ($null -ne $Fixture.HandoffInput) { $file[$script:HandoffInputPath] = ConvertTo-UxFixtureByte -Content $Fixture.HandoffInput }
     $routing = if ($PSBoundParameters.ContainsKey('RoutingText') -and [string]::IsNullOrEmpty($RoutingText)) { $null } else { $RoutingText }
     $seam = @{

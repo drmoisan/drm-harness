@@ -1,0 +1,23 @@
+// Synthetic fixture application of issue #1330. This text is never compiled or started.
+import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { spawn } from 'node:child_process';
+
+let sidecar: ReturnType<typeof spawn> | undefined;
+
+function startSidecar(window: BrowserWindow): void {
+  sidecar = spawn(process.execPath, ['sidecar/server.js']);
+  sidecar.on('exit', () => window.webContents.send('sidecar:status', 'crashed'));
+  window.webContents.send('sidecar:status', 'starting');
+}
+
+app.whenReady().then(() => {
+  const window = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    webPreferences: { contextIsolation: true, preload: 'preload/index.js' },
+  });
+  ipcMain.handle('dialog:openFile', () => dialog.showOpenDialog(window));
+  startSidecar(window);
+});
+
+app.on('before-quit', () => sidecar?.kill());
