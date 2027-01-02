@@ -84,7 +84,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `.claude/lib/docs/DocsAnalyzerPythonCli.psm1` | `Invoke-DocsAnalyzerPythonCli`
     - Edit: `.claude/lib/docs/DocsAnalyzerPythonHttp.psm1` | `Invoke-DocsAnalyzerPythonHttp`
     - Test: `tests/scripts/claude-lib/docs/DocsAnalyzerPythonCli.Tests.ps1` | `binds the first handoff in path order for inputs in reverse path order`
-- [ ] [P2-T3] Make `Get-DocsOrdinalSortedRecord` in `.claude/lib/docs/DocsAnalyzerRegistry.psm1` delegate to `Get-DocsOrdinalSortedItem`; its parameters and its two call sites stay unchanged. Acceptance: the P1-T4 case and every existing case of `DocsAnalyzerRegistry.Tests.ps1` pass.
+- [x] [P2-T3] Make `Get-DocsOrdinalSortedRecord` in `.claude/lib/docs/DocsAnalyzerRegistry.psm1` delegate to `Get-DocsOrdinalSortedItem`; its parameters and its two call sites stay unchanged. Acceptance: the P1-T4 case and every existing case of `DocsAnalyzerRegistry.Tests.ps1` pass.
   - Context:
     - Edit: `.claude/lib/docs/DocsAnalyzerRegistry.psm1` | `Get-DocsOrdinalSortedRecord`
     - Match: `.claude/lib/docs/DocsSurface.psm1` | `Get-DocsOrdinalSortedItem`

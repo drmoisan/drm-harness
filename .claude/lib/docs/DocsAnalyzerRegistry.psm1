@@ -370,8 +370,7 @@ function Get-DocsOrdinalSortedRecord {
 
     [object[]] $items = @($Record)
     [string[]] $keys = @($items | ForEach-Object { [string] (Get-DocsAnalyzerRowValue -Row $_ -Name $Key) })
-    [Array]::Sort($keys, $items, [System.StringComparer]::Ordinal)
-    return , $items
+    return , (Get-DocsOrdinalSortedItem -Item $items -Key $keys)
 }
 
 Export-ModuleMember -Function `
