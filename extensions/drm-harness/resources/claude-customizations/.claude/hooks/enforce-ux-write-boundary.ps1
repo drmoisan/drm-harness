@@ -160,6 +160,29 @@ function Resolve-UxWriteBoundaryEntryStoreOperand {
     return [pscustomobject]@{ Path = $path; InStore = $inStore }
 }
 
+function Test-UxWriteBoundaryEntryStoreNamed {
+    <#
+    .SYNOPSIS
+        Return true when a command text names the folder that holds the receipt store (issue #1386).
+    .DESCRIPTION
+        The name is the parent folder of the store root. Line continuations and quotes are removed,
+        and two forms are tested: each backslash as a forward slash, and each backslash removed. The
+        name matches with no letter, digit, dot, underscore, or hyphen directly before or after it.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $CommandText,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+    )
+
+    $segment = @((Resolve-UxWriteBoundaryPathText -Path $StoreRoot).Split('/') | Where-Object { $_.Length -gt 0 })
+    if ($segment.Count -lt 2) { return $false }
+    $pattern = '(?<![\p{L}\p{Nd}._-])' + [regex]::Escape($segment[-2]) + '(?![\p{L}\p{Nd}._-])'
+    $text = ([string] $CommandText) -creplace '\\\r?\n', '' -creplace '["'']', ''
+    return (($text.Replace('\', '/') -cmatch $pattern) -or ($text.Replace('\', '') -cmatch $pattern))
+}
+
 function Get-UxWriteBoundaryEntryTarget {
     <#
     .SYNOPSIS
@@ -218,6 +241,10 @@ function Get-UxWriteBoundaryEntryTarget {
                     $absolute = Resolve-UxWriteBoundaryEntryStoreOperand -Operand ([string] $word) -Cwd $Cwd -ProfilePath $ProfilePath -StoreRoot $StoreRoot
                     if ($absolute.InStore) { $storeTarget.Add(@{ Path = [string] $word; AbsolutePath = $absolute.Path; ForcedCode = $code.TargetNotDerivable }) }
                 }
+            }
+            # A text that names the store folder and holds an operand that cannot be derived is a store write in every state (issue #1386).
+            if ($operandList.Count -gt 0 -and $storeTarget.Count -eq 0 -and (Test-UxWriteBoundaryEntryStoreNamed -CommandText $command -StoreRoot $StoreRoot)) {
+                $storeTarget.Add(@{ Path = 'the receipt store named in the command text'; AbsolutePath = $StoreRoot; ForcedCode = $code.TargetNotDerivable })
             }
             $target.AddRange($storeTarget)
             $target.AddRange($otherTarget)

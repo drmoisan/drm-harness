@@ -168,4 +168,19 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt 
 
         $run.Output | Should -BeNullOrEmpty -Because 'the only target is derivable and is in no path list'
     }
+
+    It 'decides <Form> as store named <Expected>' -ForEach @(
+        @{ Form = 'a quoted name'; Text = 'rm "$X"/''.drm-harness''/$F'; Expected = $true }
+        @{ Form = 'a name split by quotes'; Text = 'rm ~/.drm-"har"ness/$F'; Expected = $true }
+        @{ Form = 'a name split by a line continuation'; Text = "rm ~/.drm-\`nharness/`$F"; Expected = $true }
+        @{ Form = 'a name with an escaped character'; Text = 'rm ~/.drm-h\arness/$F'; Expected = $true }
+        @{ Form = 'a path with backslashes'; Text = 'rm "$USERPROFILE\.drm-harness\ux-approval\$F"'; Expected = $true }
+        @{ Form = 'the near miss .drm-harness-other'; Text = 'rm ~/.drm-harness-other/$F'; Expected = $false }
+        @{ Form = 'the near miss drm-harness'; Text = 'rm ~/drm-harness/$F'; Expected = $false }
+        @{ Form = 'an empty store root'; Text = 'rm ~/.drm-harness/$F'; Root = ''; Expected = $false }
+    ) {
+        $storeRoot = if ($_.ContainsKey('Root')) { $Root } else { "$($script:FixtureUserProfile)/.drm-harness/ux-approval" }
+
+        Test-UxWriteBoundaryEntryStoreNamed -CommandText $Text -StoreRoot $storeRoot | Should -Be $Expected
+    }
 }
