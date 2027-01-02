@@ -24,7 +24,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
 
 ### Phase 1 — Remove the aliases
 
-- [ ] [P1-T1] [expect-fail] Create `EXT/test/legacy-identity/registered-command-ids.test.ts` and run it against the unchanged production code.
+- [x] [P1-T1] [expect-fail] Create `EXT/test/legacy-identity/registered-command-ids.test.ts` and run it against the unchanged production code.
   - Context:
     - Edit: `extensions/drm-harness/test/legacy-identity/registered-command-ids.test.ts` | `registers exactly the contributed command ids with the previous extension absent`
     - Match: `extensions/drm-harness/test/extension-test-harness.ts` | `setLegacyExtensionInstalled`
