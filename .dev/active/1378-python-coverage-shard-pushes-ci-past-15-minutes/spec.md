@@ -66,13 +66,13 @@
 - [x] `Test-PythonTestShardResult` throws and names the test when one test id occurs more than once in the JUnit reports of all shards. The comparison is case-sensitive. Reports without `testcase` elements stay valid.
 - [x] Pester tests cover a repeated id inside one report, a repeated id across reports, ids that differ only in case, and unique ids, and they pass.
 - [x] The local toolchain passes for the changed Python, PowerShell, and workflow files. Line coverage of `scripts/ci/Select-PythonTestShard.ps1` is at least 85% and not below its baseline of 89.86%.
-- [ ] CI-dependent: the pull request's run has the same jobs, job names, and artifact names as an earlier run of the same event type.
-- [ ] CI-dependent: the set of Python test ids equals that of the merge-base run 53244560893 (8ae47115e), apart from tests that this change adds.
-- [ ] CI-dependent: combined Python line and branch coverage are not below run 53244560893 (98.02% and 95.56%), and the thresholds stay at 85 and 75.
-- [ ] CI-dependent: two full runs on the pull request each end within 15 minutes of the first job start. For each run, the total, the longest job, and the reserve are reported, with queue time separate.
-- [ ] CI-dependent: no Python shard job takes more than 10.5 minutes in either run.
-- [ ] CI-dependent: the long tail is gone. In each Python shard job of both runs, the worker use is at least 0.75. Worker use is the sum of the JUnit test times divided by 4 times the seconds from the first test result to the end of pytest in the log. In run 53244560893 it was 0.54 in shard 1 and 0.64 in shard 2.
-- [ ] If a CI-dependent target is missed, the measurement is reported, that criterion stays open, and a second measure is decided: time weights if the test times of the shards differ by more than 25% of their sum, otherwise a third shard. If no target is missed, this is recorded.
+- [x] CI-dependent: the pull request's run has the same jobs, job names, and artifact names as an earlier run of the same event type.
+- [x] CI-dependent: the set of Python test ids equals that of the merge-base run 53244560893 (8ae47115e), apart from tests that this change adds.
+- [x] CI-dependent: combined Python line and branch coverage are not below run 53244560893 (98.02% and 95.56%), and the thresholds stay at 85 and 75.
+- [x] CI-dependent: two full runs on the pull request each end within 15 minutes of the first job start. For each run, the total, the longest job, and the reserve are reported, with queue time separate.
+- [x] CI-dependent: no Python shard job takes more than 10.5 minutes in either run.
+- [x] CI-dependent: the long tail is gone. In each Python shard job of both runs, the worker use is at least 0.75. Worker use is the sum of the JUnit test times divided by 4 times the seconds from the first test result to the end of pytest in the log. In run 53244560893 it was 0.54 in shard 1 and 0.64 in shard 2.
+- [x] If a CI-dependent target is missed, the measurement is reported, that criterion stays open, and a second measure is decided: time weights if the test times of the shards differ by more than 25% of their sum, otherwise a third shard. If no target is missed, this is recorded.
 
 ## Risks & Mitigations
 - Tests get new neighbours on a worker, which can expose a hidden dependency between tests. Treat this as a test defect and fix it. Do not repeat the run until it passes.
