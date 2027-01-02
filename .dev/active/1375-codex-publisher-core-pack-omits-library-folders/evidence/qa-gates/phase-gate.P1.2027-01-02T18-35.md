@@ -1,0 +1,244 @@
+# Phase gate P1 of the correction plan (remediation gate and sync check)
+
+Timestamp: 2027-01-02T18-35
+Command: static: sh SCRATCH/issue-1375-static.sh, sh SCRATCH/issue-1375-analyze.sh, sh SCRATCH/issue-1375-leak.sh, mcp__drm-harness__run_poshqc_format; unit: the test-execution launcher suites pytest (--no-cov), pester (-Coverage -TestPath), jest-extension, and jest over the files below
+EXIT_CODE: 0
+Output Summary:
+- gate: inline. Result: PASS, one clean pass on commit ed054d7a5, with no file rewritten and git status empty afterwards.
+- format: PoshQC format no rewrite; black 1101 files unchanged; prettier clean (root and extension).
+- lint: PSScriptAnalyzer 0 findings over 1343 files; ruff 0; eslint 0 (root and extension).
+- type check: pyright 0 errors; tsc exit 0 (root and extension).
+- architecture-boundary tests: no separate architecture-boundary tool or configuration is defined.
+- unit: pytest 739 passed, 0 failed; Pester 5497 tests, 0 failures, 0 errors, 2 disabled; extension Jest 69 suites, 971 passed; root Jest 1 suite, 2 passed.
+- JUnit: four cases of "limits state the present behavior of", none named "the Python core packs".
+- contract checks: generate_codex_agent_variants --check exit 0; Invoke-HarnessGeneration -Check "no drift"; leak scan 0 failures.
+- environment: node_modules were absent in this worktree, so npm ci was run for the root and the extension (both exit 0) before the static stages.
+- queue timeouts: several launcher runs waited for another worktree's suite and were re-run; none is a test failure.
+
+## Merge paths (merge commit eaac510e3)
+
+Branch side: scripts/dev_tools/push_down_codex_and_agents_customizations.py, scripts/dev_tools/push_down_codex_virtual_resources.py, tests/scripts/dev_tools/test_push_down_codex_pack_publication.py, and the feature folder.
+
+main side:
+- .codex/config.toml
+- extensions/drm-harness/resources/codex-and-agents-customizations/.codex/config.toml
+- extensions/drm-harness/package.json and package-lock.json
+- packages/mcp-server/package.json and package-lock.json
+
+## Selection rule
+
+git grep over tests, extensions/drm-harness/test, and packages/mcp-server for the strings push_down_codex_and_agents_customizations, push_down_codex_virtual_resources, test_push_down_codex_pack_publication, config.toml, package.json, and package-lock.json. Helper files among the hits were followed to the files that name them (strings push_down_customizations_test_support, blast_radius_parity_test_support, mcp-server-test-service, config-carriage.test-helpers, push-down-pipeline.test-helpers, real-bundle-filesystem.test-helpers, EpicMergeGateReview.Cases.Helpers, ReleaseAllowance.Cases, HookDependencyGraph.Helpers, HookGuardShape.Helpers, HookImportFailureExemptions.Helpers, ProductRename.SpecTables). The three Pester files of the correction plan were added. Every test file found was selected except the integration lane files.
+
+## Excluded search hits
+
+- extensions/drm-harness/test/lib/push-down/codex-bundle-publish.integration.test.ts | integration lane, evidenced by CI
+- tests/scripts/codex-hooks/codex-pretooluse-integration.Tests.ps1 | integration lane, evidenced by CI
+- extensions/drm-harness/test/lib/push-down/config-carriage.test-helpers.ts | helper, not a runnable test; the files that name it were followed
+- extensions/drm-harness/test/lib/push-down/push-down-pipeline.test-helpers.ts | helper, not a runnable test; the files that name it were followed
+- extensions/drm-harness/test/lib/push-down/real-bundle-filesystem.test-helpers.ts | helper, not a runnable test; the files that name it were followed
+- extensions/drm-harness/test/mcp-server-test-service.ts | helper, not a runnable test; the files that name it were followed
+- tests/fixtures/blast_radius/conflict-none-disjoint.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/historical-runs/backlog-2026-09-26.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/historical-runs/epic-655-followups.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/historical-runs/followups-2026-09-27.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/historical-runs/harness-learnings-2026-11-09.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/regression-452/under-reporting-corpus.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius/verification-integrity/verification-integrity-485-486-487.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/fixtures/blast_radius_overlay/shared-surfaces-demote-already-append-only.json | fixture data: holds the file name as test input and reads no changed repository file
+- tests/scripts/claude-hooks/EpicMergeGateReview.Cases.Helpers.ps1 | helper, not a runnable test; the files that name it were followed
+- tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.ReleaseAllowance.Cases.ps1 | helper, not a runnable test; the files that name it were followed
+- tests/scripts/claude-runtime/HookDependencyGraph.Helpers.ps1 | helper, not a runnable test; the files that name it were followed
+- tests/scripts/claude-runtime/HookGuardShape.Helpers.ps1 | helper, not a runnable test; the files that name it were followed
+- tests/scripts/claude-runtime/HookImportFailureExemptions.Helpers.ps1 | helper, not a runnable test; the files that name it were followed
+- tests/scripts/dev_tools/blast_radius_parity_test_support.py | helper, not a runnable test; the files that name it were followed
+- tests/scripts/dev_tools/push_down_customizations_test_support.py | helper, not a runnable test; the files that name it were followed
+- tests/scripts/product-rename/ProductRename.SpecTables.ps1 | helper, not a runnable test; the files that name it were followed
+
+## Selected files
+
+- extensions/drm-harness/test/additive-index-command-registration.test.ts
+- extensions/drm-harness/test/codex-worktree-session-command.test.ts
+- extensions/drm-harness/test/codex-worktree-session.test.ts
+- extensions/drm-harness/test/legacy-identity/legacy-identity-map.test.ts
+- extensions/drm-harness/test/legacy-identity/registered-command-ids.test.ts
+- extensions/drm-harness/test/lib/codex-native-converter/mapping.test.ts
+- extensions/drm-harness/test/lib/codex-native-converter/rewrites.test.ts
+- extensions/drm-harness/test/lib/codex-native-converter/validation.test.ts
+- extensions/drm-harness/test/lib/push-down-integration/integration-ecosystems.test.ts
+- extensions/drm-harness/test/lib/push-down-integration/integration-end-to-end.test.ts
+- extensions/drm-harness/test/lib/push-down-integration/integration-legacy-names.test.ts
+- extensions/drm-harness/test/lib/push-down/blast-radius-derive-core.test.ts
+- extensions/drm-harness/test/lib/push-down/blast-radius-derive-manifests.test.ts
+- extensions/drm-harness/test/lib/push-down/blast-radius-derive.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-blast-radius-overlay-demote.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-blast-radius-overlay.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-config-carriage.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-customizations-release-allowance.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-exclusion-filter.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-gitignore-delivery.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-gitignore-merge-parity.test.ts
+- extensions/drm-harness/test/lib/push-down/claude-routing-merge-parity.test.ts
+- extensions/drm-harness/test/lib/push-down/codex-agents-customizations.test.ts
+- extensions/drm-harness/test/lib/push-down/codex-agents-ux-evidence-directory.test.ts
+- extensions/drm-harness/test/lib/push-down/codex-agents-ux-workflow-directory.test.ts
+- extensions/drm-harness/test/lib/push-down/codex-only-ux-install.test.ts
+- extensions/drm-harness/test/lib/push-down/codex-pack-selection.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-apply-hash-invariant.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-apply.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-ci-harness-inputs.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-ci-layer.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-ecosystem-registry.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-harness.ci-workflows.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-harness.real-bundle.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-harness.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-integration-needed.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-legacy-conversion.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-pipeline.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-privacy-guard.test.ts
+- extensions/drm-harness/test/lib/push-down/push-down-service-call.test.ts
+- extensions/drm-harness/test/lib/push-down/real-bundle-filesystem.test-helpers.test.ts
+- extensions/drm-harness/test/lib/validate/plan-gate-commands.test.ts
+- extensions/drm-harness/test/mcp-discovery-authority-tools.gate.test.ts
+- extensions/drm-harness/test/mcp-discovery-authority-tools.test.ts
+- extensions/drm-harness/test/mcp-discovery-authorization-gate.test.ts
+- extensions/drm-harness/test/mcp-handlers/additive-index-handlers.test.ts
+- extensions/drm-harness/test/mcp-handlers/development-docs-migration-handler.test.ts
+- extensions/drm-harness/test/mcp-handlers/docs-handlers.test.ts
+- extensions/drm-harness/test/mcp-handlers/orchestration-handoff-handlers.test.ts
+- extensions/drm-harness/test/mcp-handlers/push-down-integration-handlers.test.ts
+- extensions/drm-harness/test/mcp-repo-automation-tool-definitions.test.ts
+- extensions/drm-harness/test/mcp-server.docs.test.ts
+- extensions/drm-harness/test/mcp-server.test.ts
+- extensions/drm-harness/test/mcp-tool-inputs.push-down-ci-workflows.test.ts
+- extensions/drm-harness/test/mcp-tool-inputs.push-down-planning.test.ts
+- extensions/drm-harness/test/mcp-tools.development-docs.test.ts
+- extensions/drm-harness/test/mcp-tools.push-down-claude.test.ts
+- extensions/drm-harness/test/package-sync-ci-workflows-script.test.ts
+- extensions/drm-harness/test/package-typecheck-script.test.ts
+- extensions/drm-harness/test/packaging/additive-index-scm-menus.test.ts
+- extensions/drm-harness/test/packaging/additive-index-wiring.test.ts
+- extensions/drm-harness/test/packaging/discovery-resources.test.ts
+- extensions/drm-harness/test/packaging/mcp-server-prepack.test.ts
+- extensions/drm-harness/test/packaging/push-down-integration-exposure.test.ts
+- extensions/drm-harness/test/push-down-wrapper-compatibility.test.ts
+- extensions/drm-harness/test/repo-automation-execute-docs.test.ts
+- extensions/drm-harness/test/repo-automation-service.push-down-claude.test.ts
+- extensions/drm-harness/test/repo-automation-service.push-down-codex.test.ts
+- extensions/drm-harness/test/repo-automation-service.test.ts
+- tests/discovery_runtime/analyzer/test_dependencies.py
+- tests/discovery_runtime/analyzer/test_dependency_projection_limits.py
+- tests/discovery_runtime/analyzer/test_repository.py
+- tests/scripts/ci/HarnessSelfTest.Tests.ps1
+- tests/scripts/ci/Invoke-HarnessSelfTest.Tests.ps1
+- tests/scripts/ci/Wait-PinnedMcpServerVersion.Tests.ps1
+- tests/scripts/claude-hooks/PreToolUseDispatch.Parity.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate-release.Ci.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate-release.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate.MultipleMerge.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate.Regeneration.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate.Release.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate.ReviewGuard.Tests.ps1
+- tests/scripts/claude-hooks/enforce-epic-merge-gate.ReviewPaths.Tests.ps1
+- tests/scripts/claude-hooks/enforce-model-routing-receipt.Release.Tests.ps1
+- tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-release-receipt.Tests.ps1
+- tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-release.Tests.ps1
+- tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate.ReleaseAllowance.Tests.ps1
+- tests/scripts/claude-hooks/enforce-pr-author-skill.Release.Tests.ps1
+- tests/scripts/claude-hooks/enforce-worktree-poetry-venv.Tests.ps1
+- tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1
+- tests/scripts/claude-hooks/hook-dependency-failure.SpecialCases.Tests.ps1
+- tests/scripts/claude-hooks/hook-release-allowance-context.Tests.ps1
+- tests/scripts/claude-hooks/hook-release-pull-request-context.Tests.ps1
+- tests/scripts/claude-hooks/test-execution-policy.Registration.Tests.ps1
+- tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1
+- tests/scripts/claude-hooks/validate-human-exception-runbook-output.Tests.ps1
+- tests/scripts/claude-hooks/validate-task-researcher-output.Coverage.Tests.ps1
+- tests/scripts/claude-lib/blast-radius/BlastRadius.KeyPartition.Tests.ps1
+- tests/scripts/claude-lib/blast-radius/BlastRadiusConfig.Tests.ps1
+- tests/scripts/claude-lib/blast-radius/BlastRadiusExtraction.Path.Tests.ps1
+- tests/scripts/claude-lib/discovery-validation/DiscoveryCapability.Tests.ps1
+- tests/scripts/claude-lib/runbook/RunbookCommandVersion.Tests.ps1
+- tests/scripts/claude-lib/ux-evidence/UxPenpotRunbook.Tests.ps1
+- tests/scripts/claude-lib/ux-evidence/UxPreviewTemplates.Tests.ps1
+- tests/scripts/claude-runtime/HookDependencyGraph.EdgeMemo.Tests.ps1
+- tests/scripts/claude-runtime/copilot-layer-retirement.Tests.ps1
+- tests/scripts/claude-runtime/hook-dependency-guard-completeness.Tests.ps1
+- tests/scripts/claude-runtime/hook-import-failure-exemptions.Guard.Tests.ps1
+- tests/scripts/claude-runtime/hook-imported-modules-no-stdout.Tests.ps1
+- tests/scripts/claude-runtime/ux-implementation-handoff-skill-contract.Tests.ps1
+- tests/scripts/claude-runtime/ux-review-corrections-text-contract.Tests.ps1
+- tests/scripts/claude-skills/test-execution-policy/Invoke-PhaseGate.Tests.ps1
+- tests/scripts/claude-skills/test-execution-policy/TestCadenceTier.Tests.ps1
+- tests/scripts/codex-hooks/codex-bundle-hook-probe.Tests.ps1
+- tests/scripts/codex-hooks/codex-epic-runtime-contracts.Tests.ps1
+- tests/scripts/codex-hooks/codex-validate-pr-author-output.Tests.ps1
+- tests/scripts/codex-hooks/codex-worktree-binding-hook.Tests.ps1
+- tests/scripts/codex-hooks/discovery-capability.Tests.ps1
+- tests/scripts/codex-hooks/enforce-epic-merge-gate-multiple-merge.Tests.ps1
+- tests/scripts/codex-hooks/enforce-epic-merge-gate-release.Tests.ps1
+- tests/scripts/codex-hooks/enforce-epic-merge-gate-review.Tests.ps1
+- tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-mode-resolution.Tests.ps1
+- tests/scripts/codex-hooks/enforce-orchestration-preimplementation-gate-release-allowance.Tests.ps1
+- tests/scripts/codex-hooks/epic-child-worktree-launcher.Tests.ps1
+- tests/scripts/codex-hooks/hook-dependency-failure.Codex.Tests.ps1
+- tests/scripts/dev-tools/HookProcessCost.Tests.ps1
+- tests/scripts/dev-tools/Invoke-FullRelease.BumpLevel.Tests.ps1
+- tests/scripts/dev-tools/Invoke-FullRelease.Tests.ps1
+- tests/scripts/dev-tools/Invoke-FullReleaseFlow.Tests.ps1
+- tests/scripts/dev-tools/Invoke-MarketplacePublish.Tests.ps1
+- tests/scripts/dev-tools/Invoke-ReleaseTagPush.Tests.ps1
+- tests/scripts/dev-tools/Measure-HookProcessCost.Tests.ps1
+- tests/scripts/dev-tools/SideloadedExtensionPublish.Invoke.Tests.ps1
+- tests/scripts/dev-tools/SideloadedExtensionPublish.Tests.ps1
+- tests/scripts/dev-tools/post-codex-worktree-session.Tests.ps1
+- tests/scripts/dev-tools/publish-sideloaded-extension.Tests.ps1
+- tests/scripts/dev_tools/codex_native_converter/test_end_to_end.py
+- tests/scripts/dev_tools/codex_native_converter/test_mapping.py
+- tests/scripts/dev_tools/codex_native_converter/test_rewrites.py
+- tests/scripts/dev_tools/codex_native_converter/test_validation.py
+- tests/scripts/dev_tools/test_blast_radius_config_parity.py
+- tests/scripts/dev_tools/test_blast_radius_config_tolerance_keys.py
+- tests/scripts/dev_tools/test_blast_radius_extraction.py
+- tests/scripts/dev_tools/test_blast_radius_generic_contracts.py
+- tests/scripts/dev_tools/test_check_quality_tiers.py
+- tests/scripts/dev_tools/test_codex_core_manifest_closure.py
+- tests/scripts/dev_tools/test_discovery_documentation_contracts.py
+- tests/scripts/dev_tools/test_discovery_publication_contracts.py
+- tests/scripts/dev_tools/test_execution_environment_brief_contracts.py
+- tests/scripts/dev_tools/test_host_environment_contracts.py
+- tests/scripts/dev_tools/test_plan_gate_commands.py
+- tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive.py
+- tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive_core.py
+- tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive_core_guard.py
+- tests/scripts/dev_tools/test_push_down_claude_blast_radius_derive_manifests.py
+- tests/scripts/dev_tools/test_push_down_claude_config_carriage.py
+- tests/scripts/dev_tools/test_push_down_claude_destination_writes.py
+- tests/scripts/dev_tools/test_push_down_claude_exclusion_filter.py
+- tests/scripts/dev_tools/test_push_down_claude_gitignore_delivery.py
+- tests/scripts/dev_tools/test_push_down_claude_parity.py
+- tests/scripts/dev_tools/test_push_down_claude_routing_merge.py
+- tests/scripts/dev_tools/test_push_down_codex_and_agents_customizations.py
+- tests/scripts/dev_tools/test_push_down_codex_and_agents_resource_contracts.py
+- tests/scripts/dev_tools/test_push_down_codex_and_agents_variant_packs.py
+- tests/scripts/dev_tools/test_push_down_codex_and_agents_virtual_paths.py
+- tests/scripts/dev_tools/test_push_down_codex_pack_publication.py
+- tests/scripts/dev_tools/test_push_down_codex_pack_selection.py
+- tests/scripts/dev_tools/test_push_down_codex_ux_evidence_virtual_directory.py
+- tests/scripts/dev_tools/test_push_down_codex_ux_workflow_virtual_directory.py
+- tests/scripts/dev_tools/test_push_down_pack_manifest_dependency_closure.py
+- tests/scripts/dev_tools/test_quality_tiers_contract.py
+- tests/scripts/dev_tools/test_typescript_toolchain_instruction_contracts.py
+- tests/scripts/harness-generation/HarnessGeneration.Tests.ps1
+- tests/scripts/harness-generation/HarnessMcpConfig.Tests.ps1
+- tests/scripts/harness/HarnessInventory.Tests.ps1
+- tests/scripts/powershell/Publish-DrmHarnessExtension.Tests.ps1
+- tests/scripts/product-rename/Invoke-ProductRename.Apply.Tests.ps1
+- tests/scripts/product-rename/Invoke-ProductRename.Tests.ps1
+- tests/scripts/product-rename/Invoke-ProductRenameGuard.Tests.ps1
+- tests/scripts/product-rename/ProductRename.Mapping.Tests.ps1
+- tests/scripts/product-rename/ProductRename.RepoGate.Tests.ps1
+- tests/scripts/product-rename/ProductRename.Report.Tests.ps1
+- tests/scripts/product-rename/ProductRename.Surface.Tests.ps1
+- tests/scripts/ux-workflow/acceptance/UxAcceptance.Traceability.Tests.ps1
+- tests/scripts/workflows/VerifyPublishedReleasesWorkflow.Tests.ps1
+- tests/unit/vscode-test-removal.test.ts
