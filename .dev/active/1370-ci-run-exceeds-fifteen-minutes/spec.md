@@ -91,7 +91,7 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 - Merge #1370 first; the other items then update their branches.
 
 ## Data / API / Config Impact
-- New optional runner parameters; existing calls are not affected.
+- New optional runner parameters; existing calls keep their parameters, result, and merged files; a scoped run also writes its list file.
 - New content, same format, in `config/poshqc-shard-weights.json`.
 - New log artifacts exist only for jobs that did not succeed.
 
