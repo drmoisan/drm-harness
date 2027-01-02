@@ -98,7 +98,7 @@
   - Run each script once through `pwsh -File` with `-ConfirmToken no -BumpLevel Major`. This is the only time this plan starts either script as a separate process.
   - Evidence: `<FEATURE>/evidence/other/binding-exit-code.full-release.<timestamp>.md` and `<FEATURE>/evidence/other/binding-exit-code.full-release-flow.<timestamp>.md`, each with `ExpectedExitCode: 1`.
   - Acceptance: in each artifact the exit code is non-zero and is not 2, the recorded error names `BumpLevel` and the accepted values, and the `git status --porcelain` output and the current branch are equal before and after the run.
-- [ ] [P1-T8] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T8] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Run stages 1 to 6 for PowerShell across the repository, and the unit stage over the union of the phase's test selections. The gate runs inline, because the next phase is final.
   - The union includes the suites named in P1-T1 to P1-T6, `tests/scripts/claude-runtime/test-name-uniqueness.Tests.ps1`, `tests/scripts/product-rename/ProductRename.RepoGate.Tests.ps1`, and the two pytest modules named in P1-T4 and P1-T6.
   - Acceptance: one clean pass with zero failures and no remaining expected failure; the artifact lists the union and the rule that produced it.
