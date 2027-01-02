@@ -1,3 +1,5 @@
+> **Correction, 2027-01-02 (UTC).** The `Output Summary:` says that no measured text whose governed command runs loses its denial. For the direct merge leg this has no basis, and neither has the sentence "No denial is removed" of section 4 as far as it concerns the corrected reader. The broad comparison of section 1 counts values of the functions of the leg and does not run its full decision; only the short list of section 4 reaches the leg. A later comparison in which the leg is reached shows that the corrected reader loses a denial of this leg: see `evidence/other/safety-stop-direct.2027-01-02T03-12.md`. The reader measured here is not delivered: `hook-command-payload.ps1` equals main. The comparison of the delivered gate rules, with controls for the direct leg, is `evidence/other/decision-comparison.2027-01-02T08-09.md`.
+
 Timestamp: 2027-01-01T21-56
 Command: pwsh -NoProfile -NonInteractive -File SCRATCH/y-multi.ps1, y-pairs.ps1, y-full.ps1, y-direct.ps1, y-pa.ps1, x-case.ps1, x-probe.ps1 (decision functions only, PATH emptied, at most two processes, each under nice -n 15); python3 SCRATCH/y-pairs.py, y-cmp.py, x-judge.py, x-judge2.py, y-fj.py
 EXIT_CODE: 0

@@ -1,3 +1,5 @@
+> **Correction, 2027-01-02 (UTC).** The rows that rely on `decision-comparison` have no basis for the direct leg: `AC-21 and AC-36`, `AC-31 to AC-33` as far as they state that no denial is lost, and `Implementation audit, PowerShell`. The verdicts that rest on these rows are withdrawn. The self-review of this cycle replaces this file. The comparison replaced the worktree listing of the gate by a function override that had no effect, so the direct merge leg was not reached and its measured result has no basis. A later comparison in which the leg is reached shows that the corrected reader loses a denial of this leg: see `evidence/other/safety-stop-direct.2027-01-02T03-12.md`. The reader measured here is not delivered: `hook-command-payload.ps1` equals main. The comparison of the delivered gate rules, with controls for the direct leg, is `evidence/other/decision-comparison.2027-01-02T08-09.md`.
+
 Timestamp: 2027-01-02T00-55
 Command: resolve_policy_audit_template_asset (template, code-review-template, feature-audit-template); git diff 245f8a0f1 HEAD
 EXIT_CODE: 0

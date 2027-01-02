@@ -47,14 +47,14 @@ If an observed decision differs from this table, record it and use this rule: a 
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Record the static baseline in `FEATURE/evidence/remediation-baseline/powershell-static.<timestamp>.md`
+- [x] [P0-T1] Record the static baseline in `FEATURE/evidence/remediation-baseline/powershell-static.<timestamp>.md`
   - Run the formatter and the analyzer, without writing, on the PowerShell files of `## Write Set`, the 14 gate copies, and the two push test files. Record each hash and line count. Run no test suite.
   - Cite `FEATURE/evidence/baseline/ci-baseline.pester.2027-01-02T06-46.md` as the Phase 0 baseline. It is the green CI run on the present merge base. Copy its line coverage of the 7 measured gate copies: the three merge gate files in `.claude/hooks/` and `.codex/hooks/`, and `enforce-pr-author-skill.ps1` in `.claude/hooks/`.
   - Acceptance: the artifact holds both tool results, every hash and line count, the citation, and 7 coverage figures.
 
 ### Phase 1 — Reader Return, Test Rows, and Comparison
 
-- [ ] [P1-T1] Return `.claude/hooks/hook-command-payload.ps1` and its three copies to the content of the merge base, and delete the two reader test files
+- [x] [P1-T1] Return `.claude/hooks/hook-command-payload.ps1` and its three copies to the content of the merge base, and delete the two reader test files
   - Context:
     - Edit: `.claude/hooks/hook-command-payload.ps1` | `ConvertTo-CommandLineNormalizedText`
     - Edit: `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1` | `LC-01`
@@ -62,7 +62,7 @@ If an observed decision differs from this table, record it and use this rule: a 
     - Test: `tests/scripts/claude-hooks/hook-command-payload.Tests.ps1` | `PY-02`
   - Take the whole file from the merge base. Do not edit it by hand.
   - Acceptance: the four copies have the hash of the merge base, `tests/scripts/claude-hooks/hook-command-payload.Tests.ps1` passes, both reader test files are absent, and no file under `tests/` names them.
-- [ ] [P1-T2] Change the rows of `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1` and of three other branch test files by the disposition table
+- [x] [P1-T2] Change the rows of `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1` and of three other branch test files by the disposition table
   - Context:
     - Edit: `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1` | `$script:PairRows`
     - Edit: `tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MultipleTarget.Tests.ps1` | `$script:DeniedRows`
@@ -72,16 +72,16 @@ If an observed decision differs from this table, record it and use this rule: a 
     - Test: `tests/scripts/claude-hooks/enforce-pr-author-skill.MultipleCommand.Tests.ps1` | `PA-04`
   - `PA-04` holds the two `title edit` rows with `2 before LF`. It asserts a denial with the prefix `PR_AUTHOR_SKILL_BLOCKED: ` and without `PR_AUTHOR_MULTIPLE_COMMANDS`, because the inline body is the cause. Add the row `MM-10` `a plain merge of 12 alone` to `$script:SafetyStopRows` of both merge files; it asserts the same denial as the other rows of the set. Update the file help, the row counts in comments, and the test title of the moved rows where it says "safety-stop text". Remove `$lf` from a file that no longer uses it. The row texts of the two merge files stay equal.
   - Acceptance: every row of the six branch test files passes, both push test files have no diff to `HEAD`, each file has at most 500 lines, and the task check evidence names each removed row, including the seven removed author rows, and each moved row with its decision on `main`.
-- [ ] [P1-T3] [expect-fail] Record the failing run without the gate rules in `FEATURE/evidence/regression-testing/fail-before-fallback-b.<timestamp>.md`
+- [x] [P1-T3] [expect-fail] Record the failing run without the gate rules in `FEATURE/evidence/regression-testing/fail-before-fallback-b.<timestamp>.md`
   - The earlier failing runs used the corrected reader and stay as history. This run uses the reader of `main`.
   - Check that the 14 gate copies have no uncommitted change. Write the merge-base content of the 7 measured gate copies into the working tree only, without staging. Run the six branch test files. Restore the 7 files from `HEAD`, also when the run fails or is stopped.
   - Expected failing rows, for each runtime that has the gate: every `MM-01` to `MM-05` row; the two `MM-06` rows that stay under G2; the four `DM-01` rows, by the leg and by the full gate; the twelve `DP-01` rows without `2 before LF`, by both; the `DP-03` row `two merge targets and an integration branch push`; every `PA-01` row; and every `PA-03` row. Every other row passes, including the moved `MM-06` rows, `MM-07` to `MM-10`, `DM-02`, `DM-03`, the nine `DP-01` rows with a run, `DP-02`, `DP-04`, `PA-02`, and the two `PA-04` rows.
   - Acceptance: the failing rows are exactly these, each on an assertion; `EXIT_CODE:` is not zero and equals `ExpectedExitCode:`; the 7 hashes equal those of P0-T1; and `git status --porcelain` lists no gate copy. A different failing set is recorded and explained by the decision of `main` before work goes on; a row that passes without its rule and is not listed as passing stops the task.
-- [ ] [P1-T4] Verify the static checks, the copies, and the Pester selection, commit, and record `FEATURE/evidence/other/task-check.P1-T4.<timestamp>.md`
+- [x] [P1-T4] Verify the static checks, the copies, and the Pester selection, commit, and record `FEATURE/evidence/other/task-check.P1-T4.<timestamp>.md`
   - Run the formatter and the analyzer on every changed PowerShell file, `cmp` on every pair of AC-17, and a hash comparison with the merge base for the five file names of AC-40 in every directory that holds them.
   - Run the Pester selection. Then commit the changed files of `## Write Set` by the repository conventions. The message does not close the issue. Do not push.
   - Acceptance: no formatter change, no finding, every comparison equal, zero test failures, and no uncommitted file of `## Write Set` outside `FEATURE/`. The evidence is the task check artifact.
-- [ ] [P1-T5] Run the comparison of AC-21 on the committed code and record `FEATURE/evidence/other/decision-comparison.<timestamp>.md`
+- [x] [P1-T5] Run the comparison of AC-21 on the committed code and record `FEATURE/evidence/other/decision-comparison.<timestamp>.md`
   - **Sides.** Changed: the hook folders of the worktree after P1-T4. Unfixed: a copy under `SCRATCH-CACHE` with `.claude/hooks`, `.claude/lib`, and `.codex/hooks`, in which the four gate file names come from the merge base. Show by hash that only the 7 measured copies differ. All other gates are then identical and are not compared.
   - **Gates.** Full decisions of the merge gate and of the direct leg, the latter by the leg and by the full gate, in both runtimes, and of the author gate on Claude.
   - **Harness.** Reuse the scripts and text sets in `SCRATCH-CACHE/r1` and `SCRATCH-CACHE/r4`: `direct.ps1` and `direct-in.ps1` for the direct leg, and `z-full.ps1`, `y-pairs.ps1`, and `x-gates.ps1` for the others. `direct.ps1` runs its controls for three session roots; the direct rows of `z-full.ps1` use one and are not cited. Add a separator, control, or text that is listed below and missing there. Write each added or changed harness file under `SCRATCH`; use `SCRATCH-CACHE` for reading and for copied trees.
@@ -97,11 +97,11 @@ If an observed decision differs from this table, record it and use this rule: a 
   - **Result rules.** A thrown error counts as a denial, as the hook entry point treats it, and is listed. The direct harness catches an error of the gate and records a denial. A run with non-empty error output is a failed run. Select the result lines by kind, because `z-full.ps1` prints other lines first. List every newly denied kind with its count, one example, and its rule. Name each kind in which every command alone is admissible. No text is removed from a set.
   - **Limits.** Decision functions only, with an empty `PATH`. No governed command, `git`, or `gh` starts. At most two processes, each under `nice -n 15`.
   - Acceptance: every control passed; zero texts change from denied to allowed; these texts are denied on both sides: L1; the `if` block text; Text 1, Text 2, and each text's merge alone from `safety-stop-direct`; and, from `safety-stop-payload-condition`, the merge alone, the two pushes alone, the full text (payload, then the two pushes), the two pushes and then the payload, and both encoded rows with the two pushes. "The payload" is the `sh -c` command of the first two lines of that text, and "the two pushes" are its last two lines with the run between them. Every other text of the two records does not change from denied to allowed. The probes are decided on the unfixed side as the audit records, and all are denied on the changed side; every newly denied text belongs to a listed kind. On one denied-to-allowed text, stop and write `FEATURE/evidence/other/safety-stop-comparison.<timestamp>.md`. A later change of a hook file repeats P1-T4 and this task.
-- [ ] [P1-T6] Add a dated correction note to `FEATURE/evidence/other/decision-comparison.2027-01-01T23-55.md` and to each other evidence file that says the direct leg lost no denial
+- [x] [P1-T6] Add a dated correction note to `FEATURE/evidence/other/decision-comparison.2027-01-01T23-55.md` and to each other evidence file that says the direct leg lost no denial
   - Known files: `FEATURE/evidence/other/decision-comparison.2027-01-01T23-55.md` (its result line, its `direct` rows, and its note on direct decisions), `FEATURE/evidence/other/multi-merge-and-crlf-measurement.2027-01-01T21-56.md` (its `Output Summary:`), and `FEATURE/evidence/qa-gates/self-review.2027-01-02T00-55.md` (its rows that rely on that comparison). Search `FEATURE/evidence/` for more.
   - The note stands at the start of the file. It names the statement without a basis, gives the reason, and points to `safety-stop-direct.2027-01-02T03-12.md` and to the artifact of P1-T5. It also says that the measured reader is not delivered.
   - Acceptance: each file starts with its note, and `git diff HEAD` shows only added lines in them.
-- [ ] [P1-T7] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.R4-P1.<timestamp>.md`
+- [x] [P1-T7] [phase-gate] Run the phase gate and record `FEATURE/evidence/qa-gates/phase-gate.R4-P1.<timestamp>.md`
   - Run inline, because the final phase follows: format, analyze, the `Invoke-PoshQCLeakScan` leak scan, the Pester selection, and the pytest selection. Restart after a failure or a rewrite.
   - Acceptance: one clean pass of every stage with zero failures and no expected failure left.
 

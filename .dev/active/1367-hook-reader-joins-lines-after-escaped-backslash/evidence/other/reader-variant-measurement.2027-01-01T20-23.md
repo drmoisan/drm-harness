@@ -1,3 +1,5 @@
+> **Correction, 2027-01-02 (UTC).** The result "No correct denial lost" does not hold for the direct merge leg. These sets were not run through the full direct leg, so the statement has no basis for it. A later comparison that reaches the leg shows that the corrected reader loses a denial of it: see `evidence/other/safety-stop-direct.2027-01-02T03-12.md`. The reader measured here is not delivered: `hook-command-payload.ps1` equals main. The comparison of the delivered gate rules, with controls for the direct leg, is `evidence/other/decision-comparison.2027-01-02T08-09.md`.
+
 Timestamp: 2027-01-01T20-23
 Command: pwsh -NoProfile -NonInteractive -File SCRATCH/issue-1367-wrap.ps1 (wrapper set); SCRATCH/issue-1367-probe-fuzz.ps1, SCRATCH/issue-1367-probe-hd.ps1, SCRATCH/issue-1367-probe-dn.ps1 (seeded sets), each run on the unfixed reader and on scratch copies of three candidate readers. Decision functions only; no governed command was run.
 EXIT_CODE: 0

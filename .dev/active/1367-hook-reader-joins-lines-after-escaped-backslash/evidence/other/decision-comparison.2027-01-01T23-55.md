@@ -1,3 +1,5 @@
+> **Correction, 2027-01-02 (UTC).** These statements about the direct leg have no basis: in the `Output Summary:` and in section 2, that the direct leg lost no denial (the two `direct` rows with 0 in the last column); in section 4, "Full direct decisions: none lost" and the lost direct text that is judged to be governed elsewhere. The comparison replaced the worktree listing of the gate by a function override that had no effect, so the direct merge leg was not reached and its measured result has no basis. A later comparison in which the leg is reached shows that the corrected reader loses a denial of this leg: see `evidence/other/safety-stop-direct.2027-01-02T03-12.md`. The reader measured here is not delivered: `hook-command-payload.ps1` equals main. The comparison of the delivered gate rules, with controls for the direct leg, is `evidence/other/decision-comparison.2027-01-02T08-09.md`.
+
 Timestamp: 2027-01-01T23-55
 Command: SCRATCH/z-run.sh and SCRATCH/z-post.sh (x-probe.ps1, z-full.ps1, y-pairs.ps1, x-case.ps1; comparison with z-cmp.py, x-judge.py, x-judge2.py, z-fj.py, y-pairs.py)
 EXIT_CODE: 0
