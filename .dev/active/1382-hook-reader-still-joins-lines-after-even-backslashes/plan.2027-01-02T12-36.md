@@ -106,7 +106,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
   - Behavior: the body of today moves unchanged to the single-reading function. The public function keeps its only parameter `CommandText` and evaluates T' only when T is allowed and T' differs. The helper is loaded in a guarded statement, and its failure flag does not match the variable-name form `$script:*ImportFailure`, which the import-failure exemption test reads. A load failure or a rewriter failure denies with `PR_AUTHOR_COMMAND_NOT_ALLOWED:`.
   - Existing tests: `enforce-pr-author-command-allowlist.Tests.ps1` (AL-01 pins the single parameter) and `hook-command-invocation.Issue824Regression.Tests.ps1` stay unchanged, because decisions on text without a backslash before a break do not change. The new file holds the case of a continued `gh pr create`, because no existing case has one.
   - Acceptance: the texts of AC-10 get the decisions that AC-10 states, both failure cases deny with the token first, the existing allowlist tests pass unchanged, and the bundle copy is byte-identical.
-- [ ] [P1-T4] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T4] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Acceptance: one clean pass with zero failing tests; the evidence names the union and the rule that produced it.
 
 ### Phase 2 — Dispatchers
