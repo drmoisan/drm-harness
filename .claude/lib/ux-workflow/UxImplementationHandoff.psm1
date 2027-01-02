@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Refusal decision of the UX implementation handoff writer (issue #1330).
+    Refusal decision and write of the UX implementation handoff (issue #1330).
 
 .DESCRIPTION
     Before a handoff is written, eight checks run in a fixed order and the first failure ends the
@@ -12,6 +12,9 @@
     Each upstream contract is called through one adapter function. Every file is read through the
     ReadBytes seam, except handoff-input.json, which is read through ReadText. The time is read
     only through the Clock seam.
+
+    When no check refuses, the writer writes the potential entry and the citation list that
+    UxHandoffDocument.psm1 renders, or nothing when both exist with the same bytes.
 
     Limit statement: the hash and record checks are policy-level integrity checks. They are not a
     cryptographic control, and the writer consumes no receipt.
@@ -28,26 +31,24 @@ Import-Module (Join-Path $PSScriptRoot 'UxManifest.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxGateState.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxApprovalRecordShape.psm1') -ErrorAction Stop
 Import-Module (Join-Path $PSScriptRoot 'UxApprovalRecord.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot 'UxHandoffDocument.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot '../ux-approval/UxApprovalReceiptLookup.psm1') -ErrorAction Stop
+Import-Module (Join-Path $PSScriptRoot '../development-docs/DevelopmentDocsRoot.psm1') -ErrorAction Stop
 
 $script:StatePath = 'artifacts/orchestration/ux-state.json'
 $script:DeferredRecordCode = [string[]]@('MANIFEST_MISSING', 'MANIFEST_HASH_MISMATCH', 'MANIFEST_STALE')
-$script:InputMember = [string[]]@(
-    'workflow_slug', 'slice_number', 'screen_state_transition_mapping', 'components_styles_tokens_assets'
-    'platform_boundaries', 'acceptance_criteria', 'first_slice', 'exclusions'
-)
-$script:PlatformMember = [string[]]@('electron_main', 'electron_preload', 'electron_renderer', 'react', 'sidecar_http_ipc')
 $script:CheckOrder = [string[]]@(
     'Get-UxHandoffStateRefusal', 'Get-UxHandoffFinalGateRefusal', 'Get-UxHandoffApprovalRefusal', 'Get-UxHandoffUpstreamRefusal'
     'Get-UxHandoffManifestRefusal', 'Get-UxHandoffFindingRefusal', 'Get-UxHandoffInputRefusal', 'Get-UxHandoffTargetRefusal'
 )
 
 function ConvertTo-UxHandoffRefusal {
-    # Builds the one-line refusal; a control or non-ASCII character of a quoted value becomes '?'.
+    # Builds the one-line refusal; a quoted value keeps ASCII characters only.
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [string] $Code, [Parameter(Mandatory)] [string] $Detail)
 
-    return "UX_HANDOFF_REFUSED: ${Code}: $($Detail -creplace '[^\x20-\x7E]', '?')"
+    return "UX_HANDOFF_REFUSED: ${Code}: $(ConvertTo-UxHandoffAscii -Text $Detail -Inline)"
 }
 
 function Get-UxHandoffGateState {
@@ -85,6 +86,37 @@ function Invoke-UxHandoffManifestRecompute {
     return [pscustomobject]@{ Current = $result.Current; ReasonCodes = @($result.ReasonCodes); Path = $path; Manifest = $read.Manifest }
 }
 
+function Get-UxHandoffReceiptLookup {
+    <#
+    .SYNOPSIS
+        Adapter of the receipt store: return the default lookup of the run's repository and workflow.
+    .DESCRIPTION
+        Used when the caller passes no ReceiptLookup. The lookup returns a receipt only when the
+        repository of the state is the key of RepositoryRoot. Only this lookup passes paths outside
+        the repository, those of the receipt store, to ReadBytes.
+    #>
+    [CmdletBinding()]
+    [OutputType([scriptblock])]
+    param([Parameter(Mandatory)] [hashtable] $Run)
+
+    $repository = [string] (Get-UxField -InputObject $Run.State -Name 'repository')
+    return Get-UxApprovalReceiptLookup -RepositoryRoot $Run.Seam.RepositoryRoot -Repository $repository -WorkflowSlug $Run.WorkflowSlug -ByteReader $Run.Seam.ReadBytes
+}
+
+function Get-UxHandoffDocsRoot {
+    <#
+    .SYNOPSIS
+        Adapter of the development-docs root: return the repository-relative root, or throw its reason.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [hashtable] $Seam)
+
+    $result = Resolve-DevelopmentDocsRoot -WorkspaceRoot '' -ReadText $Seam.DocsRootReadText -TestDirectory $Seam.DocsRootTestDirectory
+    if (-not $result.Succeeded) { throw $result.Reason }
+    return $result.Root
+}
+
 function Test-UxHandoffApprovalRecord {
     <#
     .SYNOPSIS
@@ -104,7 +136,7 @@ function Test-UxHandoffApprovalRecord {
         ExpectedGate         = 'G4'
         ExpectedOption       = [string] (Get-UxField -InputObject $Record -Name 'option')
         ManifestPath         = $ManifestPath
-        ReceiptLookup        = $Run.Seam.ReceiptLookup
+        ReceiptLookup        = if ($null -ne $Run.Seam['ReceiptLookup']) { $Run.Seam.ReceiptLookup } else { Get-UxHandoffReceiptLookup -Run $Run }
         ByteReader           = $Run.Seam.ReadBytes
         Clock                = $Run.Seam.Clock
         AllowFixture         = $Run.AllowFixture
@@ -139,13 +171,9 @@ function Read-UxHandoffRecord {
 }
 
 function Get-UxHandoffGateReference {
-    <#
-    .SYNOPSIS
-        Return the record path, manifest path, and manifest hash that the state holds for a gate.
-    .DESCRIPTION
-        RecordPath is null unless it is .dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json, so
-        no other location is read or named.
-    #>
+    # Returns the record path, manifest path, and manifest hash that the state holds for a gate. The record
+    # path is null unless it is .dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json, so no other
+    # location is read or named.
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [string] $Gate)
@@ -158,13 +186,8 @@ function Get-UxHandoffGateReference {
 }
 
 function Get-UxHandoffReuseDefect {
-    <#
-    .SYNOPSIS
-        Return why a shared foundation that a record reuses is not a current approval, or null.
-    .DESCRIPTION
-        Each reused record is kept in Run.Foundation by its path, so that it can be cited with its
-        own approval and scope.
-    #>
+    # Returns why a shared foundation that a record reuses is not a current approval, or null. Each reused
+    # record is kept in Run.Foundation by its path, so that it can be cited with its own approval.
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [hashtable] $Record)
@@ -236,13 +259,8 @@ function Get-UxHandoffApprovalRefusal {
 }
 
 function Get-UxHandoffUpstreamDefect {
-    <#
-    .SYNOPSIS
-        Return why the approval of G1, G2, or G3 is not current, or null.
-    .DESCRIPTION
-        The record must be well formed, match the run, the gate, and the manifest hash of the state,
-        and name an owner receipt. No receipt is looked up; only the G4 record is checked against one.
-    #>
+    # Returns why the approval of G1, G2, or G3 is not current, or null. No receipt is looked up; only the
+    # G4 record is checked against one.
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [string] $Gate)
@@ -310,47 +328,6 @@ function Get-UxHandoffFindingRefusal {
     return ConvertTo-UxHandoffRefusal 'BLOCKING_FINDING_OPEN' "the open blocking findings are $name"
 }
 
-function Test-UxHandoffContent {
-    # True for a value that states something: not null, blank, an empty list, a list with an empty item, or an empty object.
-    [CmdletBinding()]
-    [OutputType([bool])]
-    param([AllowNull()] [object] $Value)
-
-    if ($null -eq $Value) { return $false }
-    if ($Value -is [string]) { return Test-UxNonEmptyString -Value $Value }
-    if (Test-UxList -Value $Value) { return $Value.Count -gt 0 -and @($Value | Where-Object { -not (Test-UxHandoffContent -Value $_) }).Count -eq 0 }
-    if ($Value -is [hashtable]) { return $Value.PSBase.Count -gt 0 }
-    return $true
-}
-
-function Get-UxHandoffInputDefect {
-    <#
-    .SYNOPSIS
-        Return the first required member that the handoff input lacks, or null.
-    #>
-    [CmdletBinding()]
-    [OutputType([string])]
-    param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [hashtable] $InputObject)
-
-    foreach ($name in $script:InputMember) {
-        if (-not (Test-UxHandoffContent -Value (Get-UxField -InputObject $InputObject -Name $name))) { return "the member $name is missing or empty" }
-    }
-    if ($InputObject['workflow_slug'] -isnot [string] -or $InputObject['workflow_slug'] -cne $Run.WorkflowSlug) { return 'the member workflow_slug is not the requested workflow' }
-    if (-not (Test-UxPositiveInteger -Value $InputObject['slice_number']) -or $InputObject['slice_number'] -ne $Run.SliceNumber) { return 'the member slice_number is not the requested slice' }
-    foreach ($name in $script:PlatformMember) {
-        if (-not (Test-UxHandoffContent -Value (Get-UxField -InputObject $InputObject['platform_boundaries'] -Name $name))) { return "the member platform_boundaries.$name is missing or empty" }
-    }
-    if (-not (Test-UxList -Value $InputObject['acceptance_criteria'])) { return 'the member acceptance_criteria is not a list' }
-    $index = 0
-    foreach ($item in $InputObject['acceptance_criteria']) {
-        foreach ($name in 'criterion', 'evidence') {
-            if (-not (Test-UxHandoffContent -Value (Get-UxField -InputObject $item -Name $name))) { return "the member acceptance_criteria[$index].$name is missing or empty" }
-        }
-        $index++
-    }
-    return $null
-}
-
 function Get-UxHandoffInputRefusal {
     # Check 7: the handoff input names every D16 element.
     [CmdletBinding()]
@@ -362,7 +339,7 @@ function Get-UxHandoffInputRefusal {
     if ($null -eq $text) { return ConvertTo-UxHandoffRefusal 'HANDOFF_INPUT_INCOMPLETE' "$path is absent or unreadable" }
     $value = ConvertFrom-UxJsonByte -Byte ([System.Text.UTF8Encoding]::new($false).GetBytes([string] $text))
     if ($null -eq $value) { return ConvertTo-UxHandoffRefusal 'HANDOFF_INPUT_INCOMPLETE' "$path is not a JSON object" }
-    $defect = Get-UxHandoffInputDefect -Run $Run -InputObject $value
+    $defect = Get-UxHandoffInputDefect -WorkflowSlug $Run.WorkflowSlug -SliceNumber $Run.SliceNumber -InputObject $value
     if ($defect) { return ConvertTo-UxHandoffRefusal 'HANDOFF_INPUT_INCOMPLETE' "${path}: $defect" }
     $Run.HandoffInput = $value
     return $null
@@ -391,7 +368,7 @@ function Get-UxHandoffRun {
     .SYNOPSIS
         Return the table that the checks of one handoff run read and fill.
     .PARAMETER Seam
-        The script blocks ReadBytes, ReadText, TestPath, Clock, and ReceiptLookup by name.
+        The script blocks of the run by name, as Invoke-UxImplementationHandoff takes them.
     .PARAMETER TargetBuilder
         Script block that takes the run table and returns one object with Path and Text per target,
         the potential entry first. It is called after every other check has passed.
@@ -434,4 +411,89 @@ function Get-UxHandoffRefusal {
     return $null
 }
 
-Export-ModuleMember -Function @('Get-UxHandoffRun', 'Get-UxHandoffRefusal')
+function Get-UxHandoffTarget {
+    <#
+    .SYNOPSIS
+        Render the potential entry and the citation list of a run that passed the other checks.
+    .OUTPUTS
+        Two objects with Path and Text, the potential entry first.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [hashtable] $Run)
+
+    $recordPath = @{}
+    foreach ($gate in Get-UxGateName) { $recordPath[$gate] = $Run.Reference[$gate].RecordPath }
+    $tag = [string[]]@($Run.Record.Values | ForEach-Object { $_['depends_on'] } | Where-Object { $_.StartsWith('input:', [System.StringComparison]::Ordinal) } | Select-Object -Unique)
+    [array]::Sort($tag, [System.StringComparer]::Ordinal)
+    $condition = @(foreach ($name in $tag) { [pscustomobject]@{ Tag = $name; Gates = @(Get-UxHandoffInvalidation -Run $Run -Tag $name.Substring(6)) } })
+    $citation = New-UxHandoffCitationList -WorkflowSlug $Run.WorkflowSlug -Record $Run.Record -RecordPath $recordPath -Manifest $Run.Manifest -Foundation $Run.Foundation
+    $date = (Get-UxClockInstant -Clock $Run.Seam.Clock).ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+    $argument = @{
+        WorkflowSlug = $Run.WorkflowSlug; SliceNumber = $Run.SliceNumber; Date = $date; Citation = $citation
+        Record = $Run.Record; RecordPath = $recordPath; HandoffInput = $Run.HandoffInput; Condition = $condition
+    }
+    $root = Get-UxHandoffDocsRoot -Seam $Run.Seam
+    [pscustomobject]@{ Path = "$root/potential/$date-ux-$($Run.WorkflowSlug)-slice-$($Run.SliceNumber).md"; Text = (ConvertTo-UxHandoffPotentialMarkdown @argument) }
+    [pscustomobject]@{ Path = ".dev/ux/$($Run.WorkflowSlug)/handoff/handoff-citations.json"; Text = $citation.Text }
+}
+
+function Invoke-UxImplementationHandoff {
+    <#
+    .SYNOPSIS
+        Write the potential entry and the citation list of one slice, or return why it is refused.
+    .DESCRIPTION
+        Every path passed to a seam is repository-relative with forward slashes, except the
+        receipt-store paths that the default lookup passes to ReadBytes. A target that exists with
+        the same bytes is not written again. An invalid development-docs root throws its reason
+        before any write.
+    .PARAMETER ReadBytes
+        Takes a path and returns the raw bytes, or null. ReadText takes the path of
+        handoff-input.json and returns its text, or null. TestPath returns whether a file exists.
+        WriteText takes a path and a text with LF line ends and writes UTF-8 without BOM. Clock
+        returns the current time, whose UTC date is the capture date. DocsRootReadText and
+        DocsRootTestDirectory are the seams of the development-docs root resolver.
+    .PARAMETER RepositoryRoot
+        The repository root of the default receipt lookup. No output depends on it.
+    .PARAMETER ReceiptLookup
+        Takes a receipt hash and a session and returns the receipt, or null. By default the receipt
+        store of the owner is read.
+    .PARAMETER AllowFixture
+        Accept approval records marked as fixtures. In-process tests only.
+    .OUTPUTS
+        One line: 'Created: <entry path>', 'Unchanged: <entry path>', or the refusal.
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $WorkflowSlug,
+        [Parameter(Mandatory)] [ValidateRange(1, [int]::MaxValue)] [int] $SliceNumber,
+        [Parameter(Mandatory)] [scriptblock] $ReadBytes,
+        [Parameter(Mandatory)] [scriptblock] $ReadText,
+        [Parameter(Mandatory)] [scriptblock] $WriteText,
+        [Parameter(Mandatory)] [scriptblock] $TestPath,
+        [Parameter(Mandatory)] [scriptblock] $Clock,
+        [Parameter(Mandatory)] [scriptblock] $DocsRootReadText,
+        [Parameter(Mandatory)] [scriptblock] $DocsRootTestDirectory,
+        [Parameter(Mandatory)] [string] $RepositoryRoot,
+        [AllowNull()] [scriptblock] $ReceiptLookup,
+        [switch] $AllowFixture
+    )
+
+    $seam = @{
+        ReadBytes = $ReadBytes; ReadText = $ReadText; TestPath = $TestPath; Clock = $Clock; ReceiptLookup = $ReceiptLookup
+        DocsRootReadText = $DocsRootReadText; DocsRootTestDirectory = $DocsRootTestDirectory; RepositoryRoot = $RepositoryRoot.Replace('\', '/')
+    }
+    $run = Get-UxHandoffRun -WorkflowSlug $WorkflowSlug -SliceNumber $SliceNumber -Seam $seam -TargetBuilder { param($Run) Get-UxHandoffTarget -Run $Run } -AllowFixture:$AllowFixture
+    $refusal = Get-UxHandoffRefusal -Run $run
+    if ($refusal) { return $refusal }
+
+    $entry, $citation = $run.Target
+    $missing = @($citation, $entry | Where-Object { -not $_.Exists })
+    # The entry is written last, so its presence means that the citation list was written.
+    foreach ($target in $missing) { & $WriteText $target.Path $target.Text }
+    if ($missing.Count -eq 0) { return "Unchanged: $($entry.Path)" }
+    return "Created: $($entry.Path)"
+}
+
+Export-ModuleMember -Function @('Get-UxHandoffRun', 'Get-UxHandoffRefusal', 'Invoke-UxImplementationHandoff')
