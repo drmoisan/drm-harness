@@ -6,9 +6,9 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Integration branch: epic/ux-gated-workflow-integration
 - Current wave: 2
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: await_1328
+- Next step: await_1328_and_1381
 - Blocked reason: none
-- Last updated: 2027-01-02T07:04:15Z
+- Last updated: 2027-01-02T07:07:55Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
@@ -18,5 +18,6 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 | .dev/active/1328-ux-skills-and-agents | 1328 | 2 | worktree_created | - | - | 2027-01-02T06:42:00Z | - | - | - |
 | .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | not_started | - | - | - | - | - | - |
 | .dev/active/1369-ux-penpot-live-check-corrections | 1369 | 2 | worktree_removed | none (fast mode direct merge) | 76cdf21578dd5a87df7969be4fd7a1fe04ecb845 | 2027-01-01T19:25:43Z | - | 2027-01-01T21:16:24Z | 2027-01-01T21:16:44Z |
+| .dev/active/1381-ux-boundary-heredoc-operand | 1381 | 2 | worktree_created | - | - | 2027-01-02T07:07:55Z | - | - | - |
 
 - Integration PR into main: - (merge commit: -)
