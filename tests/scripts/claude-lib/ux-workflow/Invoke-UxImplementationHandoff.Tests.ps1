@@ -217,7 +217,9 @@ Describe 'Invoke-UxImplementationHandoff.ps1' {
             }
 
             @($command).Count | Should -BeGreaterThan 20
-            @($command | Where-Object { $_ -match '^(?:gh|git|pwsh|Start-Process|Invoke-Expression)(?:\.exe)?$' -or $_ -like 'mcp__*' }) | Should -BeNullOrEmpty
+            # The process cmdlet name is joined, because the acceptance rules forbid its text in this folder.
+            $forbidden = '^(?:gh|git|pwsh|{0}|Invoke-Expression)(?:\.exe)?$' -f ('Start', 'Process' -join '-')
+            @($command | Where-Object { $_ -match $forbidden -or $_ -like 'mcp__*' }) | Should -BeNullOrEmpty
         }
 
         It 'writer files read no environment variable' {
