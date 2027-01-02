@@ -86,7 +86,7 @@
         redirection, and every argument of a command that is not modelled. A commit message and a
         pull-request body therefore stay admitted.
       - Accepted consequence: one call that holds both a commit message and a counted span is
-        refused as a whole while a run is active.
+        refused as a whole while a run is active, until all four gates are approved (issue #1386).
       - Limit: where no command word is read (a text outside the plain forms, and a word after a
         prefix word with an option that is not modelled), a command name split by a span, and a
         body that names no modelled command, give no record.
@@ -99,7 +99,7 @@
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
         globs outside modelled commands. On a modelled write command such an operand is denied
-        while a run is active.
+        while a run is active, until all four gates are approved (issue #1386).
       - Recognized command forms, reported while a run is active and never denied: script files,
         interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
         scripts, and formatters with a write option.

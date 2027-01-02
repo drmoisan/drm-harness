@@ -22,7 +22,7 @@
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
         globs outside modelled commands. On a modelled write command such an operand is denied
-        while a run is active.
+        while a run is active, until all four gates are approved (issue #1386).
       - Recognized command forms, reported while a run is active and never denied: script files,
         interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
         scripts, and formatters with a write option.
@@ -45,7 +45,7 @@
     from a table. A directory option (env -C, sudo -D, and their --chdir forms) makes a
     relative operand of the same segment unresolvable. An option that the table does not hold
     before a modelled command word, and every env split-string option, is unresolvable, so the
-    call is denied while a run is active.
+    call is denied while a run is active, until all four gates are approved (issue #1386).
 #>
 
 $script:UxWriteBoundaryCommandPrefixWord = @('sudo', 'command', 'nohup', 'time', 'env', 'exec', 'nice', 'builtin')
