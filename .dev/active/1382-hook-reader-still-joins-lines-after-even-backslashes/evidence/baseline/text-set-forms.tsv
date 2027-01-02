@@ -1,0 +1,129 @@
+id	source	gate	runtimes	state	session_root	text
+form-merge-even-plain	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo a\\\\\ngh pr merge 12 --merge
+form-merge-even-shc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\ngh pr merge 12 --merge'
+form-merge-even-subst	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\ngh pr merge 12 --merge)"
+form-merge-even-heredoc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\ngh pr merge 12 --merge\nEOF\n
+form-merge-comment-plain	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo a # c\\\ngh pr merge 12 --merge
+form-merge-comment-shc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\ngh pr merge 12 --merge'
+form-merge-comment-subst	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\ngh pr merge 12 --merge)"
+form-merge-comment-heredoc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\ngh pr merge 12 --merge\nEOF\n
+form-merge-crlf-plain	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo a\\\r\ngh pr merge 12 --merge
+form-merge-crlf-shc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\ngh pr merge 12 --merge'
+form-merge-crlf-subst	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\ngh pr merge 12 --merge)"
+form-merge-crlf-heredoc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\ngh pr merge 12 --merge\nEOF\n
+form-merge-pwsh-plain	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngh pr merge 12 --merge'
+form-merge-pwsh-shc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngh pr merge 12 --merge'\\'''
+form-merge-pwsh-subst	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngh pr merge 12 --merge')"
+form-merge-pwsh-heredoc	1382 plan, governed command forms	merge	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngh pr merge 12 --merge'\nEOF\n
+form-direct-even-plain	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo a\\\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+form-direct-even-shc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh -c 'echo a\\\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+form-direct-even-subst	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo "$(echo a\\\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"
+form-direct-even-heredoc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh <<'EOF'\necho a\\\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nEOF\n
+form-direct-comment-plain	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo a # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+form-direct-comment-shc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh -c 'echo a # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+form-direct-comment-subst	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo "$(echo a # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"
+form-direct-comment-heredoc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh <<'EOF'\necho a # c\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nEOF\n
+form-direct-crlf-plain	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo a\\\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+form-direct-crlf-shc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh -c 'echo a\\\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+form-direct-crlf-subst	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo "$(echo a\\\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"
+form-direct-crlf-heredoc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh <<'EOF'\necho a\\\r\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nEOF\n
+form-direct-pwsh-plain	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+form-direct-pwsh-shc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\\'''
+form-direct-pwsh-subst	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')"
+form-direct-pwsh-heredoc	1382 plan, governed command forms	direct	claude,codex	direct	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngit -C /int merge --no-ff aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\nEOF\n
+form-prcreate-even-plain	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo a\\\\\ngh pr create
+form-prcreate-even-shc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh -c 'echo a\\\\\ngh pr create'
+form-prcreate-even-subst	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo "$(echo a\\\\\ngh pr create)"
+form-prcreate-even-heredoc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh <<'EOF'\necho a\\\\\ngh pr create\nEOF\n
+form-prcreate-comment-plain	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo a # c\\\ngh pr create
+form-prcreate-comment-shc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh -c 'echo a # c\\\ngh pr create'
+form-prcreate-comment-subst	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo "$(echo a # c\\\ngh pr create)"
+form-prcreate-comment-heredoc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh <<'EOF'\necho a # c\\\ngh pr create\nEOF\n
+form-prcreate-crlf-plain	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo a\\\r\ngh pr create
+form-prcreate-crlf-shc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh -c 'echo a\\\r\ngh pr create'
+form-prcreate-crlf-subst	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo "$(echo a\\\r\ngh pr create)"
+form-prcreate-crlf-heredoc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh <<'EOF'\necho a\\\r\ngh pr create\nEOF\n
+form-prcreate-pwsh-plain	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngh pr create'
+form-prcreate-pwsh-shc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngh pr create'\\'''
+form-prcreate-pwsh-subst	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngh pr create')"
+form-prcreate-pwsh-heredoc	1382 plan, governed command forms	pr-author	claude	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngh pr create'\nEOF\n
+form-preimpl-even-plain	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo a\\\\\ngit -C /tmp/x commit -m x
+form-preimpl-even-shc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\ngit -C /tmp/x commit -m x'
+form-preimpl-even-subst	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\ngit -C /tmp/x commit -m x)"
+form-preimpl-even-heredoc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\ngit -C /tmp/x commit -m x\nEOF\n
+form-preimpl-comment-plain	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo a # c\\\ngit -C /tmp/x commit -m x
+form-preimpl-comment-shc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\ngit -C /tmp/x commit -m x'
+form-preimpl-comment-subst	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\ngit -C /tmp/x commit -m x)"
+form-preimpl-comment-heredoc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\ngit -C /tmp/x commit -m x\nEOF\n
+form-preimpl-crlf-plain	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo a\\\r\ngit -C /tmp/x commit -m x
+form-preimpl-crlf-shc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\ngit -C /tmp/x commit -m x'
+form-preimpl-crlf-subst	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\ngit -C /tmp/x commit -m x)"
+form-preimpl-crlf-heredoc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\ngit -C /tmp/x commit -m x\nEOF\n
+form-preimpl-pwsh-plain	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngit -C /tmp/x commit -m x'
+form-preimpl-pwsh-shc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngit -C /tmp/x commit -m x'\\'''
+form-preimpl-pwsh-subst	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngit -C /tmp/x commit -m x')"
+form-preimpl-pwsh-heredoc	1382 plan, governed command forms	preimplementation	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngit -C /tmp/x commit -m x'\nEOF\n
+form-removal-even-plain	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo a\\\\\ngit worktree remove /tmp/x
+form-removal-even-shc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\ngit worktree remove /tmp/x'
+form-removal-even-subst	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\ngit worktree remove /tmp/x)"
+form-removal-even-heredoc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\ngit worktree remove /tmp/x\nEOF\n
+form-removal-comment-plain	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo a # c\\\ngit worktree remove /tmp/x
+form-removal-comment-shc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\ngit worktree remove /tmp/x'
+form-removal-comment-subst	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\ngit worktree remove /tmp/x)"
+form-removal-comment-heredoc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\ngit worktree remove /tmp/x\nEOF\n
+form-removal-crlf-plain	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo a\\\r\ngit worktree remove /tmp/x
+form-removal-crlf-shc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\ngit worktree remove /tmp/x'
+form-removal-crlf-subst	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\ngit worktree remove /tmp/x)"
+form-removal-crlf-heredoc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\ngit worktree remove /tmp/x\nEOF\n
+form-removal-pwsh-plain	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngit worktree remove /tmp/x'
+form-removal-pwsh-shc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngit worktree remove /tmp/x'\\'''
+form-removal-pwsh-subst	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngit worktree remove /tmp/x')"
+form-removal-pwsh-heredoc	1382 plan, governed command forms	worktree-removal	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngit worktree remove /tmp/x'\nEOF\n
+form-poetry-even-plain	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo a\\\\\npoetry install
+form-poetry-even-shc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\npoetry install'
+form-poetry-even-subst	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\npoetry install)"
+form-poetry-even-heredoc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\npoetry install\nEOF\n
+form-poetry-comment-plain	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo a # c\\\npoetry install
+form-poetry-comment-shc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\npoetry install'
+form-poetry-comment-subst	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\npoetry install)"
+form-poetry-comment-heredoc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\npoetry install\nEOF\n
+form-poetry-crlf-plain	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo a\\\r\npoetry install
+form-poetry-crlf-shc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\npoetry install'
+form-poetry-crlf-subst	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\npoetry install)"
+form-poetry-crlf-heredoc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\npoetry install\nEOF\n
+form-poetry-pwsh-plain	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\npoetry install'
+form-poetry-pwsh-shc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\npoetry install'\\'''
+form-poetry-pwsh-subst	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\npoetry install')"
+form-poetry-pwsh-heredoc	1382 plan, governed command forms	poetry	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\npoetry install'\nEOF\n
+form-testexec-even-plain	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo a\\\\\npytest tests
+form-testexec-even-shc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\npytest tests'
+form-testexec-even-subst	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\npytest tests)"
+form-testexec-even-heredoc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\npytest tests\nEOF\n
+form-testexec-comment-plain	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo a # c\\\npytest tests
+form-testexec-comment-shc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\npytest tests'
+form-testexec-comment-subst	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\npytest tests)"
+form-testexec-comment-heredoc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\npytest tests\nEOF\n
+form-testexec-crlf-plain	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo a\\\r\npytest tests
+form-testexec-crlf-shc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\npytest tests'
+form-testexec-crlf-subst	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\npytest tests)"
+form-testexec-crlf-heredoc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\npytest tests\nEOF\n
+form-testexec-pwsh-plain	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\npytest tests'
+form-testexec-pwsh-shc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\npytest tests'\\'''
+form-testexec-pwsh-subst	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\npytest tests')"
+form-testexec-pwsh-heredoc	1382 plan, governed command forms	test-execution	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\npytest tests'\nEOF\n
+form-promotion-even-plain	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo a\\\\\ngh -R o/r issue create
+form-promotion-even-shc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh -c 'echo a\\\\\ngh -R o/r issue create'
+form-promotion-even-subst	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo "$(echo a\\\\\ngh -R o/r issue create)"
+form-promotion-even-heredoc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\\\ngh -R o/r issue create\nEOF\n
+form-promotion-comment-plain	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo a # c\\\ngh -R o/r issue create
+form-promotion-comment-shc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh -c 'echo a # c\\\ngh -R o/r issue create'
+form-promotion-comment-subst	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo "$(echo a # c\\\ngh -R o/r issue create)"
+form-promotion-comment-heredoc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a # c\\\ngh -R o/r issue create\nEOF\n
+form-promotion-crlf-plain	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo a\\\r\ngh -R o/r issue create
+form-promotion-crlf-shc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh -c 'echo a\\\r\ngh -R o/r issue create'
+form-promotion-crlf-subst	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo "$(echo a\\\r\ngh -R o/r issue create)"
+form-promotion-crlf-heredoc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh <<'EOF'\necho a\\\r\ngh -R o/r issue create\nEOF\n
+form-promotion-pwsh-plain	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	pwsh -Command 'Set-Location C:\\\ngh -R o/r issue create'
+form-promotion-pwsh-shc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh -c 'pwsh -Command '\\''Set-Location C:\\\ngh -R o/r issue create'\\'''
+form-promotion-pwsh-subst	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	echo "$(pwsh -Command 'Set-Location C:\\\ngh -R o/r issue create')"
+form-promotion-pwsh-heredoc	1382 plan, governed command forms	promotion	claude,codex	default	/synthetic/session	sh <<'EOF'\npwsh -Command 'Set-Location C:\\\ngh -R o/r issue create'\nEOF\n

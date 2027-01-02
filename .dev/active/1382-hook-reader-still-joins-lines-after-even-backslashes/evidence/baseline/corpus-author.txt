@@ -1,0 +1,1375 @@
+gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr create --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --title t
+gh pr create --title t --body-file artifacts/pr_body_1.md\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md; $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md && $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md || $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md | $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md & $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\n$GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md; gh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md && gh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md || gh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md | gh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md & gh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngh pr view 1
+gh pr create --title t --body-file artifacts/pr_body_1.md\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md; git push
+gh pr create --title t --body-file artifacts/pr_body_1.md && git push
+gh pr create --title t --body-file artifacts/pr_body_1.md || git push
+gh pr create --title t --body-file artifacts/pr_body_1.md | git push
+gh pr create --title t --body-file artifacts/pr_body_1.md & git push
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\ngit push
+gh pr create --title t --body-file artifacts/pr_body_1.md\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md; echo a
+gh pr create --title t --body-file artifacts/pr_body_1.md && echo a
+gh pr create --title t --body-file artifacts/pr_body_1.md || echo a
+gh pr create --title t --body-file artifacts/pr_body_1.md | echo a
+gh pr create --title t --body-file artifacts/pr_body_1.md & echo a
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\\\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\r\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md\r\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\\\\\necho a
+gh pr create --title t --body-file artifacts/pr_body_1.md &&\necho a
+gh pr create --title t
+gh pr create --title t\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr create --title t\ngh pr create --title t
+gh pr create --title t; gh pr create --title t
+gh pr create --title t && gh pr create --title t
+gh pr create --title t || gh pr create --title t
+gh pr create --title t | gh pr create --title t
+gh pr create --title t & gh pr create --title t
+gh pr create --title t\\\\\ngh pr create --title t
+gh pr create --title t \\\\\ngh pr create --title t
+gh pr create --title t\\\\\r\ngh pr create --title t
+gh pr create --title t\r\ngh pr create --title t
+gh pr create --title t\\\\\\\\\ngh pr create --title t
+gh pr create --title t &&\ngh pr create --title t
+gh pr create --title t\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr create --title t\ngh pr edit 6 --body y
+gh pr create --title t; gh pr edit 6 --body y
+gh pr create --title t && gh pr edit 6 --body y
+gh pr create --title t || gh pr edit 6 --body y
+gh pr create --title t | gh pr edit 6 --body y
+gh pr create --title t & gh pr edit 6 --body y
+gh pr create --title t\\\\\ngh pr edit 6 --body y
+gh pr create --title t \\\\\ngh pr edit 6 --body y
+gh pr create --title t\\\\\r\ngh pr edit 6 --body y
+gh pr create --title t\r\ngh pr edit 6 --body y
+gh pr create --title t\\\\\\\\\ngh pr edit 6 --body y
+gh pr create --title t &&\ngh pr edit 6 --body y
+gh pr create --title t\ngh pr edit 5 --add-label l
+gh pr create --title t; gh pr edit 5 --add-label l
+gh pr create --title t && gh pr edit 5 --add-label l
+gh pr create --title t || gh pr edit 5 --add-label l
+gh pr create --title t | gh pr edit 5 --add-label l
+gh pr create --title t & gh pr edit 5 --add-label l
+gh pr create --title t\\\\\ngh pr edit 5 --add-label l
+gh pr create --title t \\\\\ngh pr edit 5 --add-label l
+gh pr create --title t\\\\\r\ngh pr edit 5 --add-label l
+gh pr create --title t\r\ngh pr edit 5 --add-label l
+gh pr create --title t\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr create --title t &&\ngh pr edit 5 --add-label l
+gh pr create --title t\ngh pr edit 5 --title t
+gh pr create --title t; gh pr edit 5 --title t
+gh pr create --title t && gh pr edit 5 --title t
+gh pr create --title t || gh pr edit 5 --title t
+gh pr create --title t | gh pr edit 5 --title t
+gh pr create --title t & gh pr edit 5 --title t
+gh pr create --title t\\\\\ngh pr edit 5 --title t
+gh pr create --title t \\\\\ngh pr edit 5 --title t
+gh pr create --title t\\\\\r\ngh pr edit 5 --title t
+gh pr create --title t\r\ngh pr edit 5 --title t
+gh pr create --title t\\\\\\\\\ngh pr edit 5 --title t
+gh pr create --title t &&\ngh pr edit 5 --title t
+gh pr create --title t\n$GH pr edit 6 --body y
+gh pr create --title t; $GH pr edit 6 --body y
+gh pr create --title t && $GH pr edit 6 --body y
+gh pr create --title t || $GH pr edit 6 --body y
+gh pr create --title t | $GH pr edit 6 --body y
+gh pr create --title t & $GH pr edit 6 --body y
+gh pr create --title t\\\\\n$GH pr edit 6 --body y
+gh pr create --title t \\\\\n$GH pr edit 6 --body y
+gh pr create --title t\\\\\r\n$GH pr edit 6 --body y
+gh pr create --title t\r\n$GH pr edit 6 --body y
+gh pr create --title t\\\\\\\\\n$GH pr edit 6 --body y
+gh pr create --title t &&\n$GH pr edit 6 --body y
+gh pr create --title t\ngh pr view 1
+gh pr create --title t; gh pr view 1
+gh pr create --title t && gh pr view 1
+gh pr create --title t || gh pr view 1
+gh pr create --title t | gh pr view 1
+gh pr create --title t & gh pr view 1
+gh pr create --title t\\\\\ngh pr view 1
+gh pr create --title t \\\\\ngh pr view 1
+gh pr create --title t\\\\\r\ngh pr view 1
+gh pr create --title t\r\ngh pr view 1
+gh pr create --title t\\\\\\\\\ngh pr view 1
+gh pr create --title t &&\ngh pr view 1
+gh pr create --title t\ngit push
+gh pr create --title t; git push
+gh pr create --title t && git push
+gh pr create --title t || git push
+gh pr create --title t | git push
+gh pr create --title t & git push
+gh pr create --title t\\\\\ngit push
+gh pr create --title t \\\\\ngit push
+gh pr create --title t\\\\\r\ngit push
+gh pr create --title t\r\ngit push
+gh pr create --title t\\\\\\\\\ngit push
+gh pr create --title t &&\ngit push
+gh pr create --title t\necho a
+gh pr create --title t; echo a
+gh pr create --title t && echo a
+gh pr create --title t || echo a
+gh pr create --title t | echo a
+gh pr create --title t & echo a
+gh pr create --title t\\\\\necho a
+gh pr create --title t \\\\\necho a
+gh pr create --title t\\\\\r\necho a
+gh pr create --title t\r\necho a
+gh pr create --title t\\\\\\\\\necho a
+gh pr create --title t &&\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr create --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --add-label l
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr edit 5 --title t
+gh pr edit 5 --body-file artifacts/pr_body_1.md\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md; $GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md && $GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md || $GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md | $GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md & $GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\n$GH pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md; gh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md && gh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md || gh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md | gh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md & gh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngh pr view 1
+gh pr edit 5 --body-file artifacts/pr_body_1.md\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md; git push
+gh pr edit 5 --body-file artifacts/pr_body_1.md && git push
+gh pr edit 5 --body-file artifacts/pr_body_1.md || git push
+gh pr edit 5 --body-file artifacts/pr_body_1.md | git push
+gh pr edit 5 --body-file artifacts/pr_body_1.md & git push
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\ngit push
+gh pr edit 5 --body-file artifacts/pr_body_1.md\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md; echo a
+gh pr edit 5 --body-file artifacts/pr_body_1.md && echo a
+gh pr edit 5 --body-file artifacts/pr_body_1.md || echo a
+gh pr edit 5 --body-file artifacts/pr_body_1.md | echo a
+gh pr edit 5 --body-file artifacts/pr_body_1.md & echo a
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\\\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\r\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md\r\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\\\\\necho a
+gh pr edit 5 --body-file artifacts/pr_body_1.md &&\necho a
+gh pr edit 6 --body y
+gh pr edit 6 --body y\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\ngh pr create --title t
+gh pr edit 6 --body y; gh pr create --title t
+gh pr edit 6 --body y && gh pr create --title t
+gh pr edit 6 --body y || gh pr create --title t
+gh pr edit 6 --body y | gh pr create --title t
+gh pr edit 6 --body y & gh pr create --title t
+gh pr edit 6 --body y\\\\\ngh pr create --title t
+gh pr edit 6 --body y \\\\\ngh pr create --title t
+gh pr edit 6 --body y\\\\\r\ngh pr create --title t
+gh pr edit 6 --body y\r\ngh pr create --title t
+gh pr edit 6 --body y\\\\\\\\\ngh pr create --title t
+gh pr edit 6 --body y &&\ngh pr create --title t
+gh pr edit 6 --body y\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 6 --body y\ngh pr edit 6 --body y
+gh pr edit 6 --body y; gh pr edit 6 --body y
+gh pr edit 6 --body y && gh pr edit 6 --body y
+gh pr edit 6 --body y || gh pr edit 6 --body y
+gh pr edit 6 --body y | gh pr edit 6 --body y
+gh pr edit 6 --body y & gh pr edit 6 --body y
+gh pr edit 6 --body y\\\\\ngh pr edit 6 --body y
+gh pr edit 6 --body y \\\\\ngh pr edit 6 --body y
+gh pr edit 6 --body y\\\\\r\ngh pr edit 6 --body y
+gh pr edit 6 --body y\r\ngh pr edit 6 --body y
+gh pr edit 6 --body y\\\\\\\\\ngh pr edit 6 --body y
+gh pr edit 6 --body y &&\ngh pr edit 6 --body y
+gh pr edit 6 --body y\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y; gh pr edit 5 --add-label l
+gh pr edit 6 --body y && gh pr edit 5 --add-label l
+gh pr edit 6 --body y || gh pr edit 5 --add-label l
+gh pr edit 6 --body y | gh pr edit 5 --add-label l
+gh pr edit 6 --body y & gh pr edit 5 --add-label l
+gh pr edit 6 --body y\\\\\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y \\\\\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y\\\\\r\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y\r\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y &&\ngh pr edit 5 --add-label l
+gh pr edit 6 --body y\ngh pr edit 5 --title t
+gh pr edit 6 --body y; gh pr edit 5 --title t
+gh pr edit 6 --body y && gh pr edit 5 --title t
+gh pr edit 6 --body y || gh pr edit 5 --title t
+gh pr edit 6 --body y | gh pr edit 5 --title t
+gh pr edit 6 --body y & gh pr edit 5 --title t
+gh pr edit 6 --body y\\\\\ngh pr edit 5 --title t
+gh pr edit 6 --body y \\\\\ngh pr edit 5 --title t
+gh pr edit 6 --body y\\\\\r\ngh pr edit 5 --title t
+gh pr edit 6 --body y\r\ngh pr edit 5 --title t
+gh pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --title t
+gh pr edit 6 --body y &&\ngh pr edit 5 --title t
+gh pr edit 6 --body y\n$GH pr edit 6 --body y
+gh pr edit 6 --body y; $GH pr edit 6 --body y
+gh pr edit 6 --body y && $GH pr edit 6 --body y
+gh pr edit 6 --body y || $GH pr edit 6 --body y
+gh pr edit 6 --body y | $GH pr edit 6 --body y
+gh pr edit 6 --body y & $GH pr edit 6 --body y
+gh pr edit 6 --body y\\\\\n$GH pr edit 6 --body y
+gh pr edit 6 --body y \\\\\n$GH pr edit 6 --body y
+gh pr edit 6 --body y\\\\\r\n$GH pr edit 6 --body y
+gh pr edit 6 --body y\r\n$GH pr edit 6 --body y
+gh pr edit 6 --body y\\\\\\\\\n$GH pr edit 6 --body y
+gh pr edit 6 --body y &&\n$GH pr edit 6 --body y
+gh pr edit 6 --body y\ngh pr view 1
+gh pr edit 6 --body y; gh pr view 1
+gh pr edit 6 --body y && gh pr view 1
+gh pr edit 6 --body y || gh pr view 1
+gh pr edit 6 --body y | gh pr view 1
+gh pr edit 6 --body y & gh pr view 1
+gh pr edit 6 --body y\\\\\ngh pr view 1
+gh pr edit 6 --body y \\\\\ngh pr view 1
+gh pr edit 6 --body y\\\\\r\ngh pr view 1
+gh pr edit 6 --body y\r\ngh pr view 1
+gh pr edit 6 --body y\\\\\\\\\ngh pr view 1
+gh pr edit 6 --body y &&\ngh pr view 1
+gh pr edit 6 --body y\ngit push
+gh pr edit 6 --body y; git push
+gh pr edit 6 --body y && git push
+gh pr edit 6 --body y || git push
+gh pr edit 6 --body y | git push
+gh pr edit 6 --body y & git push
+gh pr edit 6 --body y\\\\\ngit push
+gh pr edit 6 --body y \\\\\ngit push
+gh pr edit 6 --body y\\\\\r\ngit push
+gh pr edit 6 --body y\r\ngit push
+gh pr edit 6 --body y\\\\\\\\\ngit push
+gh pr edit 6 --body y &&\ngit push
+gh pr edit 6 --body y\necho a
+gh pr edit 6 --body y; echo a
+gh pr edit 6 --body y && echo a
+gh pr edit 6 --body y || echo a
+gh pr edit 6 --body y | echo a
+gh pr edit 6 --body y & echo a
+gh pr edit 6 --body y\\\\\necho a
+gh pr edit 6 --body y \\\\\necho a
+gh pr edit 6 --body y\\\\\r\necho a
+gh pr edit 6 --body y\r\necho a
+gh pr edit 6 --body y\\\\\\\\\necho a
+gh pr edit 6 --body y &&\necho a
+gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\ngh pr create --title t
+gh pr edit 5 --add-label l; gh pr create --title t
+gh pr edit 5 --add-label l && gh pr create --title t
+gh pr edit 5 --add-label l || gh pr create --title t
+gh pr edit 5 --add-label l | gh pr create --title t
+gh pr edit 5 --add-label l & gh pr create --title t
+gh pr edit 5 --add-label l\\\\\ngh pr create --title t
+gh pr edit 5 --add-label l \\\\\ngh pr create --title t
+gh pr edit 5 --add-label l\\\\\r\ngh pr create --title t
+gh pr edit 5 --add-label l\r\ngh pr create --title t
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr create --title t
+gh pr edit 5 --add-label l &&\ngh pr create --title t
+gh pr edit 5 --add-label l\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --add-label l\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l; gh pr edit 6 --body y
+gh pr edit 5 --add-label l && gh pr edit 6 --body y
+gh pr edit 5 --add-label l || gh pr edit 6 --body y
+gh pr edit 5 --add-label l | gh pr edit 6 --body y
+gh pr edit 5 --add-label l & gh pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l \\\\\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\r\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l\r\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l &&\ngh pr edit 6 --body y
+gh pr edit 5 --add-label l\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l; gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l && gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l || gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l | gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l & gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l \\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\\\\\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l &&\ngh pr edit 5 --add-label l
+gh pr edit 5 --add-label l\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l; gh pr edit 5 --title t
+gh pr edit 5 --add-label l && gh pr edit 5 --title t
+gh pr edit 5 --add-label l || gh pr edit 5 --title t
+gh pr edit 5 --add-label l | gh pr edit 5 --title t
+gh pr edit 5 --add-label l & gh pr edit 5 --title t
+gh pr edit 5 --add-label l\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l \\\\\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l\\\\\r\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l\r\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l &&\ngh pr edit 5 --title t
+gh pr edit 5 --add-label l\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l; $GH pr edit 6 --body y
+gh pr edit 5 --add-label l && $GH pr edit 6 --body y
+gh pr edit 5 --add-label l || $GH pr edit 6 --body y
+gh pr edit 5 --add-label l | $GH pr edit 6 --body y
+gh pr edit 5 --add-label l & $GH pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l \\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\r\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l\r\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l\\\\\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l &&\n$GH pr edit 6 --body y
+gh pr edit 5 --add-label l\ngh pr view 1
+gh pr edit 5 --add-label l; gh pr view 1
+gh pr edit 5 --add-label l && gh pr view 1
+gh pr edit 5 --add-label l || gh pr view 1
+gh pr edit 5 --add-label l | gh pr view 1
+gh pr edit 5 --add-label l & gh pr view 1
+gh pr edit 5 --add-label l\\\\\ngh pr view 1
+gh pr edit 5 --add-label l \\\\\ngh pr view 1
+gh pr edit 5 --add-label l\\\\\r\ngh pr view 1
+gh pr edit 5 --add-label l\r\ngh pr view 1
+gh pr edit 5 --add-label l\\\\\\\\\ngh pr view 1
+gh pr edit 5 --add-label l &&\ngh pr view 1
+gh pr edit 5 --add-label l\ngit push
+gh pr edit 5 --add-label l; git push
+gh pr edit 5 --add-label l && git push
+gh pr edit 5 --add-label l || git push
+gh pr edit 5 --add-label l | git push
+gh pr edit 5 --add-label l & git push
+gh pr edit 5 --add-label l\\\\\ngit push
+gh pr edit 5 --add-label l \\\\\ngit push
+gh pr edit 5 --add-label l\\\\\r\ngit push
+gh pr edit 5 --add-label l\r\ngit push
+gh pr edit 5 --add-label l\\\\\\\\\ngit push
+gh pr edit 5 --add-label l &&\ngit push
+gh pr edit 5 --add-label l\necho a
+gh pr edit 5 --add-label l; echo a
+gh pr edit 5 --add-label l && echo a
+gh pr edit 5 --add-label l || echo a
+gh pr edit 5 --add-label l | echo a
+gh pr edit 5 --add-label l & echo a
+gh pr edit 5 --add-label l\\\\\necho a
+gh pr edit 5 --add-label l \\\\\necho a
+gh pr edit 5 --add-label l\\\\\r\necho a
+gh pr edit 5 --add-label l\r\necho a
+gh pr edit 5 --add-label l\\\\\\\\\necho a
+gh pr edit 5 --add-label l &&\necho a
+gh pr edit 5 --title t
+gh pr edit 5 --title t\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\ngh pr create --title t
+gh pr edit 5 --title t; gh pr create --title t
+gh pr edit 5 --title t && gh pr create --title t
+gh pr edit 5 --title t || gh pr create --title t
+gh pr edit 5 --title t | gh pr create --title t
+gh pr edit 5 --title t & gh pr create --title t
+gh pr edit 5 --title t\\\\\ngh pr create --title t
+gh pr edit 5 --title t \\\\\ngh pr create --title t
+gh pr edit 5 --title t\\\\\r\ngh pr create --title t
+gh pr edit 5 --title t\r\ngh pr create --title t
+gh pr edit 5 --title t\\\\\\\\\ngh pr create --title t
+gh pr edit 5 --title t &&\ngh pr create --title t
+gh pr edit 5 --title t\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr edit 5 --title t\ngh pr edit 6 --body y
+gh pr edit 5 --title t; gh pr edit 6 --body y
+gh pr edit 5 --title t && gh pr edit 6 --body y
+gh pr edit 5 --title t || gh pr edit 6 --body y
+gh pr edit 5 --title t | gh pr edit 6 --body y
+gh pr edit 5 --title t & gh pr edit 6 --body y
+gh pr edit 5 --title t\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --title t \\\\\ngh pr edit 6 --body y
+gh pr edit 5 --title t\\\\\r\ngh pr edit 6 --body y
+gh pr edit 5 --title t\r\ngh pr edit 6 --body y
+gh pr edit 5 --title t\\\\\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --title t &&\ngh pr edit 6 --body y
+gh pr edit 5 --title t\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t; gh pr edit 5 --add-label l
+gh pr edit 5 --title t && gh pr edit 5 --add-label l
+gh pr edit 5 --title t || gh pr edit 5 --add-label l
+gh pr edit 5 --title t | gh pr edit 5 --add-label l
+gh pr edit 5 --title t & gh pr edit 5 --add-label l
+gh pr edit 5 --title t\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t \\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t\\\\\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t\r\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t &&\ngh pr edit 5 --add-label l
+gh pr edit 5 --title t\ngh pr edit 5 --title t
+gh pr edit 5 --title t; gh pr edit 5 --title t
+gh pr edit 5 --title t && gh pr edit 5 --title t
+gh pr edit 5 --title t || gh pr edit 5 --title t
+gh pr edit 5 --title t | gh pr edit 5 --title t
+gh pr edit 5 --title t & gh pr edit 5 --title t
+gh pr edit 5 --title t\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --title t \\\\\ngh pr edit 5 --title t
+gh pr edit 5 --title t\\\\\r\ngh pr edit 5 --title t
+gh pr edit 5 --title t\r\ngh pr edit 5 --title t
+gh pr edit 5 --title t\\\\\\\\\ngh pr edit 5 --title t
+gh pr edit 5 --title t &&\ngh pr edit 5 --title t
+gh pr edit 5 --title t\n$GH pr edit 6 --body y
+gh pr edit 5 --title t; $GH pr edit 6 --body y
+gh pr edit 5 --title t && $GH pr edit 6 --body y
+gh pr edit 5 --title t || $GH pr edit 6 --body y
+gh pr edit 5 --title t | $GH pr edit 6 --body y
+gh pr edit 5 --title t & $GH pr edit 6 --body y
+gh pr edit 5 --title t\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --title t \\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --title t\\\\\r\n$GH pr edit 6 --body y
+gh pr edit 5 --title t\r\n$GH pr edit 6 --body y
+gh pr edit 5 --title t\\\\\\\\\n$GH pr edit 6 --body y
+gh pr edit 5 --title t &&\n$GH pr edit 6 --body y
+gh pr edit 5 --title t\ngh pr view 1
+gh pr edit 5 --title t; gh pr view 1
+gh pr edit 5 --title t && gh pr view 1
+gh pr edit 5 --title t || gh pr view 1
+gh pr edit 5 --title t | gh pr view 1
+gh pr edit 5 --title t & gh pr view 1
+gh pr edit 5 --title t\\\\\ngh pr view 1
+gh pr edit 5 --title t \\\\\ngh pr view 1
+gh pr edit 5 --title t\\\\\r\ngh pr view 1
+gh pr edit 5 --title t\r\ngh pr view 1
+gh pr edit 5 --title t\\\\\\\\\ngh pr view 1
+gh pr edit 5 --title t &&\ngh pr view 1
+gh pr edit 5 --title t\ngit push
+gh pr edit 5 --title t; git push
+gh pr edit 5 --title t && git push
+gh pr edit 5 --title t || git push
+gh pr edit 5 --title t | git push
+gh pr edit 5 --title t & git push
+gh pr edit 5 --title t\\\\\ngit push
+gh pr edit 5 --title t \\\\\ngit push
+gh pr edit 5 --title t\\\\\r\ngit push
+gh pr edit 5 --title t\r\ngit push
+gh pr edit 5 --title t\\\\\\\\\ngit push
+gh pr edit 5 --title t &&\ngit push
+gh pr edit 5 --title t\necho a
+gh pr edit 5 --title t; echo a
+gh pr edit 5 --title t && echo a
+gh pr edit 5 --title t || echo a
+gh pr edit 5 --title t | echo a
+gh pr edit 5 --title t & echo a
+gh pr edit 5 --title t\\\\\necho a
+gh pr edit 5 --title t \\\\\necho a
+gh pr edit 5 --title t\\\\\r\necho a
+gh pr edit 5 --title t\r\necho a
+gh pr edit 5 --title t\\\\\\\\\necho a
+gh pr edit 5 --title t &&\necho a
+$GH pr edit 6 --body y
+$GH pr edit 6 --body y\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y; gh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y && gh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y || gh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y | gh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y & gh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\ngh pr create --title t
+$GH pr edit 6 --body y; gh pr create --title t
+$GH pr edit 6 --body y && gh pr create --title t
+$GH pr edit 6 --body y || gh pr create --title t
+$GH pr edit 6 --body y | gh pr create --title t
+$GH pr edit 6 --body y & gh pr create --title t
+$GH pr edit 6 --body y\\\\\ngh pr create --title t
+$GH pr edit 6 --body y \\\\\ngh pr create --title t
+$GH pr edit 6 --body y\\\\\r\ngh pr create --title t
+$GH pr edit 6 --body y\r\ngh pr create --title t
+$GH pr edit 6 --body y\\\\\\\\\ngh pr create --title t
+$GH pr edit 6 --body y &&\ngh pr create --title t
+$GH pr edit 6 --body y\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y; gh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y && gh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y || gh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y | gh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y & gh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+$GH pr edit 6 --body y\ngh pr edit 6 --body y
+$GH pr edit 6 --body y; gh pr edit 6 --body y
+$GH pr edit 6 --body y && gh pr edit 6 --body y
+$GH pr edit 6 --body y || gh pr edit 6 --body y
+$GH pr edit 6 --body y | gh pr edit 6 --body y
+$GH pr edit 6 --body y & gh pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\ngh pr edit 6 --body y
+$GH pr edit 6 --body y \\\\\ngh pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\r\ngh pr edit 6 --body y
+$GH pr edit 6 --body y\r\ngh pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\\\\\ngh pr edit 6 --body y
+$GH pr edit 6 --body y &&\ngh pr edit 6 --body y
+$GH pr edit 6 --body y\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y; gh pr edit 5 --add-label l
+$GH pr edit 6 --body y && gh pr edit 5 --add-label l
+$GH pr edit 6 --body y || gh pr edit 5 --add-label l
+$GH pr edit 6 --body y | gh pr edit 5 --add-label l
+$GH pr edit 6 --body y & gh pr edit 5 --add-label l
+$GH pr edit 6 --body y\\\\\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y \\\\\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y\\\\\r\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y\r\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y &&\ngh pr edit 5 --add-label l
+$GH pr edit 6 --body y\ngh pr edit 5 --title t
+$GH pr edit 6 --body y; gh pr edit 5 --title t
+$GH pr edit 6 --body y && gh pr edit 5 --title t
+$GH pr edit 6 --body y || gh pr edit 5 --title t
+$GH pr edit 6 --body y | gh pr edit 5 --title t
+$GH pr edit 6 --body y & gh pr edit 5 --title t
+$GH pr edit 6 --body y\\\\\ngh pr edit 5 --title t
+$GH pr edit 6 --body y \\\\\ngh pr edit 5 --title t
+$GH pr edit 6 --body y\\\\\r\ngh pr edit 5 --title t
+$GH pr edit 6 --body y\r\ngh pr edit 5 --title t
+$GH pr edit 6 --body y\\\\\\\\\ngh pr edit 5 --title t
+$GH pr edit 6 --body y &&\ngh pr edit 5 --title t
+$GH pr edit 6 --body y\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y; $GH pr edit 6 --body y
+$GH pr edit 6 --body y && $GH pr edit 6 --body y
+$GH pr edit 6 --body y || $GH pr edit 6 --body y
+$GH pr edit 6 --body y | $GH pr edit 6 --body y
+$GH pr edit 6 --body y & $GH pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y \\\\\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\r\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y\r\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y\\\\\\\\\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y &&\n$GH pr edit 6 --body y
+$GH pr edit 6 --body y\ngh pr view 1
+$GH pr edit 6 --body y; gh pr view 1
+$GH pr edit 6 --body y && gh pr view 1
+$GH pr edit 6 --body y || gh pr view 1
+$GH pr edit 6 --body y | gh pr view 1
+$GH pr edit 6 --body y & gh pr view 1
+$GH pr edit 6 --body y\\\\\ngh pr view 1
+$GH pr edit 6 --body y \\\\\ngh pr view 1
+$GH pr edit 6 --body y\\\\\r\ngh pr view 1
+$GH pr edit 6 --body y\r\ngh pr view 1
+$GH pr edit 6 --body y\\\\\\\\\ngh pr view 1
+$GH pr edit 6 --body y &&\ngh pr view 1
+$GH pr edit 6 --body y\ngit push
+$GH pr edit 6 --body y; git push
+$GH pr edit 6 --body y && git push
+$GH pr edit 6 --body y || git push
+$GH pr edit 6 --body y | git push
+$GH pr edit 6 --body y & git push
+$GH pr edit 6 --body y\\\\\ngit push
+$GH pr edit 6 --body y \\\\\ngit push
+$GH pr edit 6 --body y\\\\\r\ngit push
+$GH pr edit 6 --body y\r\ngit push
+$GH pr edit 6 --body y\\\\\\\\\ngit push
+$GH pr edit 6 --body y &&\ngit push
+$GH pr edit 6 --body y\necho a
+$GH pr edit 6 --body y; echo a
+$GH pr edit 6 --body y && echo a
+$GH pr edit 6 --body y || echo a
+$GH pr edit 6 --body y | echo a
+$GH pr edit 6 --body y & echo a
+$GH pr edit 6 --body y\\\\\necho a
+$GH pr edit 6 --body y \\\\\necho a
+$GH pr edit 6 --body y\\\\\r\necho a
+$GH pr edit 6 --body y\r\necho a
+$GH pr edit 6 --body y\\\\\\\\\necho a
+$GH pr edit 6 --body y &&\necho a
+gh pr view 1
+gh pr view 1\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1; gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 && gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 || gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 | gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 & gh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1 &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+gh pr view 1\ngh pr create --title t
+gh pr view 1; gh pr create --title t
+gh pr view 1 && gh pr create --title t
+gh pr view 1 || gh pr create --title t
+gh pr view 1 | gh pr create --title t
+gh pr view 1 & gh pr create --title t
+gh pr view 1\\\\\ngh pr create --title t
+gh pr view 1 \\\\\ngh pr create --title t
+gh pr view 1\\\\\r\ngh pr create --title t
+gh pr view 1\r\ngh pr create --title t
+gh pr view 1\\\\\\\\\ngh pr create --title t
+gh pr view 1 &&\ngh pr create --title t
+gh pr view 1\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1; gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 && gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 || gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 | gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 & gh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1 &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+gh pr view 1\ngh pr edit 6 --body y
+gh pr view 1; gh pr edit 6 --body y
+gh pr view 1 && gh pr edit 6 --body y
+gh pr view 1 || gh pr edit 6 --body y
+gh pr view 1 | gh pr edit 6 --body y
+gh pr view 1 & gh pr edit 6 --body y
+gh pr view 1\\\\\ngh pr edit 6 --body y
+gh pr view 1 \\\\\ngh pr edit 6 --body y
+gh pr view 1\\\\\r\ngh pr edit 6 --body y
+gh pr view 1\r\ngh pr edit 6 --body y
+gh pr view 1\\\\\\\\\ngh pr edit 6 --body y
+gh pr view 1 &&\ngh pr edit 6 --body y
+gh pr view 1\ngh pr edit 5 --add-label l
+gh pr view 1; gh pr edit 5 --add-label l
+gh pr view 1 && gh pr edit 5 --add-label l
+gh pr view 1 || gh pr edit 5 --add-label l
+gh pr view 1 | gh pr edit 5 --add-label l
+gh pr view 1 & gh pr edit 5 --add-label l
+gh pr view 1\\\\\ngh pr edit 5 --add-label l
+gh pr view 1 \\\\\ngh pr edit 5 --add-label l
+gh pr view 1\\\\\r\ngh pr edit 5 --add-label l
+gh pr view 1\r\ngh pr edit 5 --add-label l
+gh pr view 1\\\\\\\\\ngh pr edit 5 --add-label l
+gh pr view 1 &&\ngh pr edit 5 --add-label l
+gh pr view 1\ngh pr edit 5 --title t
+gh pr view 1; gh pr edit 5 --title t
+gh pr view 1 && gh pr edit 5 --title t
+gh pr view 1 || gh pr edit 5 --title t
+gh pr view 1 | gh pr edit 5 --title t
+gh pr view 1 & gh pr edit 5 --title t
+gh pr view 1\\\\\ngh pr edit 5 --title t
+gh pr view 1 \\\\\ngh pr edit 5 --title t
+gh pr view 1\\\\\r\ngh pr edit 5 --title t
+gh pr view 1\r\ngh pr edit 5 --title t
+gh pr view 1\\\\\\\\\ngh pr edit 5 --title t
+gh pr view 1 &&\ngh pr edit 5 --title t
+gh pr view 1\n$GH pr edit 6 --body y
+gh pr view 1; $GH pr edit 6 --body y
+gh pr view 1 && $GH pr edit 6 --body y
+gh pr view 1 || $GH pr edit 6 --body y
+gh pr view 1 | $GH pr edit 6 --body y
+gh pr view 1 & $GH pr edit 6 --body y
+gh pr view 1\\\\\n$GH pr edit 6 --body y
+gh pr view 1 \\\\\n$GH pr edit 6 --body y
+gh pr view 1\\\\\r\n$GH pr edit 6 --body y
+gh pr view 1\r\n$GH pr edit 6 --body y
+gh pr view 1\\\\\\\\\n$GH pr edit 6 --body y
+gh pr view 1 &&\n$GH pr edit 6 --body y
+gh pr view 1\ngh pr view 1
+gh pr view 1; gh pr view 1
+gh pr view 1 && gh pr view 1
+gh pr view 1 || gh pr view 1
+gh pr view 1 | gh pr view 1
+gh pr view 1 & gh pr view 1
+gh pr view 1\\\\\ngh pr view 1
+gh pr view 1 \\\\\ngh pr view 1
+gh pr view 1\\\\\r\ngh pr view 1
+gh pr view 1\r\ngh pr view 1
+gh pr view 1\\\\\\\\\ngh pr view 1
+gh pr view 1 &&\ngh pr view 1
+gh pr view 1\ngit push
+gh pr view 1; git push
+gh pr view 1 && git push
+gh pr view 1 || git push
+gh pr view 1 | git push
+gh pr view 1 & git push
+gh pr view 1\\\\\ngit push
+gh pr view 1 \\\\\ngit push
+gh pr view 1\\\\\r\ngit push
+gh pr view 1\r\ngit push
+gh pr view 1\\\\\\\\\ngit push
+gh pr view 1 &&\ngit push
+gh pr view 1\necho a
+gh pr view 1; echo a
+gh pr view 1 && echo a
+gh pr view 1 || echo a
+gh pr view 1 | echo a
+gh pr view 1 & echo a
+gh pr view 1\\\\\necho a
+gh pr view 1 \\\\\necho a
+gh pr view 1\\\\\r\necho a
+gh pr view 1\r\necho a
+gh pr view 1\\\\\\\\\necho a
+gh pr view 1 &&\necho a
+git push
+git push\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push; gh pr create --title t --body-file artifacts/pr_body_1.md
+git push && gh pr create --title t --body-file artifacts/pr_body_1.md
+git push || gh pr create --title t --body-file artifacts/pr_body_1.md
+git push | gh pr create --title t --body-file artifacts/pr_body_1.md
+git push & gh pr create --title t --body-file artifacts/pr_body_1.md
+git push\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+git push\ngh pr create --title t
+git push; gh pr create --title t
+git push && gh pr create --title t
+git push || gh pr create --title t
+git push | gh pr create --title t
+git push & gh pr create --title t
+git push\\\\\ngh pr create --title t
+git push \\\\\ngh pr create --title t
+git push\\\\\r\ngh pr create --title t
+git push\r\ngh pr create --title t
+git push\\\\\\\\\ngh pr create --title t
+git push &&\ngh pr create --title t
+git push\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push; gh pr edit 5 --body-file artifacts/pr_body_1.md
+git push && gh pr edit 5 --body-file artifacts/pr_body_1.md
+git push || gh pr edit 5 --body-file artifacts/pr_body_1.md
+git push | gh pr edit 5 --body-file artifacts/pr_body_1.md
+git push & gh pr edit 5 --body-file artifacts/pr_body_1.md
+git push\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+git push\ngh pr edit 6 --body y
+git push; gh pr edit 6 --body y
+git push && gh pr edit 6 --body y
+git push || gh pr edit 6 --body y
+git push | gh pr edit 6 --body y
+git push & gh pr edit 6 --body y
+git push\\\\\ngh pr edit 6 --body y
+git push \\\\\ngh pr edit 6 --body y
+git push\\\\\r\ngh pr edit 6 --body y
+git push\r\ngh pr edit 6 --body y
+git push\\\\\\\\\ngh pr edit 6 --body y
+git push &&\ngh pr edit 6 --body y
+git push\ngh pr edit 5 --add-label l
+git push; gh pr edit 5 --add-label l
+git push && gh pr edit 5 --add-label l
+git push || gh pr edit 5 --add-label l
+git push | gh pr edit 5 --add-label l
+git push & gh pr edit 5 --add-label l
+git push\\\\\ngh pr edit 5 --add-label l
+git push \\\\\ngh pr edit 5 --add-label l
+git push\\\\\r\ngh pr edit 5 --add-label l
+git push\r\ngh pr edit 5 --add-label l
+git push\\\\\\\\\ngh pr edit 5 --add-label l
+git push &&\ngh pr edit 5 --add-label l
+git push\ngh pr edit 5 --title t
+git push; gh pr edit 5 --title t
+git push && gh pr edit 5 --title t
+git push || gh pr edit 5 --title t
+git push | gh pr edit 5 --title t
+git push & gh pr edit 5 --title t
+git push\\\\\ngh pr edit 5 --title t
+git push \\\\\ngh pr edit 5 --title t
+git push\\\\\r\ngh pr edit 5 --title t
+git push\r\ngh pr edit 5 --title t
+git push\\\\\\\\\ngh pr edit 5 --title t
+git push &&\ngh pr edit 5 --title t
+git push\n$GH pr edit 6 --body y
+git push; $GH pr edit 6 --body y
+git push && $GH pr edit 6 --body y
+git push || $GH pr edit 6 --body y
+git push | $GH pr edit 6 --body y
+git push & $GH pr edit 6 --body y
+git push\\\\\n$GH pr edit 6 --body y
+git push \\\\\n$GH pr edit 6 --body y
+git push\\\\\r\n$GH pr edit 6 --body y
+git push\r\n$GH pr edit 6 --body y
+git push\\\\\\\\\n$GH pr edit 6 --body y
+git push &&\n$GH pr edit 6 --body y
+git push\ngh pr view 1
+git push; gh pr view 1
+git push && gh pr view 1
+git push || gh pr view 1
+git push | gh pr view 1
+git push & gh pr view 1
+git push\\\\\ngh pr view 1
+git push \\\\\ngh pr view 1
+git push\\\\\r\ngh pr view 1
+git push\r\ngh pr view 1
+git push\\\\\\\\\ngh pr view 1
+git push &&\ngh pr view 1
+git push\ngit push
+git push; git push
+git push && git push
+git push || git push
+git push | git push
+git push & git push
+git push\\\\\ngit push
+git push \\\\\ngit push
+git push\\\\\r\ngit push
+git push\r\ngit push
+git push\\\\\\\\\ngit push
+git push &&\ngit push
+git push\necho a
+git push; echo a
+git push && echo a
+git push || echo a
+git push | echo a
+git push & echo a
+git push\\\\\necho a
+git push \\\\\necho a
+git push\\\\\r\necho a
+git push\r\necho a
+git push\\\\\\\\\necho a
+git push &&\necho a
+echo a
+echo a\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a; gh pr create --title t --body-file artifacts/pr_body_1.md
+echo a && gh pr create --title t --body-file artifacts/pr_body_1.md
+echo a || gh pr create --title t --body-file artifacts/pr_body_1.md
+echo a | gh pr create --title t --body-file artifacts/pr_body_1.md
+echo a & gh pr create --title t --body-file artifacts/pr_body_1.md
+echo a\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a \\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a\\\\\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a\r\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a\\\\\\\\\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a &&\ngh pr create --title t --body-file artifacts/pr_body_1.md
+echo a\ngh pr create --title t
+echo a; gh pr create --title t
+echo a && gh pr create --title t
+echo a || gh pr create --title t
+echo a | gh pr create --title t
+echo a & gh pr create --title t
+echo a\\\\\ngh pr create --title t
+echo a \\\\\ngh pr create --title t
+echo a\\\\\r\ngh pr create --title t
+echo a\r\ngh pr create --title t
+echo a\\\\\\\\\ngh pr create --title t
+echo a &&\ngh pr create --title t
+echo a\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a; gh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a && gh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a || gh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a | gh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a & gh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a \\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a\\\\\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a\r\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a\\\\\\\\\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a &&\ngh pr edit 5 --body-file artifacts/pr_body_1.md
+echo a\ngh pr edit 6 --body y
+echo a; gh pr edit 6 --body y
+echo a && gh pr edit 6 --body y
+echo a || gh pr edit 6 --body y
+echo a | gh pr edit 6 --body y
+echo a & gh pr edit 6 --body y
+echo a\\\\\ngh pr edit 6 --body y
+echo a \\\\\ngh pr edit 6 --body y
+echo a\\\\\r\ngh pr edit 6 --body y
+echo a\r\ngh pr edit 6 --body y
+echo a\\\\\\\\\ngh pr edit 6 --body y
+echo a &&\ngh pr edit 6 --body y
+echo a\ngh pr edit 5 --add-label l
+echo a; gh pr edit 5 --add-label l
+echo a && gh pr edit 5 --add-label l
+echo a || gh pr edit 5 --add-label l
+echo a | gh pr edit 5 --add-label l
+echo a & gh pr edit 5 --add-label l
+echo a\\\\\ngh pr edit 5 --add-label l
+echo a \\\\\ngh pr edit 5 --add-label l
+echo a\\\\\r\ngh pr edit 5 --add-label l
+echo a\r\ngh pr edit 5 --add-label l
+echo a\\\\\\\\\ngh pr edit 5 --add-label l
+echo a &&\ngh pr edit 5 --add-label l
+echo a\ngh pr edit 5 --title t
+echo a; gh pr edit 5 --title t
+echo a && gh pr edit 5 --title t
+echo a || gh pr edit 5 --title t
+echo a | gh pr edit 5 --title t
+echo a & gh pr edit 5 --title t
+echo a\\\\\ngh pr edit 5 --title t
+echo a \\\\\ngh pr edit 5 --title t
+echo a\\\\\r\ngh pr edit 5 --title t
+echo a\r\ngh pr edit 5 --title t
+echo a\\\\\\\\\ngh pr edit 5 --title t
+echo a &&\ngh pr edit 5 --title t
+echo a\n$GH pr edit 6 --body y
+echo a; $GH pr edit 6 --body y
+echo a && $GH pr edit 6 --body y
+echo a || $GH pr edit 6 --body y
+echo a | $GH pr edit 6 --body y
+echo a & $GH pr edit 6 --body y
+echo a\\\\\n$GH pr edit 6 --body y
+echo a \\\\\n$GH pr edit 6 --body y
+echo a\\\\\r\n$GH pr edit 6 --body y
+echo a\r\n$GH pr edit 6 --body y
+echo a\\\\\\\\\n$GH pr edit 6 --body y
+echo a &&\n$GH pr edit 6 --body y
+echo a\ngh pr view 1
+echo a; gh pr view 1
+echo a && gh pr view 1
+echo a || gh pr view 1
+echo a | gh pr view 1
+echo a & gh pr view 1
+echo a\\\\\ngh pr view 1
+echo a \\\\\ngh pr view 1
+echo a\\\\\r\ngh pr view 1
+echo a\r\ngh pr view 1
+echo a\\\\\\\\\ngh pr view 1
+echo a &&\ngh pr view 1
+echo a\ngit push
+echo a; git push
+echo a && git push
+echo a || git push
+echo a | git push
+echo a & git push
+echo a\\\\\ngit push
+echo a \\\\\ngit push
+echo a\\\\\r\ngit push
+echo a\r\ngit push
+echo a\\\\\\\\\ngit push
+echo a &&\ngit push
+echo a\necho a
+echo a; echo a
+echo a && echo a
+echo a || echo a
+echo a | echo a
+echo a & echo a
+echo a\\\\\necho a
+echo a \\\\\necho a
+echo a\\\\\r\necho a
+echo a\r\necho a
+echo a\\\\\\\\\necho a
+echo a &&\necho a
+sh -c 'gh pr create --title t --body-file artifacts/pr_body_1.md'
+sh -c 'gh pr create --title t'
+sh -c 'gh pr edit 5 --body-file artifacts/pr_body_1.md'
+sh -c 'gh pr edit 6 --body y'
+sh -c 'gh pr edit 5 --add-label l'
+sh -c 'gh pr edit 5 --title t'
+sh -c '$GH pr edit 6 --body y'
+sh -c 'gh pr view 1'
+sh -c 'git push'
+sh -c 'echo a'
+bash -lc "gh pr create --title t --body-file artifacts/pr_body_1.md"
+bash -lc "gh pr create --title t"
+bash -lc "gh pr edit 5 --body-file artifacts/pr_body_1.md"
+bash -lc "gh pr edit 6 --body y"
+bash -lc "gh pr edit 5 --add-label l"
+bash -lc "gh pr edit 5 --title t"
+bash -lc "$GH pr edit 6 --body y"
+bash -lc "gh pr view 1"
+bash -lc "git push"
+bash -lc "echo a"
+pwsh -c 'gh pr create --title t --body-file artifacts/pr_body_1.md'
+pwsh -c 'gh pr create --title t'
+pwsh -c 'gh pr edit 5 --body-file artifacts/pr_body_1.md'
+pwsh -c 'gh pr edit 6 --body y'
+pwsh -c 'gh pr edit 5 --add-label l'
+pwsh -c 'gh pr edit 5 --title t'
+pwsh -c '$GH pr edit 6 --body y'
+pwsh -c 'gh pr view 1'
+pwsh -c 'git push'
+pwsh -c 'echo a'
+eval 'gh pr create --title t --body-file artifacts/pr_body_1.md'
+eval 'gh pr create --title t'
+eval 'gh pr edit 5 --body-file artifacts/pr_body_1.md'
+eval 'gh pr edit 6 --body y'
+eval 'gh pr edit 5 --add-label l'
+eval 'gh pr edit 5 --title t'
+eval '$GH pr edit 6 --body y'
+eval 'gh pr view 1'
+eval 'git push'
+eval 'echo a'
+(gh pr create --title t --body-file artifacts/pr_body_1.md)
+(gh pr create --title t)
+(gh pr edit 5 --body-file artifacts/pr_body_1.md)
+(gh pr edit 6 --body y)
+(gh pr edit 5 --add-label l)
+(gh pr edit 5 --title t)
+($GH pr edit 6 --body y)
+(gh pr view 1)
+(git push)
+(echo a)
+{ gh pr create --title t --body-file artifacts/pr_body_1.md; }
+{ gh pr create --title t; }
+{ gh pr edit 5 --body-file artifacts/pr_body_1.md; }
+{ gh pr edit 6 --body y; }
+{ gh pr edit 5 --add-label l; }
+{ gh pr edit 5 --title t; }
+{ $GH pr edit 6 --body y; }
+{ gh pr view 1; }
+{ git push; }
+{ echo a; }
+timeout 5 gh pr create --title t --body-file artifacts/pr_body_1.md
+timeout 5 gh pr create --title t
+timeout 5 gh pr edit 5 --body-file artifacts/pr_body_1.md
+timeout 5 gh pr edit 6 --body y
+timeout 5 gh pr edit 5 --add-label l
+timeout 5 gh pr edit 5 --title t
+timeout 5 $GH pr edit 6 --body y
+timeout 5 gh pr view 1
+timeout 5 git push
+timeout 5 echo a
+env X=1 gh pr create --title t --body-file artifacts/pr_body_1.md
+env X=1 gh pr create --title t
+env X=1 gh pr edit 5 --body-file artifacts/pr_body_1.md
+env X=1 gh pr edit 6 --body y
+env X=1 gh pr edit 5 --add-label l
+env X=1 gh pr edit 5 --title t
+env X=1 $GH pr edit 6 --body y
+env X=1 gh pr view 1
+env X=1 git push
+env X=1 echo a
+out=$(gh pr create --title t --body-file artifacts/pr_body_1.md)
+out=$(gh pr create --title t)
+out=$(gh pr edit 5 --body-file artifacts/pr_body_1.md)
+out=$(gh pr edit 6 --body y)
+out=$(gh pr edit 5 --add-label l)
+out=$(gh pr edit 5 --title t)
+out=$($GH pr edit 6 --body y)
+out=$(gh pr view 1)
+out=$(git push)
+out=$(echo a)
+echo `gh pr create --title t --body-file artifacts/pr_body_1.md`
+echo `gh pr create --title t`
+echo `gh pr edit 5 --body-file artifacts/pr_body_1.md`
+echo `gh pr edit 6 --body y`
+echo `gh pr edit 5 --add-label l`
+echo `gh pr edit 5 --title t`
+echo `$GH pr edit 6 --body y`
+echo `gh pr view 1`
+echo `git push`
+echo `echo a`
+gh pr create --title t --body-file artifacts/pr_body_1.md # it's
+gh pr create --title t # it's
+gh pr edit 5 --body-file artifacts/pr_body_1.md # it's
+gh pr edit 6 --body y # it's
+gh pr edit 5 --add-label l # it's
+gh pr edit 5 --title t # it's
+$GH pr edit 6 --body y # it's
+gh pr view 1 # it's
+git push # it's
+echo a # it's
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\n
+gh pr create --title t\\\n
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\n
+gh pr edit 6 --body y\\\n
+gh pr edit 5 --add-label l\\\n
+gh pr edit 5 --title t\\\n
+$GH pr edit 6 --body y\\\n
+gh pr view 1\\\n
+git push\\\n
+echo a\\\n
+gh pr create --title t --body-file artifacts/pr_body_1.md\\\\\n
+gh pr create --title t\\\\\n
+gh pr edit 5 --body-file artifacts/pr_body_1.md\\\\\n
+gh pr edit 6 --body y\\\\\n
+gh pr edit 5 --add-label l\\\\\n
+gh pr edit 5 --title t\\\\\n
+$GH pr edit 6 --body y\\\\\n
+gh pr view 1\\\\\n
+git push\\\\\n
+echo a\\\\\n
+gh pr create --title t --body-file artifacts/pr_body_1.md \\\r\n
+gh pr create --title t \\\r\n
+gh pr edit 5 --body-file artifacts/pr_body_1.md \\\r\n
+gh pr edit 6 --body y \\\r\n
+gh pr edit 5 --add-label l \\\r\n
+gh pr edit 5 --title t \\\r\n
+$GH pr edit 6 --body y \\\r\n
+gh pr view 1 \\\r\n
+git push \\\r\n
+echo a \\\r\n
+gh pr create --title t --body-file artifacts/pr_body_12.md
+gh pr edit 5 --body-file artifacts/pr_body_12.md
+gh pr edit 5 --add-label l
+gh pr edit 6 --add-label l
+gh pr edit 5 --title t
+gh pr edit 5 --add-label l; gh pr edit 6 --add-label l
+gh pr edit 5 --title t; gh pr edit 6 --title u
+git push && gh pr create --title t --body-file artifacts/pr_body_12.md
+gh pr create --title t --body-file artifacts/pr_body_12.md && gh pr view 1
+gh pr create --title 'pr create tool' --body-file artifacts/pr_body_12.md
+$GH pr edit 5 --add-label l; $GH pr edit 6 --add-label l
+gh pr create --title t --body-file artifacts/pr_body_12.md; gh pr create --title t --body-file artifacts/pr_body_12.md
+gh pr create --title t --body-file artifacts/pr_body_12.md; gh pr edit 5 --add-label l
+gh pr edit 5 --add-label l; gh pr create --title t --body-file artifacts/pr_body_12.md
+gh pr create --title t --body-file artifacts/pr_body_12.md; gh pr edit 6 --body y
+gh pr edit 5 --body-file artifacts/pr_body_12.md; gh pr edit 6 --add-label l
+gh pr edit 5 --add-label l; gh pr edit 5 --body-file artifacts/pr_body_12.md
+gh pr edit 5 --title t; gh pr edit 6 --body y
+gh pr edit 5 --title t; gh pr edit 6 --body=y
+gh pr edit 5 --body-file artifacts/pr_body_12.md; gh pr edit 6 --body-file artifacts/pr_body_12.md
+gh pr edit 5 --title t\\\\\ngh pr edit 6 --body y
+gh pr edit 5 --title t\\\\\ngh pr edit 6 --body=y
+gh pr edit 5 --title t; $GH pr edit 6 --body y
+gh pr create --title t --body-file artifacts/pr_body_12.md; $GH pr create --fill
+gh pr create --title t --body-file artifacts/pr_body_12.md; $GH pr -R o/r edit 6

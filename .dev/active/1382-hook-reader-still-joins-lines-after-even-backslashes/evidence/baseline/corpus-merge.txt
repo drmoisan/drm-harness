@@ -1,0 +1,2472 @@
+merge	gh pr merge 99 --merge; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --squash
+merge	gh pr merge 99 --merge; gh pr merge 12 --rebase
+merge	gh pr merge 99 --merge; gh pr merge 12 --auto --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --admin
+merge	gh pr merge 99 --merge; gh pr merge 12
+merge	gh pr merge 99 --merge; gh pr merge --merge
+merge	gh pr merge 99 --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { enqueuePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { enablePullRequestAutoMerge(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } enqueuePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --merge
+merge	gh pr merge 12 --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge && gh pr merge 12 --merge
+merge	gh pr merge 12 --merge && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge || gh pr merge 12 --merge
+merge	gh pr merge 12 --merge || gh pr merge 99 --merge
+merge	gh pr merge 99 --merge | gh pr merge 12 --merge
+merge	gh pr merge 12 --merge | gh pr merge 99 --merge
+merge	gh pr merge 99 --merge & gh pr merge 12 --merge
+merge	gh pr merge 12 --merge & gh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge &&\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge &&\ngh pr merge 99 --merge
+merge	(gh pr merge 99 --merge); (gh pr merge 12 --merge)
+merge	(gh pr merge 99 --merge; gh pr merge 12 --merge)
+merge	{ gh pr merge 99 --merge; gh pr merge 12 --merge; }
+merge	sh -c 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	sh -c 'gh pr merge 99 --merge'; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge; sh -c 'gh pr merge 12 --merge'
+merge	sh -c 'sh -c "gh pr merge 99 --merge"; gh pr merge 12 --merge'
+merge	eval 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	X='gh pr merge 99 --merge; gh pr merge 12 --merge'; eval "$X"
+merge	X='gh pr merge 99 --merge\ngh pr merge 12 --merge'; sh -c "$X"
+merge	pwsh -Command 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	echo $(gh pr merge 99 --merge) $(gh pr merge 12 --merge)
+merge	gh pr merge 99 --merge; echo $(gh pr merge 12 --merge)
+merge	`gh pr merge 99 --merge`; `gh pr merge 12 --merge`
+merge	timeout 5 gh pr merge 99 --merge; env X=1 gh pr merge 12 --merge
+merge	function f { gh pr merge 99 --merge; }; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge > o; gh pr merge 12 --merge
+merge	sh <<'EOF'\ngh pr merge 99 --merge\ngh pr merge 12 --merge\nEOF
+merge	gh pr merge 99 --merge --body a\\\\\ngh pr merge 12 --merge --body-file - <<EOF\nx\nEOF
+merge	gh pr merge 99 --merge <<'EOF'\nx\\\\\nEOF\ngh pr merge 12 --merge
+merge	bash <<< 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	$GH pr merge 99 --merge; $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge; gh pr -R o/r merge 12 --merge
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --merge
+merge	gh pr merge 12 --merge; gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge --merge
+merge	gh pr merge --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge \\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge # it's not gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' # it's mergePullRequest(input)
+merge	pwsh -c 'gh pr merge 12 --merge \\\n--squash'
+merge	$GH pr merge 99 --merge
+merge	gh pr merge 99 --merge # it's the merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --body x\\\r\n--disable-auto \\\\\n--squash
+merge	gh pr merge 99 --merge
+merge	gh pr merge 99 --squash --delete-branch
+merge	gh pr merge 99 --auto --merge
+merge	gh pr merge 99 --merge --match-head-commit abc
+merge	gh pr merge --merge
+merge	gh pr merge https://github.com/o/r/pull/99 --merge
+merge	gh -R o/r pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation mergePullRequest { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	sh -c 'gh pr merge 99 --merge'
+merge	bash -lc "gh pr merge 99 --merge"
+merge	sh -c 'sh -c "gh pr merge 99 --merge"'
+merge	eval 'gh pr merge 99 --merge'
+merge	pwsh -NoProfile -Command 'gh pr merge 99 --merge'
+merge	env X=1 gh pr merge 99 --merge
+merge	timeout 60 gh pr merge 99 --merge
+merge	nohup gh pr merge 99 --merge
+merge	time gh pr merge 99 --merge
+merge	(gh pr merge 99 --merge)
+merge	{ gh pr merge 99 --merge; }
+merge	out=$(gh pr merge 99 --merge) && echo "$out"
+merge	gh pr merge \\\n99 --merge
+merge	gh pr \\\nmerge 99 \\\n--merge
+merge	gh pr checks 99 && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge && gh pr view 99 --json state
+merge	gh pr merge 99 --merge\ngh pr view 99
+merge	gh pr merge 99 --merge; gh run list --limit 1
+merge	gh pr merge 99 --merge; sleep 5; gh pr view 99 --json mergedAt
+merge	git fetch && gh pr merge 99 --merge && git pull
+merge	gh pr merge 99 --merge; echo done
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/99
+merge	gh pr merge 99 --merge --body "see gh pr merge 12 --merge"
+merge	gh pr merge 99 --merge --body 'a; gh pr merge 12'
+merge	gh pr merge 99 --merge --body "line one\\\ngh pr merge 12"
+merge	gh pr merge 99 --merge --body-file - <<'EOF'\ntext about gh pr merge 12\nEOF
+merge	grep -rn 'gh pr merge' . ; grep -rn 'gh api' .
+merge	grep -n 'gh pr merge' f; gh pr merge 99 --merge
+merge	git commit -m 'gh pr merge 1; gh pr merge 2'
+merge	echo "gh pr merge 12" && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge
+merge	gh pr merge 99 --merge\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge || gh pr merge 99 --merge
+merge	gh pr merge 99 --merge | gh pr merge 99 --merge
+merge	gh pr merge 99 --merge & gh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge &&\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge && gh pr merge 12 --merge
+merge	gh pr merge 99 --merge || gh pr merge 12 --merge
+merge	gh pr merge 99 --merge | gh pr merge 12 --merge
+merge	gh pr merge 99 --merge & gh pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge\r\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge &&\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge\ngh pr merge --merge
+merge	gh pr merge 99 --merge; gh pr merge --merge
+merge	gh pr merge 99 --merge && gh pr merge --merge
+merge	gh pr merge 99 --merge || gh pr merge --merge
+merge	gh pr merge 99 --merge | gh pr merge --merge
+merge	gh pr merge 99 --merge & gh pr merge --merge
+merge	gh pr merge 99 --merge\\\\\ngh pr merge --merge
+merge	gh pr merge 99 --merge \\\\\ngh pr merge --merge
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge --merge
+merge	gh pr merge 99 --merge\r\ngh pr merge --merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge --merge
+merge	gh pr merge 99 --merge &&\ngh pr merge --merge
+merge	gh pr merge 99 --merge\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge; gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge && gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge || gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge | gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge & gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge &&\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --merge\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge; gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge && gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge || gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge | gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge & gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge &&\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge && gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge || gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge | gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge & gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge; $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge && $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge || $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge | $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge & $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge \\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge\r\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge &&\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --merge\ngh pr view 1
+merge	gh pr merge 99 --merge; gh pr view 1
+merge	gh pr merge 99 --merge && gh pr view 1
+merge	gh pr merge 99 --merge || gh pr view 1
+merge	gh pr merge 99 --merge | gh pr view 1
+merge	gh pr merge 99 --merge & gh pr view 1
+merge	gh pr merge 99 --merge\\\\\ngh pr view 1
+merge	gh pr merge 99 --merge \\\\\ngh pr view 1
+merge	gh pr merge 99 --merge\\\\\r\ngh pr view 1
+merge	gh pr merge 99 --merge\r\ngh pr view 1
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr view 1
+merge	gh pr merge 99 --merge &&\ngh pr view 1
+merge	gh pr merge 99 --merge\necho a
+merge	gh pr merge 99 --merge; echo a
+merge	gh pr merge 99 --merge && echo a
+merge	gh pr merge 99 --merge || echo a
+merge	gh pr merge 99 --merge | echo a
+merge	gh pr merge 99 --merge & echo a
+merge	gh pr merge 99 --merge\\\\\necho a
+merge	gh pr merge 99 --merge \\\\\necho a
+merge	gh pr merge 99 --merge\\\\\r\necho a
+merge	gh pr merge 99 --merge\r\necho a
+merge	gh pr merge 99 --merge\\\\\\\\\necho a
+merge	gh pr merge 99 --merge &&\necho a
+merge	gh pr merge 99 --merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge
+merge	gh pr merge 12 --merge\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge; gh pr merge 99 --merge
+merge	gh pr merge 12 --merge && gh pr merge 99 --merge
+merge	gh pr merge 12 --merge || gh pr merge 99 --merge
+merge	gh pr merge 12 --merge | gh pr merge 99 --merge
+merge	gh pr merge 12 --merge & gh pr merge 99 --merge
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge\r\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge &&\ngh pr merge 99 --merge
+merge	gh pr merge 12 --merge\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge; gh pr merge 12 --merge
+merge	gh pr merge 12 --merge && gh pr merge 12 --merge
+merge	gh pr merge 12 --merge || gh pr merge 12 --merge
+merge	gh pr merge 12 --merge | gh pr merge 12 --merge
+merge	gh pr merge 12 --merge & gh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge &&\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\ngh pr merge --merge
+merge	gh pr merge 12 --merge; gh pr merge --merge
+merge	gh pr merge 12 --merge && gh pr merge --merge
+merge	gh pr merge 12 --merge || gh pr merge --merge
+merge	gh pr merge 12 --merge | gh pr merge --merge
+merge	gh pr merge 12 --merge & gh pr merge --merge
+merge	gh pr merge 12 --merge\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --merge \\\\\ngh pr merge --merge
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge --merge
+merge	gh pr merge 12 --merge\r\ngh pr merge --merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --merge &&\ngh pr merge --merge
+merge	gh pr merge 12 --merge\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge; gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge && gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge || gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge | gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge & gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge &&\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --merge\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge; gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge && gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge || gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge | gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge & gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge &&\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge && gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge || gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge | gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge & gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --merge\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge; $GH pr merge 12 --merge
+merge	gh pr merge 12 --merge && $GH pr merge 12 --merge
+merge	gh pr merge 12 --merge || $GH pr merge 12 --merge
+merge	gh pr merge 12 --merge | $GH pr merge 12 --merge
+merge	gh pr merge 12 --merge & $GH pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge \\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge\r\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge &&\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --merge\ngh pr view 1
+merge	gh pr merge 12 --merge; gh pr view 1
+merge	gh pr merge 12 --merge && gh pr view 1
+merge	gh pr merge 12 --merge || gh pr view 1
+merge	gh pr merge 12 --merge | gh pr view 1
+merge	gh pr merge 12 --merge & gh pr view 1
+merge	gh pr merge 12 --merge\\\\\ngh pr view 1
+merge	gh pr merge 12 --merge \\\\\ngh pr view 1
+merge	gh pr merge 12 --merge\\\\\r\ngh pr view 1
+merge	gh pr merge 12 --merge\r\ngh pr view 1
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr view 1
+merge	gh pr merge 12 --merge &&\ngh pr view 1
+merge	gh pr merge 12 --merge\necho a
+merge	gh pr merge 12 --merge; echo a
+merge	gh pr merge 12 --merge && echo a
+merge	gh pr merge 12 --merge || echo a
+merge	gh pr merge 12 --merge | echo a
+merge	gh pr merge 12 --merge & echo a
+merge	gh pr merge 12 --merge\\\\\necho a
+merge	gh pr merge 12 --merge \\\\\necho a
+merge	gh pr merge 12 --merge\\\\\r\necho a
+merge	gh pr merge 12 --merge\r\necho a
+merge	gh pr merge 12 --merge\\\\\\\\\necho a
+merge	gh pr merge 12 --merge &&\necho a
+merge	gh pr merge 12 --merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge
+merge	gh pr merge --merge\ngh pr merge 99 --merge
+merge	gh pr merge --merge; gh pr merge 99 --merge
+merge	gh pr merge --merge && gh pr merge 99 --merge
+merge	gh pr merge --merge || gh pr merge 99 --merge
+merge	gh pr merge --merge | gh pr merge 99 --merge
+merge	gh pr merge --merge & gh pr merge 99 --merge
+merge	gh pr merge --merge\\\\\ngh pr merge 99 --merge
+merge	gh pr merge --merge \\\\\ngh pr merge 99 --merge
+merge	gh pr merge --merge\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge --merge\r\ngh pr merge 99 --merge
+merge	gh pr merge --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge --merge &&\ngh pr merge 99 --merge
+merge	gh pr merge --merge\ngh pr merge 12 --merge
+merge	gh pr merge --merge; gh pr merge 12 --merge
+merge	gh pr merge --merge && gh pr merge 12 --merge
+merge	gh pr merge --merge || gh pr merge 12 --merge
+merge	gh pr merge --merge | gh pr merge 12 --merge
+merge	gh pr merge --merge & gh pr merge 12 --merge
+merge	gh pr merge --merge\\\\\ngh pr merge 12 --merge
+merge	gh pr merge --merge \\\\\ngh pr merge 12 --merge
+merge	gh pr merge --merge\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge --merge\r\ngh pr merge 12 --merge
+merge	gh pr merge --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge --merge &&\ngh pr merge 12 --merge
+merge	gh pr merge --merge\ngh pr merge --merge
+merge	gh pr merge --merge; gh pr merge --merge
+merge	gh pr merge --merge && gh pr merge --merge
+merge	gh pr merge --merge || gh pr merge --merge
+merge	gh pr merge --merge | gh pr merge --merge
+merge	gh pr merge --merge & gh pr merge --merge
+merge	gh pr merge --merge\\\\\ngh pr merge --merge
+merge	gh pr merge --merge \\\\\ngh pr merge --merge
+merge	gh pr merge --merge\\\\\r\ngh pr merge --merge
+merge	gh pr merge --merge\r\ngh pr merge --merge
+merge	gh pr merge --merge\\\\\\\\\ngh pr merge --merge
+merge	gh pr merge --merge &&\ngh pr merge --merge
+merge	gh pr merge --merge\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge; gh pr merge 99 --disable-auto
+merge	gh pr merge --merge && gh pr merge 99 --disable-auto
+merge	gh pr merge --merge || gh pr merge 99 --disable-auto
+merge	gh pr merge --merge | gh pr merge 99 --disable-auto
+merge	gh pr merge --merge & gh pr merge 99 --disable-auto
+merge	gh pr merge --merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge &&\ngh pr merge 99 --disable-auto
+merge	gh pr merge --merge\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge; gh pr merge 12 --disable-auto
+merge	gh pr merge --merge && gh pr merge 12 --disable-auto
+merge	gh pr merge --merge || gh pr merge 12 --disable-auto
+merge	gh pr merge --merge | gh pr merge 12 --disable-auto
+merge	gh pr merge --merge & gh pr merge 12 --disable-auto
+merge	gh pr merge --merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge &&\ngh pr merge 12 --disable-auto
+merge	gh pr merge --merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge --merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge && gh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge || gh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge | gh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge & gh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge --merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge --merge\n$GH pr merge 12 --merge
+merge	gh pr merge --merge; $GH pr merge 12 --merge
+merge	gh pr merge --merge && $GH pr merge 12 --merge
+merge	gh pr merge --merge || $GH pr merge 12 --merge
+merge	gh pr merge --merge | $GH pr merge 12 --merge
+merge	gh pr merge --merge & $GH pr merge 12 --merge
+merge	gh pr merge --merge\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge --merge \\\\\n$GH pr merge 12 --merge
+merge	gh pr merge --merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr merge --merge\r\n$GH pr merge 12 --merge
+merge	gh pr merge --merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge --merge &&\n$GH pr merge 12 --merge
+merge	gh pr merge --merge\ngh pr view 1
+merge	gh pr merge --merge; gh pr view 1
+merge	gh pr merge --merge && gh pr view 1
+merge	gh pr merge --merge || gh pr view 1
+merge	gh pr merge --merge | gh pr view 1
+merge	gh pr merge --merge & gh pr view 1
+merge	gh pr merge --merge\\\\\ngh pr view 1
+merge	gh pr merge --merge \\\\\ngh pr view 1
+merge	gh pr merge --merge\\\\\r\ngh pr view 1
+merge	gh pr merge --merge\r\ngh pr view 1
+merge	gh pr merge --merge\\\\\\\\\ngh pr view 1
+merge	gh pr merge --merge &&\ngh pr view 1
+merge	gh pr merge --merge\necho a
+merge	gh pr merge --merge; echo a
+merge	gh pr merge --merge && echo a
+merge	gh pr merge --merge || echo a
+merge	gh pr merge --merge | echo a
+merge	gh pr merge --merge & echo a
+merge	gh pr merge --merge\\\\\necho a
+merge	gh pr merge --merge \\\\\necho a
+merge	gh pr merge --merge\\\\\r\necho a
+merge	gh pr merge --merge\r\necho a
+merge	gh pr merge --merge\\\\\\\\\necho a
+merge	gh pr merge --merge &&\necho a
+merge	gh pr merge --merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge --merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto; gh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto && gh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto || gh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto | gh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto & gh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto &&\ngh pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto && gh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto || gh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto | gh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto & gh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\r\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto &&\ngh pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto; gh pr merge --merge
+merge	gh pr merge 99 --disable-auto && gh pr merge --merge
+merge	gh pr merge 99 --disable-auto || gh pr merge --merge
+merge	gh pr merge 99 --disable-auto | gh pr merge --merge
+merge	gh pr merge 99 --disable-auto & gh pr merge --merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto\r\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto &&\ngh pr merge --merge
+merge	gh pr merge 99 --disable-auto\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto; gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto && gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto || gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto | gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto & gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto &&\ngh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto && gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto || gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto | gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto & gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto &&\ngh pr merge 12 --disable-auto
+merge	gh pr merge 99 --disable-auto\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --disable-auto\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto && gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto || gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto | gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto & gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --disable-auto\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --disable-auto\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto; $GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto && $GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto || $GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto | $GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto & $GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto \\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\r\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto &&\n$GH pr merge 12 --merge
+merge	gh pr merge 99 --disable-auto\ngh pr view 1
+merge	gh pr merge 99 --disable-auto; gh pr view 1
+merge	gh pr merge 99 --disable-auto && gh pr view 1
+merge	gh pr merge 99 --disable-auto || gh pr view 1
+merge	gh pr merge 99 --disable-auto | gh pr view 1
+merge	gh pr merge 99 --disable-auto & gh pr view 1
+merge	gh pr merge 99 --disable-auto\\\\\ngh pr view 1
+merge	gh pr merge 99 --disable-auto \\\\\ngh pr view 1
+merge	gh pr merge 99 --disable-auto\\\\\r\ngh pr view 1
+merge	gh pr merge 99 --disable-auto\r\ngh pr view 1
+merge	gh pr merge 99 --disable-auto\\\\\\\\\ngh pr view 1
+merge	gh pr merge 99 --disable-auto &&\ngh pr view 1
+merge	gh pr merge 99 --disable-auto\necho a
+merge	gh pr merge 99 --disable-auto; echo a
+merge	gh pr merge 99 --disable-auto && echo a
+merge	gh pr merge 99 --disable-auto || echo a
+merge	gh pr merge 99 --disable-auto | echo a
+merge	gh pr merge 99 --disable-auto & echo a
+merge	gh pr merge 99 --disable-auto\\\\\necho a
+merge	gh pr merge 99 --disable-auto \\\\\necho a
+merge	gh pr merge 99 --disable-auto\\\\\r\necho a
+merge	gh pr merge 99 --disable-auto\r\necho a
+merge	gh pr merge 99 --disable-auto\\\\\\\\\necho a
+merge	gh pr merge 99 --disable-auto &&\necho a
+merge	gh pr merge 99 --disable-auto\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 99 --disable-auto &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto; gh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto && gh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto || gh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto | gh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto & gh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto\r\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto &&\ngh pr merge 99 --merge
+merge	gh pr merge 12 --disable-auto\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto; gh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto && gh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto || gh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto | gh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto & gh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto &&\ngh pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto; gh pr merge --merge
+merge	gh pr merge 12 --disable-auto && gh pr merge --merge
+merge	gh pr merge 12 --disable-auto || gh pr merge --merge
+merge	gh pr merge 12 --disable-auto | gh pr merge --merge
+merge	gh pr merge 12 --disable-auto & gh pr merge --merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto\r\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto &&\ngh pr merge --merge
+merge	gh pr merge 12 --disable-auto\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto; gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto && gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto || gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto | gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto & gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto\r\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto &&\ngh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto; gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto && gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto || gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto | gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto & gh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\r\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto &&\ngh pr merge 12 --disable-auto
+merge	gh pr merge 12 --disable-auto\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 12 --disable-auto\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto && gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto || gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto | gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto & gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr merge 12 --disable-auto\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 12 --disable-auto\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto; $GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto && $GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto || $GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto | $GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto & $GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto \\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\r\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto &&\n$GH pr merge 12 --merge
+merge	gh pr merge 12 --disable-auto\ngh pr view 1
+merge	gh pr merge 12 --disable-auto; gh pr view 1
+merge	gh pr merge 12 --disable-auto && gh pr view 1
+merge	gh pr merge 12 --disable-auto || gh pr view 1
+merge	gh pr merge 12 --disable-auto | gh pr view 1
+merge	gh pr merge 12 --disable-auto & gh pr view 1
+merge	gh pr merge 12 --disable-auto\\\\\ngh pr view 1
+merge	gh pr merge 12 --disable-auto \\\\\ngh pr view 1
+merge	gh pr merge 12 --disable-auto\\\\\r\ngh pr view 1
+merge	gh pr merge 12 --disable-auto\r\ngh pr view 1
+merge	gh pr merge 12 --disable-auto\\\\\\\\\ngh pr view 1
+merge	gh pr merge 12 --disable-auto &&\ngh pr view 1
+merge	gh pr merge 12 --disable-auto\necho a
+merge	gh pr merge 12 --disable-auto; echo a
+merge	gh pr merge 12 --disable-auto && echo a
+merge	gh pr merge 12 --disable-auto || echo a
+merge	gh pr merge 12 --disable-auto | echo a
+merge	gh pr merge 12 --disable-auto & echo a
+merge	gh pr merge 12 --disable-auto\\\\\necho a
+merge	gh pr merge 12 --disable-auto \\\\\necho a
+merge	gh pr merge 12 --disable-auto\\\\\r\necho a
+merge	gh pr merge 12 --disable-auto\r\necho a
+merge	gh pr merge 12 --disable-auto\\\\\\\\\necho a
+merge	gh pr merge 12 --disable-auto &&\necho a
+merge	gh pr merge 12 --disable-auto\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr merge 12 --disable-auto &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge; $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge && $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge || $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge | $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge & $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge; gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge && gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge || gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge | gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge & gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/12/merge\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge; echo a
+merge	gh api -X PUT repos/o/r/pulls/12/merge && echo a
+merge	gh api -X PUT repos/o/r/pulls/12/merge || echo a
+merge	gh api -X PUT repos/o/r/pulls/12/merge | echo a
+merge	gh api -X PUT repos/o/r/pulls/12/merge & echo a
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\necho a
+merge	gh api -X PUT repos/o/r/pulls/12/merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/12/merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr merge 99 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge; $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge && $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge || $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge | $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge & $GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\n$GH pr merge 12 --merge
+merge	gh api -X PUT repos/o/r/pulls/99/merge\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge && gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge || gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge | gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge & gh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\ngh pr view 1
+merge	gh api -X PUT repos/o/r/pulls/99/merge\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge; echo a
+merge	gh api -X PUT repos/o/r/pulls/99/merge && echo a
+merge	gh api -X PUT repos/o/r/pulls/99/merge || echo a
+merge	gh api -X PUT repos/o/r/pulls/99/merge | echo a
+merge	gh api -X PUT repos/o/r/pulls/99/merge & echo a
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\necho a
+merge	gh api -X PUT repos/o/r/pulls/99/merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api -X PUT repos/o/r/pulls/99/merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge; gh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge && gh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge || gh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge | gh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge & gh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr merge 99 --merge
+merge	gh api repos/o/r/pulls/99/merge\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge; gh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge && gh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge || gh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge | gh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge & gh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge; gh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge && gh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge || gh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge | gh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge & gh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr merge --merge
+merge	gh api repos/o/r/pulls/99/merge\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge; gh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge && gh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge || gh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge | gh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge & gh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr merge 99 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge; gh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge && gh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge || gh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge | gh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge & gh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr merge 12 --disable-auto
+merge	gh api repos/o/r/pulls/99/merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api repos/o/r/pulls/99/merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge; gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge && gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge || gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge | gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge & gh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge &&\ngh api repos/o/r/pulls/99/merge
+merge	gh api repos/o/r/pulls/99/merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api repos/o/r/pulls/99/merge\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge; $GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge && $GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge || $GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge | $GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge & $GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge \\\\\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\r\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge &&\n$GH pr merge 12 --merge
+merge	gh api repos/o/r/pulls/99/merge\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge; gh pr view 1
+merge	gh api repos/o/r/pulls/99/merge && gh pr view 1
+merge	gh api repos/o/r/pulls/99/merge || gh pr view 1
+merge	gh api repos/o/r/pulls/99/merge | gh pr view 1
+merge	gh api repos/o/r/pulls/99/merge & gh pr view 1
+merge	gh api repos/o/r/pulls/99/merge\\\\\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge \\\\\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge\r\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge &&\ngh pr view 1
+merge	gh api repos/o/r/pulls/99/merge\necho a
+merge	gh api repos/o/r/pulls/99/merge; echo a
+merge	gh api repos/o/r/pulls/99/merge && echo a
+merge	gh api repos/o/r/pulls/99/merge || echo a
+merge	gh api repos/o/r/pulls/99/merge | echo a
+merge	gh api repos/o/r/pulls/99/merge & echo a
+merge	gh api repos/o/r/pulls/99/merge\\\\\necho a
+merge	gh api repos/o/r/pulls/99/merge \\\\\necho a
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\necho a
+merge	gh api repos/o/r/pulls/99/merge\r\necho a
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\necho a
+merge	gh api repos/o/r/pulls/99/merge &&\necho a
+merge	gh api repos/o/r/pulls/99/merge\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge; pwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge && pwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge || pwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge | pwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge & pwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api repos/o/r/pulls/99/merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr merge 99 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr merge --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr merge 99 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr merge 12 --disable-auto
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh api repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; $GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && $GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || $GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | $GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & $GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\n$GH pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && gh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || gh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | gh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & gh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\ngh pr view 1
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; echo a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && echo a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || echo a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | echo a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & echo a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\necho a
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; pwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' && pwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' || pwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' | pwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' & pwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' &&\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge; gh pr merge 99 --merge
+merge	$GH pr merge 12 --merge && gh pr merge 99 --merge
+merge	$GH pr merge 12 --merge || gh pr merge 99 --merge
+merge	$GH pr merge 12 --merge | gh pr merge 99 --merge
+merge	$GH pr merge 12 --merge & gh pr merge 99 --merge
+merge	$GH pr merge 12 --merge\\\\\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge \\\\\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge\r\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge &&\ngh pr merge 99 --merge
+merge	$GH pr merge 12 --merge\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge; gh pr merge 12 --merge
+merge	$GH pr merge 12 --merge && gh pr merge 12 --merge
+merge	$GH pr merge 12 --merge || gh pr merge 12 --merge
+merge	$GH pr merge 12 --merge | gh pr merge 12 --merge
+merge	$GH pr merge 12 --merge & gh pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge \\\\\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge\r\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge &&\ngh pr merge 12 --merge
+merge	$GH pr merge 12 --merge\ngh pr merge --merge
+merge	$GH pr merge 12 --merge; gh pr merge --merge
+merge	$GH pr merge 12 --merge && gh pr merge --merge
+merge	$GH pr merge 12 --merge || gh pr merge --merge
+merge	$GH pr merge 12 --merge | gh pr merge --merge
+merge	$GH pr merge 12 --merge & gh pr merge --merge
+merge	$GH pr merge 12 --merge\\\\\ngh pr merge --merge
+merge	$GH pr merge 12 --merge \\\\\ngh pr merge --merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr merge --merge
+merge	$GH pr merge 12 --merge\r\ngh pr merge --merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr merge --merge
+merge	$GH pr merge 12 --merge &&\ngh pr merge --merge
+merge	$GH pr merge 12 --merge\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge; gh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge && gh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge || gh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge | gh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge & gh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge \\\\\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge\r\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge &&\ngh pr merge 99 --disable-auto
+merge	$GH pr merge 12 --merge\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge; gh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge && gh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge || gh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge | gh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge & gh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge \\\\\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge\r\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge &&\ngh pr merge 12 --disable-auto
+merge	$GH pr merge 12 --merge\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge && gh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge || gh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge | gh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge & gh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	$GH pr merge 12 --merge\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge; gh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge && gh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge || gh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge | gh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge & gh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge; gh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge && gh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge || gh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge | gh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge & gh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge \\\\\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\r\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge &&\ngh api repos/o/r/pulls/99/merge
+merge	$GH pr merge 12 --merge\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	$GH pr merge 12 --merge\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge; $GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge && $GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge || $GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge | $GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge & $GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge \\\\\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\r\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\r\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\\\\\\\\\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge &&\n$GH pr merge 12 --merge
+merge	$GH pr merge 12 --merge\ngh pr view 1
+merge	$GH pr merge 12 --merge; gh pr view 1
+merge	$GH pr merge 12 --merge && gh pr view 1
+merge	$GH pr merge 12 --merge || gh pr view 1
+merge	$GH pr merge 12 --merge | gh pr view 1
+merge	$GH pr merge 12 --merge & gh pr view 1
+merge	$GH pr merge 12 --merge\\\\\ngh pr view 1
+merge	$GH pr merge 12 --merge \\\\\ngh pr view 1
+merge	$GH pr merge 12 --merge\\\\\r\ngh pr view 1
+merge	$GH pr merge 12 --merge\r\ngh pr view 1
+merge	$GH pr merge 12 --merge\\\\\\\\\ngh pr view 1
+merge	$GH pr merge 12 --merge &&\ngh pr view 1
+merge	$GH pr merge 12 --merge\necho a
+merge	$GH pr merge 12 --merge; echo a
+merge	$GH pr merge 12 --merge && echo a
+merge	$GH pr merge 12 --merge || echo a
+merge	$GH pr merge 12 --merge | echo a
+merge	$GH pr merge 12 --merge & echo a
+merge	$GH pr merge 12 --merge\\\\\necho a
+merge	$GH pr merge 12 --merge \\\\\necho a
+merge	$GH pr merge 12 --merge\\\\\r\necho a
+merge	$GH pr merge 12 --merge\r\necho a
+merge	$GH pr merge 12 --merge\\\\\\\\\necho a
+merge	$GH pr merge 12 --merge &&\necho a
+merge	$GH pr merge 12 --merge\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge; pwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge && pwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge || pwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge | pwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge & pwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge\r\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	$GH pr merge 12 --merge &&\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1
+merge	gh pr view 1\ngh pr merge 99 --merge
+merge	gh pr view 1; gh pr merge 99 --merge
+merge	gh pr view 1 && gh pr merge 99 --merge
+merge	gh pr view 1 || gh pr merge 99 --merge
+merge	gh pr view 1 | gh pr merge 99 --merge
+merge	gh pr view 1 & gh pr merge 99 --merge
+merge	gh pr view 1\\\\\ngh pr merge 99 --merge
+merge	gh pr view 1 \\\\\ngh pr merge 99 --merge
+merge	gh pr view 1\\\\\r\ngh pr merge 99 --merge
+merge	gh pr view 1\r\ngh pr merge 99 --merge
+merge	gh pr view 1\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr view 1 &&\ngh pr merge 99 --merge
+merge	gh pr view 1\ngh pr merge 12 --merge
+merge	gh pr view 1; gh pr merge 12 --merge
+merge	gh pr view 1 && gh pr merge 12 --merge
+merge	gh pr view 1 || gh pr merge 12 --merge
+merge	gh pr view 1 | gh pr merge 12 --merge
+merge	gh pr view 1 & gh pr merge 12 --merge
+merge	gh pr view 1\\\\\ngh pr merge 12 --merge
+merge	gh pr view 1 \\\\\ngh pr merge 12 --merge
+merge	gh pr view 1\\\\\r\ngh pr merge 12 --merge
+merge	gh pr view 1\r\ngh pr merge 12 --merge
+merge	gh pr view 1\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr view 1 &&\ngh pr merge 12 --merge
+merge	gh pr view 1\ngh pr merge --merge
+merge	gh pr view 1; gh pr merge --merge
+merge	gh pr view 1 && gh pr merge --merge
+merge	gh pr view 1 || gh pr merge --merge
+merge	gh pr view 1 | gh pr merge --merge
+merge	gh pr view 1 & gh pr merge --merge
+merge	gh pr view 1\\\\\ngh pr merge --merge
+merge	gh pr view 1 \\\\\ngh pr merge --merge
+merge	gh pr view 1\\\\\r\ngh pr merge --merge
+merge	gh pr view 1\r\ngh pr merge --merge
+merge	gh pr view 1\\\\\\\\\ngh pr merge --merge
+merge	gh pr view 1 &&\ngh pr merge --merge
+merge	gh pr view 1\ngh pr merge 99 --disable-auto
+merge	gh pr view 1; gh pr merge 99 --disable-auto
+merge	gh pr view 1 && gh pr merge 99 --disable-auto
+merge	gh pr view 1 || gh pr merge 99 --disable-auto
+merge	gh pr view 1 | gh pr merge 99 --disable-auto
+merge	gh pr view 1 & gh pr merge 99 --disable-auto
+merge	gh pr view 1\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr view 1 \\\\\ngh pr merge 99 --disable-auto
+merge	gh pr view 1\\\\\r\ngh pr merge 99 --disable-auto
+merge	gh pr view 1\r\ngh pr merge 99 --disable-auto
+merge	gh pr view 1\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	gh pr view 1 &&\ngh pr merge 99 --disable-auto
+merge	gh pr view 1\ngh pr merge 12 --disable-auto
+merge	gh pr view 1; gh pr merge 12 --disable-auto
+merge	gh pr view 1 && gh pr merge 12 --disable-auto
+merge	gh pr view 1 || gh pr merge 12 --disable-auto
+merge	gh pr view 1 | gh pr merge 12 --disable-auto
+merge	gh pr view 1 & gh pr merge 12 --disable-auto
+merge	gh pr view 1\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr view 1 \\\\\ngh pr merge 12 --disable-auto
+merge	gh pr view 1\\\\\r\ngh pr merge 12 --disable-auto
+merge	gh pr view 1\r\ngh pr merge 12 --disable-auto
+merge	gh pr view 1\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	gh pr view 1 &&\ngh pr merge 12 --disable-auto
+merge	gh pr view 1\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 && gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 || gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 | gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 & gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1 &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr view 1\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1; gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 && gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 || gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 | gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 & gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1 &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	gh pr view 1\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1; gh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 && gh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 || gh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 | gh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 & gh api repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 \\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1\r\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1 &&\ngh api repos/o/r/pulls/99/merge
+merge	gh pr view 1\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1 &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr view 1\n$GH pr merge 12 --merge
+merge	gh pr view 1; $GH pr merge 12 --merge
+merge	gh pr view 1 && $GH pr merge 12 --merge
+merge	gh pr view 1 || $GH pr merge 12 --merge
+merge	gh pr view 1 | $GH pr merge 12 --merge
+merge	gh pr view 1 & $GH pr merge 12 --merge
+merge	gh pr view 1\\\\\n$GH pr merge 12 --merge
+merge	gh pr view 1 \\\\\n$GH pr merge 12 --merge
+merge	gh pr view 1\\\\\r\n$GH pr merge 12 --merge
+merge	gh pr view 1\r\n$GH pr merge 12 --merge
+merge	gh pr view 1\\\\\\\\\n$GH pr merge 12 --merge
+merge	gh pr view 1 &&\n$GH pr merge 12 --merge
+merge	gh pr view 1\ngh pr view 1
+merge	gh pr view 1; gh pr view 1
+merge	gh pr view 1 && gh pr view 1
+merge	gh pr view 1 || gh pr view 1
+merge	gh pr view 1 | gh pr view 1
+merge	gh pr view 1 & gh pr view 1
+merge	gh pr view 1\\\\\ngh pr view 1
+merge	gh pr view 1 \\\\\ngh pr view 1
+merge	gh pr view 1\\\\\r\ngh pr view 1
+merge	gh pr view 1\r\ngh pr view 1
+merge	gh pr view 1\\\\\\\\\ngh pr view 1
+merge	gh pr view 1 &&\ngh pr view 1
+merge	gh pr view 1\necho a
+merge	gh pr view 1; echo a
+merge	gh pr view 1 && echo a
+merge	gh pr view 1 || echo a
+merge	gh pr view 1 | echo a
+merge	gh pr view 1 & echo a
+merge	gh pr view 1\\\\\necho a
+merge	gh pr view 1 \\\\\necho a
+merge	gh pr view 1\\\\\r\necho a
+merge	gh pr view 1\r\necho a
+merge	gh pr view 1\\\\\\\\\necho a
+merge	gh pr view 1 &&\necho a
+merge	gh pr view 1\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1; pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 && pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 || pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 | pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 & pwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1\r\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	gh pr view 1 &&\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a
+merge	echo a\ngh pr merge 99 --merge
+merge	echo a; gh pr merge 99 --merge
+merge	echo a && gh pr merge 99 --merge
+merge	echo a || gh pr merge 99 --merge
+merge	echo a | gh pr merge 99 --merge
+merge	echo a & gh pr merge 99 --merge
+merge	echo a\\\\\ngh pr merge 99 --merge
+merge	echo a \\\\\ngh pr merge 99 --merge
+merge	echo a\\\\\r\ngh pr merge 99 --merge
+merge	echo a\r\ngh pr merge 99 --merge
+merge	echo a\\\\\\\\\ngh pr merge 99 --merge
+merge	echo a &&\ngh pr merge 99 --merge
+merge	echo a\ngh pr merge 12 --merge
+merge	echo a; gh pr merge 12 --merge
+merge	echo a && gh pr merge 12 --merge
+merge	echo a || gh pr merge 12 --merge
+merge	echo a | gh pr merge 12 --merge
+merge	echo a & gh pr merge 12 --merge
+merge	echo a\\\\\ngh pr merge 12 --merge
+merge	echo a \\\\\ngh pr merge 12 --merge
+merge	echo a\\\\\r\ngh pr merge 12 --merge
+merge	echo a\r\ngh pr merge 12 --merge
+merge	echo a\\\\\\\\\ngh pr merge 12 --merge
+merge	echo a &&\ngh pr merge 12 --merge
+merge	echo a\ngh pr merge --merge
+merge	echo a; gh pr merge --merge
+merge	echo a && gh pr merge --merge
+merge	echo a || gh pr merge --merge
+merge	echo a | gh pr merge --merge
+merge	echo a & gh pr merge --merge
+merge	echo a\\\\\ngh pr merge --merge
+merge	echo a \\\\\ngh pr merge --merge
+merge	echo a\\\\\r\ngh pr merge --merge
+merge	echo a\r\ngh pr merge --merge
+merge	echo a\\\\\\\\\ngh pr merge --merge
+merge	echo a &&\ngh pr merge --merge
+merge	echo a\ngh pr merge 99 --disable-auto
+merge	echo a; gh pr merge 99 --disable-auto
+merge	echo a && gh pr merge 99 --disable-auto
+merge	echo a || gh pr merge 99 --disable-auto
+merge	echo a | gh pr merge 99 --disable-auto
+merge	echo a & gh pr merge 99 --disable-auto
+merge	echo a\\\\\ngh pr merge 99 --disable-auto
+merge	echo a \\\\\ngh pr merge 99 --disable-auto
+merge	echo a\\\\\r\ngh pr merge 99 --disable-auto
+merge	echo a\r\ngh pr merge 99 --disable-auto
+merge	echo a\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	echo a &&\ngh pr merge 99 --disable-auto
+merge	echo a\ngh pr merge 12 --disable-auto
+merge	echo a; gh pr merge 12 --disable-auto
+merge	echo a && gh pr merge 12 --disable-auto
+merge	echo a || gh pr merge 12 --disable-auto
+merge	echo a | gh pr merge 12 --disable-auto
+merge	echo a & gh pr merge 12 --disable-auto
+merge	echo a\\\\\ngh pr merge 12 --disable-auto
+merge	echo a \\\\\ngh pr merge 12 --disable-auto
+merge	echo a\\\\\r\ngh pr merge 12 --disable-auto
+merge	echo a\r\ngh pr merge 12 --disable-auto
+merge	echo a\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	echo a &&\ngh pr merge 12 --disable-auto
+merge	echo a\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a; gh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a && gh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a || gh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a | gh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a & gh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	echo a\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a; gh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a && gh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a || gh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a | gh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a & gh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	echo a\ngh api repos/o/r/pulls/99/merge
+merge	echo a; gh api repos/o/r/pulls/99/merge
+merge	echo a && gh api repos/o/r/pulls/99/merge
+merge	echo a || gh api repos/o/r/pulls/99/merge
+merge	echo a | gh api repos/o/r/pulls/99/merge
+merge	echo a & gh api repos/o/r/pulls/99/merge
+merge	echo a\\\\\ngh api repos/o/r/pulls/99/merge
+merge	echo a \\\\\ngh api repos/o/r/pulls/99/merge
+merge	echo a\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	echo a\r\ngh api repos/o/r/pulls/99/merge
+merge	echo a\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	echo a &&\ngh api repos/o/r/pulls/99/merge
+merge	echo a\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	echo a\n$GH pr merge 12 --merge
+merge	echo a; $GH pr merge 12 --merge
+merge	echo a && $GH pr merge 12 --merge
+merge	echo a || $GH pr merge 12 --merge
+merge	echo a | $GH pr merge 12 --merge
+merge	echo a & $GH pr merge 12 --merge
+merge	echo a\\\\\n$GH pr merge 12 --merge
+merge	echo a \\\\\n$GH pr merge 12 --merge
+merge	echo a\\\\\r\n$GH pr merge 12 --merge
+merge	echo a\r\n$GH pr merge 12 --merge
+merge	echo a\\\\\\\\\n$GH pr merge 12 --merge
+merge	echo a &&\n$GH pr merge 12 --merge
+merge	echo a\ngh pr view 1
+merge	echo a; gh pr view 1
+merge	echo a && gh pr view 1
+merge	echo a || gh pr view 1
+merge	echo a | gh pr view 1
+merge	echo a & gh pr view 1
+merge	echo a\\\\\ngh pr view 1
+merge	echo a \\\\\ngh pr view 1
+merge	echo a\\\\\r\ngh pr view 1
+merge	echo a\r\ngh pr view 1
+merge	echo a\\\\\\\\\ngh pr view 1
+merge	echo a &&\ngh pr view 1
+merge	echo a\necho a
+merge	echo a; echo a
+merge	echo a && echo a
+merge	echo a || echo a
+merge	echo a | echo a
+merge	echo a & echo a
+merge	echo a\\\\\necho a
+merge	echo a \\\\\necho a
+merge	echo a\\\\\r\necho a
+merge	echo a\r\necho a
+merge	echo a\\\\\\\\\necho a
+merge	echo a &&\necho a
+merge	echo a\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a; pwsh -c 'gh pr merge 12 --merge'
+merge	echo a && pwsh -c 'gh pr merge 12 --merge'
+merge	echo a || pwsh -c 'gh pr merge 12 --merge'
+merge	echo a | pwsh -c 'gh pr merge 12 --merge'
+merge	echo a & pwsh -c 'gh pr merge 12 --merge'
+merge	echo a\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a\r\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	echo a &&\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr merge 99 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr merge --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr merge 99 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr merge 12 --disable-auto
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh api -X PUT repos/o/r/pulls/12/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh api -X PUT repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'; gh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' && gh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' || gh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' | gh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' & gh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh api repos/o/r/pulls/99/merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' && gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' || gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' | gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' & gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	pwsh -c 'gh pr merge 12 --merge'\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'; $GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' && $GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' || $GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' | $GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' & $GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\r\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge' &&\n$GH pr merge 12 --merge
+merge	pwsh -c 'gh pr merge 12 --merge'\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'; gh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' && gh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' || gh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' | gh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' & gh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'\r\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge' &&\ngh pr view 1
+merge	pwsh -c 'gh pr merge 12 --merge'\necho a
+merge	pwsh -c 'gh pr merge 12 --merge'; echo a
+merge	pwsh -c 'gh pr merge 12 --merge' && echo a
+merge	pwsh -c 'gh pr merge 12 --merge' || echo a
+merge	pwsh -c 'gh pr merge 12 --merge' | echo a
+merge	pwsh -c 'gh pr merge 12 --merge' & echo a
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\necho a
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\necho a
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\necho a
+merge	pwsh -c 'gh pr merge 12 --merge'\r\necho a
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\necho a
+merge	pwsh -c 'gh pr merge 12 --merge' &&\necho a
+merge	pwsh -c 'gh pr merge 12 --merge'\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'; pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' && pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' || pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' | pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' & pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' \\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\r\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'\r\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\\\\\npwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge' &&\npwsh -c 'gh pr merge 12 --merge'
+merge	sh -c 'gh pr merge 99 --merge'
+merge	sh -c 'gh pr merge 12 --merge'
+merge	sh -c 'gh pr merge --merge'
+merge	sh -c 'gh pr merge 99 --disable-auto'
+merge	sh -c 'gh pr merge 12 --disable-auto'
+merge	sh -c 'gh api -X PUT repos/o/r/pulls/12/merge'
+merge	sh -c 'gh api -X PUT repos/o/r/pulls/99/merge'
+merge	sh -c 'gh api repos/o/r/pulls/99/merge'
+merge	sh -c 'gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }''
+merge	sh -c '$GH pr merge 12 --merge'
+merge	sh -c 'gh pr view 1'
+merge	sh -c 'echo a'
+merge	sh -c 'pwsh -c 'gh pr merge 12 --merge''
+merge	bash -lc "gh pr merge 99 --merge"
+merge	bash -lc "gh pr merge 12 --merge"
+merge	bash -lc "gh pr merge --merge"
+merge	bash -lc "gh pr merge 99 --disable-auto"
+merge	bash -lc "gh pr merge 12 --disable-auto"
+merge	bash -lc "gh api -X PUT repos/o/r/pulls/12/merge"
+merge	bash -lc "gh api -X PUT repos/o/r/pulls/99/merge"
+merge	bash -lc "gh api repos/o/r/pulls/99/merge"
+merge	bash -lc "gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'"
+merge	bash -lc "$GH pr merge 12 --merge"
+merge	bash -lc "gh pr view 1"
+merge	bash -lc "echo a"
+merge	bash -lc "pwsh -c 'gh pr merge 12 --merge'"
+merge	pwsh -c 'gh pr merge 99 --merge'
+merge	pwsh -c 'gh pr merge 12 --merge'
+merge	pwsh -c 'gh pr merge --merge'
+merge	pwsh -c 'gh pr merge 99 --disable-auto'
+merge	pwsh -c 'gh pr merge 12 --disable-auto'
+merge	pwsh -c 'gh api -X PUT repos/o/r/pulls/12/merge'
+merge	pwsh -c 'gh api -X PUT repos/o/r/pulls/99/merge'
+merge	pwsh -c 'gh api repos/o/r/pulls/99/merge'
+merge	pwsh -c 'gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }''
+merge	pwsh -c '$GH pr merge 12 --merge'
+merge	pwsh -c 'gh pr view 1'
+merge	pwsh -c 'echo a'
+merge	pwsh -c 'pwsh -c 'gh pr merge 12 --merge''
+merge	eval 'gh pr merge 99 --merge'
+merge	eval 'gh pr merge 12 --merge'
+merge	eval 'gh pr merge --merge'
+merge	eval 'gh pr merge 99 --disable-auto'
+merge	eval 'gh pr merge 12 --disable-auto'
+merge	eval 'gh api -X PUT repos/o/r/pulls/12/merge'
+merge	eval 'gh api -X PUT repos/o/r/pulls/99/merge'
+merge	eval 'gh api repos/o/r/pulls/99/merge'
+merge	eval 'gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }''
+merge	eval '$GH pr merge 12 --merge'
+merge	eval 'gh pr view 1'
+merge	eval 'echo a'
+merge	eval 'pwsh -c 'gh pr merge 12 --merge''
+merge	(gh pr merge 99 --merge)
+merge	(gh pr merge 12 --merge)
+merge	(gh pr merge --merge)
+merge	(gh pr merge 99 --disable-auto)
+merge	(gh pr merge 12 --disable-auto)
+merge	(gh api -X PUT repos/o/r/pulls/12/merge)
+merge	(gh api -X PUT repos/o/r/pulls/99/merge)
+merge	(gh api repos/o/r/pulls/99/merge)
+merge	(gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }')
+merge	($GH pr merge 12 --merge)
+merge	(gh pr view 1)
+merge	(echo a)
+merge	(pwsh -c 'gh pr merge 12 --merge')
+merge	{ gh pr merge 99 --merge; }
+merge	{ gh pr merge 12 --merge; }
+merge	{ gh pr merge --merge; }
+merge	{ gh pr merge 99 --disable-auto; }
+merge	{ gh pr merge 12 --disable-auto; }
+merge	{ gh api -X PUT repos/o/r/pulls/12/merge; }
+merge	{ gh api -X PUT repos/o/r/pulls/99/merge; }
+merge	{ gh api repos/o/r/pulls/99/merge; }
+merge	{ gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; }
+merge	{ $GH pr merge 12 --merge; }
+merge	{ gh pr view 1; }
+merge	{ echo a; }
+merge	{ pwsh -c 'gh pr merge 12 --merge'; }
+merge	timeout 5 gh pr merge 99 --merge
+merge	timeout 5 gh pr merge 12 --merge
+merge	timeout 5 gh pr merge --merge
+merge	timeout 5 gh pr merge 99 --disable-auto
+merge	timeout 5 gh pr merge 12 --disable-auto
+merge	timeout 5 gh api -X PUT repos/o/r/pulls/12/merge
+merge	timeout 5 gh api -X PUT repos/o/r/pulls/99/merge
+merge	timeout 5 gh api repos/o/r/pulls/99/merge
+merge	timeout 5 gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	timeout 5 $GH pr merge 12 --merge
+merge	timeout 5 gh pr view 1
+merge	timeout 5 echo a
+merge	timeout 5 pwsh -c 'gh pr merge 12 --merge'
+merge	env X=1 gh pr merge 99 --merge
+merge	env X=1 gh pr merge 12 --merge
+merge	env X=1 gh pr merge --merge
+merge	env X=1 gh pr merge 99 --disable-auto
+merge	env X=1 gh pr merge 12 --disable-auto
+merge	env X=1 gh api -X PUT repos/o/r/pulls/12/merge
+merge	env X=1 gh api -X PUT repos/o/r/pulls/99/merge
+merge	env X=1 gh api repos/o/r/pulls/99/merge
+merge	env X=1 gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	env X=1 $GH pr merge 12 --merge
+merge	env X=1 gh pr view 1
+merge	env X=1 echo a
+merge	env X=1 pwsh -c 'gh pr merge 12 --merge'
+merge	out=$(gh pr merge 99 --merge)
+merge	out=$(gh pr merge 12 --merge)
+merge	out=$(gh pr merge --merge)
+merge	out=$(gh pr merge 99 --disable-auto)
+merge	out=$(gh pr merge 12 --disable-auto)
+merge	out=$(gh api -X PUT repos/o/r/pulls/12/merge)
+merge	out=$(gh api -X PUT repos/o/r/pulls/99/merge)
+merge	out=$(gh api repos/o/r/pulls/99/merge)
+merge	out=$(gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }')
+merge	out=$($GH pr merge 12 --merge)
+merge	out=$(gh pr view 1)
+merge	out=$(echo a)
+merge	out=$(pwsh -c 'gh pr merge 12 --merge')
+merge	echo `gh pr merge 99 --merge`
+merge	echo `gh pr merge 12 --merge`
+merge	echo `gh pr merge --merge`
+merge	echo `gh pr merge 99 --disable-auto`
+merge	echo `gh pr merge 12 --disable-auto`
+merge	echo `gh api -X PUT repos/o/r/pulls/12/merge`
+merge	echo `gh api -X PUT repos/o/r/pulls/99/merge`
+merge	echo `gh api repos/o/r/pulls/99/merge`
+merge	echo `gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'`
+merge	echo `$GH pr merge 12 --merge`
+merge	echo `gh pr view 1`
+merge	echo `echo a`
+merge	echo `pwsh -c 'gh pr merge 12 --merge'`
+merge	gh pr merge 99 --merge # it's
+merge	gh pr merge 12 --merge # it's
+merge	gh pr merge --merge # it's
+merge	gh pr merge 99 --disable-auto # it's
+merge	gh pr merge 12 --disable-auto # it's
+merge	gh api -X PUT repos/o/r/pulls/12/merge # it's
+merge	gh api -X PUT repos/o/r/pulls/99/merge # it's
+merge	gh api repos/o/r/pulls/99/merge # it's
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' # it's
+merge	$GH pr merge 12 --merge # it's
+merge	gh pr view 1 # it's
+merge	echo a # it's
+merge	pwsh -c 'gh pr merge 12 --merge' # it's
+merge	gh pr merge 99 --merge\\\n
+merge	gh pr merge 12 --merge\\\n
+merge	gh pr merge --merge\\\n
+merge	gh pr merge 99 --disable-auto\\\n
+merge	gh pr merge 12 --disable-auto\\\n
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\n
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\n
+merge	gh api repos/o/r/pulls/99/merge\\\n
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\n
+merge	$GH pr merge 12 --merge\\\n
+merge	gh pr view 1\\\n
+merge	echo a\\\n
+merge	pwsh -c 'gh pr merge 12 --merge'\\\n
+merge	gh pr merge 99 --merge\\\\\n
+merge	gh pr merge 12 --merge\\\\\n
+merge	gh pr merge --merge\\\\\n
+merge	gh pr merge 99 --disable-auto\\\\\n
+merge	gh pr merge 12 --disable-auto\\\\\n
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\n
+merge	gh api -X PUT repos/o/r/pulls/99/merge\\\\\n
+merge	gh api repos/o/r/pulls/99/merge\\\\\n
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'\\\\\n
+merge	$GH pr merge 12 --merge\\\\\n
+merge	gh pr view 1\\\\\n
+merge	echo a\\\\\n
+merge	pwsh -c 'gh pr merge 12 --merge'\\\\\n
+merge	gh pr merge 99 --merge \\\r\n
+merge	gh pr merge 12 --merge \\\r\n
+merge	gh pr merge --merge \\\r\n
+merge	gh pr merge 99 --disable-auto \\\r\n
+merge	gh pr merge 12 --disable-auto \\\r\n
+merge	gh api -X PUT repos/o/r/pulls/12/merge \\\r\n
+merge	gh api -X PUT repos/o/r/pulls/99/merge \\\r\n
+merge	gh api repos/o/r/pulls/99/merge \\\r\n
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' \\\r\n
+merge	$GH pr merge 12 --merge \\\r\n
+merge	gh pr view 1 \\\r\n
+merge	echo a \\\r\n
+merge	pwsh -c 'gh pr merge 12 --merge' \\\r\n
+merge	gh pr merge 99 --merge; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --squash
+merge	gh pr merge 99 --merge; gh pr merge 12 --rebase
+merge	gh pr merge 99 --merge; gh pr merge 12 --auto --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --admin
+merge	gh pr merge 99 --merge; gh pr merge 12
+merge	gh pr merge 99 --merge; gh pr merge --merge
+merge	gh pr merge 99 --merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/12/merge
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { enqueuePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge; gh api graphql -f query='mutation { enablePullRequestAutoMerge(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api -X PUT repos/o/r/pulls/99/merge; gh api -X PUT repos/o/r/pulls/12/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'; gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } enqueuePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh pr merge 99 --merge\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --merge
+merge	gh pr merge 12 --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge && gh pr merge 12 --merge
+merge	gh pr merge 12 --merge && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge || gh pr merge 12 --merge
+merge	gh pr merge 12 --merge || gh pr merge 99 --merge
+merge	gh pr merge 99 --merge | gh pr merge 12 --merge
+merge	gh pr merge 12 --merge | gh pr merge 99 --merge
+merge	gh pr merge 99 --merge & gh pr merge 12 --merge
+merge	gh pr merge 12 --merge & gh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge \\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge \\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\r\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\r\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge\\\\\\\\\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge\\\\\\\\\ngh pr merge 99 --merge
+merge	gh pr merge 99 --merge &&\ngh pr merge 12 --merge
+merge	gh pr merge 12 --merge &&\ngh pr merge 99 --merge
+merge	(gh pr merge 99 --merge); (gh pr merge 12 --merge)
+merge	(gh pr merge 99 --merge; gh pr merge 12 --merge)
+merge	{ gh pr merge 99 --merge; gh pr merge 12 --merge; }
+merge	sh -c 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	sh -c 'gh pr merge 99 --merge'; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge; sh -c 'gh pr merge 12 --merge'
+merge	sh -c 'sh -c "gh pr merge 99 --merge"; gh pr merge 12 --merge'
+merge	eval 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	X='gh pr merge 99 --merge; gh pr merge 12 --merge'; eval "$X"
+merge	X='gh pr merge 99 --merge\ngh pr merge 12 --merge'; sh -c "$X"
+merge	pwsh -Command 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	echo $(gh pr merge 99 --merge) $(gh pr merge 12 --merge)
+merge	gh pr merge 99 --merge; echo $(gh pr merge 12 --merge)
+merge	`gh pr merge 99 --merge`; `gh pr merge 12 --merge`
+merge	timeout 5 gh pr merge 99 --merge; env X=1 gh pr merge 12 --merge
+merge	function f { gh pr merge 99 --merge; }; gh pr merge 12 --merge
+merge	gh pr merge 99 --merge > o; gh pr merge 12 --merge
+merge	sh <<'EOF'\ngh pr merge 99 --merge\ngh pr merge 12 --merge\nEOF
+merge	gh pr merge 99 --merge --body a\\\\\ngh pr merge 12 --merge --body-file - <<EOF\nx\nEOF
+merge	gh pr merge 99 --merge <<'EOF'\nx\\\\\nEOF\ngh pr merge 12 --merge
+merge	bash <<< 'gh pr merge 99 --merge; gh pr merge 12 --merge'
+merge	$GH pr merge 99 --merge; $GH pr merge 12 --merge
+merge	gh pr merge 99 --merge; gh pr -R o/r merge 12 --merge
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --merge
+merge	gh pr merge 12 --merge; gh pr merge 99 --disable-auto
+merge	gh pr merge 12 --disable-auto; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge 12 --disable-auto
+merge	gh pr merge 99 --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh pr merge --merge
+merge	gh pr merge --merge; gh pr merge 99 --merge
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/99/merge
+merge	gh pr merge 99 --merge \\\ngh pr merge 12 --merge
+merge	gh pr merge 99 --merge # it's not gh pr merge 12 --merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }' # it's mergePullRequest(input)
+merge	gh pr merge 99 --merge; $GH pr merge 12 --merge
+merge	$GH pr merge 99 --merge
+merge	gh pr merge 99 --merge # it's the merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\r\ngh pr merge --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge -f commit_title=a\\\\\ngh pr merge 99 --merge
+merge	gh api -X PUT repos/o/r/pulls/12/merge\\\\\ngh pr merge --merge
+merge	gh pr merge 12 --body x\\\r\n--disable-auto \\\\\n--squash
+merge	pwsh -c 'gh pr merge 12 --merge \\\n--squash'
+merge	pwsh -c 'gh pr merge 12 --merge\\\n--squash'
+merge	gh pr merge 12 --merge
+merge	gh pr merge 99 --merge
+merge	gh pr merge 99 --squash --delete-branch
+merge	gh pr merge 99 --auto --merge
+merge	gh pr merge 99 --merge --match-head-commit abc
+merge	gh pr merge --merge
+merge	gh pr merge https://github.com/o/r/pull/99 --merge
+merge	gh -R o/r pr merge 99 --merge
+merge	gh pr merge 99 --disable-auto
+merge	gh pr merge 99 --disable-auto; gh pr merge 12 --disable-auto
+merge	gh api -X PUT repos/o/r/pulls/99/merge
+merge	gh api graphql -f query='mutation { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	gh api graphql -f query='mutation mergePullRequest { mergePullRequest(input:{pullRequestId:"A"}) { clientMutationId } }'
+merge	sh -c 'gh pr merge 99 --merge'
+merge	bash -lc "gh pr merge 99 --merge"
+merge	sh -c 'sh -c "gh pr merge 99 --merge"'
+merge	eval 'gh pr merge 99 --merge'
+merge	pwsh -NoProfile -Command 'gh pr merge 99 --merge'
+merge	env X=1 gh pr merge 99 --merge
+merge	timeout 60 gh pr merge 99 --merge
+merge	nohup gh pr merge 99 --merge
+merge	time gh pr merge 99 --merge
+merge	(gh pr merge 99 --merge)
+merge	{ gh pr merge 99 --merge; }
+merge	out=$(gh pr merge 99 --merge) && echo "$out"
+merge	gh pr merge \\\n99 --merge
+merge	gh pr \\\nmerge 99 \\\n--merge
+merge	gh pr checks 99 && gh pr merge 99 --merge
+merge	gh pr merge 99 --merge && gh pr view 99 --json state
+merge	gh pr merge 99 --merge\ngh pr view 99
+merge	gh pr merge 99 --merge; gh run list --limit 1
+merge	gh pr merge 99 --merge; sleep 5; gh pr view 99 --json mergedAt
+merge	git fetch && gh pr merge 99 --merge && git pull
+merge	gh pr merge 99 --merge; echo done
+merge	gh pr merge 99 --merge; gh api repos/o/r/pulls/99
+merge	gh pr merge 99 --merge --body "see gh pr merge 12 --merge"
+merge	gh pr merge 99 --merge --body 'a; gh pr merge 12'
+merge	gh pr merge 99 --merge --body "line one\\\ngh pr merge 12"
+merge	gh pr merge 99 --merge --body-file - <<'EOF'\ntext about gh pr merge 12\nEOF
+merge	grep -rn 'gh pr merge' . ; grep -rn 'gh api' .
+merge	grep -n 'gh pr merge' f; gh pr merge 99 --merge
+merge	git commit -m 'gh pr merge 1; gh pr merge 2'
+merge	echo "gh pr merge 12" && gh pr merge 99 --merge
