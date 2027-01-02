@@ -97,7 +97,7 @@ The entry keeps the five `##` headings that `promote_potential` in `scripts/dev_
 
 ## API / CLI Surface
 
-- Module `.claude/lib/ux-workflow/UxImplementationHandoff.psm1`: pure functions for input validation, the ordered refusal decision, the canonical citation list, and Markdown rendering. All I/O goes through injected script-block seams: `ReadBytes` (state, approval records, manifests, evidence, and existing targets), `ReadText` (`handoff-input.json` only), `WriteText`, `TestPath`, `Clock`, `ReceiptLookup`, and the development-docs root resolver seams, plus a `RepositoryRoot` value. The default `ReceiptLookup` is built from `Get-UxApprovalReceiptLookup` of `.claude/lib/ux-approval/UxApprovalReceiptLookup.psm1` (#1327, to be confirmed after its merge). In-process tests may allow fixture records; the command line has no such option.
+- Module `.claude/lib/ux-workflow/UxImplementationHandoff.psm1`: pure functions for input validation, the ordered refusal decision, the canonical citation list, and Markdown rendering. All I/O goes through injected script-block seams: `ReadBytes` (state, approval records, manifests, evidence, and existing targets), `ReadText` (`handoff-input.json` only), `WriteText`, `TestPath`, `Clock`, `ReceiptLookup`, and the development-docs root resolver seams, plus a `RepositoryRoot` value. The default `ReceiptLookup` is built from `Get-UxApprovalReceiptLookup` of `.claude/lib/ux-approval/UxApprovalReceiptLookup.psm1` (#1327, merged). In-process tests may allow fixture records; the command line has no such option.
 - Entry script `.claude/lib/ux-workflow/Invoke-UxImplementationHandoff.ps1`: argument parsing, default seams, and exit codes. Invocation from the skill: `pwsh -NoProfile -File .claude/lib/ux-workflow/Invoke-UxImplementationHandoff.ps1 -WorkflowSlug <slug> -SliceNumber <n>` (Claude path; the Codex path is `.codex/lib/ux-workflow/...`, supplied to the generated Claude copy by a skill substitutions file).
 - Example invocations with expected outputs (concise):
   - Valid fixture state: exit 0, stdout `Created: .dev/potential/2026-12-31-ux-sample-slice-1.md`.
@@ -121,7 +121,7 @@ The entry keeps the five `##` headings that `promote_potential` in `scripts/dev_
 
 ## Upstream Contract Dependencies
 
-#1326, #1329, and #1369 are on the integration branch. #1327 is not merged and #1328 is not started; their names below are to be confirmed after they merge. This child consumes the following planned contracts from `## Planned Contract Names` of `.dev/epics/ux-gated-workflow/epic.md`:
+#1326, #1327, #1328, #1329, and #1369 are merged into the integration branch. This child consumes the following contracts from `## Planned Contract Names` of `.dev/epics/ux-gated-workflow/epic.md`:
 
 | Planned contract | Owner | What this child needs |
 | --- | --- | --- |
@@ -138,17 +138,17 @@ The entry keeps the five `##` headings that `promote_potential` in `scripts/dev_
 
 Phase 0 of the plan verifies each item below on `origin/epic/ux-gated-workflow-integration`, records `BLOCKED` with the missing contract named when an item is absent, and reconciles against every `## Contract Changes` section in the upstream children's specs before any task that calls the contract is planned or executed.
 
-| ID | Upstream | What this child needs | Delivered value, or value to be confirmed |
+| ID | Upstream | What this child needs | Delivered value |
 | --- | --- | --- | --- |
 | V-1 | `.claude/lib/ux-workflow/UxWorkflow.psm1` gate-state query | G4 state and whether G1 to G3 are current | Delivered: `Read-UxGateState` and `Get-UxGateState`, and `Read-UxStateDocument` in `UxGateState.psm1`; codes `STATE_MISSING`, `STATE_MALFORMED` |
 | V-2 | Approval-manifest recompute and staleness check | Recompute every manifest entry through an injected byte reader | Delivered: `Test-UxApprovalManifestCurrent` with `-ByteReader`, returning `Current`, `ReasonCodes`, `MissingPaths`, `ChangedPaths` |
-| V-3 | Approval record validator and receipt lookup | Record validation with an injected lookup | Delivered: `Test-UxApprovalRecord`; the record stores no receipt consumption. To be confirmed (#1327): `Get-UxApprovalReceiptLookup` |
+| V-3 | Approval record validator and receipt lookup | Record validation with an injected lookup | Delivered: `Test-UxApprovalRecord`; the record stores no receipt consumption. Delivered by #1327, merged: `Get-UxApprovalReceiptLookup` |
 | V-4 | Codex route for the library | `.codex/lib/ux-workflow/` through `VIRTUAL_RESOURCE_DIRECTORIES` | Delivered upstream: pairs for `ux-workflow` and its `profiles`, in both publishers |
 | V-5 | Profiles, templates, capture tool, Penpot adapter, runbook | Exact paths for manifest listing and the Codex-only expected list | Delivered: `.claude/lib/ux-workflow/profiles/` and `.claude/lib/ux-evidence/` with `templates/`; `ux-evidence` has no Codex route |
 | V-6 | `$script:CheckpointPaths` includes `artifacts/orchestration/ux-state.json` | The coordinator's `pwsh -File` writer call is admitted by the preimplementation gate in a consuming repository | Delivered; a gate behavior test exists |
-| V-7 | Skills and agents (wave 2); uncovered-path list in `ux-orchestrate` | Handoff skill cross-references; documentation accuracy | To be confirmed (#1328): skill text, `## Enforcement Boundaries`, and matrix entries |
+| V-7 | Skills and agents (wave 2); uncovered-path list in `ux-orchestrate` | Handoff skill cross-references; documentation accuracy | Delivered by #1328, merged: skill text, `## Enforcement Boundaries`, and matrix entries |
 | V-8 | Write-boundary hook | `.dev/potential/` and `.dev/ux/` are neither production nor preview paths in either shipped profile | Delivered: holds for both profiles |
-| V-9 | Capture hooks (Claude `UserPromptExpansion`, Codex `UserPromptSubmit`) and write-boundary hooks | In-process invocation with payload strings and stream seams for the acceptance suite | To be confirmed (#1327): `Invoke-UxApprovalCaptureHook`, `Invoke-UxWriteBoundaryHook`, `Invoke-UxWriteBoundaryDecision`, and their seams |
+| V-9 | Capture hooks (Claude `UserPromptExpansion`, Codex `UserPromptSubmit`) and write-boundary hooks | In-process invocation with payload strings and stream seams for the acceptance suite | Delivered by #1327, merged: `Invoke-UxApprovalCaptureHook`, `Invoke-UxWriteBoundaryHook`, `Invoke-UxWriteBoundaryDecision`, and their seams |
 | V-10 | `ux-state.json` validators (Python, TypeScript, MCP type) | The acceptance fixture state validates | Delivered: `validate_ux_state_text`, `validateUxStateText`, and MCP type `ux-state` |
 
 Calls to upstream functions are routed through one adapter function per contract in the writer module, so a reconciled rename changes one place.
@@ -168,7 +168,7 @@ New contracts introduced by this child (consumed by no upstream child): the writ
 - Synthetic fixtures only; every simulated approval and external response is labeled as a fixture.
 - No npm dependencies are added to the harness (D7).
 - Generated files change only through their sources and `Invoke-HarnessGeneration.ps1`; conflicts are resolved by regenerating (D3).
-- The contracts of #1327 and #1328 are not yet merged; Phase 0 verifies them on the integration branch.
+- The contracts of #1327 and #1328 are merged; Phase 0 verifies them on the integration branch.
 - Fast mode: no child pull request; CI-dependent criteria are pending integration CI.
 - Out of scope: merging `main`, publishing, releasing (D4); product-specific UX discovery.
 - Fixtures: the fixture application, every simulated owner approval and receipt, and every simulated Penpot response are synthetic and carry `"fixture": true` in data and the word `fixture` in test names. Fixture receipts are written only to in-memory seams. No real approval receipt, Penpot token, or other credential is committed (D6, D11).

@@ -1,0 +1,59 @@
+{
+ "issue-num": "1385",
+ "stage_timing": [
+  {
+   "stage": "research",
+   "attempt": 1,
+   "started_at": "2027-01-02T12:15:48Z",
+   "ended_at": "2027-01-02T12:26:27Z"
+  },
+  {
+   "stage": "planning",
+   "attempt": 1,
+   "started_at": "2027-01-02T12:26:27Z",
+   "ended_at": "2027-01-02T12:36:53Z"
+  },
+  {
+   "stage": "preflight",
+   "attempt": 1,
+   "started_at": "2027-01-02T12:36:53Z",
+   "ended_at": "2027-01-02T12:42:32Z"
+  },
+  {
+   "stage": "feature_documents",
+   "attempt": 1,
+   "started_at": "2027-01-02T12:46:17Z",
+   "ended_at": "2027-01-02T12:48:21Z"
+  },
+  {
+   "stage": "planning",
+   "attempt": 2,
+   "started_at": "2027-01-02T12:48:21Z",
+   "ended_at": "2027-01-02T12:51:01Z"
+  },
+  {
+   "stage": "preflight",
+   "attempt": 2,
+   "started_at": "2027-01-02T12:51:01Z",
+   "ended_at": "2027-01-02T12:54:39Z"
+  },
+  {
+   "stage": "execution",
+   "attempt": 1,
+   "started_at": "2027-01-02T12:54:39Z",
+   "ended_at": "2027-01-02T15:32:48Z"
+  },
+  {
+   "stage": "review",
+   "attempt": 1,
+   "started_at": "2027-01-02T15:32:48Z",
+   "ended_at": "2027-01-02T15:51:41Z"
+  },
+  {
+   "stage": "local_qc_gate",
+   "attempt": 1,
+   "started_at": "2027-01-02T15:51:41Z",
+   "ended_at": "2027-01-02T15:51:41Z"
+  }
+ ]
+}

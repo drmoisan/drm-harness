@@ -403,7 +403,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): state existence seam and state 
 
 Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
     BeforeDiscovery {
-        # Fixture texts of issue #1381: a message heredoc span and a live substitution that hide the written path.
+        # Fixture texts of issues #1381 and #1385: a message heredoc span and a live substitution that hide the written path.
         $span = { param([string] $Body) "`"`$(cat <<'FIXTURE'`n$Body`nFIXTURE`n)`"" }
         $path = 'src/main/fixture.ts'
         $store = '~/.drm-harness/ux-approval/fixture.json'
@@ -427,9 +427,21 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
             @{ Form = 'a store path in cp --target-directory= after a live substitution'; Text = "cp `$(echo docs/a.md) --target-directory=$store" }
             @{ Form = 'a quoted store path with a blank and a dot segment after a span'; Text = "rm $(& $span 'docs/a.md') `"/synthetic dir/../synthetic-profiles/fixture-user/.drm-harness/ux-approval/fixture.json`"" }
             @{ Form = 'a store path in cp --target-directory= before a span'; Text = "cp --target-directory=$store $(& $span 'docs/a.md')" }
+            @{ Form = 'a store path after a cluster of cp with a span before t'; Text = "cp -$(& $span 'r')t $store docs/a.md docs/b.md" }
+            @{ Form = 'a store path in a long option of mv with a span as its name'; Text = "mv --$(& $span 'target-directory')=$store docs/a.md" }
+            @{ Form = 'a store path after a cluster of sed with a span before i'; Text = "sed -$(& $span 'n')i s/a/b/ $store" }
+        )
+        # Issue #1385: a span in an option name. Scope preview (G4 not approved) permits the preview path, so the record gives the code.
+        $preview = 'previews/fixture.html'
+        $optionName = @(
+            @{ Form = 'a span before t in a cluster of cp'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; Text = "cp -$(& $span 'r')t $preview docs/a.md docs/b.md" }
+            @{ Form = 'a span as the name of a long option of mv'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; Text = "mv --$(& $span 'target-directory')=$preview docs/a.md" }
+            @{ Form = 'a span before i in a cluster of sed'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; Text = "sed -$(& $span 'n')i s/a/b/ $preview" }
+            @{ Form = 'a span before i in a cluster of sed with a production path'; Code = 'UX_BOUNDARY_PRODUCTION_BEFORE_G4'; Text = "sed -$(& $span 'n')i s/a/b/ $path" }
         )
         $script:HiddenDenyRow = @(
             foreach ($row in $notDerivable) { $row + @{ StateCase = 'with a run'; Code = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' } }
+            foreach ($row in $optionName) { $row + @{ StateCase = 'with a run before G4' } }
             foreach ($row in $storeWrite) { foreach ($case in 'with a run', 'without a run') { $row + @{ StateCase = $case; Code = 'UX_BOUNDARY_RECEIPT_STORE_WRITE' } } }
         )
         $script:AdmittedRow = @(
@@ -437,12 +449,18 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
             @{ Form = 'a commit message that names a governed path and a store path'; Text = "git commit -m $(& $span "fixture note on $path and $store`n`nCo-Authored-By: Fixture Name <fixture@example.com>")" }
             @{ Form = 'a pull-request body'; Text = "gh pr create --body $message" }
             @{ Form = 'a grep pattern'; Text = "grep $(& $span 'rm src') fixture-notes.txt" }
+            @{ Form = 'a script of sed -n'; Text = "sed -n $(& $span '1,5p') $path" }
+            @{ Form = 'a script attached to sed -e'; Text = "sed -e$(& $span 's/a/b/') $path" }
         )
     }
 
     It 'denies <Form> <StateCase> with <Code>' -ForEach $script:HiddenDenyRow {
         $scope = if ($Code -ceq 'UX_BOUNDARY_TARGET_NOT_DERIVABLE') { 'preview' } else { 'production' }
-        $harness = if ($StateCase -ceq 'with a run') { Get-FixtureHarness -Scope $scope } else { Get-FixtureHarness -NoRun }
+        $harness = switch -CaseSensitive ($StateCase) {
+            'with a run' { Get-FixtureHarness -Scope $scope }
+            'with a run before G4' { Get-FixtureHarness -Scope 'preview' }
+            default { Get-FixtureHarness -NoRun }
+        }
 
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness $harness
 
@@ -450,9 +468,18 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): hidden write operands' {
         ([string] $run.Reason).StartsWith("UX_WRITE_BOUNDARY_BLOCKED: $($Code):", [System.StringComparison]::Ordinal) | Should -BeTrue -Because "the reason is '$($run.Reason)'"
     }
 
+    It 'denies a literal operand in a sibling worktree beside a span' {
+        $command = "rm `"`$(cat <<'FIXTURE'`ndocs/a.md`nFIXTURE`n)`" $($script:FixtureSibling)/src/main/fixture.ts"
+
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $command) -Harness (Get-FixtureHarness -NoRun -SiblingScope 'none')
+
+        $run.ExitCode | Should -Be 2
+        ([string] $run.Reason).StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_PRODUCTION_BEFORE_G4:', [System.StringComparison]::Ordinal) | Should -BeTrue -Because "the run is active in the sibling worktree only, and the reason is '$($run.Reason)'"
+    }
+
     It 'gives no output during a run for <Form>' -ForEach $script:AdmittedRow {
         $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'none')
 
-        $run.Output | Should -BeNullOrEmpty -Because 'the span is an argument of a command that is not modelled'
+        $run.Output | Should -BeNullOrEmpty -Because 'the span hides no operand of a modelled write'
     }
 }

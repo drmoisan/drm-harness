@@ -74,6 +74,23 @@ Describe 'Invoke-UxImplementationHandoff.ps1' {
             $result.Log.WriteText.Count | Should -Be 0
         }
 
+        It 'refusal of <Case> beside a filled member exits 1 with the named line and no write (fixture)' -ForEach @(
+            @{ Case = 'a list that holds an empty list'; Value = @{ screen = 'Editor'; transitions = @(, @()) } }
+            @{ Case = 'a list that holds an empty object'; Value = @{ screen = 'Editor'; transitions = @('open', @{}) } }
+            @{ Case = 'an empty object in a nested list'; Value = @{ screen = 'Editor'; detail = @{ steps = @('open', @(, @{})) } } }
+        ) {
+            $fixture = Get-UxHandoffFixture
+            $fixture.HandoffInput.screen_state_transition_mapping = $Value
+
+            $result = Invoke-HandoffCommand -Io (Get-UxHandoffFixtureSeam -Fixture $fixture)
+
+            $result.Code | Should -Be 1
+            $result.Stderr.StartsWith('UX_HANDOFF_REFUSED: HANDOFF_INPUT_INCOMPLETE: ', [System.StringComparison]::Ordinal) | Should -BeTrue -Because $result.Stderr
+            $result.Stderr.Contains('screen_state_transition_mapping') | Should -BeTrue -Because $result.Stderr
+            $result.Stdout | Should -BeExactly ''
+            $result.Log.WriteText.Count | Should -Be 0
+        }
+
         It 'default path refuses a fixture record with no write' {
             $result = Invoke-HandoffCommand -Io (Get-UxHandoffFixtureSeam -Fixture (Get-UxHandoffFixture)) -NoFixtureApproval
 

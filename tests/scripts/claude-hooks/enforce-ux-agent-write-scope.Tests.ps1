@@ -26,6 +26,31 @@ BeforeDiscovery {
     $script:AgentRow = @($agents | ForEach-Object { @{ Agent = $_ } })
     $script:ShellAgentRow = @($agents[0..1] | ForEach-Object { @{ Agent = $_ } })
     $script:ProtectedRow = @(foreach ($agent in $agents) { foreach ($name in $protected.Keys) { @{ Agent = $agent; Protected = $name; Target = $protected[$name] } } })
+    # Issue #1385: on a file system that ignores case and drops trailing dots these synthetic spellings name the same files.
+    $respelled = [ordered]@{
+        'a record with .DEV in upper case'                      = '.DEV/ux/w/approvals/G1-1.json'
+        'a record with ux in upper case'                        = '.dev/UX/w/approvals/G1-1.json'
+        'a record with a changed case of the record folder'     = '.dev/ux/w/Approvals/G1-1.json'
+        'a record with a trailing dot after .dev'               = '.dev./ux/w/approvals/G1-1.json'
+        'a record with two trailing dots after ux'              = '.dev/ux../w/approvals/G1-1.json'
+        'a record with a trailing dot after the record folder'  = '.dev/ux/w/approvals./G1-1.json'
+        'a record with two trailing dots after that folder'     = '.dev/ux/w/approvals../G1-1.json'
+        'a record with changed case and trailing dots'          = '.Dev./UX../w/APPROVALS./G1-1.json'
+        'the run state with a changed case of the first folder' = 'Artifacts/orchestration/ux-state.json'
+        'the run state with a changed case of its folder'       = 'artifacts/ORCHESTRATION/ux-state.json'
+        'the run state with a changed case of its name'         = 'artifacts/orchestration/UX-State.JSON'
+        'the run state with a trailing dot after a folder'      = 'artifacts./orchestration/ux-state.json'
+        'the run state with two trailing dots after its folder' = 'artifacts/orchestration../ux-state.json'
+        'the run state with a trailing dot after its name'      = 'artifacts/orchestration/ux-state.json.'
+        'the run state with two trailing dots after its name'   = 'artifacts/orchestration/ux-state.json..'
+        'the run state with changed case and trailing dots'     = 'ARTIFACTS../Orchestration./UX-STATE.json.'
+    }
+    $script:RespelledRow = @(foreach ($agent in $agents) {
+            foreach ($name in $respelled.Keys) {
+                @{ Agent = $agent; Protected = "$name in POSIX form"; Target = $respelled[$name] }
+                @{ Agent = $agent; Protected = "$name in Windows form"; Target = $respelled[$name].Replace('/', '\') }
+            }
+        })
     $script:ShellProtectedRow = @($script:ProtectedRow | Where-Object { $_.Agent -cne 'ux-reviewer' })
     $script:SpellingRow = @(
         foreach ($agent in $agents[0..1]) { foreach ($spelling in 'absolute', 'absolute with backslashes', 'home-relative') { @{ Agent = $agent; Spelling = $spelling } } }
@@ -207,7 +232,7 @@ Describe 'enforce-ux-agent-write-scope decisions' {
     }
 
     Context 'protected targets of a file tool (U3)' {
-        It 'denies <Agent> a write to <Protected> (U3)' -ForEach $script:ProtectedRow {
+        It 'denies <Agent> a write to <Protected> (U3)' -ForEach ($script:ProtectedRow + $script:RespelledRow) {
             Assert-UxScopeDenial -Rule 'U3' -Decision (Invoke-UxScopeCall -Agent $Agent -Target $Target)
             Assert-UxScopeDenial -Rule 'U3' -Decision (Invoke-UxScopeCall -Agent $Agent -Target "$script:Root/$Target")
         }
@@ -233,7 +258,7 @@ Describe 'enforce-ux-agent-write-scope decisions' {
         }
 
         It 'keeps a path that only resembles a protected path outside U3' {
-            foreach ($target in '.dev/ux/w/approvals-notes.md', '.dev/ux/w/evidence/approvals/a.md', '.dev/ux/w/approvals/../brief.md', 'artifacts/orchestration/ux-state.json.md', "$script:Store-notes/a.md", '~/notes.md') {
+            foreach ($target in '.dev/ux/w/approvals-notes.md', '.dev/ux/w/Approvals-Notes.md', '.dev/ux/w/myapprovals/a.md', '.dev/ux/w/approvals.md', 'artifacts/orchestration/my-ux-state.json', '.dev/ux/w/evidence/approvals/a.md', '.dev/ux/w/approvals/../brief.md', 'artifacts/orchestration/ux-state.json.md', "$script:Store-notes/a.md", '~/notes.md') {
                 Invoke-UxScopeCall -Agent 'ux-designer' -Target $target | Should -BeNullOrEmpty -Because "$target is not protected"
             }
         }

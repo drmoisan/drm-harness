@@ -122,34 +122,44 @@ BeforeDiscovery {
     $message = & $span 'fixture note{N}{N}Co-Authored-By: Fixture Name <fixture@example.com>'
     $namingMessage = & $span "fixture note on $path and $store/fixture.json{N}{N}Co-Authored-By: Fixture Name <fixture@example.com>"
     $script:HiddenRow = @(
-        @{ Form = 'a span as the operand of rm'; Text = "rm $governed" }
-        @{ Form = 'a span as the source of mv'; Text = "mv $governed docs/fixture.md" }
-        @{ Form = 'a span as the operand of tee'; Text = "echo fixture | tee $governed" }
-        @{ Form = 'a span as the operand of touch'; Text = "touch $governed" }
-        @{ Form = 'a span as the operand of mkdir'; Text = "mkdir $governed" }
-        @{ Form = 'a span as the file of sed -i'; Text = "sed -i s/a/b/ $governed" }
-        @{ Form = 'a span as a part of an operand of rm'; Text = "rm src/$(& $span 'main/fixture.ts')" }
-        @{ Form = 'a span as a part of a store path'; Text = "rm ~/.drm-harness/$(& $span 'ux-approval/fixture.json')" }
-        @{ Form = 'a span as the source of cp'; Text = "cp $governed docs/fixture.md" }
-        @{ Form = 'a span as the destination of cp'; Text = "cp docs/fixture.md $governed" }
-        @{ Form = 'a span after cp -t'; Text = "cp -t $governed docs/fixture.md" }
-        @{ Form = 'a span in cp --target-directory='; Text = "cp --target-directory=$governed docs/fixture.md" }
-        @{ Form = 'a span after >'; Text = "echo fixture > $governed" }
-        @{ Form = 'a span after 2>>'; Text = "echo fixture 2>> $governed" }
-        @{ Form = 'a span after >&'; Text = "echo fixture >& $governed" }
-        @{ Form = 'a span after &>'; Text = "echo fixture &> $governed" }
-        @{ Form = 'a span after &>>'; Text = "echo fixture &>> $governed" }
-        @{ Form = 'a span after <>'; Text = "cat 3<> $governed" }
         @{ Form = 'a span that holds rm as the command word'; Text = "$(& $span 'rm') $path" }
         @{ Form = 'a span that holds ls as the command word'; Text = "$(& $span 'ls') $path" }
         @{ Form = 'a span as the first part of the command word'; Text = "$(& $span 'r')m $path" }
         @{ Form = 'a span as the last part of the command word'; Text = "r$(& $span 'm') $path" }
         @{ Form = 'a span after a prefix word with an option that is not modelled'; Text = "sudo -s $remove" }
         @{ Form = 'a split command word after a prefix word with an option that is not modelled'; Text = "sudo -s $(& $span 'ls'); $(& $span 'r')m $path" }
-        @{ Form = 'a span as the operand of rm after a commit'; Text = "git commit -m $(& $span 'fixture note') && rm $governed" }
         @{ Form = 'a live substitution attached to a redirection operand'; Text = 'echo fixture > src/ma$(echo in/fixture.ts)' }
-        @{ Form = 'a span as the file of sed before the in-place option'; Text = "sed s/a/b/ $governed -i" }
-        @{ Form = 'a span as the source of cp named by a quoted path with a blank'; Text = "`"/opt/fixture tools/cp`" $governed docs/fixture.md" }
+    )
+    # Issue #1385 (F8, AC-7): a text of plain forms keeps the targets of its exact read beside the record, so
+    # that a literal operand in another worktree is judged there. The exact read writes each span as
+    # fifteen letters x. These rows stood in the table above while the reader dropped every target.
+    $mark = 'x' * 15
+    $script:HiddenTargetRow = @(
+        @{ Form = 'a span as the operand of rm'; Expected = @($mark); Text = "rm $governed" }
+        @{ Form = 'a span as the source of mv'; Expected = @($mark, 'docs/fixture.md'); Text = "mv $governed docs/fixture.md" }
+        @{ Form = 'a span as the operand of tee'; Expected = @($mark); Text = "echo fixture | tee $governed" }
+        @{ Form = 'a span as the operand of touch'; Expected = @($mark); Text = "touch $governed" }
+        @{ Form = 'a span as the operand of mkdir'; Expected = @($mark); Text = "mkdir $governed" }
+        @{ Form = 'a span as the file of sed -i'; Expected = @($mark); Text = "sed -i s/a/b/ $governed" }
+        @{ Form = 'a span as a part of an operand of rm'; Expected = @("src/$mark"); Text = "rm src/$(& $span 'main/fixture.ts')" }
+        @{ Form = 'a span as a part of a store path'; Expected = @("~/.drm-harness/$mark"); Text = "rm ~/.drm-harness/$(& $span 'ux-approval/fixture.json')" }
+        @{ Form = 'a span as the source of cp'; Expected = @('docs/fixture.md'); Text = "cp $governed docs/fixture.md" }
+        @{ Form = 'a span as the destination of cp'; Expected = @($mark); Text = "cp docs/fixture.md $governed" }
+        @{ Form = 'a span after cp -t'; Expected = @($mark); Text = "cp -t $governed docs/fixture.md" }
+        @{ Form = 'a span in cp --target-directory='; Expected = @($mark); Text = "cp --target-directory=$governed docs/fixture.md" }
+        @{ Form = 'a span after >'; Expected = @($mark); Text = "echo fixture > $governed" }
+        @{ Form = 'a span after 2>>'; Expected = @($mark); Text = "echo fixture 2>> $governed" }
+        @{ Form = 'a span after >&'; Expected = @($mark); Text = "echo fixture >& $governed" }
+        @{ Form = 'a span after &>'; Expected = @($mark); Text = "echo fixture &> $governed" }
+        @{ Form = 'a span after &>>'; Expected = @($mark); Text = "echo fixture &>> $governed" }
+        @{ Form = 'a span after <>'; Expected = @($mark); Text = "cat 3<> $governed" }
+        @{ Form = 'a span as the operand of rm after a commit'; Expected = @($mark); Text = "git commit -m $(& $span 'fixture note') && rm $governed" }
+        @{ Form = 'a span as the file of sed before the in-place option'; Expected = @($mark); Text = "sed s/a/b/ $governed -i" }
+        @{ Form = 'a span as the source of cp named by a quoted path with a blank'; Expected = @('docs/fixture.md'); Text = "`"/opt/fixture tools/cp`" $governed docs/fixture.md" }
+        @{ Form = 'a literal operand of rm after a span'; Expected = @($mark, 'docs/fixture.md'); Text = "rm $literal docs/fixture.md" }
+        @{ Form = 'a literal redirection operand beside a span'; Expected = @('docs/fixture.md', $mark); Text = "echo fixture > docs/fixture.md; rm $literal" }
+        @{ Form = 'a span before t in a cluster of cp'; Expected = @('docs/out'); Text = "cp -$(& $span 'r')t docs/out docs/a.md docs/b.md" }
+        @{ Form = 'a span before i in a cluster of sed'; Expected = @('docs/a.md'); Text = "sed -$(& $span 'n')i s/a/b/ docs/a.md" }
     )
     $script:HiddenStoreRow = @(
         @{ Form = 'a span as the operand of rm'; Text = "rm $stored" }
@@ -248,6 +258,7 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
+        . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
         . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
 
@@ -409,8 +420,16 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
         It 'gives a record and no target for <Form>' -ForEach $script:HiddenRow {
             $result = Get-FixtureFormResult -Text $Text
 
-            @($result.Target).Count | Should -Be 0 -Because 'the text hides what is written, so no target is exact'
+            @($result.Target).Count | Should -Be 0 -Because 'the exact read of the text finds no modelled command and no literal redirection operand'
             @($result.Unresolvable).Count | Should -BeGreaterThan 0 -Because 'a hidden operand is refused while a run is active'
+            @($result.Unresolvable | Where-Object { $_.Kind -cne 'substitution' }).Count | Should -Be 0 -Because 'every record of a hidden operand has the kind substitution'
+        }
+
+        It 'gives a record and the exact targets for <Form>' -ForEach $script:HiddenTargetRow {
+            $result = Get-FixtureFormResult -Text $Text
+
+            @($result.Target | ForEach-Object { $_.Operand }) | Should -Be $Expected -Because 'the operands of the exact read stay targets beside the record'
+            @($result.Unresolvable).Count | Should -BeGreaterThan 0 -Because 'a hidden operand or option name is refused while a run is active'
             @($result.Unresolvable | Where-Object { $_.Kind -cne 'substitution' }).Count | Should -Be 0 -Because 'every record of a hidden operand has the kind substitution'
         }
 

@@ -40,7 +40,10 @@
     Receipt-store operand of a command text outside the plain forms (rule S of
     ux-write-boundary-command-structure.ps1): the operand of each unresolvable record, and each
     word of the blind texts, is resolved against the envelope cwd and the profile path, and a path
-    under the receipt store root is denied with and without a run. A text that holds an operand that
+    under the receipt store root is denied with and without a run. A text of plain forms in which a
+    message heredoc hides an operand or an option name gives such records as well, and its literal
+    operands stay exact targets, each judged by the gate state of its own worktree.
+    A text that holds an operand that
     cannot be derived and names the parent folder of the store as a whole path segment, or directly
     after a variable, is denied as a store write in every state (issue #1386).
     A hidden target of a call whose working directory is the parent folder of the store or a folder
@@ -82,6 +85,7 @@ try { . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1') } catch { Add-HookD
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-scan.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-scan.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-structure.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-structure.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-policy.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-policy.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-words.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-words.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command.ps1' -ErrorRecord $_ }
 
 $script:UxWriteBoundaryEntryStatePath = 'artifacts/orchestration/ux-state.json'

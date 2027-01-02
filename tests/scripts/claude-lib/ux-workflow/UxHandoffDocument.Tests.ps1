@@ -85,5 +85,27 @@ Describe 'UxHandoffDocument' {
         It 'returns the first missing member of an empty input' {
             Get-UxHandoffInputDefect -WorkflowSlug 'sample' -SliceNumber 1 -InputObject @{} | Should -BeExactly 'the member workflow_slug is missing or empty'
         }
+
+        It 'returns <Expected> for <Case>' -ForEach @(
+            # Issue #1385: such an item passes the content rule beside a filled member, and the renderer has no line for it.
+            @{ Case = 'a list that holds an empty list'; Value = '{ "screen": "Editor", "steps": [[]] }'; Expected = 'the member first_slice has a list with an empty item' }
+            @{ Case = 'a list that holds an empty object'; Value = '{ "screen": "Editor", "steps": ["open", {}] }'; Expected = 'the member first_slice has a list with an empty item' }
+            @{ Case = 'an empty object in a list of a nested list'; Value = '{ "screen": "Editor", "detail": { "steps": ["open", [{}]] } }'; Expected = 'the member first_slice has a list with an empty item' }
+            @{ Case = 'an empty list in an object of a list'; Value = '[{ "screen": "Editor", "steps": [[]] }]'; Expected = 'the member first_slice has a list with an empty item' }
+            @{ Case = 'an empty list that is a member of an object'; Value = '{ "screen": "Editor", "steps": [] }'; Expected = $null }
+            @{ Case = 'a filled object with a member named Count'; Value = '{ "screen": "Editor", "steps": [{ "Count": 0 }] }'; Expected = $null }
+        ) {
+            # The fixture input is complete apart from first_slice, which is read as the library reads JSON.
+            $fixture = @{
+                workflow_slug = 'sample'; slice_number = 1; screen_state_transition_mapping = 'fixture'; components_styles_tokens_assets = 'fixture'; exclusions = 'fixture'
+                platform_boundaries = @{ electron_main = 'fixture'; electron_preload = 'fixture'; electron_renderer = 'fixture'; react = 'fixture'; sidecar_http_ipc = 'fixture' }
+                acceptance_criteria = @(, @{ criterion = 'fixture'; evidence = 'fixture' })
+                first_slice         = ConvertFrom-Json -InputObject $Value -AsHashtable -NoEnumerate
+            }
+
+            $defect = Get-UxHandoffInputDefect -WorkflowSlug 'sample' -SliceNumber 1 -InputObject $fixture
+
+            if ($null -eq $Expected) { $defect | Should -BeNullOrEmpty } else { $defect | Should -BeExactly $Expected }
+        }
     }
 }

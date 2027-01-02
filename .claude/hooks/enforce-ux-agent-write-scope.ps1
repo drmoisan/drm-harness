@@ -22,11 +22,13 @@
     artifacts/orchestration/ux-state.json, and the receipt store. When the store root cannot be
     derived, a call that reaches the store check is denied.
 
-    U2 and U3 compare ordinally and case-sensitively on forward-slash paths. U3 judges the resolved
-    path, so a '..' segment cannot hide a protected file, and it finds a protected path below any
-    folder, so a record of another worktree is protected as well. U2 judges the path as written: a
-    '..', '.', or empty segment lies outside the findings path. Resolution is lexical and follows no
-    link.
+    U2 compares ordinally and case-sensitively on forward-slash paths. U3 compares the fixed segments
+    of an approval path and of the run state on forward-slash paths without regard to letter case,
+    and one or more trailing dots of such a segment are accepted, because Windows ignores both. The
+    receipt-store comparison of U3 is ordinal and case-sensitive. U3 judges the resolved path, so a
+    '..' segment cannot hide a protected file, and it finds a protected path below any folder, so a
+    record of another worktree is protected as well. U2 judges the path as written: a '..', '.', or
+    empty segment lies outside the findings path. Resolution is lexical and follows no link.
 
     U4 judges the command text as written, before '.' and '..' segments are collapsed, because a
     command can change the directory and then use a relative name. Quotes and backslash line
@@ -63,6 +65,8 @@ $script:UxAgentWriteScopeFileTools = @('Write', 'Edit', 'MultiEdit', 'NotebookEd
 $script:UxAgentWriteScopeDependencyPrefix = 'UX_AGENT_WRITE_SCOPE_BLOCKED: rule U6 -'
 # The shell removes one backslash before any character, so each character of a name may follow one.
 $script:UxAgentWriteScopeProtectedName = '(?:(?<![\w.-])|(?<=(?<![\w.-])-[a-z]))(?:{0})(?!\.*[\w-])' -f (@('ux-state.json', 'approvals' | ForEach-Object { @($_.ToCharArray() | ForEach-Object { '\\?' + [regex]::Escape([string] $_) }) -join '' }) -join '|')
+# Fixed segments of a protected path in any letter case, each with the trailing dots that Windows removes.
+$script:UxAgentWriteScopeProtectedPath = '/\.dev\.*/ux\.*/[^/]+/approvals\.*/|/artifacts\.*/orchestration\.*/ux-state\.json\.*$'
 
 function Get-UxAgentWriteScopeRepositoryRoot {
     <#
@@ -147,7 +151,7 @@ function Get-UxAgentWriteScopeProtectedTargetDecision {
     param([Parameter(Mandatory)] [string] $Agent, [Parameter(Mandatory)] [string] $Target, [Parameter(Mandatory)] [string] $RepositoryRoot, [AllowNull()] [scriptblock] $ProfileResolver)
 
     $resolved = Resolve-UxAgentWriteScopeTarget -Target $Target -RepositoryRoot $RepositoryRoot
-    if ($resolved -cmatch '/\.dev/ux/[^/]+/approvals/' -or $resolved -cmatch '/artifacts/orchestration/ux-state\.json$') {
+    if ([regex]::IsMatch($resolved, $script:UxAgentWriteScopeProtectedPath, 'IgnoreCase, CultureInvariant')) {
         return Get-UxAgentWriteScopeDenyDecision -Rule 'U3' -Detail "$Agent may not write '$Target'; only the ux-orchestrate coordinator writes approval records and the run state."
     }
     $store = Get-UxAgentWriteScopeStoreRoot -RepositoryRoot $RepositoryRoot -ProfileResolver $ProfileResolver
