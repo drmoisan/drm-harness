@@ -23,6 +23,11 @@
     whose scanner segment carries a redirection is denied. Every deny reason begins
     PR_AUTHOR_COMMAND_NOT_ALLOWED: and names the first rejected segment.
 
+    The reader joins a line that ends in a backslash to the next line, also where a shell does not.
+    When the command is allowed and its shell reading (hook-command-shell-reading.ps1, issue #1382)
+    differs, the shell reading is evaluated as well, and the command is denied when either is denied.
+    A helper that cannot be loaded or that fails denies the command with the same prefix.
+
     The hook is read-only: it inspects the attempted command and emits a JSON
     allow-or-deny decision without mutating the command text.
 
@@ -38,6 +43,9 @@ Import-Module (Join-Path $PSScriptRoot '../lib/hook-payload/HookPayload.psm1') -
 # Shared command-line parser (issues #545 and #824).
 . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1')
 . (Join-Path $PSScriptRoot 'hook-command-invocation.ps1')
+# Shell reading of the command text (issue #1382). A load failure denies every command that the allowlist admits.
+$script:PrAuthorAllowlistShellReadingMissing = $false
+try { . (Join-Path $PSScriptRoot 'hook-command-shell-reading.ps1') } catch { $script:PrAuthorAllowlistShellReadingMissing = $true }
 
 $script:PrAuthorAllowlistReasonPrefix = 'PR_AUTHOR_COMMAND_NOT_ALLOWED: '
 $script:PrAuthorAllowlistDelimiters = @('', ';', '&&', '||', '|', "`n")
@@ -165,12 +173,12 @@ function Get-PrAuthorAllowlistRecordProblem {
     return $null
 }
 
-function Get-PrAuthorCommandAllowlistReason {
+function Get-PrAuthorCommandSingleReadingReason {
     <#
     .SYNOPSIS
-        Return the deny reason for a command outside the pr-author allowlist, or $null.
+        Return the deny reason for one reading of a command outside the pr-author allowlist, or $null.
     .PARAMETER CommandText
-        The Bash command text extracted from the envelope's tool_input.
+        The command text, or its shell reading.
     .OUTPUTS
         System.String or $null
     #>
@@ -208,6 +216,42 @@ function Get-PrAuthorCommandAllowlistReason {
     }
 
     return $null
+}
+
+function Get-PrAuthorCommandAllowlistReason {
+    <#
+    .SYNOPSIS
+        Return the deny reason for a command outside the pr-author allowlist, or $null.
+    .DESCRIPTION
+        The command text is evaluated first. When it is allowed and its shell reading differs, the
+        shell reading is evaluated as well (issue #1382). A helper failure is a deny.
+    .PARAMETER CommandText
+        The Bash command text extracted from the envelope's tool_input.
+    .OUTPUTS
+        System.String or $null
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyString()]
+        [string] $CommandText
+    )
+
+    $reason = Get-PrAuthorCommandSingleReadingReason -CommandText $CommandText
+    if (-not [string]::IsNullOrEmpty($reason)) { return $reason }
+    if ($script:PrAuthorAllowlistShellReadingMissing) {
+        return ($script:PrAuthorAllowlistReasonPrefix + 'the helper hook-command-shell-reading.ps1 could not be loaded, so the shell reading of the command (issue #1382) cannot be evaluated.')
+    }
+    try {
+        $reading = ConvertTo-HookCommandShellReadingText -CommandText $CommandText
+        if ($reading -ceq $CommandText) { return $null }
+        $reason = Get-PrAuthorCommandSingleReadingReason -CommandText $reading
+    } catch {
+        return ($script:PrAuthorAllowlistReasonPrefix + "the shell reading of the command (issue #1382) failed: $($_.Exception.Message)")
+    }
+    if ([string]::IsNullOrEmpty($reason)) { return $null }
+    return ($reason + ' [Shell reading, issue #1382: this denial applies to the command as a shell reads it, with a line break kept where the shell does not join the lines.]')
 }
 
 function Get-PrAuthorCommandAllowlistDecision {

@@ -97,7 +97,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
     - Test: `tests/scripts/codex-hooks/cross-tree-helper-identity.Tests.ps1` | `keeps the Claude and Codex copies of <Helper> byte-identical`
     - Test: `tests/scripts/dev_tools/test_push_down_pack_manifest_dependency_closure.py` | `test_claude_manifest_powershell_dependency_closure`
   - Acceptance: all four helper copies have one SHA-256 value, both lists and both manifests name the helper, and the push-down manifest and bundle contract tests of both bundles pass.
-- [ ] [P1-T3] Make `.claude/hooks/enforce-pr-author-command-allowlist.ps1` evaluate T and then T', and update its bundle copy under `E/claude-customizations/.claude/hooks/`.
+- [x] [P1-T3] Make `.claude/hooks/enforce-pr-author-command-allowlist.ps1` evaluate T and then T', and update its bundle copy under `E/claude-customizations/.claude/hooks/`.
   - Context:
     - Edit: `.claude/hooks/enforce-pr-author-command-allowlist.ps1` | `Get-PrAuthorCommandAllowlistReason`
     - Edit: `.claude/hooks/enforce-pr-author-command-allowlist.ps1` | `Get-PrAuthorCommandSingleReadingReason`
