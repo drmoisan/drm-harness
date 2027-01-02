@@ -146,7 +146,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - Record the pass and fail counts, repo-wide and per-file line coverage, and the `### Runtime Tiers` evidence fields. Acceptance: zero failures. A failure is fixed and Phase 2 restarts at P2-T1.
 - [x] [P2-T3] Run the pytest selection and record `FEATURE/evidence/qa-gates/pytest-contracts.<timestamp>.md`
   - Acceptance: zero failures in the five files. A failure is fixed and Phase 2 restarts at P2-T1.
-- [ ] [P2-T4] Verify the coverage of every changed production file and record `FEATURE/evidence/qa-gates/coverage-delta.<timestamp>.md`
+- [x] [P2-T4] Verify the coverage of every changed production file and record `FEATURE/evidence/qa-gates/coverage-delta.<timestamp>.md`
   - Read `artifacts/pester/powershell-coverage.xml` of the P2-T2 run for the nine measured copies. State the P0-T1 baseline, the post-change figure, and the changed-line coverage of each.
   - Acceptance: each copy has at least 85% line coverage and every changed executable line is covered. The baseline is a CI run, so the drop comparison is made CI to CI at S9 and is recorded as pending.
 - [ ] [P2-T5] Verify the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
