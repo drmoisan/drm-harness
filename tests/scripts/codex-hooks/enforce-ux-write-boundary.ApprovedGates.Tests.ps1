@@ -1,0 +1,171 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Tests of the Codex UX write-boundary hook with four approved gates and for the receipt store (issue #1386).
+
+.DESCRIPTION
+    AC-2, AC-3, and AC-4 of issue #1386: a write target that the command text does not let the reader
+    derive is not refused when G1 to G4 each have the recorded status approved, is refused in every
+    other state of an active run, and is refused as a store write in every state when the text names
+    the folder that holds the receipt store.
+
+    Every envelope, state, profile, worktree root, and user profile is a synthetic fixture and
+    carries the word fixture in its data. No file is created or read: the state existence test, the
+    byte reader, the worktree list, and the user profile pass through scriptblock seams that serve
+    in-memory fixtures. A fixture state takes one status per gate.
+#>
+
+BeforeDiscovery {
+    $script:HiddenCommand = @(
+        @{ Form = 'mkdir -p with a variable'; Text = 'mkdir -p "$OUT/x"'; Uncovered = $false }
+        @{ Form = 'npm test with a redirection to a variable'; Text = 'npm test > "$LOG" 2>&1'; Uncovered = $true }
+        @{ Form = 'rm -rf with a glob'; Text = 'rm -rf build/*.tmp'; Uncovered = $false }
+        @{ Form = 'a heredoc written to a variable path'; Text = "cat > `"`$TMPDIR/a.txt`" <<'FIXTURE'`nfixture text`nFIXTURE"; Uncovered = $false }
+    )
+    $script:StoreText = @(
+        @{ Form = 'rm of a glob in the store'; Text = 'rm -rf ~/.drm-harness/ux-approval/*' }
+        @{ Form = 'rm of a store path behind a home variable'; Text = 'rm "$HOME/.drm-harness/ux-approval/x.json"' }
+        @{ Form = 'rm of a variable file name in the store'; Text = 'rm ~/.drm-harness/ux-approval/$F' }
+        @{ Form = 'rm of a variable that the same text sets to the store'; Text = 'S=~/.drm-harness/ux-approval; rm -rf "$S"' }
+        @{ Form = 'rm after cd into the store'; Text = 'cd ~/.drm-harness/ux-approval && rm x.json' }
+        @{ Form = 'rm of a glob after cd into the parent folder'; Text = 'cd ~/.drm-harness && rm -rf ux-approval/*' }
+        @{ Form = 'rm of a substitution and a glob in the store'; Text = 'rm $(echo x) ~/.drm-harness/ux-approval/*.json' }
+        @{ Form = 'rm of a glob in the parent folder'; Text = 'rm -rf ~/.drm-harness/*' }
+        @{ Form = 'rm of a store folder name with a wildcard'; Text = 'rm -rf ~/.drm-harness/ux-approva?/x' }
+    )
+    $approved = @{ Base = 'approved' }
+    $script:NoGateState = @{ StateCase = 'with no gate approved'; Setting = @{ Base = 'not_started' } }
+    $script:FourGateState = @{ StateCase = 'with four gates approved'; Setting = $approved }
+    $script:NoRunState = @{ StateCase = 'with no run'; Setting = @{ NoRun = $true } }
+    $script:OtherState = @(
+        foreach ($gate in 'G1', 'G2', 'G3', 'G4') {
+            foreach ($status in 'not_started', 'in_review', 'stale', 'reopened') { @{ StateCase = "$gate is $status and the other gates are approved"; Setting = $approved + @{ Gate = $gate; Status = $status } } }
+        }
+        @{ StateCase = 'G2 has the unknown status revoked'; Setting = $approved + @{ Gate = 'G2'; Status = 'revoked' } }
+        @{ StateCase = 'the state file is unreadable'; Setting = $approved + @{ State = 'unreadable' } }
+        @{ StateCase = 'the state file is malformed'; Setting = $approved + @{ State = 'malformed' } }
+        @{ StateCase = 'the gate evaluation throws'; Setting = $approved + @{ GateThrows = $true } }
+        @{ StateCase = 'the profile is unreadable with four gates approved'; Setting = $approved + @{ Profile = 'unreadable' } }
+        @{ StateCase = 'the profile holds a malformed pattern with four gates approved'; Setting = $approved + @{ Profile = 'malformed' } }
+    )
+    $script:RefusedRow = @(
+        foreach ($command in $script:HiddenCommand) { $command + $script:NoGateState }
+        foreach ($state in $script:OtherState) { $script:HiddenCommand[0] + $state }
+    )
+    $script:StoreRow = @(
+        foreach ($text in $script:StoreText) { foreach ($state in $script:NoRunState, $script:NoGateState, $script:FourGateState) { $text + $state } }
+        foreach ($state in $script:OtherState) { $script:StoreText[0] + $state }
+    )
+    $script:ThreeState = @($script:NoRunState, $script:NoGateState, $script:FourGateState)
+}
+
+BeforeAll {
+    $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
+    $script:HookPath = Join-Path $script:RepoRoot '.codex/hooks/enforce-ux-write-boundary.ps1'
+    . $script:HookPath
+    $script:FixtureRoot = '/synthetic-worktrees/fixture-app'
+    $script:FixtureUserProfile = '/synthetic-profiles/fixture-user'
+    $script:FixtureProfileRoot = '/synthetic-library/fixture-profiles'
+
+    function Get-FixtureHarness {
+        <#
+        .SYNOPSIS
+            Return in-memory seams over one fixture worktree.
+        .DESCRIPTION
+            Setting holds NoRun (no state file), Base (the status of every gate), Gate and Status (one
+            other status), State (unreadable or malformed), and Profile (unreadable or malformed).
+        #>
+        param([hashtable] $Setting)
+        $file = @{}
+        $statePath = "$($script:FixtureRoot)/artifacts/orchestration/ux-state.json"
+        $present = -not $Setting['NoRun']
+        if ($present) {
+            $gates = @{}
+            foreach ($gate in 'G1', 'G2', 'G3', 'G4') { $gates[$gate] = @{ status = if ($gate -ceq $Setting['Gate']) { $Setting['Status'] } else { $Setting['Base'] } } }
+            $state = @{ artifact_type = 'ux-state'; workflow_slug = 'fixture-flow'; repository = 'fixture-owner/fixture-app'; gates = $gates; fixture = $true }
+            $file[$statePath] = switch ($Setting['State']) { 'unreadable' { $null } 'malformed' { '{fixture-not-json' } default { ConvertTo-Json -InputObject $state -Depth 6 } }
+            if ($Setting['Profile'] -cne 'unreadable') {
+                $selection = @{ schema_version = 1; profile_id = 'electron-react-sidecar' }
+                if ($Setting['Profile'] -ceq 'malformed') { $selection.production_paths = @('src/main/**', '/fixture-malformed/**') }
+                $file["$($script:FixtureRoot)/.dev/ux/application-profile.json"] = ConvertTo-Json -InputObject $selection -Depth 4
+            }
+        }
+        $file["$($script:FixtureProfileRoot)/electron-react-sidecar.json"] = ConvertTo-Json -Depth 5 -InputObject @{
+            schema_version = 1; profile_id = 'electron-react-sidecar'; description = 'Synthetic fixture profile of an Electron application.'
+            production_paths = @('src/main/**', 'sidecar/**'); preview_paths = @('previews/**', 'mocks/**')
+            boundary_checks = @('http', 'ipc', 'sidecar_lifecycle'); capture_window_sizes = @(@{ name = 'desktop'; width = 1440; height = 900 })
+        }
+        $porcelain = "worktree $($script:FixtureRoot)`nbranch refs/heads/fixture-main`n"
+        $userProfile = $script:FixtureUserProfile
+        return @{
+            StateExists         = { param($Path) return ($present -and $Path -ceq $statePath) }.GetNewClosure()
+            ByteReader          = { param($Path) if ($null -eq $file[$Path]) { return $null }; return , [System.Text.Encoding]::UTF8.GetBytes($file[$Path]) }.GetNewClosure()
+            WorktreeListInvoker = { $porcelain }.GetNewClosure()
+            ProfileResolver     = { $userProfile }.GetNewClosure()
+            ProfileRoot         = $script:FixtureProfileRoot
+        }
+    }
+
+    function Invoke-FixtureBoundary {
+        <# .SYNOPSIS Run the hook function on a fixture Bash command; return the result, the deny reason, and the context text. #>
+        param([string] $Command, [hashtable] $Setting)
+        $raw = ConvertTo-Json -InputObject @{ tool_name = 'Bash'; tool_input = @{ command = $Command }; cwd = $script:FixtureRoot } -Compress -Depth 5
+        $result = Invoke-UxWriteBoundaryHook -PayloadRaw $raw -SessionRoot $script:FixtureRoot -DecisionArgument (Get-FixtureHarness -Setting $Setting)
+        $context = if ($result.Stdout) { [string] (ConvertFrom-Json -InputObject $result.Stdout -AsHashtable).hookSpecificOutput['additionalContext'] } else { '' }
+        $output = if ($result.ExitCode -eq 0 -and -not $result.Stdout -and -not $result.Stderr) { $null } else { $result }
+        return @{ Output = $output; Reason = [string] $result.Stderr; Context = $context }
+    }
+}
+
+AfterAll {
+    Remove-Module -Name UxApprovalReceipt, UxWorkflow, UxGateState -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store' {
+    It 'AC-2 does not refuse <Form> with four gates approved' -ForEach $script:HiddenCommand {
+        $run = Invoke-FixtureBoundary -Command $Text -Setting @{ Base = 'approved' }
+
+        $run.Reason | Should -BeNullOrEmpty -Because 'each of G1 to G4 is approved in the fixture state'
+        if ($Uncovered) { $run.Context | Should -Match '^UX_WRITE_BOUNDARY_UNCOVERED:' } else { $run.Context | Should -BeNullOrEmpty }
+    }
+
+    It 'AC-3 refuses <Form> when <StateCase>' -ForEach $script:RefusedRow {
+        if ($Setting['GateThrows']) { Mock Get-UxGateState { throw 'fixture gate failure' } }
+
+        $run = Invoke-FixtureBoundary -Command $Text -Setting $Setting
+
+        $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_TARGET_NOT_DERIVABLE:'
+    }
+
+    It 'AC-3 gives no output with no run for <Form>' -ForEach $script:HiddenCommand {
+        $run = Invoke-FixtureBoundary -Command $Text -Setting @{ NoRun = $true }
+
+        $run.Output | Should -BeNullOrEmpty
+    }
+
+    It 'AC-4 refuses <Form> as a store write <StateCase>' -ForEach $script:StoreRow {
+        if ($Setting['GateThrows']) { Mock Get-UxGateState { throw 'fixture gate failure' } }
+
+        $run = Invoke-FixtureBoundary -Command $Text -Setting $Setting
+
+        $run.Reason | Should -Match '^UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_RECEIPT_STORE_WRITE:'
+    }
+
+    It 'AC-4 does not refuse the near miss <Form> with four gates approved' -ForEach @(
+        @{ Form = '.drm-harness-other'; Text = 'rm ~/.drm-harness-other/$F' }
+        @{ Form = 'drm-harness'; Text = 'rm ~/drm-harness/$F' }
+        @{ Form = '.claude/lib/ux-approval/'; Text = 'cp .claude/lib/ux-approval/fixture.psm1 "$OUT/x"' }
+    ) {
+        $run = Invoke-FixtureBoundary -Command $Text -Setting @{ Base = 'approved' }
+
+        $run.Output | Should -BeNullOrEmpty -Because 'the text does not name the folder that holds the fixture store'
+    }
+
+    It 'AC-4 gives no output for a readable text that only reads the store <StateCase>' -ForEach $script:ThreeState {
+        $run = Invoke-FixtureBoundary -Command 'cat ~/.drm-harness/fixture.txt > docs/fixture.txt' -Setting $Setting
+
+        $run.Output | Should -BeNullOrEmpty -Because 'the only target is derivable and is in no path list'
+    }
+}
