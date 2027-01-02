@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1376",
+  "branch": "bug/pester-files-exceed-60s-with-concurrent-workers-1376",
+  "research_path": ".dev/active/1376-pester-files-exceed-60s-with-concurrent-workers/research/2027-01-02T17-10-pester-file-division-research.md",
+  "spec_path": ".dev/active/1376-pester-files-exceed-60s-with-concurrent-workers/spec.md",
+  "plan_path": ".dev/active/1376-pester-files-exceed-60s-with-concurrent-workers/plan.2027-01-02T11-50.md",
+  "plan_hash": "400e0ce9c89c08dd069ccd2043876b51efa9c89d",
+  "plan_hash_algorithm": "git blob object id",
+  "base_commit": "5dcb9339ef5d012be12b24990b7e1d0db2a1c44c",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 1,
+  "preflight_fix_records": [
+    ".dev/active/1376-pester-files-exceed-60s-with-concurrent-workers/evidence/other/preflight-fixes.2027-01-02T17-23.md"
+  ],
+  "recorded_at": "2027-01-02T17:24:05Z"
+}
