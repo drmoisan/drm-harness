@@ -149,7 +149,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
 - [x] [P2-T4] Verify the coverage of every changed production file and record `FEATURE/evidence/qa-gates/coverage-delta.<timestamp>.md`
   - Read `artifacts/pester/powershell-coverage.xml` of the P2-T2 run for the nine measured copies. State the P0-T1 baseline, the post-change figure, and the changed-line coverage of each.
   - Acceptance: each copy has at least 85% line coverage and every changed executable line is covered. The baseline is a CI run, so the drop comparison is made CI to CI at S9 and is recorded as pending.
-- [ ] [P2-T5] Verify the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
+- [x] [P2-T5] Verify the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
   - List the committed changes since the merge base of `origin/main` and `HEAD`, and the uncommitted and untracked files.
   - Acceptance: outside `FEATURE/` and `.claude/agent-memory/`, the list equals the files in `## Write Set`, apart from an existing test updated under the disposition rule and recorded with its reason. No not-writable file is in it.
 - [ ] [P2-T6] Check off the verified criteria in `FEATURE/spec.md`
