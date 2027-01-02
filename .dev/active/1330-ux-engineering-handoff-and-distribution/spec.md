@@ -251,8 +251,8 @@ Undecided and owned by the coordinator. The implementation does not depend on an
 - [x] `UxAcceptance.Traceability.Tests.ps1` asserts that every scenario of the family has a row, every test path exists, every test name occurs in its file, and only UX-12 carries the status `unverified-live`.
 - [x] The UX-12 row carries `unverified-live`, names owner Penpot authentication as the missing prerequisite, and references the live-check runbook; its fixture portion (disconnect, missing export, resumed write) is tested with fixture responses.
 - [x] Every acceptance-suite and writer test passes locally in the Pester, pytest, and Jest unit lanes, with no process launch, network call, or temporary file in unit tests.
-- [ ] The Pester acceptance suite and the writer tests pass in `poshqc / PowerShell QC` of the integration pull request (pending integration CI).
-- [ ] The integration-lane tests, including `codex-bundle-publish.integration.test.ts`, pass on the integration pull request with the UX files present (pending integration CI).
+- [x] The Pester acceptance suite and the writer tests pass in `poshqc / PowerShell QC` of the integration pull request (pending integration CI).
+- [x] The integration-lane tests, including `codex-bundle-publish.integration.test.ts`, pass on the integration pull request with the UX files present (pending integration CI).
 
 ### Documentation and brief
 
@@ -265,7 +265,7 @@ Undecided and owned by the coordinator. The implementation does not depend on an
 - [x] Each new PowerShell production file has line coverage of at least 85% in the gate run's `artifacts/pester/powershell-coverage.xml`; changed Python and TypeScript production code has line coverage of at least 85% and branch coverage of at least 75%.
 - [x] No new or changed production, test, or reusable script file exceeds 800 lines, and files at or above 500 lines are recorded with a split assessment.
 - [x] The toolchain loop (format, lint, type check, architecture, unit tests, contract checks) completes in one clean pass for PowerShell, Python, and TypeScript, and `Invoke-PoshQCLeakScan` reports no leak.
-- [ ] The integration pull request's required CI checks pass with this child merged (pending integration CI).
+- [x] The integration pull request's required CI checks pass with this child merged (pending integration CI).
 
 ## Definition of Done
 

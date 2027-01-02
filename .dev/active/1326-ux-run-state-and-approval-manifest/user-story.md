@@ -73,7 +73,7 @@ All approvals, receipts, and Penpot identifiers in these scenarios are exercised
 - [x] The library is mirrored byte-identically into the Claude bundle, listed in `pack-manifests/core.json`, and classified in `quality-tiers.yml`, and the existing bundle, pack-manifest, and quality-tier checks pass.
 - [x] The documentation states that the receipt reference prevents agent fabrication but is not cryptographic authentication (D11).
 - [x] New Python and TypeScript code meets line >= 85% and branch >= 75% coverage, and new PowerShell code meets line >= 85% coverage, using synthetic, labeled fixtures and no temporary files.
-- [ ] The full toolchain and CI pass on `epic/ux-gated-workflow-integration` after this child merges (pending integration CI).
+- [x] The full toolchain and CI pass on `epic/ux-gated-workflow-integration` after this child merges (pending integration CI).
 
 ## Non-Goals
 

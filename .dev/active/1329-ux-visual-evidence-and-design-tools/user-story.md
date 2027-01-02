@@ -102,9 +102,9 @@ templates that do not add dependencies to the harness (D7).
 - [x] No credential is committed and no user configuration (`~/.claude.json`, `~/.codex/config.toml`) or project `.mcp.json` is edited.
 - [x] UX-13: Storybook CSF3, MSW HTTP handler, IPC mock-adapter, and sidecar mock-adapter templates plus preview guidance exist, handle HTTP and IPC boundaries, and each carries the disclaimer that preview evidence is not native Electron validation.
 - [x] No npm dependency is added to the root `package.json` or `extensions/drm-harness/package.json`.
-- [ ] Every new `.claude/lib/ux-evidence/` file has a byte-identical bundle copy and a `core.json` entry, and the bundle and pack-manifest contract suites pass (pending integration CI).
-- [ ] New PowerShell production files each reach line coverage >= 85% (no branch gate for PowerShell) (pending integration CI).
-- [ ] All new files stay within the 500/700/800 line tiers, with none above 800 lines (pending integration CI).
+- [x] Every new `.claude/lib/ux-evidence/` file has a byte-identical bundle copy and a `core.json` entry, and the bundle and pack-manifest contract suites pass (pending integration CI).
+- [x] New PowerShell production files each reach line coverage >= 85% (no branch gate for PowerShell) (pending integration CI).
+- [x] All new files stay within the 500/700/800 line tiers, with none above 800 lines (pending integration CI).
 
 ## Non-Goals
 

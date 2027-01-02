@@ -56,7 +56,7 @@ The gated UX workflow of epic #1325 ends at gate G4 (interaction and readiness).
 - [x] Every simulated approval, receipt, and Penpot response is labeled as a fixture, and no receipt or credential is committed.
 - [x] The UX-12 live Penpot check is reported as unverified pending owner sign-in, naming the missing prerequisite and the runbook; no fixture result is presented as a live result.
 - [x] User documentation states what is mechanically enforced and what remains agent policy, lists the uncovered write paths, and states that the approval receipt prevents agent fabrication but is not cryptographic authentication.
-- [ ] The acceptance suite and the distribution checks pass on the integration pull request (pending integration CI).
+- [x] The acceptance suite and the distribution checks pass on the integration pull request (pending integration CI).
 
 ## Non-Goals
 

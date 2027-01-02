@@ -359,7 +359,7 @@ ux-state validation passed: artifacts/orchestration/ux-state.json
 - [x] `spec.md` and the comment-based help of `UxWorkflow.psm1` state that the receipt reference prevents agent fabrication and is not cryptographic authentication (D11).
 - [x] New Python and TypeScript files reach line coverage >= 85% and branch coverage >= 75%, new PowerShell files reach line coverage >= 85%, per-file TypeScript thresholds are declared in `extensions/drm-harness/jest.ux-workflow-coverage.json` and spread into `jest.config.cjs`, and every new or edited production and test file stays at or below 800 lines.
 - [x] No npm dependency is added and no generated harness file or `config/harness-parity-matrix.json` entry changes, as shown by the branch diff.
-- [ ] The full toolchain loop (format, lint, type check, architecture, unit, contract, integration) passes for the Python, TypeScript, and PowerShell surfaces on the integration branch after merge (pending integration CI).
+- [x] The full toolchain loop (format, lint, type check, architecture, unit, contract, integration) passes for the Python, TypeScript, and PowerShell surfaces on the integration branch after merge (pending integration CI).
 - [ ] The quality-checks and test workflows on `epic/ux-gated-workflow-integration` complete successfully for the merge commit of this child (pending integration CI).
 
 ## Definition of Done

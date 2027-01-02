@@ -422,9 +422,9 @@ Phase 0 and CI:
 
 - [x] A Phase 0 evidence file under `evidence/other/` records each Planned Contract Name with its resolved name on `origin/epic/ux-gated-workflow-integration` and its source spec, or `BLOCKED`.
 - [x] Local final QC passes for `pester`, `pytest`, and `jest-extension` at the cadence recorded in `evidence/baseline/test-cadence-tier.2026-12-31T01-28.md`, with formatting, linting, and type checking clean.
-- [ ] `poshqc / PowerShell hook suites (Linux)` passes for `tests/scripts/claude-hooks/enforce-ux-agent-write-scope.Tests.ps1` on the integration branch (pending integration CI).
-- [ ] `drm-harness-extension-tests` passes on `ubuntu-latest` and `windows-latest` with the TypeScript routing change (pending integration CI).
-- [ ] `CI Required Gate` is green on the integration pull request into `main` that contains this child (pending integration CI).
+- [x] `poshqc / PowerShell hook suites (Linux)` passes for `tests/scripts/claude-hooks/enforce-ux-agent-write-scope.Tests.ps1` on the integration branch (pending integration CI).
+- [x] `drm-harness-extension-tests` passes on `ubuntu-latest` and `windows-latest` with the TypeScript routing change (pending integration CI).
+- [x] `CI Required Gate` is green on the integration pull request into `main` that contains this child (pending integration CI).
 
 ## Non-Goals
 

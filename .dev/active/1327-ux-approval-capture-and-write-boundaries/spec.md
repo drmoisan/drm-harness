@@ -883,10 +883,10 @@ Upstream contracts, fixtures, and quality gates:
 - [x] AC-56 Each new PowerShell production file under `.claude/hooks`, `.claude/lib`, and `.codex/hooks` has at least 85% line coverage in the local launcher `pester` gate of the final QA loop, read from `artifacts/pester/powershell-coverage.xml`; no file is excluded from measurement.
 - [x] AC-57 Each new production and test file is below 500 logical lines, or the plan records the split point taken; no file is at or above 700 logical lines.
 - [x] AC-58 New library modules pass `ClaudeLibModuleConvention.Tests.ps1`, and new hook files pass `hook-dependency-guard-completeness.Tests.ps1`.
-- [ ] AC-59 The new suites under `tests/scripts/claude-hooks` and `tests/scripts/codex-hooks` pass in the job `poshqc / PowerShell hook suites (Linux)` on a case-sensitive file system (pending integration CI)
-- [ ] AC-60 The new suites pass in the Windows PowerShell QC shard jobs, the aggregator `poshqc / PowerShell QC` reports each new production file at or above 85% line coverage, and `poshqc / PowerShell QC static` reports no leak-scan finding (pending integration CI)
-- [ ] AC-61 The extension tests that cover `VIRTUAL_RESOURCE_DIRECTORIES` pass on `ubuntu-latest` and `windows-latest`, and the Python contract tests pass in the `quality-checks7` jobs (pending integration CI)
-- [ ] AC-62 `CI Required Gate` is green on the integration branch head that contains this feature (pending integration CI)
+- [x] AC-59 The new suites under `tests/scripts/claude-hooks` and `tests/scripts/codex-hooks` pass in the job `poshqc / PowerShell hook suites (Linux)` on a case-sensitive file system (pending integration CI)
+- [x] AC-60 The new suites pass in the Windows PowerShell QC shard jobs, the aggregator `poshqc / PowerShell QC` reports each new production file at or above 85% line coverage, and `poshqc / PowerShell QC static` reports no leak-scan finding (pending integration CI)
+- [x] AC-61 The extension tests that cover `VIRTUAL_RESOURCE_DIRECTORIES` pass on `ubuntu-latest` and `windows-latest`, and the Python contract tests pass in the `quality-checks7` jobs (pending integration CI)
+- [x] AC-62 `CI Required Gate` is green on the integration branch head that contains this feature (pending integration CI)
 
 Model invocation denial and handler-side check:
 

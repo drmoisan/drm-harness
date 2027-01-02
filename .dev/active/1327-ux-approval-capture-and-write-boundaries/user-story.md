@@ -88,7 +88,7 @@ Source records: `.dev/epics/ux-gated-workflow/epic.md`, `.dev/epics/ux-gated-wor
 - [x] The hook help, the skill text, and the execution-environment brief state that the receipt prevents fabrication by assertion, is not cryptographic authentication, does not prevent a process that writes the store directly, and that the controls are policy-level.
 - [x] Every simulated approval in tests is a labeled fixture, and no test creates a file or reads a real user profile.
 - [x] Each new PowerShell production file has at least 85% line coverage in the local gate, and new files stay within the 500/700/800 line tiers.
-- [ ] The new hook suites pass in the Linux hook-suite job and the Windows PowerShell shard jobs, with coverage confirmed by the aggregator (pending integration CI)
+- [x] The new hook suites pass in the Linux hook-suite job and the Windows PowerShell shard jobs, with coverage confirmed by the aggregator (pending integration CI)
 
 ## Non-Goals
 

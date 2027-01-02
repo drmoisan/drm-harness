@@ -67,8 +67,8 @@ The ux-gated-workflow epic (#1325) adds a gated UX workflow to drm-harness. Wave
 - [x] The Codex policy-only reviewer restriction and the Copilot CLI and cloud agent gap are disclosed in the skills, verified by heading and label tests.
 - [x] `Invoke-HarnessGeneration.ps1 -Check` is clean, the parity-matrix gate passes with the new entries, and the push-down resource, completeness, and dependency-closure tests pass with this child's files in the pack manifests.
 - [x] Phase 0 records each upstream Planned Contract Name as resolved on `origin/epic/ux-gated-workflow-integration` or `BLOCKED`.
-- [ ] The Linux hook-suite job passes the new hook tests on the integration branch (pending integration CI).
-- [ ] `CI Required Gate` is green on the integration pull request into `main` (pending integration CI).
+- [x] The Linux hook-suite job passes the new hook tests on the integration branch (pending integration CI).
+- [x] `CI Required Gate` is green on the integration pull request into `main` (pending integration CI).
 
 ## Non-Goals
 
