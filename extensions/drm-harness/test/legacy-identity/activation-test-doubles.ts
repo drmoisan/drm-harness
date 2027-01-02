@@ -9,6 +9,9 @@ import { jest } from "@jest/globals";
 
 import type { SettingInspection } from "../../src/legacy-identity/settings-migration-plan";
 
+/** Marketplace id of the previous extension. */
+export const PREVIOUS_EXTENSION_ID = "DanMoisan.drm-copilot";
+
 /** Mirrors the numeric values of `vscode.ConfigurationTarget`. */
 export const TEST_CONFIGURATION_TARGET = {
   Global: 1,

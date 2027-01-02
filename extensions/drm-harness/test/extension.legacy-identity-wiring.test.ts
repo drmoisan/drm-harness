@@ -1,8 +1,8 @@
 /**
  * Wiring tests of the legacy-identity activation in `activate` (issue #1256).
- * The activation module is replaced with sentinel disposables and a
- * never-settling migration promise, so these tests observe only how
- * `src/extension.ts` calls it and what it does with the result.
+ * The activation module is replaced with a never-settling migration promise,
+ * so these tests observe only how `src/extension.ts` calls it and what it does
+ * with the result.
  */
 
 import {
@@ -14,22 +14,14 @@ import {
   jest,
 } from "@jest/globals";
 
-const mockSentinelDisposables = [
-  { dispose: jest.fn(), sentinel: "alias-1" },
-  { dispose: jest.fn(), sentinel: "alias-2" },
-];
 let mockMigrationSettled = false;
 const mockActivateLegacyIdentity = jest.fn<
-  (dependencies: unknown) => {
-    disposables: typeof mockSentinelDisposables;
-    migration: Promise<void>;
-  }
->(() => ({
-  disposables: mockSentinelDisposables,
-  migration: new Promise<void>(() => undefined).then(() => {
+  (dependencies: unknown) => Promise<void>
+>(() =>
+  new Promise<void>(() => undefined).then(() => {
     mockMigrationSettled = true;
   }),
-}));
+);
 
 jest.mock("../src/legacy-identity/legacy-identity-activation", () => ({
   activateLegacyIdentity: mockActivateLegacyIdentity,
@@ -52,19 +44,6 @@ describe("activate legacy-identity wiring", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("pushes the legacy alias disposables onto context.subscriptions", () => {
-    // Arrange
-    const context = createExtensionContext();
-
-    // Act
-    activateExtension(context);
-
-    // Assert
-    for (const sentinel of mockSentinelDisposables) {
-      expect(context.subscriptions).toContain(sentinel);
-    }
   });
 
   it("calls activateLegacyIdentity once when the legacy extension is present", () => {

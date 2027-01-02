@@ -36,7 +36,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
   - Each test asserts first that no id starts with the literal `drmCopilotExtension.`, and then that the sorted ids equal the sorted `contributes.commands` ids of `EXT/package.json`. The manifest list must not be empty.
   - `resetExtensionHarnessState` runs in `beforeEach`. The manifest is read through `jest.requireActual("node:fs")`, because the harness mocks `node:fs`.
   - Acceptance: the `absent` test fails on the prefix assertion and the `installed` test passes. `<FEATURE>/evidence/regression-testing/registered-command-ids-fail-before.<timestamp>.md` records this with `ExpectedExitCode: 1`. If the `installed` test fails on the id comparison, stop and report a separate defect.
-- [ ] [P1-T2] Remove the command aliases from `EXT/src/`, the coverage entry, and `EXT/test/` in one change, so that the tree compiles.
+- [x] [P1-T2] Remove the command aliases from `EXT/src/`, the coverage entry, and `EXT/test/` in one change, so that the tree compiles.
   - Context:
     - Edit: `extensions/drm-harness/src/legacy-identity/command-aliases.ts` | `registerLegacyCommandAliases`
     - Edit: `extensions/drm-harness/src/legacy-identity/legacy-identity-map.ts` | `LEGACY_COMMAND_IDS`
