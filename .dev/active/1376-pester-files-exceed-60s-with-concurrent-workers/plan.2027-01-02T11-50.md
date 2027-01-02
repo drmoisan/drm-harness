@@ -113,7 +113,7 @@
   - codex-pretooluse-transport: `SafePayload` gets the safe payload case (three rows). `PayloadShape` gets the unmapped patch, missing `session_id`, missing source, and `tool_input` fault cases. The source keeps the deny envelope, the preimplementation gate, and the completion-consistency context. The new files start hooks only as child processes, so they have no gate dot-source and no mock. Helper `CodexPreToolUseTransport.Helpers.ps1`: `ConvertTo-CodexPreToolPayload` and `Invoke-CodexHookProcess`.
   - Resolve-CodexRouting.Parity: `Deployment` gets the three deployment blocks. The source keeps the topology cases, the fallback case, and the complete frozen-row case. Helper `CodexRoutingParity.Helpers.ps1`: the five functions of the source.
   - Acceptance: the 3 sources and 5 new files pass, each of the 3 hook-dependency-failure files also as the only `-TestPath`. Selection: these 8 files and `enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1`.
-- [ ] [P2-T3] Set the interim weights of the 16 sources and the 34 new files in `config/poshqc-shard-weights.json` and test them with `tests/scripts/powershell/PoshQC/PoshQC.ShardWeights.Tests.ps1`.
+- [x] [P2-T3] Set the interim weights of the 16 sources and the 34 new files in `config/poshqc-shard-weights.json` and test them with `tests/scripts/powershell/PoshQC/PoshQC.ShardWeights.Tests.ps1`.
   - Context:
     - Edit: `config/poshqc-shard-weights.json` | `weights entries of the 50 files`
     - Test: `tests/scripts/powershell/PoshQC/PoshQC.ShardWeights.Tests.ps1` | `SW07-DEFAULT-READER-RETURNS-TEXT-OR-NULL`
