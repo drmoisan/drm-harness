@@ -26,7 +26,7 @@ BeforeDiscovery {
         'enforce-orchestration-preimplementation-gate-operands.ps1', 'enforce-orchestration-preimplementation-gate-release.ps1',
         'enforce-orchestration-preimplementation-gate-targets.ps1', 'epic-wave-barrier-early-start.ps1', 'feature-folder-resolution.ps1',
         'feature-review-coverage-thresholds.ps1', 'hook-cleanup-context.ps1', 'hook-command-heredoc.ps1', 'hook-command-invocation.ps1',
-        'hook-command-invocation-operands.ps1', 'hook-command-payload.ps1', 'hook-command-payload-powershell.ps1', 'hook-command-scanner.ps1',
+        'hook-command-invocation-operands.ps1', 'hook-command-payload.ps1', 'hook-command-payload-powershell.ps1', 'hook-command-scanner.ps1', 'hook-command-shell-reading.ps1',
         'hook-dependency-guard.ps1', 'hook-docs-estate-context.ps1', 'hook-docs-only-diff.ps1', 'hook-epic-fan-in.ps1',
         'hook-epic-regeneration.ps1', 'hook-planner-worktree-removal.ps1', 'hook-release-allowance-context.ps1',
         'hook-release-pull-request-context.ps1',

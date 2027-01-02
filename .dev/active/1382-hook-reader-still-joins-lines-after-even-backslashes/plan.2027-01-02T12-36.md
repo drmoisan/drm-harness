@@ -88,7 +88,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
   - Payload cases: a tool outside `-ToolNames` and a tool name in another letter case; no backslash before a break; T' equal to T; a non-string command and an array; an unreadable payload, which gives an empty string; duplicate keys; a lone surrogate; non-ASCII text; unchanged other fields; a rewriter failure; and a read-back that differs from T', which throws.
   - The command is read first with `ConvertFrom-Json` and the property access of the gates. The second parser, which rebuilds the payload, is used only when T' differs from T.
   - Acceptance: every case passes for both copies, the two files have equal SHA-256 values, and no function needs an analyzer suppression.
-- [ ] [P1-T2] Add the bundle copies `E/claude-customizations/.claude/hooks/hook-command-shell-reading.ps1` and `E/codex-and-agents-customizations/.codex/hooks/hook-command-shell-reading.ps1`, name the helper in `pack-manifests/core.json` of both bundles, and add it to the two explicit Pester lists.
+- [x] [P1-T2] Add the bundle copies `E/claude-customizations/.claude/hooks/hook-command-shell-reading.ps1` and `E/codex-and-agents-customizations/.codex/hooks/hook-command-shell-reading.ps1`, name the helper in `pack-manifests/core.json` of both bundles, and add it to the two explicit Pester lists.
   - Context:
     - Edit: `extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json` | `.claude/hooks/hook-command-shell-reading.ps1`
     - Edit: `extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json` | `.codex/hooks/hook-command-shell-reading.ps1`

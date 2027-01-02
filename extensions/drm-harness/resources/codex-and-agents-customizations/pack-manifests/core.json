@@ -121,6 +121,7 @@
     ".codex/hooks/feature-review-coverage-thresholds.ps1",
     ".codex/hooks/hook-command-invocation.ps1",
     ".codex/hooks/hook-command-scanner.ps1",
+    ".codex/hooks/hook-command-shell-reading.ps1",
     ".codex/hooks/hook-dependency-guard.ps1",
     ".codex/hooks/hook-dispatch.ps1",
     ".codex/hooks/invoke-pretooluse-dispatch.ps1",
