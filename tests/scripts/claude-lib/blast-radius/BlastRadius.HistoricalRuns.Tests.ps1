@@ -8,9 +8,9 @@
     carries one historical run's recorded radii, per-item complexity bands, the
     pre-change truth table, and the pinned BEFORE edges. These tests re-derive
     the edges with the unchanged relation Test-BlastRadiusConflict and assert
-    that strict scheduling (the conflict_tolerance key absent, or set to
-    tolerance 0) through Get-BlastRadiusConflictEdge reproduces the pinned edge
-    set with no tolerated overlap. The AFTER test normalizes every recorded
+    the pinned edge set. BlastRadius.HistoricalRuns.ToleranceZero.Tests.ps1 holds
+    the strict scheduling test (the conflict_tolerance key absent, or set to
+    tolerance 0) for the same runs (issue #1376). The AFTER test normalizes every recorded
     radius with the fixture's AFTER truth table through
     Get-NormalizedDeclaredRadius, schedules the run with that table, and asserts
     the pinned AFTER edges (with hard, cost, and benefit) and tolerated overlaps.
@@ -39,30 +39,7 @@ BeforeAll {
     # depends on command resolution inside the scheduling module.
     $script:ConflictRelation = ${function:Test-BlastRadiusConflict}
 
-    # The second strict configuration: tolerance 0 with the committed weights.
-    function Get-ZeroToleranceMember {
-        return @{
-            tolerance_percent = 0
-            weights           = @{ same_file = 8; possible_overlap = 2; append_only = 1; module = 2; contract = 8 }
-            band_durations    = @{ C1 = 1; C2 = 2; C3 = 4; C4 = 8 }
-            default_band      = 'C1'
-            append_only_paths = @('**/CHANGELOG.md')
-        }
-    }
-
-    # -DateKind String keeps computed_at a string. The recorded radii carry real
-    # ISO-8601 instants, which ConvertFrom-Json otherwise materializes as
-    # [datetime]; the radius contract requires a string.
-    function Read-HistoricalRun {
-        param([string] $Path)
-        return (Get-Content -Path $Path -Raw | ConvertFrom-Json -AsHashtable -DateKind String)
-    }
-
-    # The pinned BEFORE edges in their one-line form a-b|reason, fixture order.
-    function Get-PinnedEdge {
-        param([hashtable] $Before)
-        return @($Before['edges'] | ForEach-Object { '{0}-{1}|{2}' -f $_['a'], $_['b'], $_['reason'] })
-    }
+    . (Join-Path -Path $PSScriptRoot -ChildPath 'BlastRadius.HistoricalRuns.Helpers.ps1')
 }
 
 Describe 'Blast-radius historical runs' {
@@ -90,30 +67,6 @@ Describe 'Blast-radius historical runs' {
             # Assert
             @($derived.ToArray()) | Should -Be (Get-PinnedEdge -Before $before) -Because $Run
             $derived.Count | Should -Be $before['edge_count'] -Because $Run
-        }
-
-        It "matches detection at tolerance 0 for $($case['Run'])" -ForEach @($case) {
-            # Arrange: the absent-key and tolerance-0 configurations, and one
-            # scheduling item per recorded radius carrying its recorded band.
-            $fixture = Read-HistoricalRun -Path $RunPath
-            $before = $fixture['before']
-            $absent = $before['config'].Clone()
-            $absent.Remove('conflict_tolerance')
-            $zero = $absent.Clone()
-            $zero['conflict_tolerance'] = Get-ZeroToleranceMember
-            $item = @($fixture['items'] | ForEach-Object {
-                    @{ key = [int]$_['issue_num']; radius = $_['radius']; band = $_['complexity_band'] }
-                })
-
-            foreach ($config in @($absent, $zero)) {
-                # Act
-                $result = Get-BlastRadiusConflictEdge -Item $item -Config $config -Relation $script:ConflictRelation
-
-                # Assert: the pinned edges with their reasons, and no tolerated pair.
-                @($result['edges'] | ForEach-Object { '{0}-{1}|{2}' -f $_['a'], $_['b'], $_['reason'] }) |
-                    Should -Be (Get-PinnedEdge -Before $before) -Because $Run
-                @($result['tolerated_overlaps']).Count | Should -Be 0 -Because $Run
-            }
         }
 
         It "reproduces the pinned AFTER edges and tolerated overlaps for $($case['Run'])" -ForEach @($case) {

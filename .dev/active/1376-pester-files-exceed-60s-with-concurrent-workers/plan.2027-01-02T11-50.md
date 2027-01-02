@@ -73,7 +73,7 @@
   - Both permutation files use seed 102260. `PermutationSecond` first creates the context of iteration 0, calls its `ListFile` with `src` and then `config`, asserts that the pair of discarded listings is not in the order of the in-memory context, and then creates the context of iteration 1 with the same generator.
   - The census comment of the source names `DocsPythonTokens.LimitExceeded.Tests.ps1` for `PYTHON_TOKEN_LIMIT`.
   - Acceptance: the 2 sources and 6 new files pass, and every assertion of the two divided cases occurs in one of their new cases. Selection: these 8 files.
-- [ ] [P1-T4] Divide `tests/scripts/claude-lib/blast-radius/BlastRadius.HistoricalRuns.Tests.ps1` and `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.Tests.ps1` (research 3.11 and 3.17).
+- [x] [P1-T4] Divide `tests/scripts/claude-lib/blast-radius/BlastRadius.HistoricalRuns.Tests.ps1` and `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.Tests.ps1` (research 3.11 and 3.17).
   - Context:
     - Edit: `tests/scripts/claude-lib/blast-radius/BlastRadius.HistoricalRuns.Tests.ps1` | `Blast-radius historical runs`
     - Edit: `tests/scripts/claude-lib/blast-radius/BlastRadiusScheduling.Tests.ps1` | `Invoke-SafetySchedule`
