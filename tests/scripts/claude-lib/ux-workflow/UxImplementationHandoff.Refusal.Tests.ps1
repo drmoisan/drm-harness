@@ -322,6 +322,9 @@ Describe 'Get-UxHandoffRefusal' {
             @{ Member = 'platform_boundaries'; Case = 'an empty object'; Value = @{} }
             @{ Member = 'acceptance_criteria'; Case = 'not a list'; Value = @{ evidence = 'fixture' } }
             @{ Member = 'screen_state_transition_mapping'; Case = 'a list with an object of blank members'; Value = @(, @{ screen = ''; states = @() }) }
+            @{ Member = 'screen_state_transition_mapping'; Case = 'an object with a filled member and a list that holds an empty list'; Value = @{ screen = 'Editor'; transitions = @(, @()) } }
+            @{ Member = 'components_styles_tokens_assets'; Case = 'an object with a filled member and a list that holds an empty object'; Value = @{ component = 'SettingsPanel'; tokens = @('color.surface', @{}) } }
+            @{ Member = 'first_slice'; Case = 'an object with a filled member and an empty object in a nested list'; Value = @{ screen = 'Editor'; detail = @{ steps = @('open', @(, @{})) } } }
         ) {
             $fixture = Get-UxHandoffFixture
             $fixture.HandoffInput[$Member] = $Value

@@ -113,7 +113,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Rows, synthetic and labeled: changed case in each fixed segment, one and two trailing dots, and both together, for the approval path and the run-state file, in Windows and POSIX form. Negative rows: `approvals-notes.md`, a folder `myapprovals`, and `ux-state.json.md`.
   - The help sentence on ordinal comparison is corrected; it states that the receipt-store comparison is unchanged.
   - Acceptance: the new positive rows fail before the edit, recorded in `<FEATURE>/evidence/regression-testing/fail-before-u3.<timestamp>.md`; afterwards the whole suite passes.
-- [ ] [P1-T6] Refuse an empty list or object inside a list in `.claude/lib/ux-workflow/UxHandoffDocument.psm1` and its two copies, after the failing rows exist.
+- [x] [P1-T6] Refuse an empty list or object inside a list in `.claude/lib/ux-workflow/UxHandoffDocument.psm1` and its two copies, after the failing rows exist.
   - Context:
     - Edit: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `Get-UxHandoffInputDefect`
     - Edit: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `Get-UxHandoffInputDefect`

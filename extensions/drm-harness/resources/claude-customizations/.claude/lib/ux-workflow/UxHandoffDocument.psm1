@@ -40,17 +40,38 @@ function Test-UxHandoffContent {
     return $true
 }
 
+function Test-UxHandoffEmptyItem {
+    # True when a list at any depth of the value holds an empty list or an empty object as an item,
+    # for which the Markdown text has no line.
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([AllowNull()] [object] $Value)
+
+    $isList = Test-UxList -Value $Value
+    if (-not $isList -and $Value -isnot [hashtable]) { return $false }
+    # A JSON member named Values or Count would hide the property of the table, so PSBase is read. The
+    # comma keeps a list whose only item is an empty list from being unrolled.
+    $part = if ($isList) { , $Value } else { , @($Value.PSBase.Values) }
+    foreach ($item in $part) {
+        if ($isList -and ((Test-UxList -Value $item) -or $item -is [hashtable]) -and $item.PSBase.Count -eq 0) { return $true }
+        if (Test-UxHandoffEmptyItem -Value $item) { return $true }
+    }
+    return $false
+}
+
 function Get-UxHandoffInputDefect {
     <#
     .SYNOPSIS
-        Return the first required member that the handoff input lacks, or null.
+        Return the first required member that the handoff input lacks or that has a list with an empty item, or null.
     #>
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [string] $WorkflowSlug, [Parameter(Mandatory)] [int] $SliceNumber, [Parameter(Mandatory)] [hashtable] $InputObject)
 
     foreach ($name in $script:InputMember) {
-        if (-not (Test-UxHandoffContent -Value (Get-UxField -InputObject $InputObject -Name $name))) { return "the member $name is missing or empty" }
+        $value = Get-UxField -InputObject $InputObject -Name $name
+        if (-not (Test-UxHandoffContent -Value $value)) { return "the member $name is missing or empty" }
+        if (Test-UxHandoffEmptyItem -Value $value) { return "the member $name has a list with an empty item" }
     }
     if ($InputObject['workflow_slug'] -isnot [string] -or $InputObject['workflow_slug'] -cne $WorkflowSlug) { return 'the member workflow_slug is not the requested workflow' }
     if (-not (Test-UxPositiveInteger -Value $InputObject['slice_number']) -or $InputObject['slice_number'] -ne $SliceNumber) { return 'the member slice_number is not the requested slice' }
