@@ -454,3 +454,43 @@ Describe 'New-DocsDiagnostic' {
         { New-DocsDiagnostic -Code 'DOCS_X' -Path $null -Message 'Text.' -AnalyzerId 'A' } | Should -Throw -ExpectedMessage 'DOCS_IDENTITY_INPUT_INVALID: AnalyzerId*'
     }
 }
+
+Describe 'Get-DocsOrdinalSortedItem' {
+    It 'keeps each item with its key in ordinal case order without changing its inputs' {
+        # Arrange: ordinal order puts every uppercase letter before the lowercase letters.
+        $key = [string[]]@('b', 'a', 'B', 'A')
+        $item = [object[]]@('item-b', 'item-a', 'item-B', 'item-A')
+
+        # Act
+        $result = Get-DocsOrdinalSortedItem -Item $item -Key $key
+
+        # Assert
+        $result | Should -BeExactly @('item-A', 'item-B', 'item-a', 'item-b')
+        $key | Should -BeExactly @('b', 'a', 'B', 'A')
+        $item | Should -BeExactly @('item-b', 'item-a', 'item-B', 'item-A')
+    }
+
+    It 'keeps the input order of items with equal keys' {
+        $result = Get-DocsOrdinalSortedItem -Item @('b-1', 'a-1', 'b-2', 'a-2', 'b-3') -Key @('b', 'a', 'b', 'a', 'b')
+        $result | Should -BeExactly @('a-1', 'a-2', 'b-1', 'b-2', 'b-3')
+    }
+
+    It 'returns an array for <Case>' -TestCases @(
+        @{ Case = 'an empty collection'; Item = @(); Key = @(); Expected = @() }
+        @{ Case = 'one item'; Item = @('only'); Key = @('k'); Expected = @('only') }
+        @{ Case = 'a null item'; Item = @('last', $null); Key = @('b', 'a'); Expected = @($null, 'last') }
+        @{ Case = 'an empty key'; Item = @('last', 'first'); Key = @('a', ''); Expected = @('first', 'last') }
+    ) {
+        param($Item, $Key, $Expected)
+
+        $result = Get-DocsOrdinalSortedItem -Item $Item -Key $Key
+
+        , $result | Should -BeOfType [object[]]
+        $result.Count | Should -Be $Expected.Count
+        for ($index = 0; $index -lt $Expected.Count; $index++) { $result[$index] | Should -BeExactly $Expected[$index] }
+    }
+
+    It 'throws when the item and key counts differ' {
+        { Get-DocsOrdinalSortedItem -Item @('x', 'y') -Key @('a') } | Should -Throw -ExpectedMessage 'DOCS_IDENTITY_INPUT_INVALID: Key*1*2*'
+    }
+}

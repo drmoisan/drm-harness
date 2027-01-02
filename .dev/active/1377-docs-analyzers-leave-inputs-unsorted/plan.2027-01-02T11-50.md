@@ -33,7 +33,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
 
 ### Phase 1 — Regression Tests (fail first)
 
-- [ ] [P1-T1] [expect-fail] Add `Describe 'Get-DocsOrdinalSortedItem'` to `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1` with the four cases in the context block. They cover ordinal case order with unchanged inputs; equal keys in input order; an empty collection, one item, a null item, and an empty key, each returned as an array; and unequal counts. The count case asserts the message prefix `DOCS_IDENTITY_INPUT_INVALID: Key`, so that a missing command cannot satisfy it. Acceptance: every new case fails because the function does not exist, and the file has at most 500 lines.
+- [x] [P1-T1] [expect-fail] Add `Describe 'Get-DocsOrdinalSortedItem'` to `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1` with the four cases in the context block. They cover ordinal case order with unchanged inputs; equal keys in input order; an empty collection, one item, a null item, and an empty key, each returned as an array; and unequal counts. The count case asserts the message prefix `DOCS_IDENTITY_INPUT_INVALID: Key`, so that a missing command cannot satisfy it. Acceptance: every new case fails because the function does not exist, and the file has at most 500 lines.
   - Context:
     - Edit: `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1` | `Describe 'Get-DocsOrdinalSortedItem'`
     - Test: `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1` | `keeps each item with its key in ordinal case order without changing its inputs`
