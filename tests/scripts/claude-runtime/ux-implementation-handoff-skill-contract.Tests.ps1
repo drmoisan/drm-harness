@@ -18,12 +18,17 @@ BeforeDiscovery {
         @{ Case = 'source'; Root = '.agents/skills' }
         @{ Case = 'Codex bundle'; Root = "$bundle/codex-and-agents-customizations/.agents/skills" }
     )
+    $script:ClaudeCopy = @(
+        @{ Case = 'generated copy'; Root = '.claude/skills' }
+        @{ Case = 'Claude bundle'; Root = "$bundle/claude-customizations/.claude/skills" }
+    )
 }
 
 BeforeAll {
     $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
     Import-Module (Join-Path $script:RepoRoot 'scripts/harness/HarnessSkillContract.psm1') -Force
     $script:AgentsWriter = '.codex/lib/ux-workflow/Invoke-UxImplementationHandoff.ps1'
+    $script:ClaudeWriter = '.claude/lib/ux-workflow/Invoke-UxImplementationHandoff.ps1'
     $script:ProcedureToken = [string[]]@(
         'mcp__drm-harness__potential_to_issue', 'full-feature', 'mcp__drm-harness__new_active_feature_folder', 'prd-feature', '/orchestrate', '/epic-plan'
     )
@@ -95,5 +100,43 @@ Describe 'ux-implementation-handoff for Codex and the shared layer' {
         $content = Get-RepositoryText -Path '.agents/skills/ux-implementation-handoff/references/standard.md'
 
         @(Get-HarnessSkillContractViolation -Name 'ux-implementation-handoff' -Content $content | ForEach-Object Message) | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'ux-implementation-handoff for Claude' {
+    It '<Case> names the Claude writer path only' -ForEach $script:ClaudeCopy {
+        $text = Get-RepositoryText -Path "$Root/ux-implementation-handoff/SKILL.md"
+
+        $text.Contains($script:ClaudeWriter) | Should -BeTrue
+        $text.Contains('.codex/lib/ux-workflow/') | Should -BeFalse
+    }
+
+    It '<Case> names the post-success procedure in order' -ForEach $script:ClaudeCopy {
+        Assert-Procedure -Path "$Root/ux-implementation-handoff/SKILL.md"
+    }
+
+    It '<Case> enforcement boundary names each uncovered path' -ForEach $script:ClaudeCopy {
+        $expected = @(Get-UncoveredPath -Path "$Root/ux-orchestrate/SKILL.md" -Heading '## Enforcement Boundaries')
+
+        $expected.Count | Should -Be 3
+        @(Get-UncoveredPath -Path "$Root/ux-implementation-handoff/SKILL.md" -Heading '## Enforcement Boundary') | Should -BeExactly $expected
+    }
+}
+
+Describe 'ux-implementation-handoff in the parity matrix' {
+    It 'parity matrix holds the <Id> entry' -ForEach @(
+        @{ Id = 'claude:skill:ux-implementation-handoff'; Disposition = 'generated'; Generator = 'harness-generation/skills'; Previous = 'claude:skill:ux-design'; Next = 'claude:skill:ux-orchestrate' }
+        @{ Id = 'codex:skill:ux-implementation-handoff'; Disposition = 'shared'; Generator = $null; Previous = 'codex:skill:ux-design'; Next = 'codex:skill:ux-orchestrate' }
+    ) {
+        $feature = @((Get-RepositoryText -Path 'config/harness-parity-matrix.json' | ConvertFrom-Json -AsHashtable)['features'])
+        $position = [array]::IndexOf([string[]]@($feature | ForEach-Object { $_['id'] }), $Id)
+
+        $position | Should -BeGreaterThan 0 -Because "the matrix holds $Id"
+        $feature[$position]['disposition'] | Should -BeExactly $Disposition
+        $feature[$position]['owner_child'] | Should -Be 3
+        $feature[$position]['generator'] | Should -BeExactly $Generator
+        $feature[$position]['consumers'].Count | Should -Be 3
+        $feature[$position - 1]['id'] | Should -BeExactly $Previous
+        $feature[$position + 1]['id'] | Should -BeExactly $Next
     }
 }

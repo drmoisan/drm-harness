@@ -314,6 +314,7 @@
     ".agents/skills/tonality/SKILL.md",
     ".agents/skills/translate-claude-to-codex/SKILL.md",
     ".agents/skills/ux-approve/SKILL.md",
+    ".agents/skills/ux-implementation-handoff/SKILL.md",
     ".codex/agents/5.1-beast-adjusted.toml",
     ".codex/agents/5.1-thinking-beast-mode-adjusted.toml",
     ".codex/agents/api-architect.toml",

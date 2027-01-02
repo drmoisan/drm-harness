@@ -103,8 +103,8 @@ A handoff is permitted only when every condition holds:
 
 Report the first condition that fails, with the next required action. When every condition holds:
 
-- Unavailable skill: report that the skill `ux-implementation-handoff` is not available in this version of the harness.
-- No handoff performed: perform no handoff, start no engineering run, and write no handoff record. G4 stays approved.
+- Handoff skill: continue with the skill `ux-implementation-handoff`. It runs the handoff writer, which checks the conditions again and writes the handoff, and it names the steps that follow.
+- No engineering run: this skill starts no engineering run. G4 stays approved.
 
 ## Gate Order
 

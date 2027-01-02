@@ -4073,6 +4073,28 @@
       "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
     },
     {
+      "id": "claude:skill:ux-implementation-handoff",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-implementation-handoff",
+      "source_path": ".claude/skills/ux-implementation-handoff/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-implementation-handoff/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-implementation-handoff/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-implementation-handoff",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
       "id": "claude:skill:ux-orchestrate",
       "ecosystem": "claude",
       "kind": "skill",
@@ -9589,6 +9611,26 @@
         ".claude/skills/ux-design/SKILL.md"
       ],
       "parity_group": "skill:ux-design",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-implementation-handoff",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-implementation-handoff",
+      "source_path": ".agents/skills/ux-implementation-handoff/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-implementation-handoff/SKILL.md"
+      ],
+      "parity_group": "skill:ux-implementation-handoff",
       "consumers": [
         "codex",
         "copilot-vscode",

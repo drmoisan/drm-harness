@@ -302,6 +302,7 @@
     ".claude/skills/ux-approve/SKILL.md",
     ".claude/skills/ux-brief/SKILL.md",
     ".claude/skills/ux-design/SKILL.md",
+    ".claude/skills/ux-implementation-handoff/SKILL.md",
     ".claude/skills/ux-orchestrate/SKILL.md",
     ".claude/skills/ux-review/SKILL.md",
     ".claude/lib/hook-payload/HookPayload.psm1",
