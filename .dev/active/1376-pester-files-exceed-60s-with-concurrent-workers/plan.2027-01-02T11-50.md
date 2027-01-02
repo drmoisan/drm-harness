@@ -101,7 +101,7 @@
   - ReviewGuard: `ReviewGuardDeny` gets the `RG-GATE-TOKEN-LEADS-EVERY-DENY` cases and the rows that match `-clike 'nokey-*'`; the source selects `-cnotlike 'nokey-*'` from the same function. Helper `EpicMergeGateReviewGuard.Helpers.ps1`: `Invoke-ReviewGuardRow` and `Get-ReviewGuardRow`.
   - MultipleMerge: the source keeps the `MultipleRows` denials. `enforce-epic-merge-gate.SingleMerge` gets the `SafetyStopRows`, `SingleRows`, MM-09, and parallel checkpoint cases. Helper `EpicMergeGateMultipleMerge.Helpers.ps1`: `Invoke-MultipleMergeGate` and the shared command texts.
   - Acceptance: the 4 sources and 5 new files pass. Each of the 9 files has its own gate dot-source, baseline mocks, and one `baseline mock interception probe` case. Selection: these 9 files and `enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1`.
-- [ ] [P2-T2] Divide `tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1`, `tests/scripts/codex-hooks/codex-pretooluse-transport.Tests.ps1`, and `tests/scripts/codex-scripts/Resolve-CodexRouting.Parity.Tests.ps1` (research 3.8, 3.9, 3.13).
+- [x] [P2-T2] Divide `tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1`, `tests/scripts/codex-hooks/codex-pretooluse-transport.Tests.ps1`, and `tests/scripts/codex-scripts/Resolve-CodexRouting.Parity.Tests.ps1` (research 3.8, 3.9, 3.13).
   - Context:
     - Edit: `tests/scripts/claude-hooks/hook-dependency-failure.Claude.Tests.ps1` | `B4: has a reason-prefix entry for every discovered Claude hook and no other`
     - Edit: `tests/scripts/codex-hooks/codex-pretooluse-transport.Tests.ps1` | `Invoke-CodexHookProcess`

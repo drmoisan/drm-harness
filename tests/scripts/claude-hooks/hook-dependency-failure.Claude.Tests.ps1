@@ -13,23 +13,21 @@
     reason on stderr. B2 and B3 fail the helper bootstrap. B4 keeps the reason-prefix table complete.
     Edges listed by a Handler entry of the exemption list are judged by their fail-closed proofs.
     No test creates, renames, moves, or deletes a file.
+
+    The hooks are divided into three ranges by the ordinal order of their leaf names (issue #1376). This
+    file has the names below enforce-orchestration. hook-dependency-failure.Claude.LaterGates.Tests.ps1 has
+    the names from there to below validate-, and hook-dependency-failure.Claude.Validators.Tests.ps1 has the
+    names from validate-. The range selector and the case bodies are in
+    HookDependencyFailure.Claude.Helpers.ps1.
 #>
 
 BeforeDiscovery {
     . (Join-Path $PSScriptRoot '../claude-runtime/HookDependencyGraph.Helpers.ps1')
     . (Join-Path $PSScriptRoot '../claude-runtime/HookImportFailureExemptions.Helpers.ps1')
-    $repoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path -replace '\\', '/'
-    $exemptions = @(Get-HookImportFailureExemption)
-    $registrations = @(Get-HookRegistration -ClaudeRoot $repoRoot -CodexRoot $repoRoot | Where-Object { $_.Surface -eq 'claude' -and $_.Hook -ne 'INLINE' })
-    $script:HookRows = @($registrations | ForEach-Object { @{ Event = $_.Event; Hook = $_.Hook } })
-    $script:EdgeRows = foreach ($r in $registrations) {
-        $text = Get-Content -LiteralPath (Join-HookGraphPath -Left $repoRoot -Right $r.Hook) -Raw
-        $listed = @($exemptions | Where-Object { $_.Kind -eq 'Handler' -and $_.HandlerFile -eq $r.Hook } | ForEach-Object { $_.Leaf })
-        foreach ($edge in @(Get-HookScriptEdge -ScriptText $text -SourcePath $r.Hook | Where-Object { -not $_.Runtime -and -not $_.Conditional -and $_.Leaf -ne 'hook-dependency-guard.ps1' -and $listed -notcontains $_.Leaf })) {
-            $child = if ($edge.ChildPathLiteral -and $edge.ChildPathLiteral -ne 'VARIABLE') { $edge.ChildPathLiteral } else { $edge.Leaf }
-            @{ Event = $r.Event; Hook = $r.Hook; Dependency = $edge.Leaf; Kind = $edge.Kind; ChildPath = $child }
-        }
-    }
+    . (Join-Path $PSScriptRoot 'HookDependencyFailure.Claude.Helpers.ps1')
+    $rows = Get-HookDependencyRow -RepoRoot ((Resolve-Path "$PSScriptRoot/../../..").Path -replace '\\', '/') -Range 'First'
+    $script:HookRows = $rows.Hook
+    $script:EdgeRows = $rows.Edge
 }
 
 Describe 'Claude hook dependency-failure behaviour (issue #786)' {
@@ -40,6 +38,7 @@ Describe 'Claude hook dependency-failure behaviour (issue #786)' {
     BeforeAll {
         $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path -replace '\\', '/'
         . (Join-Path $PSScriptRoot '../claude-runtime/HookDependencyGraph.Helpers.ps1')
+        . (Join-Path $PSScriptRoot 'HookDependencyFailure.Claude.Helpers.ps1')
         . (Join-Path $PSScriptRoot 'EpicStateIsolation.Baseline.Helpers.ps1')
         Reset-EpicStateProbeModuleBinding
         Register-EpicStateBaselineMock -Seam 'Get-CleanupWorktreeManifestContent', 'Get-EpicScopeCheckpointText', 'Get-OrchestratorStateCheckpoint', 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' -Surface 'Claude'
@@ -73,158 +72,46 @@ Describe 'Claude hook dependency-failure behaviour (issue #786)' {
         if (Get-Command Test-CodexEpicChildRoutingLaunchAuthority -ErrorAction SilentlyContinue) { Register-EpicStateBaselineMock -Seam 'Test-CodexEpicChildRoutingLaunchAuthority' -Surface 'Codex' }
         Import-Module (Join-Path $script:RepoRoot '.claude/lib/hook-payload/HookPayload.psm1') -ErrorAction Stop
 
-        # The R-PREFIX value of every registered Claude hook (hook-guard-worklist.md, W-HOOKS).
+        # The R-PREFIX value of every registered Claude hook of this range (hook-guard-worklist.md, W-HOOKS).
         $script:ReasonPrefix = @{
-            '.claude/hooks/check-powershell-test-purity.ps1'                 = 'PowerShell unit test purity hook:'
-            '.claude/hooks/check-python-test-purity.ps1'                     = 'Python unit test purity hook:'
-            '.claude/hooks/enforce-checkpoint-monotonic.ps1'                 = 'CHECKPOINT_MONOTONIC_BLOCKED:'
-            '.claude/hooks/enforce-completion-consistency.ps1'               = 'COMPLETION_CONSISTENCY_BLOCKED:'
-            '.claude/hooks/enforce-discovery-artifact-gate.ps1'              = 'DISCOVERY_ARTIFACT_GATE_BLOCKED:'
-            '.claude/hooks/enforce-discovery-planning-gate.ps1'              = 'DISCOVERY_PLANNING_GATE_BLOCKED:'
-            '.claude/hooks/enforce-docs-complete-gate.ps1'                   = 'DOCS_COMPLETE_GATE_BLOCKED:'
-            '.claude/hooks/enforce-docs-role-write-scope.ps1'                = 'DOCS_ROLE_WRITE_SCOPE_BLOCKED:'
-            '.claude/hooks/enforce-epic-invocation-origin.ps1'               = 'EPIC_INVOCATION_ORIGIN_BLOCKED:'
-            '.claude/hooks/enforce-epic-merge-gate.ps1'                      = 'EPIC_MERGE_GATE_BLOCKED:'
-            '.claude/hooks/enforce-epic-wave-barrier.ps1'                    = 'EPIC_WAVE_BARRIER_BLOCKED:'
-            '.claude/hooks/enforce-epic-worktree-removal-gate.ps1'           = 'EPIC_WORKTREE_REMOVAL_BLOCKED:'
-            '.claude/hooks/enforce-evidence-locations.ps1'                   = 'EVIDENCE_LOCATION_BLOCKED:'
-            '.claude/hooks/enforce-feature-folder-order.ps1'                 = 'FEATURE_FOLDER_ORDER_BLOCKED:'
-            '.claude/hooks/enforce-file-size-limit.ps1'                      = 'FILE_SIZE_LIMIT_BLOCKED:'
-            '.claude/hooks/enforce-mermaid-validation.ps1'                   = 'MERMAID_VALIDATION_BLOCKED:'
-            '.claude/hooks/enforce-model-routing-receipt.ps1'                = 'MODEL_ROUTING_RECEIPT_BLOCKED:'
-            '.claude/hooks/enforce-orchestration-preimplementation-gate.ps1' = 'PREIMPLEMENTATION_GATE_BLOCKED:'
-            '.claude/hooks/enforce-owner-directive-pass-down.ps1'            = 'OWNER_DIRECTIVE_PASS_DOWN_BLOCKED:'
-            '.claude/hooks/enforce-parallel-abandon-gate.ps1'                = 'enforce-parallel-abandon-gate:'
-            '.claude/hooks/enforce-parallel-cohort-barrier.ps1'              = 'PARALLEL_COHORT_BARRIER_BLOCKED:'
-            '.claude/hooks/enforce-parallel-drift-gate.ps1'                  = 'PARALLEL_DRIFT_GATE_BLOCKED:'
-            '.claude/hooks/enforce-parallel-worktree-removal-gate.ps1'       = 'PARALLEL_WORKTREE_REMOVAL_BLOCKED:'
-            '.claude/hooks/enforce-powershell-batch-budget.ps1'              = 'POWERSHELL_LARGE_PATH_REQUIRED:'
-            '.claude/hooks/enforce-pr-author-skill.ps1'                      = 'PR_AUTHOR_SKILL_BLOCKED:'
-            '.claude/hooks/enforce-prd-feature-before-planner.ps1'           = 'PRD_FEATURE_BLOCKED:'
-            '.claude/hooks/enforce-promotion-mcp-only.ps1'                   = 'PROMOTION_MCP_ONLY_BLOCKED:'
-            '.claude/hooks/enforce-python-batch-budget.ps1'                  = 'PYTHON_LARGE_PATH_REQUIRED:'
-            '.claude/hooks/enforce-ux-approve-typed-invocation.ps1'          = 'UX_APPROVE_MODEL_INVOCATION_BLOCKED:'
-            '.claude/hooks/enforce-ux-write-boundary.ps1'                    = 'UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_INTERNAL_ERROR:'
-            '.claude/hooks/enforce-ux-agent-write-scope.ps1'                 = 'UX_AGENT_WRITE_SCOPE_BLOCKED: rule U6 -'
-            '.claude/hooks/enforce-worktree-poetry-venv.ps1'                 = 'WORKTREE_VENV_BLOCKED:'
-            '.claude/hooks/enforce-test-execution-policy.ps1'                = 'TEST_EXECUTION_POLICY_BLOCKED:'
-            '.claude/hooks/invoke-pretooluse-dispatch.ps1'                   = 'HOOK_DISPATCH_BLOCKED:'
-            '.claude/hooks/validate-agent-memory-committed.ps1'              = 'validate-agent-memory-committed:'
-            '.claude/hooks/validate-bash.ps1'                                = 'HOOK_DEPENDENCY_LOAD_FAILED:'
-            '.claude/hooks/validate-discovery-artifact-gate.ps1'             = 'DISCOVERY_ARTIFACT_GATE_BLOCKED:'
-            '.claude/hooks/validate-docs-role-output.ps1'                    = 'DOCS_ROLE_OUTPUT_BLOCKED:'
-            '.claude/hooks/validate-feature-review-coverage.ps1'             = 'validate-feature-review-coverage:'
-            '.claude/hooks/validate-orchestrator-output.ps1'                 = 'ORCHESTRATOR_CHECKPOINT_UNRESOLVED:'
-            '.claude/hooks/validate-planner-output.ps1'                      = 'validate-planner-output:'
-            '.claude/hooks/validate-pr-author-output.ps1'                    = 'PR_AUTHOR_OUTPUT_MISSING:'
-            '.claude/hooks/validate-prd-feature-output.ps1'                  = 'validate-prd-feature-output:'
-        }
-
-        function Invoke-HookProcess {
-            # Drives one hook through the & route with stdin and stderr redirected; both restored in finally. A hook exception propagates to the It.
-            param([string] $Hook, [string] $HookEvent)
-            $stdin = if ($HookEvent -eq 'SubagentStop') { '{"session_id":"b-786","hook_event_name":"SubagentStop"}' } else { '{"session_id":"b-786","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"README.md"}}' }
-            $priorIn = [System.Console]::In
-            $priorError = [System.Console]::Error
-            $errorWriter = [System.IO.StringWriter]::new()
-            $stdout = @()
-            try {
-                [System.Console]::SetIn([System.IO.StringReader]::new($stdin))
-                [System.Console]::SetError($errorWriter)
-                $global:LASTEXITCODE = 0
-                $stdout = @(& (Get-HookInvocationPath -Left $script:RepoRoot -Right $Hook))
-                $exitCode = $LASTEXITCODE
-            }
-            finally {
-                [System.Console]::SetIn($priorIn)
-                [System.Console]::SetError($priorError)
-            }
-            return [pscustomobject]@{ Stdout = (@($stdout | ForEach-Object { [string]$_ }) -join "`n"); Stderr = $errorWriter.ToString(); ExitCode = $exitCode }
-        }
-
-        function Initialize-HookDependencyState {
-            $script:HookDependencyFailures = [System.Collections.Generic.List[object]]::new()
-            $script:HookDependencyGuardLoadFailed = $false
+            '.claude/hooks/check-powershell-test-purity.ps1'       = 'PowerShell unit test purity hook:'
+            '.claude/hooks/check-python-test-purity.ps1'           = 'Python unit test purity hook:'
+            '.claude/hooks/enforce-checkpoint-monotonic.ps1'       = 'CHECKPOINT_MONOTONIC_BLOCKED:'
+            '.claude/hooks/enforce-completion-consistency.ps1'     = 'COMPLETION_CONSISTENCY_BLOCKED:'
+            '.claude/hooks/enforce-discovery-artifact-gate.ps1'    = 'DISCOVERY_ARTIFACT_GATE_BLOCKED:'
+            '.claude/hooks/enforce-discovery-planning-gate.ps1'    = 'DISCOVERY_PLANNING_GATE_BLOCKED:'
+            '.claude/hooks/enforce-docs-complete-gate.ps1'         = 'DOCS_COMPLETE_GATE_BLOCKED:'
+            '.claude/hooks/enforce-docs-role-write-scope.ps1'      = 'DOCS_ROLE_WRITE_SCOPE_BLOCKED:'
+            '.claude/hooks/enforce-epic-invocation-origin.ps1'     = 'EPIC_INVOCATION_ORIGIN_BLOCKED:'
+            '.claude/hooks/enforce-epic-merge-gate.ps1'            = 'EPIC_MERGE_GATE_BLOCKED:'
+            '.claude/hooks/enforce-epic-wave-barrier.ps1'          = 'EPIC_WAVE_BARRIER_BLOCKED:'
+            '.claude/hooks/enforce-epic-worktree-removal-gate.ps1' = 'EPIC_WORKTREE_REMOVAL_BLOCKED:'
+            '.claude/hooks/enforce-evidence-locations.ps1'         = 'EVIDENCE_LOCATION_BLOCKED:'
+            '.claude/hooks/enforce-feature-folder-order.ps1'       = 'FEATURE_FOLDER_ORDER_BLOCKED:'
+            '.claude/hooks/enforce-file-size-limit.ps1'            = 'FILE_SIZE_LIMIT_BLOCKED:'
+            '.claude/hooks/enforce-mermaid-validation.ps1'         = 'MERMAID_VALIDATION_BLOCKED:'
+            '.claude/hooks/enforce-model-routing-receipt.ps1'      = 'MODEL_ROUTING_RECEIPT_BLOCKED:'
         }
     }
 
     It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-EpicScopeCheckpointText', 'Get-WorktreeRunCheckpointText', 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot' }
 
     It 'B1: <Event> <Hook> blocks naming <Dependency> when that direct edge fails' -ForEach $script:EdgeRows {
-        # Arrange: fail only this edge; every other import is a no-op.
-        Mock Import-Module { }
-        # The mock bodies are literal scriptblocks that read the row through these locals; scriptblocks built with
-        # [scriptblock]::Create stop the coverage tracer from recording later containers in a full run.
-        $failedDependency = $Dependency
-        $failedChildPath = $ChildPath
-        if ($Kind -eq 'Module') { Mock Import-Module { throw "simulated load failure: $failedDependency" } -ParameterFilter { $Name -like "*$failedDependency" } }
-        else { $originalJoinPath = Get-Command Join-Path -CommandType Cmdlet
-            Mock Join-Path {
-                # Only the selected dependency fails; other path joins retain native semantics.
-                if ($ChildPath -eq $failedChildPath) { throw "simulated load failure: $failedDependency"; return }
-                & $originalJoinPath @PesterBoundParameters
-            } }
-        Mock Read-ClaudeHookRawPayload { '' }
-        Mock Resolve-ClaudeHookToolInput { [pscustomobject]@{ IsValid = $false; Anomaly = 'Empty'; Value = $null } }
-        $prefix = $script:ReasonPrefix[$Hook]
-        # Act
-        try { $result = Invoke-HookProcess -Hook $Hook -HookEvent $Event }
-        finally { Initialize-HookDependencyState }
-        # Assert
-        if ($Event -eq 'PreToolUse') {
-            $result.ExitCode | Should -Be 0
-            $reason = ($result.Stdout | ConvertFrom-Json).hookSpecificOutput
-            $reason.permissionDecision | Should -Be 'deny'
-            $reason.permissionDecisionReason.StartsWith($prefix, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $reason.permissionDecisionReason
-            $reason.permissionDecisionReason.Contains($Dependency) | Should -BeTrue -Because $reason.permissionDecisionReason
-            Should -Invoke Read-ClaudeHookRawPayload -Times 0 -Exactly
-            Should -Invoke Resolve-ClaudeHookToolInput -Times 0 -Exactly
-        }
-        else {
-            $result.ExitCode | Should -Be 2
-            $result.Stderr.StartsWith($prefix, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $result.Stderr
-            $result.Stderr.Contains($Dependency) | Should -BeTrue -Because $result.Stderr
-        }
+        Assert-HookEdgeFailure -HookEvent $Event -Hook $Hook -Dependency $Dependency -Kind $Kind -ChildPath $ChildPath -ReasonPrefix $script:ReasonPrefix[$Hook]
     }
 
     It 'B2: <Event> <Hook> sets the bootstrap flag without a function call when hook-dependency-guard.ps1 fails to load' -ForEach $script:HookRows {
-        # Arrange: no helper function is defined in the test scope, and the helper dot-source fails.
-        foreach ($name in 'Add-HookDependencyFailure', 'Test-HookDependencyFailure', 'Get-HookDependencyFailureReason', 'Get-HookDependencyFailureDecision') { Remove-Item -LiteralPath "function:$name" -ErrorAction SilentlyContinue }
-        Mock Import-Module { }
-        $originalJoinPath = Get-Command Join-Path -CommandType Cmdlet
-        Mock Join-Path {
-            # Only the selected dependency fails; other path joins retain native semantics.
-            if ($ChildPath -eq 'hook-dependency-guard.ps1') { throw 'simulated load failure: hook-dependency-guard.ps1'; return }
-            & $originalJoinPath @PesterBoundParameters
-        }
-        # Act
-        try {
-            . (Get-HookInvocationPath -Left $script:RepoRoot -Right $Hook)
-            $flag = $script:HookDependencyGuardLoadFailed
-            $helperDefined = [bool](Get-Command -Name Add-HookDependencyFailure -CommandType Function -ErrorAction SilentlyContinue)
-        }
-        finally { Initialize-HookDependencyState }
-        # Assert
-        $flag | Should -BeTrue
-        $helperDefined | Should -BeFalse
+        Assert-HookBootstrapFlag -Hook $Hook
     }
 
     It 'B3: <Event> <Hook> exits 2 with the bootstrap reason when hook-dependency-guard.ps1 fails to load' -ForEach $script:HookRows {
-        Mock Import-Module { }
-        $originalJoinPath = Get-Command Join-Path -CommandType Cmdlet
-        Mock Join-Path {
-            # Only the selected dependency fails; other path joins retain native semantics.
-            if ($ChildPath -eq 'hook-dependency-guard.ps1') { throw 'simulated load failure: hook-dependency-guard.ps1'; return }
-            & $originalJoinPath @PesterBoundParameters
-        }
-        try { $result = Invoke-HookProcess -Hook $Hook -HookEvent $Event }
-        finally { Initialize-HookDependencyState }
-        $result.ExitCode | Should -Be 2
-        $result.Stderr.StartsWith("$($script:ReasonPrefix[$Hook]) hook-dependency-guard.ps1 failed to load", [System.StringComparison]::Ordinal) | Should -BeTrue -Because $result.Stderr
+        Assert-HookBootstrapExit -HookEvent $Event -Hook $Hook -ReasonPrefix $script:ReasonPrefix[$Hook]
     }
 
+    # The discovered hooks and the table of this file are those of its range.
     It 'B4: has a reason-prefix entry for every discovered Claude hook and no other' {
-        $discovered = @(Get-HookRegistration -ClaudeRoot $script:RepoRoot -CodexRoot $script:RepoRoot | Where-Object { $_.Surface -eq 'claude' -and $_.Hook -ne 'INLINE' } | ForEach-Object Hook | Sort-Object -Unique)
+        $discovered = @(Get-HookRegistration -ClaudeRoot $script:RepoRoot -CodexRoot $script:RepoRoot | Where-Object { $_.Surface -eq 'claude' -and $_.Hook -ne 'INLINE' -and (Test-HookDependencyRange -Hook $_.Hook -Range 'First') } | ForEach-Object Hook | Sort-Object -Unique)
+        $discovered.Count | Should -BeGreaterThan 0
         @(Compare-Object -ReferenceObject $discovered -DifferenceObject @($script:ReasonPrefix.Keys | Sort-Object)) | Should -BeNullOrEmpty
     }
 }
