@@ -13,6 +13,11 @@
     in registry order through Invoke-HookDispatchRunner, every one of them even after a deny, and
     their results combine by deny > defer > ask > allow > none into one JSON decision at exit 0.
 
+    When that decision is no deny, the tool is Bash, and the command holds a backslash directly
+    before a line break that a shell does not join, the same hooks run once more on the shell reading
+    of the command (issue #1382). A deny of either run denies the call. There is at most one second
+    run, and an error of this step is a deny whose reason starts with HOOK_DISPATCH_BLOCKED:.
+
     A missing, unreadable or invalid registry, a payload without a tool name, or a failed module
     load is a deny whose reason starts with HOOK_DISPATCH_BLOCKED:. A failure to load
     hook-dependency-guard.ps1 writes the reason to stderr and exits 2.
@@ -26,12 +31,14 @@
 .PARAMETER PerHookTrace
     Test aid: writes one JSON line per dispatched hook to stderr (hook, exit code, stdout, stderr,
     normalized decision, reason, additionalContext and the modules loaded or re-loaded while it ran).
+    A line of the second run on the shell reading (issue #1382) also carries "reading":"shell".
 #>
 [CmdletBinding()]
 param(
     [switch] $PerHookTrace
 )
 $script:HookDependencyGuardLoadFailed = $false; try { . (Join-Path $PSScriptRoot 'hook-dependency-guard.ps1') } catch { $script:HookDependencyGuardLoadFailed = $true }
+try { . (Join-Path $PSScriptRoot 'hook-command-shell-reading.ps1') } catch { Add-HookDependencyFailure -Name 'hook-command-shell-reading.ps1' -ErrorRecord $_ }
 try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-payload/HookPayload.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookPayload.psm1' -ErrorRecord $_ }
 try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-dispatch/HookDispatch.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookDispatch.psm1' -ErrorRecord $_ }
 try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-dispatch/HookDispatchRunner.psm1') -ErrorAction Stop } catch { Add-HookDependencyFailure -Name 'HookDispatchRunner.psm1' -ErrorRecord $_ }
@@ -39,6 +46,8 @@ try { Import-Module (Join-Path $PSScriptRoot '../lib/hook-dispatch/HookDispatchR
 $script:PreToolUseDispatchRegistryPath = Join-Path $PSScriptRoot 'pretooluse-dispatch.json'
 # The hooks directory the registry commands resolve against (beside this script).
 $ScriptRoot = $PSScriptRoot
+# The sentence added after the reason of a deny that only the second run gives (issue #1382).
+$script:PreToolUseDispatchShellReadingNote = ' [Shell reading, issue #1382: this denial applies to the command as a shell reads it, with a line break kept where the shell does not join the lines.]'
 
 function Read-PreToolUseDispatchStandardInput {
     <#
@@ -70,6 +79,65 @@ function Read-PreToolUseDispatchStandardInput {
     }
 }
 
+function Invoke-PreToolUseDispatchShellReading {
+    <#
+    .SYNOPSIS
+        Runs the hooks once more on the shell reading of the command, and returns the combined decision (issue #1382).
+    .DESCRIPTION
+        The hooks join a line that ends in a backslash to the next line, also where a shell does not.
+        A first decision that is a deny is returned unchanged. Otherwise, when the tool is Bash
+        and the shell reading of its command differs, the same hooks run once more on it. A deny,
+        defer, or ask of that run is combined with the first results; its allow results and its
+        additional context are dropped. Without such a result the first decision is returned
+        unchanged. Any error of this step gives a HOOK_DISPATCH_BLOCKED: deny.
+    .PARAMETER FirstDecision
+        The combined decision of the first run, or $null.
+    .PARAMETER FirstResult
+        The per-hook results of the first run.
+    .PARAMETER ResultSink
+        Optional list that receives the unmodified results of the second run.
+    .PARAMETER ShellReadingSink
+        Optional list that receives the same results, so the trace can mark them.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $PayloadText,
+        [Parameter(Mandatory)] [pscustomobject] $Registry,
+        [Parameter(Mandatory)] [string] $ToolName,
+        [AllowNull()] [System.Collections.Specialized.OrderedDictionary] $FirstDecision,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $FirstResult,
+        [AllowNull()] [System.Collections.Generic.List[object]] $ResultSink,
+        [AllowNull()] [System.Collections.Generic.List[object]] $ShellReadingSink
+    )
+
+    $ErrorActionPreference = 'Stop'
+    try {
+        if ($null -ne $FirstDecision -and $FirstDecision['hookSpecificOutput']['permissionDecision'] -eq 'deny') { return $FirstDecision }
+        $secondPayload = ConvertTo-HookCommandShellReadingPayload -PayloadText $PayloadText -ToolNames @('Bash')
+        if ([string]::IsNullOrEmpty($secondPayload)) { return $FirstDecision }
+
+        $second = @(Invoke-HookDispatchRunner -PayloadText $secondPayload -Registry $Registry -ToolName $ToolName)
+        foreach ($sink in @($ResultSink, $ShellReadingSink)) {
+            if ($null -ne $sink) { foreach ($item in $second) { $sink.Add($item) } }
+        }
+        $kept = @(foreach ($item in $second) {
+                if (@('deny', 'defer', 'ask') -notcontains $item.Decision) { continue }
+                $copy = $item.PSObject.Copy()
+                $copy.AdditionalContext = $null
+                if ($copy.Decision -eq 'deny') {
+                    $reason = if ([string]::IsNullOrEmpty($copy.Reason)) { "HOOK_DISPATCH_BLOCKED: $($copy.Hook) denied the command without a reason." } else { $copy.Reason }
+                    $copy.Reason = $reason + $script:PreToolUseDispatchShellReadingNote
+                }
+                $copy
+            })
+        if ($kept.Count -eq 0) { return $FirstDecision }
+        return (Join-HookDispatchDecision -Result @($FirstResult + $kept))
+    } catch {
+        return (Get-HookDispatchBlockDecision -Detail "the shell-reading step of issue #1382 failed ($($_.Exception.Message))")
+    }
+}
+
 function Invoke-PreToolUseDispatchDecision {
     <#
     .SYNOPSIS
@@ -80,14 +148,18 @@ function Invoke-PreToolUseDispatchDecision {
     .PARAMETER RegistryText
         The registry JSON text, or $null when the registry could not be read.
     .PARAMETER ResultSink
-        Optional list that receives one result object per dispatched hook, in registry order.
+        Optional list that receives one result object per dispatched hook, in registry order. The
+        results of a second run on the shell reading follow (issue #1382).
+    .PARAMETER ShellReadingSink
+        Optional list that receives only the results of the second run.
     #>
     [CmdletBinding()]
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
     param(
         [AllowNull()] [AllowEmptyString()] [string] $PayloadText,
         [AllowNull()] [AllowEmptyString()] [string] $RegistryText,
-        [AllowNull()] [System.Collections.Generic.List[object]] $ResultSink
+        [AllowNull()] [System.Collections.Generic.List[object]] $ResultSink,
+        [AllowNull()] [System.Collections.Generic.List[object]] $ShellReadingSink
     )
     $dependencyDecision = Get-HookDependencyFailureDecision -HookEvent PreToolUse -ReasonPrefix 'HOOK_DISPATCH_BLOCKED:'
     if ($null -ne $dependencyDecision) { return $dependencyDecision }
@@ -102,7 +174,8 @@ function Invoke-PreToolUseDispatchDecision {
 
     $results = @(Invoke-HookDispatchRunner -PayloadText $PayloadText -Registry $registry -ToolName $toolName)
     if ($null -ne $ResultSink) { foreach ($item in $results) { $ResultSink.Add($item) } }
-    return (Join-HookDispatchDecision -Result $results)
+    $decision = Join-HookDispatchDecision -Result $results
+    return (Invoke-PreToolUseDispatchShellReading -PayloadText $PayloadText -Registry $registry -ToolName $toolName -FirstDecision $decision -FirstResult $results -ResultSink $ResultSink -ShellReadingSink $ShellReadingSink)
 }
 
 function Invoke-PreToolUseDispatchEntryPoint {
@@ -133,10 +206,12 @@ function Invoke-PreToolUseDispatchEntryPoint {
     $registryText = $null
     try { $registryText = & $ReadRegistry } catch { $registryText = $null }
     $results = [System.Collections.Generic.List[object]]::new()
-    $decision = Invoke-PreToolUseDispatchDecision -PayloadText $payloadText -RegistryText $registryText -ResultSink $results
+    $shellReading = [System.Collections.Generic.List[object]]::new()
+    $decision = Invoke-PreToolUseDispatchDecision -PayloadText $payloadText -RegistryText $registryText -ResultSink $results -ShellReadingSink $shellReading
     if ($PerHookTrace) {
         foreach ($item in $results) {
             $trace = [ordered]@{ hook = $item.Hook; exitCode = $item.ExitCode; stdout = $item.Stdout; stderr = $item.Stderr; decision = $item.Decision; reason = $item.Reason; additionalContext = $item.AdditionalContext; error = $item.Error; modulesLoaded = @($item.ModulesLoaded) }
+            if ($shellReading.Contains($item)) { $trace['reading'] = 'shell' }
             & $WriteTrace ($trace | ConvertTo-Json -Compress -Depth 5 -EscapeHandling EscapeNonAscii)
         }
     }

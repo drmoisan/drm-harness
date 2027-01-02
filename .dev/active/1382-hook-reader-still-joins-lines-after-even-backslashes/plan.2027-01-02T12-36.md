@@ -111,7 +111,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
 
 ### Phase 2 — Dispatchers
 
-- [ ] [P2-T1] Add the second-reading step to `.claude/hooks/invoke-pretooluse-dispatch.ps1` and its bundle copy under `E/claude-customizations/.claude/hooks/`, with tests in a new file.
+- [x] [P2-T1] Add the second-reading step to `.claude/hooks/invoke-pretooluse-dispatch.ps1` and its bundle copy under `E/claude-customizations/.claude/hooks/`, with tests in a new file.
   - Context:
     - Edit: `.claude/hooks/invoke-pretooluse-dispatch.ps1` | `Invoke-PreToolUseDispatchShellReading`
     - Edit: `.claude/hooks/invoke-pretooluse-dispatch.ps1` | `Invoke-PreToolUseDispatchDecision`
