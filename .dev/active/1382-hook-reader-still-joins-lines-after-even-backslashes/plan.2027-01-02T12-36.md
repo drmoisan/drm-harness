@@ -163,7 +163,7 @@ The #1391 plan had a separate gate after its failing tests. It is not needed her
     - Test: `tests/scripts/claude-hooks/enforce-orchestration-preimplementation-gate-ux-records.Parity.Tests.ps1` | `keeps the four copies of the ux-records helper byte-identical`
   - Keep `-cmatch`, the anchors, the slug rule, the `..` guard, and the text `G[1-4]`, as `## Proposed Fix` of the #1391 spec states.
   - Acceptance: the four files are byte-identical, neither preimplementation gate file changed, and every row that [P3-T1] assigns to this task passes.
-- [ ] [P3-T3] State the admitted write in the `ux-implementation-handoff` and `ux-orchestrate` skills and in `docs/ux-gated-workflow.md`.
+- [x] [P3-T3] State the admitted write in the `ux-implementation-handoff` and `ux-orchestrate` skills and in `docs/ux-gated-workflow.md`.
   - Edit the `.agents/skills/` sources: the `Denied write` bullet (keep the rule to report a denial and not to write another way) and the exception list of `Preview and production code` (keep `.dev/ux/` and `.json`). Run the harness generator, and copy each source byte for byte to the Codex bundle.
   - Reword the `Handoff input` bullet under `## Limits` of the document: the file-tool write is admitted without a ready checkpoint, and `git add` and `git commit` are not.
   - Existing tests: `ux-skills-and-agents-contract.Tests.ps1`, the `ux-implementation-handoff` skill contract suite, and `UxAcceptance.Traceability.Tests.ps1` pass unchanged, because their tokens are kept.

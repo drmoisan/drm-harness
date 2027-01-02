@@ -57,7 +57,7 @@ The coordinator reports an uncovered event in the status of the run.
 - Penpot: the scoped read, create, property change, and SVG export were verified live on 2027-01-01. One part of the live check of UX-12 is open: the interrupted write was not exercised live and is unverified pending owner sign-in. The steps are in `.claude/lib/ux-evidence/penpot-live-check-runbook.md`.
 - Approval command: the live `/ux-approve` check is unverified until the owner runs it in a session. The tests use fixture envelopes.
 - Approved option: the option of an approval record is checked against the receipt only, because the run state holds no selected option.
-- Handoff input: without a ready orchestration checkpoint, the preimplementation gate denies a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json`.
+- Handoff input: the preimplementation gate admits a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json` without a ready orchestration checkpoint. `git add` and `git commit` of the file are not admitted without one.
 - Python publisher: the Python command line of the Codex publisher with `--packs core` does not publish the `.codex/lib/` libraries. A publication of the full tree and the TypeScript publisher do publish them.
 
 ## Setup in a Destination

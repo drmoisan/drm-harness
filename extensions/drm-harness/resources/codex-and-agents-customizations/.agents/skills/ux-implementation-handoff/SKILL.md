@@ -38,7 +38,7 @@ Write `.dev/ux/<workflow-slug>/handoff/handoff-input.json` with the content that
 
 - Inapplicable platform: when the application has no such part, state that in the member. Do not leave it out.
 - Approval values: the approved scope, the revisions, the accepted uncertainties, and the return-to-design conditions come from the approval records. Do not repeat them in this file.
-- Denied write: the preimplementation gate treats this JSON file as an implementation write when no orchestration checkpoint is ready. When the write is denied, report the denial to the owner. Do not write the file in another way.
+- Denied write: the preimplementation gate admits a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json` without a ready orchestration checkpoint. It does not admit another JSON file of that folder. `git add` and `git commit` of the file still need a ready checkpoint. When a write is denied, report the denial to the owner. Do not write the file in another way.
 
 ## Run the Writer
 
