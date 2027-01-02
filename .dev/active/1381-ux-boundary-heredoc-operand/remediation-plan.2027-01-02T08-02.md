@@ -69,7 +69,7 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
     - Test: `tests/scripts/codex-hooks/enforce-ux-write-boundary.Tests.ps1` | `denies <Form> <StateCase> with <Code>`
   - Behavior: the list expands each form to `denies <Form> <StateCase> with <Code>` with a run and without a run, with the code `UX_BOUNDARY_RECEIPT_STORE_WRITE`.
   - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before.R1-P1-T2.<timestamp>.md` records a non-zero `EXIT_CODE:`, the same `ExpectedExitCode:`, and exactly 6 failing cases per runtime by name; every other case of both files passes.
-- [ ] [P1-T3] Correct `Get-UxWriteBoundaryCommandTarget` in `.claude/hooks/ux-write-boundary-command.ps1` as **Correction** states and byte-copy the file to the other three of the four locations.
+- [x] [P1-T3] Correct `Get-UxWriteBoundaryCommandTarget` in `.claude/hooks/ux-write-boundary-command.ps1` as **Correction** states and byte-copy the file to the other three of the four locations.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandTarget`
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandBlindTarget`

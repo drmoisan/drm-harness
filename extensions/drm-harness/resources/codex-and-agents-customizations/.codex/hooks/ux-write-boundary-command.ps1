@@ -49,13 +49,13 @@
     Text entry: with -CommandText the function calls Read-UxWriteBoundaryCommandStructure of the
     structure file, whose help block lists the plain forms and states rule Q. A text of plain forms
     is read exactly: the lexical pass (ConvertTo-UxWriteBoundaryCommandText) writes its comments as
-    spaces and Read-CommandLineSegment reads the result. Every other text, and a plain text on
-    which the readings disagree (the pass returns a body, a record is not balanced, a command word
-    holds a $, or a message-heredoc span is counted by rule M), is unresolvable: it returns no
-    target, its records come from the three blind texts of rule Q, each read through -Segment with
-    -FailClosed, and the result carries Word, the words of those texts. Under -FailClosed every
-    unit is opaque, every record has the kind substitution, and the prefix rules (a) to (c) of
-    rule Q apply. With -Segment alone no structure is read and no lexical pass runs.
+    spaces and Read-CommandLineSegment reads the result. Every other text, and a plain text on which
+    the readings disagree (the pass returns a body, a record is not balanced, a command word holds a
+    $, or rule M counts a message-heredoc span), is unresolvable: it returns no target, its records
+    come from the three blind texts of rule Q, each read through -Segment with -FailClosed, and Word
+    holds the words of those texts. One record is added when rule M counts a span of a command whose
+    word was read and those texts give none. Under -FailClosed every unit is opaque, every record is
+    a substitution, and rule Q (a) to (c) apply. With -Segment alone neither reader nor pass runs.
 
     The command word is read after the redirections of the segment are removed, so a redirection
     before the command word (>out rm a, env >out rm a) does not hide it. Before the command word,
@@ -311,7 +311,7 @@ function Get-UxWriteBoundaryCommandBlindTarget {
         foreach ($item in $key) { [void] $seen.Add($item) }
         foreach ($item in ($text -split '[ \t\n;&|<>]+')) { if ($item.Length -gt 0 -and $seen.Add("`n`n`n$item")) { $word.Add($item) } }
     }
-    if ($SpanWord -and $unresolvable.Count -eq 0) { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'command word'; Kind = 'substitution' }) }
+    if ($SpanWord -and $unresolvable.Count -eq 0) { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'message-heredoc'; Kind = 'substitution' }) }
     return [pscustomobject]@{ Target = @(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray(); Word = $word.ToArray() }
 }
 
@@ -420,7 +420,7 @@ function Get-UxWriteBoundaryCommandTarget {
         $word = Get-UxWriteBoundaryCommandLeaf -Word $rawWord
         $argument = [string[]] @($plain | Select-Object -Skip ($start + 1))
         # A $ in the command word of a plain text: Bash runs what the variable or the span holds. Rule M: a span hides an operand.
-        if ($lexical -and ($rawWord.Contains('$') -or (Test-UxWriteBoundaryCommandSpanOperand -Word $word -Argument $argument -Redirect $redirect.ToArray() -PrefixWord $prefix.Word -ValueOption $script:UxWriteBoundaryCommandValueOption))) { $hidden = Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -SpanWord:($rawWord -cmatch '\${15}'); if ($rawWord.Contains('$') -or $hidden.Unresolvable.Count -gt 0) { return $hidden } }
+        if ($lexical -and ($rawWord.Contains('$') -or (Test-UxWriteBoundaryCommandSpanOperand -Word $word -Argument $argument -Redirect $redirect.ToArray() -PrefixWord $prefix.Word -ValueOption $script:UxWriteBoundaryCommandValueOption))) { $hidden = Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -SpanWord:($null -eq $prefix.Word -and ($rawWord -cmatch '\${15}' -or -not $rawWord.Contains('$'))); if ($null -eq $prefix.Word -or $hidden.Unresolvable.Count -gt 0) { return $hidden } }
         if ($null -ne $prefix.Word) {
             $later = @($argument | Where-Object { $script:UxWriteBoundaryCommandValueOption.ContainsKey((Get-UxWriteBoundaryCommandLeaf -Word $_)) })
             if ($prefix.Always -or $later.Count -gt 0) { $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' }) }
