@@ -239,13 +239,15 @@ jobs:
           ./scripts/ci/Select-PythonTestShard.ps1 -Mode Select -RootPath "${{ github.workspace }}" -ShardIndex ${{ matrix.shard }} -ShardCount ${{ strategy.job-total }}
 
       # The coverage data file has a non-dot name because upload-artifact skips hidden files.
+      # Issue #1378: the default distribution mode of pytest-xdist leaves one worker alone with the slow tests
+      # at the end. With worksteal, an idle worker takes tests from the longest queue.
       - name: Run tests with Pytest and coverage
         if: ${{ inputs.run-heavy }}
         env:
           COVERAGE_FILE: artifacts/python/coverage-shard-${{ matrix.shard }}.dat
         run: |
           mapfile -t shard_files < artifacts/python/shard-files.txt
-          poetry run pytest -n auto --cov --cov-branch --cov-report= --junitxml=artifacts/python/junit-shard-${{ matrix.shard }}.xml "${shard_files[@]}"
+          poetry run pytest -n auto --dist worksteal --cov --cov-branch --cov-report= --junitxml=artifacts/python/junit-shard-${{ matrix.shard }}.xml "${shard_files[@]}"
         continue-on-error: false
 
       - name: Upload Python shard coverage artifacts
