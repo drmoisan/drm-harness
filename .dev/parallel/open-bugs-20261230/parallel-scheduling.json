@@ -1,0 +1,106 @@
+{
+  "edges": [],
+  "items": [
+    {
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+      "branch_name": "bug/discovery-shell-deny-observation-lacks-hash-ttl-checks-1008",
+      "complexity_band": "C3",
+      "issue_num": 1008,
+      "plan_hash": "f00c42c335bc643f99404265c28e34e9677e66d3",
+      "plan_path": ".dev/active/1008-discovery-shell-deny-observation-lacks-hash-ttl-checks/plan.2026-12-30T18-59.md",
+      "preparation_status": "cleared"
+    },
+    {
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+      "branch_name": "bug/docs-findings-limit-envelope-schema-1230",
+      "complexity_band": "C3",
+      "issue_num": 1230,
+      "plan_hash": "8b22abcf81950bfb7ef2b8b7f56292f51c855ee0",
+      "plan_path": ".dev/active/1230-docs-findings-limit-envelope-schema/plan.2026-12-30T18-59.md",
+      "preparation_status": "cleared"
+    },
+    {
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+      "branch_name": "bug/parallel-coordinator-blocks-on-one-child-1287",
+      "complexity_band": "C3",
+      "issue_num": 1287,
+      "plan_hash": "c8f3d3f5ff4f0615504699a4e644fea8fd761632",
+      "plan_path": ".dev/active/1287-parallel-coordinator-blocks-on-one-child/plan.2026-12-30T19-33.md",
+      "preparation_status": "cleared"
+    },
+    {
+      "base_commit": "9aec8aca0c049a696bccdf256633b5d6cb268453",
+      "branch_name": "bug/records-leg-zero-byte-checkpoint-read-as-absent-1301",
+      "complexity_band": "C2",
+      "issue_num": 1301,
+      "plan_hash": "f11b9100cb3594b02c2a4feafe55d4d23515fa8f",
+      "plan_path": ".dev/active/1301-records-leg-zero-byte-checkpoint-read-as-absent/plan.2026-12-30T20-23.md",
+      "preparation_status": "cleared"
+    }
+  ],
+  "parallel_slug": "open-bugs-20261230",
+  "precedence": [],
+  "schema_version": 1,
+  "tolerated_overlaps": [
+    {
+      "a": 1008,
+      "b": 1230,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1008,
+      "b": 1287,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1008,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1230,
+      "b": 1287,
+      "benefit": 90,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1230,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    },
+    {
+      "a": 1287,
+      "b": 1301,
+      "benefit": 45,
+      "cost": 10,
+      "reasons": [
+        "path_overlap",
+        "module_overlap"
+      ]
+    }
+  ]
+}

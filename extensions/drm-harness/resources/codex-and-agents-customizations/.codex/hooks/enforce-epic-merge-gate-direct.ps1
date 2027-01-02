@@ -212,6 +212,29 @@ function Get-EpicMergeGateDirectTargetRoot {
     return ConvertTo-EpicMergeGateDirectPath -Path $root
 }
 
+function Get-EpicMergeGateDirectTargetKey {
+    <#
+    .SYNOPSIS
+        Return a key that is equal for two matches only when they have the same target (pure).
+    .DESCRIPTION
+        An unreadable target has one fixed key. The key of a readable target is its ordered list of
+        raw -C values. Resolved paths are not compared: two different lists can give one path under
+        a shallow session root and two paths under a deeper one (issue #1367).
+    .PARAMETER Match
+        The invocation match.
+    .OUTPUTS
+        System.String
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][pscustomobject] $Match)
+
+    # The rooted placeholder session root tests readability only.
+    if ($null -eq (Get-EpicMergeGateDirectTargetRoot -Match $Match -SessionRoot '/session')) { return 'unreadable' }
+    $values = @($Match.GlobalOptions | Where-Object { $_.Name -ceq '-C' } | ForEach-Object { [string]$_.Value })
+    return 'readable' + [string][char]0 + ($values -join [string][char]0)
+}
+
 function Get-EpicMergeGateDirectEpicCheckpoint {
     <#
     .SYNOPSIS
@@ -612,6 +635,11 @@ function Get-EpicMergeGateDirectMergeDecision {
         without a git push to main, the leg returns Applies $false and invokes no seam. Otherwise it
         reads the session root, lists the worktrees, and runs stages T to L3. An unexpected error
         denies with the verification-error reason.
+
+        Issue #1367: when the leg does not apply to the whole text and the text holds more than one
+        action (a merge, a pull, or a push to main), each one whose target differs from the first is
+        evaluated alone, and the first evaluation that applies decides. The leg admits only a merge
+        that is the whole text, so this can add a denial and cannot admit a text.
     .PARAMETER CommandText
         The Bash command text.
     .PARAMETER GetSessionRoot
@@ -641,11 +669,21 @@ function Get-EpicMergeGateDirectMergeDecision {
         $invocations = @{
             merge = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'merge')
             pull  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'pull')
-            push  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'push')
+            push  = @(Get-EpicMergeGateDirectGitWord -CommandText $text -Subcommand 'push' | Where-Object { Test-EpicMergeGateDirectMainPush -Match $_ })
         }
-        $mainPush = @($invocations.push | Where-Object { Test-EpicMergeGateDirectMainPush -Match $_ }).Count -gt 0
-        if ($invocations.merge.Count -eq 0 -and $invocations.pull.Count -eq 0 -and -not $mainPush) { return Get-EpicMergeGateDirectResult -Applies $false -Detail $null }
+        if ($invocations.merge.Count -eq 0 -and $invocations.pull.Count -eq 0 -and $invocations.push.Count -eq 0) { return Get-EpicMergeGateDirectResult -Applies $false -Detail $null }
         $stage = Get-EpicMergeGateDirectStageDetail -CommandText $text -Invocations $invocations -GetSessionRoot $GetSessionRoot -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText
+        if (-not $stage.Applies) {
+            $actions = @(foreach ($word in 'merge', 'pull', 'push') { $invocations[$word] | ForEach-Object { @{ Word = $word; Match = $_ } } })
+            $firstKey = if ($actions.Count -gt 1) { Get-EpicMergeGateDirectTargetKey -Match $actions[0].Match }
+            foreach ($action in @($actions | Select-Object -Skip 1)) {
+                if ([string]::Equals((Get-EpicMergeGateDirectTargetKey -Match $action.Match), $firstKey, [System.StringComparison]::Ordinal)) { continue }
+                $single = @{ merge = @(); pull = @(); push = @() }
+                $single[$action.Word] = @($action.Match)
+                $stage = Get-EpicMergeGateDirectStageDetail -CommandText $text -Invocations $single -GetSessionRoot $GetSessionRoot -ReadEpicCheckpointText $ReadEpicCheckpointText -ReadChildCheckpointText $ReadChildCheckpointText -ReadPlannerCheckpointText $ReadPlannerCheckpointText
+                if ($stage.Applies) { break }
+            }
+        }
         return Get-EpicMergeGateDirectResult -Applies $stage.Applies -Detail $stage.Detail
     }
     catch {

@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Scope predicate and pull-request selector reader for the epic merge gate (issue #952).
+    Scope predicate, pull-request selector reader, and one-merge rule for the epic merge gate
+    (issues #952 and #1367).
 .DESCRIPTION
     Dot-sourced by enforce-epic-merge-gate.ps1 on both runtimes; this file is byte-identical in
     .claude/hooks and .codex/hooks. Under a merge queue every gh pr merge spelling (--merge, -m,
@@ -8,6 +9,10 @@
     queue, and the gh api mutations enqueuePullRequest, enablePullRequestAutoMerge, and
     mergePullRequest and the REST pulls/<n>/merge endpoint also reach the base branch. All of
     them are in scope. A gh pr merge whose only action flag is --disable-auto is out of scope.
+
+    Issue #1367: the gate resolves one pull-request number for one command text, so
+    Get-EpicMergeGateMultipleActionDecision denies a text that holds more than one merge or enqueue
+    action, and a text in scope whose merge cannot be read.
 
     Pure string logic only: no disk, process, network, clock, or environment access. The file
     dot-sources and imports nothing; it consumes Get-CommandLineInvocation and
@@ -27,6 +32,13 @@ $script:EpicMergeGateValueFlags = @('-b', '--body', '-F', '--body-file', '-t', '
 
 # GraphQL mutations that merge, enqueue, or schedule the merge of a pull request.
 $script:EpicMergeGateMutationNames = @('enqueuePullRequest', 'enablePullRequestAutoMerge', 'mergePullRequest')
+
+# A mutation field of a GraphQL document: a mutation name before '('. The name that follows the word
+# mutation is the operation name and is not a field.
+$script:EpicMergeGateMutationFieldPattern = '(?i)(?<!\bmutation\s+)\b(?:' + ($script:EpicMergeGateMutationNames -join '|') + ')[\s,]*\('
+
+# The written words of one merge action, counted in text that the reader cannot read in full.
+$script:EpicMergeGateActionWordPattern = '(?i)(?<![\w-])pr(?:\s+-\S+(?:\s+(?!-|merge\b)\S+)?)*\s+merge(?![\w-])|pulls/\d+/merge(?![\w-])|' + $script:EpicMergeGateMutationFieldPattern
 
 # The REST merge endpoint path; group 1 is the pull-request number.
 $script:EpicMergeGateRestMergePattern = '(?:^|/)pulls/(\d+)/merge(?:$|[^\w-])'
@@ -187,4 +199,83 @@ function Get-EpicMergeGateSelectorPrNumber {
         }
     }
     return $null
+}
+
+function Get-EpicMergeGateActionCount {
+    <#
+    .SYNOPSIS
+        Count the merge and enqueue actions of one reading of a command text (issue #1367).
+    .DESCRIPTION
+        Counts each Structural gh pr merge match, whatever its flags; each Structural gh api match
+        that names the REST merge endpoint; and each mutation field of a Structural gh api match, at
+        least one for a match that names a mutation. When a match is not Structural, the written
+        merge words of the text are counted too, and the larger count is used.
+    .OUTPUTS
+        System.Collections.Specialized.OrderedDictionary with Count, and Unread, which is $true when
+        a match is not Structural and no Structural action exists.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param([Parameter(Mandatory)][AllowEmptyString()][string] $CommandText)
+
+    $count = 0
+    $unresolved = $false
+    foreach ($match in @(Get-CommandLineInvocation -CommandText $CommandText -CommandWord 'gh' -SubcommandPath @('pr', 'merge'))) {
+        if ($match.Status -eq 'Structural') { $count++ } else { $unresolved = $true }
+    }
+    foreach ($match in @(Get-CommandLineInvocation -CommandText $CommandText -CommandWord 'gh' -SubcommandPath @('api'))) {
+        $tokens = @($match.Segment.Tokens) -join ' '
+        if ($match.Status -ne 'Structural') {
+            $unresolved = $true
+        } elseif (Test-EpicMergeGateApiMutationText -Text $tokens) {
+            $count += [Math]::Max(1, [regex]::Matches($tokens, $script:EpicMergeGateMutationFieldPattern).Count)
+        }
+    }
+    $unread = $unresolved -and $count -eq 0
+    if ($unresolved) {
+        $written = [regex]::Matches(($CommandText -replace '[\\"'']', ''), $script:EpicMergeGateActionWordPattern).Count
+        $count = [Math]::Max($count, $written)
+    }
+    return [ordered]@{ Count = $count; Unread = $unread }
+}
+
+function Get-EpicMergeGateMultipleActionDecision {
+    <#
+    .SYNOPSIS
+        Deny a text with more than one merge action, or with a merge that cannot be read (issue #1367).
+    .DESCRIPTION
+        The count is the largest over three readings of the line breaks: the text as the reader
+        reads it; every backslash run before a break read as a break; and LF read by parity with
+        every CRLF read as a break. A text is in scope when any reading is in scope, so a join can
+        neither hide a merge nor bring a merge under the evidence of another pull request.
+    .PARAMETER CommandText
+        The Bash command text.
+    .OUTPUTS
+        System.Collections.Specialized.OrderedDictionary with Denied and Reason.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param([Parameter(Mandatory)][AllowEmptyString()][AllowNull()][string] $CommandText)
+
+    $source = [string]$CommandText
+    $breakKept = [regex]::Replace($source, '\\+\r?\n', "`n")
+    $parity = [regex]::Replace($source, '\\+\r\n', "`n")
+    $parity = [regex]::Replace($parity, '(?<!\\)((?:\\\\)*)\\\n', '$1 ')
+    $parity = [regex]::Replace($parity, '\\+\n', "`n")
+
+    $inScope = Test-EpicMergeGateCommandInScope -CommandText $source
+    $action = Get-EpicMergeGateActionCount -CommandText $source
+    if ($inScope -and $action.Unread -and $null -eq (Get-EpicMergeGateSelectorPrNumber -CommandText $source)) {
+        return [ordered]@{ Denied = $true; Reason = 'EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: the command text holds a merge or enqueue action that the gate cannot read, so no pull request can be bound to it. Write the merge plainly, as gh pr merge <number> with its flags, without a variable as the command word or an unbalanced quote, and submit it as its own command.' }
+    }
+    $most = $action.Count
+    foreach ($reading in $breakKept, $parity) {
+        if ([string]::Equals($reading, $source, [System.StringComparison]::Ordinal)) { continue }
+        if (Test-EpicMergeGateCommandInScope -CommandText $reading) { $inScope = $true }
+        $most = [Math]::Max($most, (Get-EpicMergeGateActionCount -CommandText $reading).Count)
+    }
+    if ($inScope -and $most -gt 1) {
+        return [ordered]@{ Denied = $true; Reason = "EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_MULTIPLE_ACTIONS: the command text holds $most merge or enqueue actions, counting --disable-auto commands, and the gate proves one pull request for each command; each merge must be its own command. Submit each merge in a separate call." }
+    }
+    return [ordered]@{ Denied = $false; Reason = $null }
 }

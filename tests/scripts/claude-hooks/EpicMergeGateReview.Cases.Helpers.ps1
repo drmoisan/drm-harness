@@ -202,7 +202,8 @@ function Get-EpicMergeGateReviewShapeRow {
     .DESCRIPTION
         A denied form expands to three rows: the key with a passing review, pending- with the key
         and no review, and nokey- without the key. The first two expect REVIEW_GATE_HEAD_UNRESOLVED
-        and the third an allow, all before any process.
+        and the third an allow, or EPIC_MERGE_GATE_MULTIPLE_ACTIONS for a form with two merges, all
+        before any process.
     .OUTPUTS
         System.Collections.Hashtable, one per row
     #>
@@ -214,10 +215,12 @@ function Get-EpicMergeGateReviewShapeRow {
     $backslash = [string][char]92
     $query = Get-EpicMergeGateReviewConfirmationQuery
     $unresolved = 'REVIEW_GATE_HEAD_UNRESOLVED'
+    # Issue #1367: a text with two merges is denied without the key as well.
+    $multiple = 'chain-semicolon', 'chain-and', 'chain-or', 'chain-background', 'chain-newline', 'chain-second-bare'
     foreach ($form in @(Get-EpicMergeGateReviewDeniedForm)) {
         @{ Name = $form.Name; Command = $form.Command; Expected = $unresolved; NoProcess = $true }
         @{ Name = "pending-$($form.Name)"; Command = $form.Command; Remove = @('remediation_loop'); Expected = $unresolved; NoProcess = $true }
-        @{ Name = "nokey-$($form.Name)"; Command = $form.Command; Remove = @('review_mode', 'remediation_loop'); Expected = 'allow'; NoProcess = $true }
+        @{ Name = "nokey-$($form.Name)"; Command = $form.Command; Remove = @('review_mode', 'remediation_loop'); Expected = $(if ($multiple -ccontains $form.Name) { 'EPIC_MERGE_GATE_MULTIPLE_ACTIONS' } else { 'allow' }); NoProcess = $true }
     }
 
     $notPassed = @{

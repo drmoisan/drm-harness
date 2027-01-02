@@ -207,6 +207,8 @@ function Invoke-CodexEpicMergeDecision {
 
     # Review guard (issue #1097): inert without review_mode concurrent, so it precedes every allow branch.
     $reviewDecision = Get-EpicMergeGateReviewShapeDecision -CommandText $command -KnownCheckpoint $child -KnownPrNumber $prNumber
+    # Issue #1367: one readable merge for each text. It follows the shape check, which keeps its reasons, and precedes every allow.
+    if (-not $reviewDecision.Denied) { $reviewDecision = Get-EpicMergeGateMultipleActionDecision -CommandText $command }
     if (-not $reviewDecision.Denied) {
         if (-not $inScope) {
             return $null

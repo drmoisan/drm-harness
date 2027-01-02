@@ -1,0 +1,95 @@
+Timestamp: 2027-01-02T02-04
+Command: sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath tests/scripts/claude-hooks/enforce-epic-merge-gate-direct.MainPush.Tests.ps1 tests/scripts/codex-hooks/enforce-epic-merge-gate-direct-main-push.Tests.ps1
+EXIT_CODE: 1
+ExpectedExitCode: 1
+Output Summary:
+- State: the direct helper before the push evaluation (SHA-256 8dafe5fa3232, equal in the four directories).
+- 36 passed, 84 failed, every failure on an assertion. Each runtime has 42 failures: the 21 DP-01 texts, each through the leg and through the full gate.
+- Every DP-01 row fails in both runtimes. Every DP-02 (12 for each runtime), DP-03 (3), and DP-04 (2) row passes.
+
+Failing titles:
+
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main before a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main after a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main before a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main after a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all before a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all after a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all before a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all after a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push before a merge with an unreadable target
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a merge with an unreadable target
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a plain push to main
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a plain merge and a merge of main into the integration branch
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after an option value, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after an option value, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a redirection target, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a redirection target, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all, 2 before LF after a comment, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all, 2 before LF after a comment, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, merge with an unreadable target
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main before a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main after a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main before a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main after a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all before a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all after a plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all before a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all after a plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push before a merge with an unreadable target
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a merge with an unreadable target
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a plain push to main
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a plain merge and a merge of main into the integration branch
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after an option value, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after an option value, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a redirection target, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a redirection target, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all, 2 before LF after a comment, plain merge
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all, 2 before LF after a comment, plain pull
+- Claude direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main before a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main after a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main before a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push HEAD:main after a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all before a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all after a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all before a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all after a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push before a merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a plain push to main
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push after a plain merge and a merge of main into the integration branch
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after an option value, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after an option value, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a redirection target, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a redirection target, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all, 2 before LF after a comment, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push --all, 2 before LF after a comment, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the leg denies push, 2 before LF after a comment, merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main before a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main after a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main before a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push HEAD:main after a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all before a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all after a plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all before a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all after a plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push before a merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a merge with an unreadable target
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a plain push to main
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push after a plain merge and a merge of main into the integration branch
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after an option value, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after an option value, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a redirection target, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a redirection target, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all, 2 before LF after a comment, plain merge
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push --all, 2 before LF after a comment, plain pull
+- Codex direct leg with a push to main beside other commands (issue #1367).DP-01 the full gate denies push, 2 before LF after a comment, merge with an unreadable target
