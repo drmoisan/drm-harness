@@ -332,7 +332,8 @@ function Get-UxWriteBoundaryCommandTarget {
     .OUTPUTS
         PSCustomObject with Target (objects with Operand, Path, Command, DirectoryCandidate),
         Unresolvable (objects with Operand, Command, Kind), and Uncovered (objects with Form,
-        Command, Text), each in call order, and, for an unresolvable command text, Word.
+        Command, Text), each in call order, and, for an unresolvable text or a substitution record, Word,
+        the words of the blind texts: a receipt-store path that the text only reads is denied as well.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -388,7 +389,7 @@ function Get-UxWriteBoundaryCommandTarget {
         $plain = [System.Collections.Generic.List[string]]::new()
         $redirect = [System.Collections.Generic.List[string]]::new()
         $fed = [System.Collections.Generic.List[string]]::new()
-        $pending = ''
+        $pending = ''; $redirectEnd = -1
         # Rule Q (c): the words of the unit in order, the place of each plain word in them, and the place of the first trigger.
         $sequence = [System.Collections.Generic.List[string]]::new()
         $place = [System.Collections.Generic.List[int]]::new()
@@ -397,7 +398,7 @@ function Get-UxWriteBoundaryCommandTarget {
             $operator = $pending -ceq '' -and $item -cmatch '^[0-9]*\x01$|^(?:[0-9]*|&)>{1,2}\S*$'
             if ($triggerAt -lt 0 -and ($operator -or ($pending -ceq '' -and $item.StartsWith('#', [System.StringComparison]::Ordinal)))) { $triggerAt = $sequence.Count }
             if (-not $operator) { $sequence.Add($item) }
-            if ($pending -cne '') { if ($pending -ceq '>') { $redirect.Add($item) } else { $fed.Add($item) }; $pending = ''; continue }
+            if ($pending -cne '') { if ($pending -ceq '>') { $redirect.Add($item); $redirectEnd = $sequence.Count } else { $fed.Add($item) }; $pending = ''; continue }
             # A marker token is an input operator: its word feeds the command and is no target.
             if ($item -cmatch '^[0-9]*\x01$') { $pending = '<'; continue }
             # An operator token starts with > or >>, after an optional file descriptor number or &.
@@ -421,14 +422,13 @@ function Get-UxWriteBoundaryCommandTarget {
         # A $ in the command word of a plain text: Bash runs what the variable or the span holds. Rule M: a span hides an operand.
         if ($lexical -and ($rawWord.Contains('$') -or (Test-UxWriteBoundaryCommandSpanOperand -Word $word -Argument $argument -Redirect $redirect.ToArray() -PrefixWord $prefix.Word -ValueOption $script:UxWriteBoundaryCommandValueOption))) { $hidden = Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -SpanWord:($rawWord -cmatch '\${15}'); if ($rawWord.Contains('$') -or $hidden.Unresolvable.Count -gt 0) { return $hidden } }
         if ($null -ne $prefix.Word) {
-            # An option that is not modelled hides the command word, so the word is not read. The
-            # segment is unresolvable when a later token is named like a modelled command.
             $later = @($argument | Where-Object { $script:UxWriteBoundaryCommandValueOption.ContainsKey((Get-UxWriteBoundaryCommandLeaf -Word $_)) })
             if ($prefix.Always -or $later.Count -gt 0) { $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' }) }
         }
         $relativeUnknown = $afterDirectoryChange -or $prefix.Directory
         $opaque = $FailClosed -or $entry.Opaque
         $openEnded = @('$(', '`', '{', '(') -ccontains $entry.Delimiter
+        if ($openEnded -and $pending -ceq '' -and $redirectEnd -eq $sequence.Count -and $entry.RawText -cnotmatch '[ \t]\z') { $redirect[$redirect.Count - 1] += '$(' } # An attached substitution is a part of the operand.
         foreach ($operand in $redirect) {
             $resolved = Resolve-UxWriteBoundaryCommandOperand -Operand $operand -Cwd $Cwd -ProfilePath $ProfilePath -AfterDirectoryChange $afterDirectoryChange
             if ($opaque -or $null -ne $resolved.Kind) {
@@ -494,6 +494,6 @@ function Get-UxWriteBoundaryCommandTarget {
             }
         }
     }
-
+    if ($lexical -and @($unresolvable | Where-Object { $_.Kind -ceq 'substitution' }).Count -gt 0) { return [pscustomobject]@{ Target = $target.ToArray(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray(); Word = (Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath).Word } }
     return [pscustomobject]@{ Target = $target.ToArray(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray() }
 }

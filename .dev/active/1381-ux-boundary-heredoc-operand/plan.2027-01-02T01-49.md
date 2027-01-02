@@ -119,7 +119,7 @@ No path of `## Write Set` below is in those lists, and this plan edits none of t
   - Help: the `Text entry` paragraph names the counted SPAN beside the other unresolvable texts, in place and without added lines.
   - Existing tests: `reads a plain text fail closed when the command word of a resolved structure holds a variable`, `marks <Kind> as unresolvable`, and `returns no record for <Form>` are unchanged, because a text without a SPAN takes the same path as before.
   - Acceptance: every SPAN row of [P1-T2] and [P1-T3] passes; only the H1, H2, and H3 rows still fail; the four copies have equal hashes, and each has at most 499 lines.
-- [ ] [P1-T7] Correct H1, H2, and H3 in `.claude/hooks/ux-write-boundary-command.ps1` and its three copies.
+- [x] [P1-T7] Correct H1, H2, and H3 in `.claude/hooks/ux-write-boundary-command.ps1` and its three copies.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandTarget`
     - Match: `.claude/hooks/enforce-ux-write-boundary.ps1` | `Get-UxWriteBoundaryEntryTarget`
