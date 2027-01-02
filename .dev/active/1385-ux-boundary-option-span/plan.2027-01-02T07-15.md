@@ -139,7 +139,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
 
 ### Phase 2 — Stage B and final QC
 
-- [ ] [P2-T1] Take in the integration branch with #1386, repeat the comparison, settle every row of the newest `<FEATURE>/evidence/other/stage-b-inputs.<timestamp>.md`, and record the results in `<FEATURE>/evidence/other/stage-b-results.<timestamp>.md`.
+- [x] [P2-T1] Take in the integration branch with #1386, repeat the comparison, settle every row of the newest `<FEATURE>/evidence/other/stage-b-inputs.<timestamp>.md`, and record the results in `<FEATURE>/evidence/other/stage-b-results.<timestamp>.md`.
   - Merge: after the stop point, merge `origin/epic/ux-gated-workflow-integration` into the feature branch with a normal merge, without a rebase. Conflicts are resolved so that the changes of both items stay; a conflict that needs a design decision is reported, not decided.
   - Help text after the merge, before the sync check: the sentences of COMMAND, STRUCTURE, and `ux-write-boundary-command-scan.ps1` (and of WORDS when it holds them) that say a hidden operand is refused while a run is active name the exception of #1386 for four approved gates, in the words of the merged ENTRY. Comment text only, in all four copies.
   - Sync check: the phase-gate form of `[P1-T8]`, with the test selection of the paths that the merge changed on either side since the previous merge base, plus both `enforce-ux-write-boundary.ApprovedGates` suites of #1386, `enforcement-hooks-no-python-invocation`, and `test-name-uniqueness`. Record: `<FEATURE>/evidence/qa-gates/sync-check.<timestamp>.md`.
