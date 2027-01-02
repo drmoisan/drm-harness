@@ -26,11 +26,11 @@ Describe 'UxEvidenceCapture viewports' {
 
         function Initialize-FixtureProfile {
             # Select a fixture profile with the given fields in the in-memory files.
-            param([hashtable] $Field = @{})
+            param([hashtable] $Field = @{}, [string] $Folder = '.claude/lib/ux-workflow')
             $content = @{ schema_version = 1; profile_id = 'fixture-profile'; description = 'Fixture profile.'; production_paths = @('src/**'); preview_paths = @('previews/**'); boundary_checks = @('http'); capture_window_sizes = @(@{ name = 'laptop'; width = 1280; height = 720 }) }
             foreach ($name in $Field.Keys) { $content[$name] = $Field[$name] }
             $script:File['.dev/ux/application-profile.json'] = Get-FixtureByte '{"schema_version": 1, "profile_id": "fixture-profile"}'
-            $script:File['.claude/lib/ux-workflow/profiles/fixture-profile.json'] = Get-FixtureByte (ConvertTo-Json -InputObject $content -Depth 5)
+            $script:File["$Folder/profiles/fixture-profile.json"] = Get-FixtureByte (ConvertTo-Json -InputObject $content -Depth 5)
         }
 
         function Get-CapturedViewport {
@@ -69,6 +69,31 @@ Describe 'UxEvidenceCapture viewports' {
             $script:File['.dev/ux/application-profile.json'] = Get-FixtureByte "{`"schema_version`": 1, `"profile_id`": `"$_`"}"
             $script:File[$path] = [System.IO.File]::ReadAllBytes((Join-Path $script:RepoRoot $path))
             Get-CapturedViewport | Should -BeExactly @('desktop 1440x900@1', 'narrow 390x844@1')
+        }
+    }
+
+    Context 'profile folder (issue #1330)' {
+        It 'uses the Codex profile folder when only the Codex library exists' {
+            $script:File['.codex/lib/ux-workflow/UxWorkflow.psm1'] = Get-FixtureByte 'fixture module'
+            Initialize-FixtureProfile -Folder '.codex/lib/ux-workflow' -Field @{ evidence_viewports = @(@{ name = 'codex'; width = 800; height = 600 }) }
+            Get-CapturedViewport | Should -BeExactly 'codex 800x600@1'
+        }
+
+        It 'uses the Claude profile folder when both libraries exist' {
+            $script:File['.claude/lib/ux-workflow/UxWorkflow.psm1'] = Get-FixtureByte 'fixture module'
+            $script:File['.codex/lib/ux-workflow/UxWorkflow.psm1'] = Get-FixtureByte 'fixture module'
+            Initialize-FixtureProfile -Folder '.codex/lib/ux-workflow' -Field @{ evidence_viewports = @(@{ name = 'codex'; width = 800; height = 600 }) }
+            Initialize-FixtureProfile -Field @{ evidence_viewports = @(@{ name = 'claude'; width = 700; height = 500 }) }
+            Get-CapturedViewport | Should -BeExactly 'claude 700x500@1'
+        }
+
+        It 'names the Codex profile file of a malformed profile in a Codex-only installation' {
+            $script:File['.codex/lib/ux-workflow/UxWorkflow.psm1'] = Get-FixtureByte 'fixture module'
+            $script:File['.dev/ux/application-profile.json'] = Get-FixtureByte '{"schema_version": 1, "profile_id": "fixture-broken"}'
+            $script:File['.codex/lib/ux-workflow/profiles/fixture-broken.json'] = Get-FixtureByte '{}'
+            $failure = { Invoke-FixtureCapture -Without 'Viewport' } | Should -Throw -PassThru
+            $failure.Exception.Message | Should -BeLike 'UX_CAPTURE_INVALID_VIEWPORT: *PROFILE_MALFORMED*Correct .codex/lib/ux-workflow/profiles/fixture-broken.json*'
+            $script:Event | Should -BeNullOrEmpty
         }
     }
 
