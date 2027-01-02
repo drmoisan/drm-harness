@@ -88,6 +88,7 @@ export const VIRTUAL_RESOURCE_DIRECTORIES: ReadonlyArray<
   [".codex/lib/discovery-validation", "lib/discovery-validation"],
   [".codex/lib/epic-wave", "lib/epic-wave"],
   [".codex/lib/development-docs", "lib/development-docs"],
+  [".codex/lib/ux-approval", "lib/ux-approval"],
   [".codex/lib/ux-workflow", "lib/ux-workflow"],
   [".codex/lib/ux-workflow/profiles", "lib/ux-workflow/profiles"],
 ];
