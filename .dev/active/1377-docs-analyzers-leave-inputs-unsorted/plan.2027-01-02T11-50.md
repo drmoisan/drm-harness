@@ -89,7 +89,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `.claude/lib/docs/DocsAnalyzerRegistry.psm1` | `Get-DocsOrdinalSortedRecord`
     - Match: `.claude/lib/docs/DocsSurface.psm1` | `Get-DocsOrdinalSortedItem`
     - Test: `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1` | `returns elements by element_id and diagnostics by id, each with its own fields`
-- [ ] [P2-T4] Cast both arrays to `[array]` and the comparer to `[System.Collections.IComparer]` in the sort of `New-UxHandoffCitationList` in `.claude/lib/ux-workflow/UxHandoffDocument.psm1`, as the spec section "UX site" states, with a comment that without the casts PowerShell leaves the items unsorted. Acceptance: the P1-T5 case and the golden case `UX-14 handoff output equals the golden fixture entry` pass.
+- [x] [P2-T4] Cast both arrays to `[array]` and the comparer to `[System.Collections.IComparer]` in the sort of `New-UxHandoffCitationList` in `.claude/lib/ux-workflow/UxHandoffDocument.psm1`, as the spec section "UX site" states, with a comment that without the casts PowerShell leaves the items unsorted. Acceptance: the P1-T5 case and the golden case `UX-14 handoff output equals the golden fixture entry` pass.
   - Context:
     - Edit: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `New-UxHandoffCitationList`
     - Test: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `sorts boards and a shared foundation with their own hash and approval`

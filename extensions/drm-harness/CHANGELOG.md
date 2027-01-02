@@ -136,6 +136,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after each phase gate, the stop hook resolves an item worktree by branch plus issue, and the
   epic progress report renders a recorded `gate_denial` as `policy_hold (gate: <reason_code>;
   recovery: <recovery>)`.
+- Docs analyzers and the UX handoff citation list now return items in ordinal order (issue #1377).
+  Before this fix, seven functions sorted the names but not the items that belong to them.
+  **Behavior change:** a rerun over a UX handoff that was written before this fix can end with
+  `TARGET_EXISTS_DIFFERENT`. In that case the writer writes nothing. The cause is the citation
+  order. When the citations of a handoff were out of order, the fix changes
+  `handoff-citations.json`, the "Approved Artifacts" lines, and `UX Handoff Manifest SHA-256`.
+  What to do: when the slice already has a potential entry, keep that entry and do not run the
+  writer again. When you need a new run, for example for a further slice of the same workflow,
+  compare the file that the refusal names with the approved scope, and ask the owner before you
+  replace it. The writer has no option to overwrite a file. After the owner agrees, move the named
+  file away and run the writer again. Do the same when the next refusal names the other file.
 
 ### Removed
 
