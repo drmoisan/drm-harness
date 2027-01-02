@@ -183,4 +183,31 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt 
 
         Test-UxWriteBoundaryEntryStoreNamed -CommandText $Text -StoreRoot $storeRoot | Should -Be $Expected
     }
+
+    It 'passes EveryGateApproved <Expected> explicitly for <StateCase>' -ForEach @(
+        @{ StateCase = 'four gates approved'; Expected = $true; Setting = @{ Base = 'approved' } }
+        @{ StateCase = 'no run'; Expected = $false; Setting = @{ NoRun = $true } }
+        @{ StateCase = 'G1 not approved'; Expected = $false; Setting = @{ Base = 'approved'; Gate = 'G1'; Status = 'in_review' } }
+        @{ StateCase = 'G2 not approved'; Expected = $false; Setting = @{ Base = 'approved'; Gate = 'G2'; Status = 'in_review' } }
+        @{ StateCase = 'G3 not approved'; Expected = $false; Setting = @{ Base = 'approved'; Gate = 'G3'; Status = 'in_review' } }
+        @{ StateCase = 'G4 not approved'; Expected = $false; Setting = @{ Base = 'approved'; Gate = 'G4'; Status = 'in_review' } }
+        @{ StateCase = 'an empty gate table'; Expected = $false; Setting = @{ Base = 'approved'; EmptyGateTable = $true } }
+        @{ StateCase = 'an invalid state'; Expected = $false; Setting = @{ Base = 'approved'; State = 'malformed' } }
+        @{ StateCase = 'the error path'; Expected = $false; Setting = @{ Base = 'approved'; TargetThrows = $true } }
+    ) {
+        $script:PolicyCall = [System.Collections.Generic.List[object]]::new()
+        Mock Get-UxWriteBoundaryDecision {
+            $script:PolicyCall.Add(@{ Bound = $PesterBoundParameters.ContainsKey('EveryGateApproved'); Value = [bool] $EveryGateApproved; StateStatus = $StateStatus })
+            return [pscustomobject]@{ Decision = 'none'; Reason = $null; Denied = @() }
+        }
+        if ($Setting['EmptyGateTable']) { Mock Get-UxGateState { [pscustomobject]@{ PermittedScope = 'production'; Gates = @{} } } }
+        if ($Setting['TargetThrows']) { Mock Get-UxWriteBoundaryEntryTarget { throw 'fixture target failure' } }
+
+        $null = Invoke-FixtureBoundary -Command 'mkdir -p "$OUT/x"' -Setting $Setting
+
+        $script:PolicyCall.Count | Should -Be 1
+        $script:PolicyCall[0].Bound | Should -BeTrue -Because 'every call names the switch with a value'
+        $script:PolicyCall[0].Value | Should -Be $Expected
+        if ($Setting['TargetThrows']) { $script:PolicyCall[0].StateStatus | Should -BeExactly 'internal-error' }
+    }
 }

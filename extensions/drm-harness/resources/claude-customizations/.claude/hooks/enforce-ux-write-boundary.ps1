@@ -12,8 +12,12 @@
     Covered tools: Write and Edit (tool_input.file_path), NotebookEdit (tool_input.notebook_path),
     and Bash for the modelled write commands of ux-write-boundary-command.ps1 (output redirection,
     cp, mv, tee, sed -i, touch, mkdir, and rm with literal operands). A matched file tool whose path
-    field is absent or empty, which covers legacy MultiEdit, and an operand that cannot be derived
-    on a modelled Bash write command, are denied while a run is active in the session-root worktree.
+    field is absent or empty, which covers legacy MultiEdit, is denied while a run is active in the
+    session-root worktree. A hidden target, which is an operand that cannot be derived on a modelled
+    Bash write command, is denied while a run is active, until G1, G2, G3, and G4 each have
+    the recorded status approved. Issue #1386 introduced this exception to AC-36 of issue #1327. The
+    statuses are compared, and no hash is recomputed. The state that decides is the one of the
+    session-root worktree, also for a hidden target in a sibling worktree.
 
     Outcomes: with no ux-state.json in the target worktree and no receipt-store target the hook
     emits nothing. A denied call emits the PreToolUse deny decision JSON and exits 0; the reason
@@ -25,7 +29,7 @@
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
         globs outside modelled commands. On a modelled write command such an operand is denied
-        while a run is active.
+        while a run is active, until all four gates are approved (issue #1386).
       - Recognized command forms, reported while a run is active and never denied: script files,
         interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
         scripts, and formatters with a write option.
@@ -36,7 +40,13 @@
     Receipt-store operand of a command text outside the plain forms (rule S of
     ux-write-boundary-command-structure.ps1): the operand of each unresolvable record, and each
     word of the blind texts, is resolved against the envelope cwd and the profile path, and a path
-    under the receipt store root is denied with and without a run.
+    under the receipt store root is denied with and without a run. A text that holds an operand that
+    cannot be derived and names the parent folder of the store as a whole path segment is denied as
+    a store write in every state (issue #1386).
+    Accepted cost: a text that only reads the store and also holds a target that cannot be derived is
+    denied in every state, with no run too.
+    Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob
+    in the folder name, a script file, and the literal parent folder itself.
 
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.
@@ -75,8 +85,9 @@ function Get-UxWriteBoundaryEntryWorktreeState {
     .SYNOPSIS
         Return the gate state and the profile patterns of one worktree for the policy.
     .OUTPUTS
-        Hashtable with StateStatus, PermittedScope, ProductionPattern, PreviewPattern, and
-        ProfileUnreadable. The state file is read at most once.
+        Hashtable with StateStatus, PermittedScope, EveryGateApproved (G1 to G4 each have the
+        recorded status approved), ProductionPattern, PreviewPattern, and ProfileUnreadable. The
+        state file is read at most once.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -87,7 +98,7 @@ function Get-UxWriteBoundaryEntryWorktreeState {
         [AllowEmptyString()] [string] $ProfileRoot = ''
     )
 
-    $result = @{ StateStatus = 'none'; PermittedScope = 'none'; ProductionPattern = @(); PreviewPattern = @(); ProfileUnreadable = $false }
+    $result = @{ StateStatus = 'none'; PermittedScope = 'none'; EveryGateApproved = $false; ProductionPattern = @(); PreviewPattern = @(); ProfileUnreadable = $false }
     $statePath = $Root.TrimEnd('/', '\') + '/' + $script:UxWriteBoundaryEntryStatePath
     $present = $true
     try { $present = [bool] (& $StateExists $statePath) } catch { $present = $true }
@@ -102,7 +113,10 @@ function Get-UxWriteBoundaryEntryWorktreeState {
             if ($slug -isnot [string] -or $slug -cnotmatch $script:UxWriteBoundaryEntrySlugPattern) {
                 $result.StateStatus = 'invalid'
             } else {
-                $result.PermittedScope = [string] (Get-UxGateState -State $read.State).PermittedScope
+                $gateState = Get-UxGateState -State $read.State
+                $gate = $gateState.Gates
+                $result.PermittedScope = [string] $gateState.PermittedScope
+                $result.EveryGateApproved = $gate.Count -eq 4 -and @('G1', 'G2', 'G3', 'G4' | Where-Object { $gate[$_].Status -ceq 'approved' }).Count -eq 4
                 $result.StateStatus = 'active'
             }
         }
@@ -330,6 +344,7 @@ function Invoke-UxWriteBoundaryDecision {
             $policyArgument = @{
                 Target = @($target); StateStatus = $state.StateStatus; PermittedScope = $state.PermittedScope; StoreRoot = $storeRoot
                 ProductionPattern = $state.ProductionPattern; PreviewPattern = $state.PreviewPattern; ProfileUnreadable = $state.ProfileUnreadable
+                EveryGateApproved = $state.EveryGateApproved
             }
             $decisionList.Add((Get-UxWriteBoundaryDecision @policyArgument))
         }
@@ -339,7 +354,7 @@ function Invoke-UxWriteBoundaryDecision {
         $active = $true
         try { $active = [bool] (& $StateExists ($session + '/' + $script:UxWriteBoundaryEntryStatePath)) } catch { $active = $true }
         if (-not $active) { return $null }
-        $decision = Get-UxWriteBoundaryDecision -StateStatus 'internal-error' -Target @(@{ Path = 'the tool call'; AbsolutePath = ''; ForcedCode = $script:UxWriteBoundaryReasonCode.InternalError })
+        $decision = Get-UxWriteBoundaryDecision -EveryGateApproved:$false -StateStatus 'internal-error' -Target @(@{ Path = 'the tool call'; AbsolutePath = ''; ForcedCode = $script:UxWriteBoundaryReasonCode.InternalError })
     }
 
     if ($decision.Decision -ceq 'deny') {

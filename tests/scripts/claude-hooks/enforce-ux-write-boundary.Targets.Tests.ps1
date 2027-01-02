@@ -289,7 +289,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): Bash write commands' {
         @{ Kind = 'rm behind a variable as the command word'; Text = '$FIXTURE rm src/main/fixture.ts' }
         @{ Kind = 'rm after a subscript assignment with a blank in the subscript'; Text = 'FIXTURE[1 + 1]=1 rm src/main/fixture.ts' }
     ) {
-        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'production')
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command $Text) -Harness (Get-FixtureHarness -Scope 'preview')
 
         $run.Reason.StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_TARGET_NOT_DERIVABLE:', [System.StringComparison]::Ordinal) | Should -BeTrue
     }
@@ -444,7 +444,7 @@ Describe 'enforce-ux-write-boundary.ps1 (Claude): texts outside the plain forms 
     }
 
     It 'denies rm on a production path after <Fragment> during a run' -ForEach $script:FragmentRow {
-        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command "echo $Text; rm src/main/fixture.ts") -Harness (Get-FixtureHarness -Scope 'production')
+        $run = Invoke-FixtureBoundary -Envelope (Get-FixtureBashEnvelope -Command "echo $Text; rm src/main/fixture.ts") -Harness (Get-FixtureHarness -Scope 'preview')
 
         $run.Reason.StartsWith('UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_TARGET_NOT_DERIVABLE:', [System.StringComparison]::Ordinal) | Should -BeTrue -Because $run.Reason
     }

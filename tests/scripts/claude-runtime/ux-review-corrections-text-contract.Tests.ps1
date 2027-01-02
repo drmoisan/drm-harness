@@ -1,0 +1,73 @@
+#Requires -Version 7.0
+#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
+
+<#
+.SYNOPSIS
+    Text contract tests of the UX review corrections (issue #1386, AC-5 to AC-8).
+
+.DESCRIPTION
+    Each test takes one statement and one file, collapses whitespace, and removes backticks, so that a
+    reflow breaks no assertion. Every repository copy and bundle copy is a row. No test creates a file.
+#>
+
+BeforeDiscovery {
+    $script:ClaudeBundle = 'extensions/drm-harness/resources/claude-customizations'
+    $script:CodexBundle = 'extensions/drm-harness/resources/codex-and-agents-customizations'
+
+    function Join-FixtureRow {
+        <# .SYNOPSIS Return one row for each pair of a path and a statement. #>
+        param([string[]] $Path, [hashtable[]] $Statement)
+        foreach ($file in $Path) { foreach ($row in $Statement) { $row + @{ Path = $file } } }
+    }
+}
+
+BeforeAll {
+    $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
+
+    function Get-FixturePlainText {
+        <# .SYNOPSIS Return a repository text, or its lines below one level-2 heading, as one line without backticks. #>
+        param([string] $Path, [string] $Heading)
+        $line = [System.IO.File]::ReadAllLines((Join-Path $script:RepoRoot $Path))
+        if ($Heading) {
+            $inside = $false
+            $line = @(foreach ($text in $line) {
+                    if ($text.StartsWith('## ', [System.StringComparison]::Ordinal)) { $inside = $text -ceq $Heading; continue }
+                    if ($inside) { $text }
+                })
+        }
+        return ($line -join ' ').Replace('`', '') -replace '\s+', ' '
+    }
+
+    function Get-FixtureHelpText {
+        <# .SYNOPSIS Return the first comment block of a script as one line without backticks. #>
+        param([string] $Path)
+        return [regex]::Match((Get-FixturePlainText -Path $Path), '<#.*?#>').Value
+    }
+}
+
+Describe 'UX review corrections: help blocks of the write boundary' {
+    BeforeDiscovery {
+        $exception = @(
+            @{ Item = 'the end of the refusal at four approved gates'; Text = 'is denied while a run is active, until G1, G2, G3, and G4 each have the recorded status approved.' }
+            @{ Item = 'the source of the scope change'; Text = 'Issue #1386 introduced this exception to AC-36 of issue #1327.' }
+            @{ Item = 'the exception in the uncovered classes'; Text = 'On a modelled write command such an operand is denied while a run is active, until all four gates are approved (issue #1386).' }
+        )
+        $policyItem = $exception + @(
+            @{ Item = 'the store rule'; Text = 'The receipt store stays denied in every state.' }
+            @{ Item = 'the state used for a sibling worktree'; Text = 'A hidden target in a sibling worktree is judged by the state of the session worktree.' }
+            @{ Item = 'the code that is dropped'; Text = 'It drops no other code, and it does not apply with an unreadable profile or state.' }
+        )
+        $entryItem = $exception + @(
+            @{ Item = 'the store rule'; Text = 'names the parent folder of the store as a whole path segment is denied as a store write in every state (issue #1386).' }
+            @{ Item = 'the state used for a sibling worktree'; Text = 'The state that decides is the one of the session-root worktree, also for a hidden target in a sibling worktree.' }
+            @{ Item = 'the accepted cost beside the limits'; Text = 'Accepted cost: a text that only reads the store and also holds a target that cannot be derived is denied in every state, with no run too. Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, and the literal parent folder itself.' }
+        )
+        $policyPath = '.claude/hooks', '.codex/hooks', "$script:ClaudeBundle/.claude/hooks", "$script:CodexBundle/.codex/hooks" | ForEach-Object { "$_/ux-write-boundary-policy.ps1" }
+        $entryPath = '.claude/hooks', '.codex/hooks', "$script:ClaudeBundle/.claude/hooks", "$script:CodexBundle/.codex/hooks" | ForEach-Object { "$_/enforce-ux-write-boundary.ps1" }
+        $script:HelpRow = @(Join-FixtureRow -Path $policyPath -Statement $policyItem) + @(Join-FixtureRow -Path $entryPath -Statement $entryItem)
+    }
+
+    It 'AC-5 states <Item> in the help block of <Path>' -ForEach $script:HelpRow {
+        (Get-FixtureHelpText -Path $Path).Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+    }
+}

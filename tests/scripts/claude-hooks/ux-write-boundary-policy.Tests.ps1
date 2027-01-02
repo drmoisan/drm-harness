@@ -274,6 +274,25 @@ Describe 'ux-write-boundary-policy.ps1 in <Copy>' -ForEach @(
         }
     }
 
+    Context 'four approved gates' {
+        It 'drops only the hidden-target code when every gate is approved: <Case>' -ForEach @(
+            @{ Case = 'a hidden target is dropped'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'G4 approved'; Expected = $null }
+            @{ Case = 'a missing path field is kept'; Forced = 'UX_BOUNDARY_PATH_FIELD_MISSING'; State = 'G4 approved'; Expected = 'UX_BOUNDARY_PATH_FIELD_MISSING' }
+            @{ Case = 'an internal error is kept'; Forced = 'UX_BOUNDARY_INTERNAL_ERROR'; State = 'G4 approved'; Expected = 'UX_BOUNDARY_INTERNAL_ERROR' }
+            @{ Case = 'a hidden target is kept with an unreadable profile'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'G4 approved'; Unreadable = $true; Expected = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' }
+            @{ Case = 'a hidden target is kept with an unreadable state'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'state unreadable'; Expected = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' }
+            @{ Case = 'a hidden target is kept with an invalid state'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'state invalid'; Expected = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' }
+            @{ Case = 'a hidden target is kept after an internal error'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'internal error while a run is active'; Expected = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE' }
+            @{ Case = 'a hidden target in the store is kept'; Forced = 'UX_BOUNDARY_TARGET_NOT_DERIVABLE'; State = 'G4 approved'; InStore = $true; Expected = 'UX_BOUNDARY_RECEIPT_STORE_WRITE' }
+        ) {
+            $target = @{ Path = 'fixture operand'; AbsolutePath = if ($_['InStore']) { $script:FixtureStore } else { '' }; ForcedCode = $Forced }
+
+            $decision = Get-FixtureDecision -Target @($target) -State $State -Extra @{ EveryGateApproved = $true; ProfileUnreadable = [bool] $_['Unreadable'] }
+
+            if ($null -eq $Expected) { $decision.Decision | Should -BeExactly 'none' } else { @($decision.Denied.Code) | Should -Be @($Expected) }
+        }
+    }
+
     Context 'deny text' {
         It 'AC-27 lists the production path and omits the preview path' {
             $target = @((Get-FixtureTarget -RelativePath $script:ClassPath.preview), (Get-FixtureTarget -RelativePath $script:ClassPath.production))
