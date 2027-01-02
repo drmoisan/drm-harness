@@ -196,7 +196,7 @@ Describe 'Invoke-UxImplementationHandoff.ps1' {
 
             $root = $script:RepoRoot.Replace('\', '/')
             Should -Invoke New-Item -Times 1 -Exactly -ParameterFilter { $ItemType -eq 'Directory' -and "$Path".Replace('\', '/') -ceq "$root/fixture/a" -and $Force }
-            Should -Invoke Set-Content -Times 1 -Exactly -ParameterFilter { "$LiteralPath" -ceq "$root/fixture/a/b.md" -and "$Value" -ceq "x`n" -and $NoNewline -and "$Encoding" -like '*UTF8*' }
+            Should -Invoke Set-Content -Times 1 -Exactly -ParameterFilter { "$LiteralPath".Replace('\', '/') -ceq "$root/fixture/a/b.md" -and "$Value" -ceq "x`n" -and $NoNewline -and "$Encoding" -like '*UTF8*' }
         }
 
         It 'refuses without a write when the run state of the workflow is absent' {

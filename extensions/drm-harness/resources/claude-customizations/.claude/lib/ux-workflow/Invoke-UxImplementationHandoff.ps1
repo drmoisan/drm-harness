@@ -52,33 +52,34 @@ function Get-UxHandoffCommandSeam {
     .DESCRIPTION
         A relative path is taken below the root. A rooted path, which only the receipt lookup uses, is
         taken as it is.
+    .PARAMETER FileWriter
+        Writes one text to one full path; the default is Write-UxHandoffFile. It is a parameter,
+        because a closure does not see the functions of this script.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
-    param([Parameter(Mandatory)] [string] $RepositoryRoot)
+    param([Parameter(Mandatory)] [string] $RepositoryRoot, [scriptblock] $FileWriter)
 
-    $resolve = { param($Path) if ([System.IO.Path]::IsPathRooted($Path)) { $Path } else { "$RepositoryRoot/$Path" } }.GetNewClosure()
+    if ($null -eq $FileWriter) { $FileWriter = ${function:Write-UxHandoffFile} }
     $readBytes = {
         param($Path)
         # Null means absent or unreadable; the writer then refuses with the code of the file.
-        try { return , [System.IO.File]::ReadAllBytes((& $resolve $Path)) } catch [System.IO.IOException], [System.UnauthorizedAccessException] { return $null }
+        try { return , [System.IO.File]::ReadAllBytes([System.IO.Path]::GetFullPath($Path, $RepositoryRoot)) } catch [System.IO.IOException], [System.UnauthorizedAccessException] { return $null }
     }.GetNewClosure()
     $readText = {
         param($Path)
-        $full = & $resolve $Path
+        $full = [System.IO.Path]::GetFullPath($Path, $RepositoryRoot)
         if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return $null }
         return Get-Content -LiteralPath $full -Raw -Encoding utf8
     }.GetNewClosure()
-    # A closure does not see the functions of this script, so it holds the writer as a value.
-    $writeFile = ${function:Write-UxHandoffFile}
     return @{
         ReadBytes             = $readBytes
         ReadText              = $readText
-        WriteText             = { param($Path, $Text) & $writeFile -Path (& $resolve $Path) -Text $Text }.GetNewClosure()
-        TestPath              = { param($Path) Test-Path -LiteralPath (& $resolve $Path) }.GetNewClosure()
+        WriteText             = { param($Path, $Text) & $FileWriter ([System.IO.Path]::GetFullPath($Path, $RepositoryRoot)) $Text }.GetNewClosure()
+        TestPath              = { param($Path) Test-Path -LiteralPath ([System.IO.Path]::GetFullPath($Path, $RepositoryRoot)) }.GetNewClosure()
         Clock                 = { [datetime]::UtcNow }
         DocsRootReadText      = $readText
-        DocsRootTestDirectory = { param($Path) Test-Path -LiteralPath (& $resolve $Path) -PathType Container }.GetNewClosure()
+        DocsRootTestDirectory = { param($Path) Test-Path -LiteralPath ([System.IO.Path]::GetFullPath($Path, $RepositoryRoot)) -PathType Container }.GetNewClosure()
         RepositoryRoot        = $RepositoryRoot
     }
 }

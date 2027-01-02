@@ -117,6 +117,15 @@ function ConvertTo-UxHandoffBlock {
     }
 }
 
+function ConvertTo-UxHandoffCitedApproval {
+    # Returns the values of an approval record that a citation repeats.
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Source, [Parameter(Mandatory)] [string] $Path)
+
+    return [ordered]@{ record_path = $Path; workflow_slug = $Source['scope']['workflow_slug']; gate = $Source['gate']; option = $Source['option']; approved_at = [string] $Source['approved_at']; next_permitted_scope = $Source['next_permitted_scope'] }
+}
+
 function New-UxHandoffCitationList {
     <#
     .SYNOPSIS
@@ -145,13 +154,9 @@ function New-UxHandoffCitationList {
         [Parameter(Mandatory)] [hashtable] $Foundation
     )
 
-    $approval = {
-        param($Source, $Path)
-        [ordered]@{ record_path = $Path; workflow_slug = $Source['scope']['workflow_slug']; gate = $Source['gate']; option = $Source['option']; approved_at = [string] $Source['approved_at']; next_permitted_scope = $Source['next_permitted_scope'] }
-    }
     $row = [System.Collections.Generic.List[object]]::new()
     foreach ($gate in Get-UxGateName) {
-        $own = & $approval $Record[$gate] $RecordPath[$gate]
+        $own = ConvertTo-UxHandoffCitedApproval -Source $Record[$gate] -Path $RecordPath[$gate]
         foreach ($entry in $Manifest[$gate]['entries']) {
             $row.Add([ordered]@{ gate = $gate; kind = 'file'; target = $entry['path']; sha256 = $entry['sha256']; approval = $own })
         }
@@ -163,7 +168,7 @@ function New-UxHandoffCitationList {
         }
         foreach ($entry in @($Record[$gate]['reuses'] | Where-Object { $null -ne $_ })) {
             $path = $entry['approval_record_path']
-            $row.Add([ordered]@{ gate = $gate; kind = 'shared-foundation'; target = $path; sha256 = $entry['manifest_sha256']; approval = (& $approval $Foundation[$path] $path) })
+            $row.Add([ordered]@{ gate = $gate; kind = 'shared-foundation'; target = $path; sha256 = $entry['manifest_sha256']; approval = (ConvertTo-UxHandoffCitedApproval -Source $Foundation[$path] -Path $path) })
         }
     }
     $sorted = $row.ToArray()

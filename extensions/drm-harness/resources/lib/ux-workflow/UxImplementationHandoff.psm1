@@ -37,10 +37,6 @@ Import-Module (Join-Path $PSScriptRoot '../development-docs/DevelopmentDocsRoot.
 
 $script:StatePath = 'artifacts/orchestration/ux-state.json'
 $script:DeferredRecordCode = [string[]]@('MANIFEST_MISSING', 'MANIFEST_HASH_MISMATCH', 'MANIFEST_STALE')
-$script:CheckOrder = [string[]]@(
-    'Get-UxHandoffStateRefusal', 'Get-UxHandoffFinalGateRefusal', 'Get-UxHandoffApprovalRefusal', 'Get-UxHandoffUpstreamRefusal'
-    'Get-UxHandoffManifestRefusal', 'Get-UxHandoffFindingRefusal', 'Get-UxHandoffInputRefusal', 'Get-UxHandoffTargetRefusal'
-)
 
 function ConvertTo-UxHandoffRefusal {
     # Builds the one-line refusal; a quoted value keeps ASCII characters only.
@@ -332,10 +328,10 @@ function Get-UxHandoffInputRefusal {
     # Check 7: the handoff input names every D16 element.
     [CmdletBinding()]
     [OutputType([string])]
-    param([Parameter(Mandatory)] [hashtable] $Run)
+    param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [scriptblock] $ReadText)
 
     $path = ".dev/ux/$($Run.WorkflowSlug)/handoff/handoff-input.json"
-    $text = & $Run.Seam.ReadText $path
+    $text = & $ReadText $path
     if ($null -eq $text) { return ConvertTo-UxHandoffRefusal 'HANDOFF_INPUT_INCOMPLETE' "$path is absent or unreadable" }
     $value = ConvertFrom-UxJsonByte -Byte ([System.Text.UTF8Encoding]::new($false).GetBytes([string] $text))
     if ($null -eq $value) { return ConvertTo-UxHandoffRefusal 'HANDOFF_INPUT_INCOMPLETE' "$path is not a JSON object" }
@@ -349,10 +345,10 @@ function Get-UxHandoffTargetRefusal {
     # Check 8: each target is absent or holds exactly the rendered bytes.
     [CmdletBinding()]
     [OutputType([string])]
-    param([Parameter(Mandatory)] [hashtable] $Run)
+    param([Parameter(Mandatory)] [hashtable] $Run, [Parameter(Mandatory)] [scriptblock] $TargetBuilder, [Parameter(Mandatory)] [scriptblock] $TestPath)
 
-    foreach ($target in @(& $Run.TargetBuilder $Run)) {
-        $exists = [bool] (& $Run.Seam.TestPath $target.Path)
+    foreach ($target in @(& $TargetBuilder $Run)) {
+        $exists = [bool] (& $TestPath $target.Path)
         if ($exists) {
             $byte = Read-UxByte -Path $target.Path -ByteReader $Run.Seam.ReadBytes
             $expected = Get-UxByteSha256 -Byte ([System.Text.UTF8Encoding]::new($false).GetBytes($target.Text))
@@ -404,11 +400,15 @@ function Get-UxHandoffRefusal {
     [OutputType([string])]
     param([Parameter(Mandatory)] [hashtable] $Run)
 
-    foreach ($check in $script:CheckOrder) {
-        $refusal = & $check -Run $Run
-        if ($refusal) { return $refusal }
-    }
-    return $null
+    $refusal = Get-UxHandoffStateRefusal -Run $Run
+    if (-not $refusal) { $refusal = Get-UxHandoffFinalGateRefusal -Run $Run }
+    if (-not $refusal) { $refusal = Get-UxHandoffApprovalRefusal -Run $Run }
+    if (-not $refusal) { $refusal = Get-UxHandoffUpstreamRefusal -Run $Run }
+    if (-not $refusal) { $refusal = Get-UxHandoffManifestRefusal -Run $Run }
+    if (-not $refusal) { $refusal = Get-UxHandoffFindingRefusal -Run $Run }
+    if (-not $refusal) { $refusal = Get-UxHandoffInputRefusal -Run $Run -ReadText $Run.Seam.ReadText }
+    if (-not $refusal) { $refusal = Get-UxHandoffTargetRefusal -Run $Run -TargetBuilder $Run.TargetBuilder -TestPath $Run.Seam.TestPath }
+    return $refusal
 }
 
 function Get-UxHandoffTarget {
