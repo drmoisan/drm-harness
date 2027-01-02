@@ -54,6 +54,7 @@ Describe 'ux-write-boundary-command-scan.ps1 in <Copy>' -ForEach @(
         $script:ScanPath = Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1"
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . $script:ScanPath
+        . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
 
         function ConvertTo-FixtureText {
             <# .SYNOPSIS Return a fixture text with {N} as a line feed and {T} as a tab. #>

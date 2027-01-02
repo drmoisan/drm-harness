@@ -442,6 +442,7 @@
     ".claude/hooks/ux-write-boundary-policy.ps1",
     ".claude/hooks/ux-write-boundary-command.ps1",
     ".claude/hooks/ux-write-boundary-command-scan.ps1",
+    ".claude/hooks/ux-write-boundary-command-structure.ps1",
     ".claude/hooks/enforce-ux-write-boundary.ps1",
     ".claude/hooks/enforce-ux-approve-typed-invocation.ps1",
     ".claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1",

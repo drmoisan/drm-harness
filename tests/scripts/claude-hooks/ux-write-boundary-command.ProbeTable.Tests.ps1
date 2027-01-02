@@ -60,6 +60,7 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
+        . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
         . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
 

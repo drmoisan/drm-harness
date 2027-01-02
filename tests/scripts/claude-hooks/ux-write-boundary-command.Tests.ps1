@@ -21,6 +21,7 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         $script:CommandPath = Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1"
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
+        . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
         . $script:CommandPath
 
         $script:FixtureCwd = '/synthetic-worktrees/fixture-app'

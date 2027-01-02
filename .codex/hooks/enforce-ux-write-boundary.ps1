@@ -72,6 +72,7 @@ if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '../lib/ux-workflow/UxGateSt
 }
 try { . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1') } catch { Add-HookDependencyFailure -Name 'hook-command-scanner.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-scan.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-scan.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-structure.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-structure.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-policy.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-policy.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command.ps1' -ErrorRecord $_ }
 
