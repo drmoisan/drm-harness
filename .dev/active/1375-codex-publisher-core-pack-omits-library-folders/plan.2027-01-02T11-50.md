@@ -101,7 +101,7 @@ No test or configuration was found that enumerates individual `scripts/dev_tools
     - Match: `scripts/dev_tools/push_down_codex_virtual_resources.py` | `VirtualResourceFileSystem`
     - Test: `tests/scripts/dev_tools/test_push_down_codex_pack_publication.py` | `test_pack_selection_publishes_every_manifest_path`
     - Test: `tests/scripts/dev_tools/test_push_down_codex_and_agents_virtual_paths.py` | `test_module_pairs_publish_renamed_resources_in_pack_mode`
-- [ ] [P2-T3] Record the pass-after run of the new test file in `<FEATURE>/evidence/regression-testing/pass-after.<timestamp>.md`. Acceptance: exit code 0, all six per-pack cases and all seven synthetic tests pass, and no test was edited after [P1-T3] except for formatting.
+- [x] [P2-T3] Record the pass-after run of the new test file in `<FEATURE>/evidence/regression-testing/pass-after.<timestamp>.md`. Acceptance: exit code 0, all six per-pack cases and all seven synthetic tests pass, and no test was edited after [P1-T3] except for formatting.
 - [ ] [P2-T4] [phase-gate] Run the phase gate over the union of the test selections of [P2-T1] and [P2-T2], which includes every test file listed in `## Existing Tests and Dispositions`, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`. Acceptance: one clean pass of every stage with zero failing tests.
 
 ### Phase 3 — Final QA
