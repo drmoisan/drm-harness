@@ -154,7 +154,7 @@
   - Acceptance: `final-qc.static.python.<timestamp>.md` (Black reports nothing to reformat) and `final-qc.pytest.<timestamp>.md` with the same fields and per-file line and branch coverage of the two changed Python files.
 - [x] [P3-T3] Run the TypeScript final QA loop for `extensions/drm-harness` (format, lint, type check, then one full `jest-extension` coverage run), restarting after any failure or rewrite.
   - Acceptance: `final-qc.static.typescript.<timestamp>.md` (format check reports no changed file) and `final-qc.jest-extension.<timestamp>.md` with the same fields and per-file line and branch coverage of `orchestrator-state-codex-model-routing.ts` and `extensions/drm-harness/src/lib/development-docs/write-scopes.ts`.
-- [ ] [P3-T4] Compare final coverage with the `Phase 0 baseline` of each gate in `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
+- [x] [P3-T4] Compare final coverage with the `Phase 0 baseline` of each gate in `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
   - Acceptance: `evidence/qa-gates/coverage-comparison.<timestamp>.md` lists, per changed production file, baseline and final figures from the single gate runs, no new failing test, no per-file or repo-wide drop, thresholds met (85% line; 75% branch for Python and TypeScript; the new hook judged against the threshold with no pre-change run); a missing value makes the result remediation-required.
 - [ ] [P3-T5] Write the local final-QC record `.dev/active/1328-ux-skills-and-agents/evidence/qa-gates/local-final-qc.<timestamp>.md` for the fast-mode merge gate.
   - Files: `evidence/qa-gates/local-final-qc.<timestamp>.md`.
