@@ -101,7 +101,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `extensions/drm-harness/resources/lib/ux-workflow/UxHandoffDocument.psm1` | `New-UxHandoffCitationList`
     - Test: `tests/scripts/claude-lib/docs/Docs.Manifest.Tests.ps1` | `ships byte-identical bundled counterparts`
     - Test: `tests/scripts/dev_tools/test_push_down_codex_ux_workflow_virtual_directory.py` | `test_ux_workflow_resources_match_claude_lib_sources`
-- [ ] [P2-T6] [phase-gate] Run the phase gate (stages 1 to 6, unit stage over the union of the phase's test selections plus the eight changed test files, the regression set, and the mirror contract set). If the formatter changes a canonical module, copy it again and restart the gate. Acceptance: zero failures; `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` records the union; and `<FEATURE>/evidence/regression-testing/pass-after.<timestamp>.md` shows each test named in the fail-before artifact passing.
+- [x] [P2-T6] [phase-gate] Run the phase gate (stages 1 to 6, unit stage over the union of the phase's test selections plus the eight changed test files, the regression set, and the mirror contract set). If the formatter changes a canonical module, copy it again and restart the gate. Acceptance: zero failures; `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` records the union; and `<FEATURE>/evidence/regression-testing/pass-after.<timestamp>.md` shows each test named in the fail-before artifact passing.
 
 ### Phase 3 — Final QA and Handoff
 
