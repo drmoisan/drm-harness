@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "research_path": ".dev/active/1377-docs-analyzers-leave-inputs-unsorted/research/2027-01-02T16-56-unsorted-inputs-research.md",
+  "spec_path": ".dev/active/1377-docs-analyzers-leave-inputs-unsorted/spec.md",
+  "plan_path": ".dev/active/1377-docs-analyzers-leave-inputs-unsorted/plan.2027-01-02T11-50.md",
+  "plan_hash": "d53f8e5cf3a967cb3b4084f7b5684288e7a1a22568402ff4b485bd6d086d00ad",
+  "base_commit": "5dcb9339ef5d012be12b24990b7e1d0db2a1c44c",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2027-01-02T17:05:24Z"
+}
