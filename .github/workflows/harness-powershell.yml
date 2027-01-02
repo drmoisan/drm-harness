@@ -65,9 +65,19 @@ jobs:
       - name: Install Pester and PSScriptAnalyzer
         shell: pwsh
         run: |
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module -Name Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          if (-not (Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue)) {
+            try { Register-PSRepository -Default } catch { Write-Warning "Could not register PSGallery: $($_.Exception.Message)" }
+          }
+          try { Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop } catch { Write-Warning "Could not trust PSGallery: $($_.Exception.Message)" }
+          try { Install-Module -Name Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck -ErrorAction Stop } catch { Write-Warning "Install-Module Pester failed: $($_.Exception.Message)" }
+          try { Install-Module -Name PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force -ErrorAction Stop } catch { Write-Warning "Install-Module PSScriptAnalyzer failed: $($_.Exception.Message)" }
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer | Where-Object { $_.Version -ge [version]'1.25.0' })) {
+            throw 'PSScriptAnalyzer 1.25.0 or later is not installed.'
+          }
+          if (-not (Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version -ge [version]'6.2.0' -and $_.Version -lt [version]'7.0.0' })) {
+            throw 'Pester 6.2.0 or later, below 7.0.0, is not installed.'
+          }
+          $global:LASTEXITCODE = 0
 
       - name: Run PoshQC tests with coverage
         if: ${{ inputs.poshqc }}
