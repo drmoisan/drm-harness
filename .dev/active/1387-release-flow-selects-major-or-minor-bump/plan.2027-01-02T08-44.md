@@ -113,7 +113,7 @@
 - [x] [P2-T3] Run the full `pytest` suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`.
   - The run is in scope because contract tests read the edited files. No Python file changes, so no Python static step or per-file coverage threshold applies; the artifact states this with the changed-file list.
   - Acceptance: zero failures.
-- [ ] [P2-T4] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P2-T4] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base of `origin/main` and `HEAD`.
   - Include the `Superseded statements` row (search for the former patch-only wording and for `-VersionBump`), the `Multi-runtime edge values` row, and one row per acceptance criterion with its test or evidence.
   - Confirm that the research step table has a verdict for each of the seven later steps that AC-5 names, and that both package manifests, both lockfiles, and both Codex configurations are absent from the diff.
