@@ -150,16 +150,16 @@ One additional enumeration of the published roots in pack mode. No threshold app
 - Manual validation steps (if required): repeat the reproduction after the fix and record the set comparison under `evidence/`.
 
 ## Acceptance Criteria
-- [ ] For each Codex pack the publisher accepts, including both C# variants, a regression test shows that the union of paths listed in `core.json` and the selected pack's manifest, minus the published set, is empty.
-- [ ] The same test shows that the published set minus that manifest union is a subset of the `VIRTUAL_RESOURCE_PAIRS` destinations.
-- [ ] A recorded run of the per-pack regression test fails before the fix because of the missing library paths, and a recorded run passes after it.
-- [ ] A recorded CLI run with `--packs core` into an empty folder exits 0, and every path listed in `core.json` is present in that folder.
-- [ ] A test shows that, in pack mode, a stored library file that no selected manifest lists is not published.
-- [ ] Tests show that, in pack mode, a manifest-listed path that would not be published, either because its source is absent or because its library folder has no location mapping, raises `ManifestError` naming every such path, and that nothing is written to the destination or the artifact folder.
-- [ ] A test shows that the CLI entry point does not return success for such a manifest; the error propagates, so the process exits non-zero.
-- [ ] The existing test `test_module_pairs_publish_renamed_resources_in_pack_mode` passes unmodified.
-- [ ] The existing full-tree tests of the publisher pass unmodified, and a test shows that full-tree mode does not raise the completeness error when a manifest lists an unpublishable path.
-- [ ] The branch diff changes no production file of any publisher other than the Python Codex publisher.
+- [x] For each Codex pack the publisher accepts, including both C# variants, a regression test shows that the union of paths listed in `core.json` and the selected pack's manifest, minus the published set, is empty.
+- [x] The same test shows that the published set minus that manifest union is a subset of the `VIRTUAL_RESOURCE_PAIRS` destinations.
+- [x] A recorded run of the per-pack regression test fails before the fix because of the missing library paths, and a recorded run passes after it.
+- [x] A recorded CLI run with `--packs core` into an empty folder exits 0, and every path listed in `core.json` is present in that folder.
+- [x] A test shows that, in pack mode, a stored library file that no selected manifest lists is not published.
+- [x] Tests show that, in pack mode, a manifest-listed path that would not be published, either because its source is absent or because its library folder has no location mapping, raises `ManifestError` naming every such path, and that nothing is written to the destination or the artifact folder.
+- [x] A test shows that the CLI entry point does not return success for such a manifest; the error propagates, so the process exits non-zero.
+- [x] The existing test `test_module_pairs_publish_renamed_resources_in_pack_mode` passes unmodified.
+- [x] The existing full-tree tests of the publisher pass unmodified, and a test shows that full-tree mode does not raise the completeness error when a manifest lists an unpublishable path.
+- [x] The branch diff changes no production file of any publisher other than the Python Codex publisher.
 - [ ] The repository's normal gates pass: format, lint, type check, and tests with coverage thresholds met and no regression on changed lines; integration lanes are evidenced by CI.
 
 ## Risks & Mitigations
