@@ -15,6 +15,7 @@
       .dev/ux/application-profile.json
       .dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json
       .dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.manifest.json
+      .dev/ux/<workflow-slug>/handoff/handoff-input.json
 
     <workflow-slug> is one kebab-case segment, <gate> is G1 to G4, and <sequence> is a positive
     integer with no leading zero. The comparison is case-sensitive and the path must end there.
@@ -36,7 +37,7 @@
     no environment variable, and no clock.
 #>
 
-$script:OrchestrationGateUxRecordPattern = '(?:^|/)\.dev/ux/(?:application-profile\.json|[a-z0-9]+(?:-[a-z0-9]+)*/approvals/G[1-4]-[1-9][0-9]*(?:\.manifest)?\.json)\z'
+$script:OrchestrationGateUxRecordPattern = '(?:^|/)\.dev/ux/(?:application-profile\.json|[a-z0-9]+(?:-[a-z0-9]+)*/(?:approvals/G[1-4]-[1-9][0-9]*(?:\.manifest)?|handoff/handoff-input)\.json)\z'
 
 function Test-OrchestrationGateUxRecordPath {
     <#
