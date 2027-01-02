@@ -87,6 +87,8 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
 
 A failure or a file rewrite in [P2-T2] or [P2-T3] restarts the loop at [P2-T2]. No Python or TypeScript file changes in this cycle, so no full pytest or Jest run is planned.
 
+This phase was repeated on 2027-01-02T08-46 (UTC) after the integration sync that merged issue #1328; the repeated run wrote a new evidence file for each task.
+
 - [x] [P2-T1] Fetch `origin/epic/ux-gated-workflow-integration` and merge it into the item branch when it holds commits that `HEAD` does not hold; otherwise record that it has not moved. Record `<FEATURE>/evidence/other/integration-sync.R1.<timestamp>.md`.
   - After a merge: the pytest and Jest files of the test selection of the merged paths run through the launcher, in the sync-check form; the merged Pester files are covered by [P2-T3]. A merge conflict in a file of `## Write Set` is reported and stops the task.
   - Acceptance: the artifact carries the four required fields and states moved or not moved; after this task `git merge-base --is-ancestor origin/epic/ux-gated-workflow-integration HEAD` exits 0, and each selected file passes.
