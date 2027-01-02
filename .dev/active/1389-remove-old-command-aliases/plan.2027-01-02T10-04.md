@@ -70,7 +70,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
 
 ### Phase 2 — README, changelog, and remaining names
 
-- [ ] [P2-T1] Replace the README section `Deprecated command ids` with `Removed command ids` in `EXT/README.md`, and update `EXT/test/legacy-identity/readme-deprecation-note.test.ts` with it.
+- [x] [P2-T1] Replace the README section `Deprecated command ids` with `Removed command ids` in `EXT/README.md`, and update `EXT/test/legacy-identity/readme-deprecation-note.test.ts` with it.
   - Context:
     - Edit: `extensions/drm-harness/README.md` | `Removed command ids`
     - Edit: `extensions/drm-harness/test/legacy-identity/readme-deprecation-note.test.ts` | `SECTION_HEADING`

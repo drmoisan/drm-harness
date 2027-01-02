@@ -1,6 +1,6 @@
 /**
- * Contract tests of the README deprecation note (issue #1256, AC-37,
- * US-AC-12). The note lives under the heading `Deprecated command ids`; every
+ * Contract tests of the README note on the removed command ids (issues #1256
+ * and #1389). The note lives under the heading `Removed command ids`; every
  * README line that names the legacy command prefix lies in that section and
  * contains the word `deprecated`, which the X-5(b) protected span of the
  * rename data requires.
@@ -11,7 +11,10 @@ import * as path from "node:path";
 
 import { describe, expect, it } from "@jest/globals";
 
-import { LEGACY_COMMAND_PREFIX } from "../../src/legacy-identity/legacy-identity-map";
+import {
+  CURRENT_COMMAND_PREFIX,
+  LEGACY_COMMAND_PREFIX,
+} from "../../src/legacy-identity/legacy-identity-map";
 
 const EXTENSION_ROOT = path.resolve(__dirname, "..", "..");
 const REPOSITORY_ROOT = path.resolve(EXTENSION_ROOT, "..", "..");
@@ -22,7 +25,7 @@ const RENAME_MAPPING_PATH = path.join(
   "product-rename",
   "rename-mapping.json",
 );
-const SECTION_HEADING = "Deprecated command ids";
+const SECTION_HEADING = "Removed command ids";
 const OLD_NAME_TOKENS = [
   "drm-copilot",
   "drmcopilot",
@@ -45,7 +48,7 @@ function headingLevel(line: string): number {
   return match?.[1]?.length ?? 0;
 }
 
-/** Returns the [start, end) line range of the deprecation section. */
+/** Returns the [start, end) line range of the removal section. */
 function sectionRange(lines: readonly string[]): [number, number] {
   const start = lines.findIndex(
     (line) =>
@@ -83,8 +86,8 @@ function frozenSpanValues(): string[] {
     .map((span) => span.value);
 }
 
-describe("README deprecation note", () => {
-  it("readme has the deprecated command ids heading", () => {
+describe("README removed command ids note", () => {
+  it("readme has the removed command ids heading", () => {
     const headings = readReadmeLines().filter(
       (line) =>
         headingLevel(line) > 0 && line.replace(/^#+ /, "") === SECTION_HEADING,
@@ -120,25 +123,29 @@ describe("README deprecation note", () => {
     }
   });
 
-  it("readme states removal in the next release", () => {
-    expect(sectionText(readReadmeLines())).toContain(
-      "removed in the next release",
-    );
+  it("readme states the removal in 3.0.0 and shows the old and new example ids", () => {
+    const section = sectionText(readReadmeLines());
+    expect(section).toContain("3.0.0 no longer registers");
+    expect(section).toContain(`${LEGACY_COMMAND_PREFIX}runPoshQCSuite`);
+    expect(section).toContain(`${CURRENT_COMMAND_PREFIX}runPoshQCSuite`);
   });
 
-  it("readme states the previous-extension conflict case", () => {
-    // The conflict line must also state the consequence that the spec's
-    // Constraints & Risks section requires: the previous extension's
-    // activation fails on its own command ids in that session.
-    const conflictLines = sectionText(readReadmeLines())
-      .split("\n")
-      .filter((line) =>
-        line.includes("installed after the new extension activates"),
-      );
-    expect(conflictLines).toHaveLength(1);
-    expect(conflictLines[0]).toContain(
-      "activation fails on its own command ids",
-    );
+  it("readme tells users how to update keybindings, tasks, and scripts", () => {
+    const section = sectionText(readReadmeLines());
+    for (const text of [
+      "Keybindings:",
+      "Tasks:",
+      "Scripts:",
+      "Preferences: Open Keyboard Shortcuts (JSON)",
+    ]) {
+      expect(section).toContain(text);
+    }
+  });
+
+  it("readme states the keybindings limit and the settings copy", () => {
+    const section = sectionText(readReadmeLines());
+    expect(section).toContain("keybindings file");
+    expect(section).toContain("copied once");
   });
 
   it("readme holds no old-name token other than the legacy prefix", () => {
