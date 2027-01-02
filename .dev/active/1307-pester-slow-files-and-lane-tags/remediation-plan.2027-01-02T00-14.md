@@ -119,7 +119,7 @@
 - [x] [P1-T5] [phase-gate] Run the gate over the union of the [P1-T1] to [P1-T4] selections (all `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation*.Tests.ps1` files and `tests/scripts/claude-runtime/test-name-uniqueness.Tests.ps1`) and record `<FEATURE>/evidence/qa-gates/remediation-phase-gate.P1.<timestamp>.md`. Acceptance: one clean pass of format, analyze, leak scan, and the unit stage with zero failures, including the former expected failures.
 
 ### Phase 2 — Speed-First Module Check (CR-2)
-- [ ] [P2-T1] [expect-fail] Add `tests/scripts/claude-lib/blast-radius/BlastRadiusSpeedFirst.ModuleReadOnly.Tests.ps1` with the `SMR-*` cases of the inventory, and record the failures in `<FEATURE>/evidence/regression-testing/remediation-fail-before-module-read-only.<timestamp>.md`.
+- [x] [P2-T1] [expect-fail] Add `tests/scripts/claude-lib/blast-radius/BlastRadiusSpeedFirst.ModuleReadOnly.Tests.ps1` with the `SMR-*` cases of the inventory, and record the failures in `<FEATURE>/evidence/regression-testing/remediation-fail-before-module-read-only.<timestamp>.md`.
   - Verdicts and errors are observed through `Get-BlastRadiusSpeedFirstPairDecision`. Work is observed by module-scoped mocks of `Resolve-BlastRadiusModule` and `Get-ConfigModuleEntry`.
   - Acceptance: the cases that count module resolutions or configuration reads fail, each is named in the artifact, and the verdict and error cases, which describe present behavior, pass.
 - [ ] [P2-T2] Implement DD-5 in `.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, copy it byte for byte to `extensions/drm-harness/resources/claude-customizations/.claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1`, then compare and measure.
