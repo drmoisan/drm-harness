@@ -109,7 +109,7 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
   - Acceptance, all texts, uncorrected against corrected: targets, records, and uncovered forms are equal, and `Word` only gains entries. This covers the texts without a span; their known differences from the merge base come from the corrections H1, H2, and H3 and are reported as a count.
   - Report apart, by count: texts with a span inside an option name of `cp`, `mv`, or `sed` and no counted span, as **Outside the property** states. The generator marks each such text when it builds it, before any reader runs.
   - Acceptance, record: the artifact carries the four required fields, the seed, the dimensions, and counts and shapes only. It records that the script, the reader files, and the outputs in `SCRATCH` are deleted.
-- [ ] [P1-T5] [phase-gate] Run the remediation gate: stages 1 to 6 with the unit stage in coverage mode, and record `<FEATURE>/evidence/qa-gates/remediation-gate.R2.<timestamp>.md`.
+- [x] [P1-T5] [phase-gate] Run the remediation gate: stages 1 to 6 with the unit stage in coverage mode, and record `<FEATURE>/evidence/qa-gates/remediation-gate.R2.<timestamp>.md`.
   - Union: the union of [P1-T4] of `remediation-plan.2027-01-02T08-02.md`, which is the Pester, pytest, and Jest lists of [P1-T9] of the original plan, unchanged. They hold the three edited test files and, under `tests/scripts/claude-runtime/`, `enforcement-hooks-no-python-invocation.Tests.ps1` and `test-name-uniqueness.Tests.ps1`.
   - Acceptance: one clean pass with zero failures; the artifact records the union, the selection rule, and the line coverage of CMD and STRUCT in `.claude/hooks` and `.codex/hooks`, each at least 85%, with every executable line that [P1-T3] changed covered.
 
