@@ -131,6 +131,13 @@ Describe 'Invoke-DocsAnalyzerPythonApi' {
         @($output['Diagnostics'] | ForEach-Object { $_['code'] + '|' + $_['path'] }) | Should -Be @('PUBLIC_API_MODULE_NOT_IMPORTABLE|src/bad-name.py')
     }
 
+    It 'returns elements in ordinal path order for inputs in reverse path order' {
+        # Raw output: sorting it here would hide the order that this case checks.
+        $captured = ConvertTo-TestCaptured -Source ([ordered]@{ 'src/beta.py' = "def second():`n    pass`n"; 'src/alpha.py' = "def first():`n    pass`n" })
+        $output = Invoke-DocsAnalyzerPythonApi -CapturedInput $captured -Selection @{ source_roots = @('src') }
+        @($output['Elements'] | ForEach-Object { [string] $_['path'] + '|' + [string] $_['declaration'] }) | Should -BeExactly @('src/alpha.py|alpha.first', 'src/beta.py|beta.second')
+    }
+
     It 'property: Invoke-DocsAnalyzerPythonApi output is byte-identical under permuted input order' {
         $seed = 102290
         $random = [System.Random]::new($seed)

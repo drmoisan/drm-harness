@@ -81,6 +81,33 @@ Describe 'UxHandoffDocument' {
         }
     }
 
+    Context 'New-UxHandoffCitationList' {
+        It 'sorts boards and a shared foundation with their own hash and approval' {
+            # Arrange: G2 has two boards in descending order and one reused foundation; the other gates cite nothing.
+            $foundationPath = '.dev/ux/base/approvals/G2-1.json'
+            $record = @{}; $recordPath = @{}; $manifest = @{}
+            foreach ($gate in 'G1', 'G2', 'G3', 'G4') {
+                $record[$gate] = @{ scope = @{ workflow_slug = 'sample' }; gate = $gate; option = 'fixture'; approved_at = '2027-01-02T00:00:00Z'; next_permitted_scope = 'fixture'; reuses = @() }
+                $recordPath[$gate] = ".dev/ux/sample/approvals/$gate-1.json"
+                $manifest[$gate] = @{ entries = @(); penpot = @() }
+            }
+            $manifest.G2.penpot = @('board-2', 'board-1' | ForEach-Object { @{ file_id = 'file'; page_id = 'page'; board_id = $_; export_sha256 = "hash-$_"; export_path = "$_.png" } })
+            $record.G2.reuses = @(@{ approval_record_path = $foundationPath; manifest_sha256 = 'hash-foundation' })
+            $foundation = @{ $foundationPath = @{ scope = @{ workflow_slug = 'base' }; gate = 'G2'; option = 'base'; approved_at = '2027-01-01T00:00:00Z'; next_permitted_scope = 'fixture' } }
+
+            # Act
+            $list = New-UxHandoffCitationList -WorkflowSlug 'sample' -Record $record -RecordPath $recordPath -Manifest $manifest -Foundation $foundation
+
+            # Assert: raw order, and each target keeps its own hash and approval.
+            @($list.Row | ForEach-Object { "$($_.target)|$($_.sha256)|$($_.approval.record_path)" }) | Should -BeExactly @(
+                "$foundationPath|hash-foundation|$foundationPath"
+                'penpot:file/page/board-1|hash-board-1|.dev/ux/sample/approvals/G2-1.json'
+                'penpot:file/page/board-2|hash-board-2|.dev/ux/sample/approvals/G2-1.json'
+            )
+            @((ConvertFrom-Json -InputObject $list.Text).citations.target) | Should -BeExactly @($foundationPath, 'penpot:file/page/board-1', 'penpot:file/page/board-2')
+        }
+    }
+
     Context 'Get-UxHandoffInputDefect' {
         It 'returns the first missing member of an empty input' {
             Get-UxHandoffInputDefect -WorkflowSlug 'sample' -SliceNumber 1 -InputObject @{} | Should -BeExactly 'the member workflow_slug is missing or empty'

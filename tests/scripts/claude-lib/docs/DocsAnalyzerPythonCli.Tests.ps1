@@ -137,6 +137,20 @@ Describe 'Invoke-DocsAnalyzerPythonCli' {
         $output['Diagnostics'].Count | Should -Be 0
     }
 
+    It 'binds the first handoff in path order for inputs in reverse path order' {
+        # Both callers hand their subparsers to one registration function; the input holds the last caller first.
+        $caller = "import argparse`nfrom tool import registration`nparser = argparse.ArgumentParser(prog='{0}')`nsubparsers = parser.add_subparsers()`nregistration.register(subparsers)`n"
+        $captured = ConvertTo-TestCaptured -Source ([ordered]@{
+                'src/tool/registration.py' = "def register(subparsers):`n    subparsers.add_parser('add')`n"
+                'src/tool/beta.py'         = $caller -f 'beta'
+                'src/tool/alpha.py'        = $caller -f 'alpha'
+            })
+        $output = Invoke-DocsAnalyzerPythonCli -CapturedInput $captured -Selection @{ source_roots = @('src') }
+        @($output['Elements'] | ForEach-Object { [string] $_['path'] + '|' + [string] $_['declaration'] }) | Should -BeExactly @('src/tool/alpha.py|alpha', 'src/tool/beta.py|beta', 'src/tool/registration.py|alpha add')
+        $output['Elements'][2]['parent_id'] | Should -BeExactly $output['Elements'][0]['element_id']
+        $output['Diagnostics'].Count | Should -Be 0
+    }
+
     It 'property: Invoke-DocsAnalyzerPythonCli output is byte-identical under permuted input order' {
         $seed = 102260
         $random = [System.Random]::new($seed)

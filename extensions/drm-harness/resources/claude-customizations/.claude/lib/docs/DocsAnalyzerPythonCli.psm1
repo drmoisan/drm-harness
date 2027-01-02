@@ -246,7 +246,7 @@ function Invoke-DocsAnalyzerPythonCli {
     $aggregate = New-DocsDiagnosticAggregate
     [object[]] $inputs = @($CapturedInput | Where-Object { $null -ne $_ -and $null -ne $_['text'] })
     [string[]] $inputKeys = @($inputs | ForEach-Object { [string] $_['path'] })
-    [Array]::Sort($inputKeys, $inputs, [System.StringComparer]::Ordinal)
+    $inputs = Get-DocsOrdinalSortedItem -Item $inputs -Key $inputKeys
     $moduleMap = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
     $files = [System.Collections.Generic.List[object]]::new()
     $scripts = [System.Collections.Generic.List[object]]::new()

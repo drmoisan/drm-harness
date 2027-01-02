@@ -154,6 +154,20 @@ Describe 'Invoke-DocsAnalyzerPythonHttp' {
         $output['Diagnostics'][0]['message'] | Should -Match '^3 occurrence'
     }
 
+    It 'mounts the first path of a shared dotted module for inputs in reverse path order' {
+        # Two source roots give both router files the dotted module 'routes'.
+        $router = "from fastapi import APIRouter`nrouter = APIRouter(prefix='/{0}')`n@router.get('/x')`ndef {0}():`n    pass`n"
+        $captured = ConvertTo-TestCaptured -Source ([ordered]@{
+                'two/routes.py' = $router -f 'two'
+                'one/routes.py' = $router -f 'one'
+                'main.py'       = "from fastapi import FastAPI`nfrom routes import router`napp = FastAPI()`napp.include_router(router)`n"
+            })
+        $output = Invoke-DocsAnalyzerPythonHttp -CapturedInput $captured -Selection @{ source_roots = @('one', 'two') }
+        $row = @($output['Elements'] | ForEach-Object { [string] $_['path'] + '|' + [string] $_['declaration'] + '|' + [string] @($_['properties'] | Where-Object { $_['name'] -ceq 'mounted' })[0]['value'] })
+        $row | Should -BeExactly @('one/routes.py|GET /one/x|True', 'two/routes.py|GET /two/x|False')
+        $output['Diagnostics'].Count | Should -Be 0
+    }
+
     It 'property: Invoke-DocsAnalyzerPythonHttp output is byte-identical under permuted input order' {
         $seed = 102280
         $random = [System.Random]::new($seed)

@@ -431,6 +431,31 @@ function New-DocsDiagnostic {
     }
 }
 
+function Get-DocsOrdinalSortedItem {
+    <#
+    .SYNOPSIS
+        Returns Item ordered by the parallel Key array with ordinal comparison; items with equal keys keep their input order.
+    .DESCRIPTION
+        Always returns an array and does not change its inputs. Null items and empty keys are
+        accepted. Keys are paths and identifiers; keys with control characters are outside the
+        contract. Counts that differ throw DOCS_IDENTITY_INPUT_INVALID naming Key.
+
+        Use this function in place of [Array]::Sort with a key array and an item array: for arrays
+        of different declared types PowerShell sorts the keys and leaves the items unsorted.
+    #>
+    [CmdletBinding()]
+    [OutputType([object[]])]
+    param(
+        [Parameter(Mandatory = $true)] [AllowEmptyCollection()] [AllowNull()] [object[]] $Item,
+        [Parameter(Mandatory = $true)] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Key
+    )
+
+    if ($Key.Count -ne $Item.Count) { throw "DOCS_IDENTITY_INPUT_INVALID: Key has $($Key.Count) entries and Item has $($Item.Count); the counts must be equal." }
+    $map = [System.Collections.Generic.SortedDictionary[string, object]]::new([System.StringComparer]::Ordinal)
+    for ($index = 0; $index -lt $Item.Count; $index++) { $map[$Key[$index] + "`n" + $index.ToString('D9')] = $Item[$index] }
+    return , [object[]]@($map.Values)
+}
+
 Export-ModuleMember -Function `
     Get-DocsElementKind, `
     Test-DocsElementKind, `
@@ -444,4 +469,5 @@ Export-ModuleMember -Function `
     Test-DocsElementId, `
     New-DocsSurfaceElement, `
     ConvertFrom-DocsSurfaceElement, `
-    New-DocsDiagnostic
+    New-DocsDiagnostic, `
+    Get-DocsOrdinalSortedItem

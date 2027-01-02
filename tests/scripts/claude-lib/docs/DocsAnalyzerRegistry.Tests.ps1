@@ -313,6 +313,25 @@ Describe 'Invoke-DocsAnalyzer' {
         $result.Elements[0].kind | Should -BeExactly 'cli-command'
     }
 
+    It 'returns elements by element_id and diagnostics by id, each with its own fields' {
+        # Arrange: two valid elements and two diagnostics, each pair in descending ordinal identifier order.
+        $element = @('tool docs check', 'tool docs inventory' | ForEach-Object {
+                New-DocsSurfaceElement -Kind 'cli-command' -Path 'src/example_pkg/cli.py' -Declaration $_ -Name $_.Split(' ')[-1] -AnalyzerId 'fixture' -AnalysisMethod 'scanner' -SourceText $script:SourceText -LineRange @(2, 2)
+            })
+        if ([string]::CompareOrdinal($element[0].element_id, $element[1].element_id) -lt 0) { [array]::Reverse($element) }
+        $diagnostic = @('DOCS_FIRST', 'DOCS_SECOND' | ForEach-Object { New-DocsDiagnostic -Code $_ -Path 'src/example_pkg/cli.py' -Message "Text of $_." -AnalyzerId 'fixture' -Severity 'warning' })
+        if ([string]::CompareOrdinal($diagnostic[0].id, $diagnostic[1].id) -lt 0) { [array]::Reverse($diagnostic) }
+        $descending = { @{ Elements = $element; Diagnostics = $diagnostic } }.GetNewClosure()
+
+        # Act
+        $result = Invoke-DocsAnalyzer -Registration $script:FixtureRow -CapturedInput $script:Captured -Selection (New-TestSelection) -ImportModule (New-RecordingImport -Log ([System.Collections.Generic.List[string]]::new()) -Path $script:FixturePath) -AnalyzerFunction $descending
+
+        # Assert: the raw arrays hold the two records in reverse, each with its own fields.
+        $result.Findings.Count | Should -Be 0
+        @($result.Elements | ForEach-Object { $_.element_id + '|' + $_.declaration }) | Should -BeExactly @($element[1, 0] | ForEach-Object { $_.element_id + '|' + $_.declaration })
+        @($result.Diagnostics | ForEach-Object { $_.id + '|' + $_.code }) | Should -BeExactly @($diagnostic[1, 0] | ForEach-Object { $_.id + '|' + $_.code })
+    }
+
     It 'rejects output whose kind is outside the registration' {
         # Arrange
         $row = New-TestRow -Id 'fixture' -ElementKinds @('http-route') -Module $script:FixturePath -Function 'Invoke-DocsAnalyzerFixture'
