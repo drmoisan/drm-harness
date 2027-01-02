@@ -88,7 +88,7 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
   - Pass before (1): `cp --target-directory=STORE SPAN(docs/a.md)`. This row stands here and not in the reader suite, because its path is recognized through the record operand and not through `Word`.
   - Behavior: the list expands each form to a case with a run and a case without a run, with the code `UX_BOUNDARY_RECEIPT_STORE_WRITE`.
   - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before.R2-P1-T2.<timestamp>.md` records a non-zero `EXIT_CODE:`, the same `ExpectedExitCode:`, and exactly 8 failing cases per runtime by name; every other case of both files passes.
-- [ ] [P1-T3] Apply both parts of **Correction** in `.claude/hooks/ux-write-boundary-command.ps1` and byte-copy the file to the other three of the four locations.
+- [x] [P1-T3] Apply both parts of **Correction** in `.claude/hooks/ux-write-boundary-command.ps1` and byte-copy the file to the other three of the four locations.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandBlindTarget`
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandTarget`
