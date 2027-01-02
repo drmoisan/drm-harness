@@ -44,6 +44,9 @@ BeforeDiscovery {
         'an upper-case folder name'                    = 'cd .dev/ux/w && ls APPROVALS/'
         'a mixed-case state name'                      = 'cd artifacts/orchestration && cat UX-State.json'
         'a path that leaves the segment again'         = 'cd .dev/ux/w && cat approvals/../x'
+        'the state name with a trailing dot'           = 'cd artifacts/orchestration && tee ux-state.json.'
+        'a folder name with a trailing dot'            = 'cd .dev/ux/w && cat approvals./G1-1.json'
+        'a folder name with two trailing dots'         = 'cd .dev/ux/w && cat approvals../G1-1.json'
     }
     $script:RelativeRow = @(foreach ($agent in $agents[0..1]) { foreach ($name in $relative.Keys) { @{ Agent = $agent; Case = $name; Command = $relative[$name] } } })
     $script:OutsideRow = @(
@@ -290,6 +293,7 @@ Describe 'enforce-ux-agent-write-scope decisions' {
 
         It 'emits nothing for a designer Bash command with the look-alike <Name> (U5)' -ForEach @(
             @{ Name = 'approvals-notes.md' }, @{ Name = 'my-ux-state.json.md' }, @{ Name = 'preapprovals/x' }
+            @{ Name = 'ux-state.json.tmp' }, @{ Name = 'approvals.md' }, @{ Name = 'approvals..md' }, @{ Name = 'approvals.-old' }
         ) {
             Invoke-UxScopeCall -Agent 'ux-designer' -Tool 'Bash' -Target "cd .dev/ux/w && cat $Name" | Should -BeNullOrEmpty
         }

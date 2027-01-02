@@ -32,8 +32,11 @@
     command can change the directory and then use a relative name. Quotes and backslash line
     continuations are removed first. The two names compare without regard to letter case, and one
     backslash before any character of a name is accepted. A name counts only when no word character,
-    '.', or '-' stands directly before or after it; directly after a one-letter option such as -C it
-    counts as well. No command form that names such a file is admitted; the agents read with Read.
+    '.', or '-' stands directly before it and no word character or '-' follows it, directly or after
+    dots. One or more trailing dots therefore end the name, because Windows removes a trailing dot of
+    a path segment, and 'approvals.md' stays another name. Directly after a one-letter option such as
+    -C a name counts as well. No command form that names such a file is admitted; the agents read
+    with Read.
 
 .NOTES
     U4 reads literal text only. These forms stay outside it, as decisions D14 and D18 state for the
@@ -59,7 +62,7 @@ $script:UxAgentWriteScopeAgents = @('ux-brief-facilitator', 'ux-designer', $scri
 $script:UxAgentWriteScopeFileTools = @('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 $script:UxAgentWriteScopeDependencyPrefix = 'UX_AGENT_WRITE_SCOPE_BLOCKED: rule U6 -'
 # The shell removes one backslash before any character, so each character of a name may follow one.
-$script:UxAgentWriteScopeProtectedName = '(?:(?<![\w.-])|(?<=(?<![\w.-])-[a-z]))(?:{0})(?![\w.-])' -f (@('ux-state.json', 'approvals' | ForEach-Object { @($_.ToCharArray() | ForEach-Object { '\\?' + [regex]::Escape([string] $_) }) -join '' }) -join '|')
+$script:UxAgentWriteScopeProtectedName = '(?:(?<![\w.-])|(?<=(?<![\w.-])-[a-z]))(?:{0})(?!\.*[\w-])' -f (@('ux-state.json', 'approvals' | ForEach-Object { @($_.ToCharArray() | ForEach-Object { '\\?' + [regex]::Escape([string] $_) }) -join '' }) -join '|')
 
 function Get-UxAgentWriteScopeRepositoryRoot {
     <#
