@@ -154,7 +154,7 @@ Every `It` title starts with its ID. Every line break is an escape sequence. Eac
   - Acceptance: outside `FEATURE/` and `.claude/agent-memory/`, the list equals the files in `## Write Set`, apart from an existing test updated under the disposition rule and recorded with its reason. No not-writable file is in it.
 - [x] [P2-T6] Check off the verified criteria in `FEATURE/spec.md`
   - Acceptance: each checked criterion has passing evidence on disk. AC-20 stays unchecked and is reported as pending CI. AC-18 stays unchecked with the same report while its drop comparison is pending.
-- [ ] [P2-T7] Complete the self-review and record `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`
+- [x] [P2-T7] Complete the self-review and record `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`
   - Resolve the templates through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`, and walk them against the branch diff from the merge base. Include the `Superseded statements` and `Multi-runtime edge values` rows, and record selector names only.
   - Acceptance: every checklist item has a PASS or N/A row. A FAIL is fixed, the QA loop is run again from P2-T1, and the self-review is rewritten.
 
