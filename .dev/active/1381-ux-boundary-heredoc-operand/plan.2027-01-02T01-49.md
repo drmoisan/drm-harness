@@ -108,7 +108,7 @@ No path of `## Write Set` below is in those lists, and this plan edits none of t
   - Purity: the function calls no cmdlet and no function, so `imports nothing and performs no I/O` passes unedited.
   - Tests: one `decides` row per counted position and per not counted position, one for `rm` with an ordinary `$NAME` (false), one for an operand after `--` (true), and one for `RM` (true, because the lookup in the table ignores letter case). The help block gains a paragraph that starts with `Rule M (message-heredoc operand):` and states the counted positions, the exclusions, the accepted consequence, and the limits. One statement of that paragraph names the shell-run text as not read and holds `sh -c, bash -c, and eval` on one line. `states <Item> in the help block` gains a row for the label and a row for `sh -c, bash -c, and eval`.
   - Acceptance: the structure test file passes on both copies, the four copies have equal hashes, and each has at most 499 lines.
-- [ ] [P1-T6] In `.claude/hooks/ux-write-boundary-command.ps1` and its three copies, route a text with a counted SPAN to the quote-blind result.
+- [x] [P1-T6] In `.claude/hooks/ux-write-boundary-command.ps1` and its three copies, route a text with a counted SPAN to the quote-blind result.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandTarget`
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Text entry paragraph of .NOTES`
