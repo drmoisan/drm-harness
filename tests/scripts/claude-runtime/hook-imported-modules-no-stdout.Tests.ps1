@@ -12,7 +12,7 @@
     scope, including when another hook dot-sources one. The repository roots and both bundle mirror
     roots are scanned and the mirror findings must equal the repository findings. The detector and
     the discovery helper read through injectable seams, so every fixture is a here-string and no
-    file is written.
+    file is written. N1 and N2 read one finding list per root, computed on first use (issue #1307).
 #>
 
 BeforeDiscovery {
@@ -29,6 +29,16 @@ Describe 'hook-imported modules write nothing to the success or warning stream (
         $script:Roots = @{
             repository = @{ Claude = $script:RepoRoot; Codex = $script:RepoRoot }
             mirror     = @{ Claude = "$script:RepoRoot/extensions/drm-harness/resources/claude-customizations"; Codex = "$script:RepoRoot/extensions/drm-harness/resources/codex-and-agents-customizations" }
+        }
+
+        $script:KnownStdoutFinding = [System.Collections.Generic.Dictionary[string, object[]]]::new([System.StringComparer]::Ordinal)
+
+        function Get-KnownStdoutWriteFinding {
+            # The findings of one text and label, computed once: a mirror file equals its repository file.
+            param([string] $ScriptText, [string] $SourceLabel)
+            $key = "$($SourceLabel.Length):$SourceLabel$ScriptText"
+            if (-not $script:KnownStdoutFinding.ContainsKey($key)) { $script:KnownStdoutFinding[$key] = [object[]]@(Get-HookStdoutWriteFinding -ScriptText $ScriptText -SourceLabel $SourceLabel) }
+            return $script:KnownStdoutFinding[$key]
         }
 
         function Get-ImportedModuleStdoutFinding {
@@ -48,9 +58,22 @@ Describe 'hook-imported modules write nothing to the success or warning stream (
                     $scanned["$($r.Root)|$($edge.Target)"] = $true
                     $reader = if ($ReadText) { $ReadText } else { $script:HookGraphDefaultReadText }
                     $text = & $reader (Join-HookGraphPath -Left $r.Root -Right $edge.Target)
-                    if ($null -ne $text) { Get-HookStdoutWriteFinding -ScriptText $text -SourceLabel $edge.Target }
+                    if ($null -ne $text) { Get-KnownStdoutWriteFinding -ScriptText $text -SourceLabel $edge.Target }
                 }
             }
+        }
+
+        $script:RootFinding = @{}
+
+        function Get-RootStdoutFinding {
+            # The findings of one committed root, scanned once; callers do not modify the list.
+            param([string] $Root)
+            if (-not $script:RootFinding.ContainsKey($Root)) {
+                $pair = $script:Roots[$Root]
+                $reader = Get-HookGraphCachedReader
+                $script:RootFinding[$Root] = @(Get-ImportedModuleStdoutFinding -ClaudeRoot $pair.Claude -CodexRoot $pair.Codex @reader)
+            }
+            return $script:RootFinding[$Root]
         }
 
         function Get-SyntheticReader {
@@ -65,17 +88,15 @@ Describe 'hook-imported modules write nothing to the success or warning stream (
     }
 
     It 'N1: <Root> reports no success- or warning-stream write in any module or helper imported by a registered hook' -ForEach $script:RootRows {
-        # Arrange
-        $pair = $script:Roots[$Root]
         # Act
-        $findings = @(Get-ImportedModuleStdoutFinding -ClaudeRoot $pair.Claude -CodexRoot $pair.Codex)
+        $findings = @(Get-RootStdoutFinding -Root $Root)
         # Assert
         $findings | ForEach-Object { "$($_.SourceLabel):$($_.Line) $($_.Form)" } | Should -BeNullOrEmpty
     }
 
     It 'N2: mirror findings equal repository findings' {
-        $repo = @(Get-ImportedModuleStdoutFinding -ClaudeRoot $script:Roots.repository.Claude -CodexRoot $script:Roots.repository.Codex | ForEach-Object { "$($_.SourceLabel):$($_.Line) $($_.Form)" })
-        $mirror = @(Get-ImportedModuleStdoutFinding -ClaudeRoot $script:Roots.mirror.Claude -CodexRoot $script:Roots.mirror.Codex | ForEach-Object { "$($_.SourceLabel):$($_.Line) $($_.Form)" })
+        $repo = @(Get-RootStdoutFinding -Root 'repository' | ForEach-Object { "$($_.SourceLabel):$($_.Line) $($_.Form)" })
+        $mirror = @(Get-RootStdoutFinding -Root 'mirror' | ForEach-Object { "$($_.SourceLabel):$($_.Line) $($_.Form)" })
         @(Compare-Object -ReferenceObject $repo -DifferenceObject $mirror) | Should -BeNullOrEmpty
     }
 

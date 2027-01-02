@@ -127,6 +127,7 @@ foreach ($subModuleName in @(
         'PoshQC.ParallelSchedule.psm1',
         'PoshQC.ParallelCoverage.psm1',
         'PoshQC.Parallel.psm1',
+        'PoshQC.Lane.psm1',
         'PoshQC.Testing.psm1'
     )) {
     $subModulePath = Join-Path $script:ModuleRoot $subModuleName
@@ -168,6 +169,9 @@ Export-ModuleMember -Function @(
     'Export-PoshQCShardWeight',
     'Invoke-PoshQCParallelTest',
     'Invoke-PoshQCLeakScan',
-    'Get-PoshQCVendoredCoverageStatus'
+    'Get-PoshQCVendoredCoverageStatus',
+    'Select-PoshQCLaneIncludedTestFile',
+    'New-PoshQCLaneManifest',
+    'Test-PoshQCLaneCompleteness'
 ) -Alias @('Install-PoshQCTools')
 

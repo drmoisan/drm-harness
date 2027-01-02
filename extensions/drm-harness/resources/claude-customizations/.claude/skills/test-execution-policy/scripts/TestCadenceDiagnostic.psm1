@@ -102,16 +102,71 @@ function Test-TestCadenceParallel {
     return $result
 }
 
+function Get-TestCadenceTagConstant {
+    # .SYNOPSIS
+    #   Return the string constants of a tag argument: one constant, a comma list, or an @() array (issue #1307).
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([AllowNull()][System.Management.Automation.Language.Ast] $Node)
+    # Routing table by node type: a constant is a value; each container is searched; any other node (a variable, a call) is not a constant.
+    if ($Node -is [System.Management.Automation.Language.StringConstantExpressionAst]) { return [string] $Node.Value }
+    $children = if ($Node -is [System.Management.Automation.Language.ArrayLiteralAst]) { $Node.Elements }
+    elseif ($Node -is [System.Management.Automation.Language.ArrayExpressionAst]) { $Node.SubExpression.Statements }
+    elseif ($Node -is [System.Management.Automation.Language.PipelineAst]) { $Node.PipelineElements }
+    elseif ($Node -is [System.Management.Automation.Language.CommandExpressionAst]) { $Node.Expression }
+    foreach ($child in @($children)) { if ($null -ne $child) { Get-TestCadenceTagConstant -Node $child } }
+}
+
+function Get-TestCadencePesterTag {
+    <#
+    .SYNOPSIS
+        Return the Parsed state and the Tag values of the Describe, Context, and It commands of a test file (issue #1307).
+    .DESCRIPTION
+        A tag is a string constant in the -Tag or -Tags argument of one of those commands. Tag-like text in
+        data, strings, comments, or test names is not a tag. Parsed is $false when the text has a parse error.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)][string] $Text)
+    # A text without the parameter name holds no tag, so it is not parsed.
+    if ($Text -notmatch '-Tags?\b') { return [pscustomobject]@{ Parsed = $true; Tag = [string[]]@() } }
+    $parseErrors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref] $null, [ref] $parseErrors)
+    if (@($parseErrors).Count -gt 0) { return [pscustomobject]@{ Parsed = $false; Tag = [string[]]@() } }
+    $isBlockCommand = { param($node) $node -is [System.Management.Automation.Language.CommandAst] -and @('Describe', 'Context', 'It') -contains $node.GetCommandName() }
+    $tags = foreach ($command in $ast.FindAll($isBlockCommand, $true)) {
+        $elements = $command.CommandElements
+        for ($index = 1; $index -lt $elements.Count; $index++) {
+            $element = $elements[$index]
+            if ($element -isnot [System.Management.Automation.Language.CommandParameterAst] -or @('Tag', 'Tags') -notcontains $element.ParameterName) { continue }
+            # The argument is attached (-Tag:value) or is the next element.
+            $argument = if ($null -ne $element.Argument) { $element.Argument } elseif ($index + 1 -lt $elements.Count) { $elements[$index + 1] } else { $null }
+            Get-TestCadenceTagConstant -Node $argument
+        }
+    }
+    return [pscustomobject]@{ Parsed = $true; Tag = [string[]]@($tags) }
+}
+
 function Get-TestCadenceTaggedLane {
-    <# .SYNOPSIS Return the first lane whose Pester tag or pytest marker the file text carries, or $null. #>
+    <#
+    .SYNOPSIS
+        Return the first lane whose Pester tag or pytest marker the file text carries, or $null.
+    .DESCRIPTION
+        Pester tags are read from the parsed file (Get-TestCadencePesterTag). A file that does not parse is
+        classified by its text, so a parse error never hides a lane file. pytest markers are read from the text.
+    #>
     [CmdletBinding()]
     [OutputType([string])]
     param([AllowNull()][string] $Text, [Parameter(Mandatory)][ValidateSet('pester', 'pytest')][string] $Runner, [Parameter(Mandatory)][AllowEmptyCollection()][object[]] $Lane)
     if ([string]::IsNullOrEmpty($Text)) { return $null }
-    # Pester tags appear in a -Tag argument; pytest markers appear as pytest.mark.<marker>.
+    $pester = if ($Runner -eq 'pester') { Get-TestCadencePesterTag -Text $Text } else { $null }
+    # Pester tags are compared ignoring case, by parsed value or by the text rule; pytest markers appear as pytest.mark.<marker>.
     foreach ($item in $Lane) {
         if ($Runner -eq 'pester') {
-            foreach ($tag in @($item.Lane['pesterTags'])) { if ($Text -match ('-Tags?\b[^\r\n]*[''"]' + [regex]::Escape($tag) + '[''"]')) { return [string] $item.Name } }
+            foreach ($tag in @($item.Lane['pesterTags'])) {
+                if ($pester.Parsed -and $pester.Tag -contains $tag) { return [string] $item.Name }
+                if (-not $pester.Parsed -and $Text -match ('-Tags?\b[^\r\n]*[''"]' + [regex]::Escape($tag) + '[''"]')) { return [string] $item.Name }
+            }
         } else {
             foreach ($marker in @($item.Lane['pytestMarkers'])) { if ($Text -cmatch ('pytest\.mark\.' + [regex]::Escape($marker) + '\b')) { return [string] $item.Name } }
         }
