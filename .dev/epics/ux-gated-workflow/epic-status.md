@@ -8,7 +8,7 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Fast mode: true (manifest); child CI: integration_only
 - Next step: await_1327
 - Blocked reason: none
-- Last updated: 2027-01-02T01:36:21Z
+- Last updated: 2027-01-02T01:53:10Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
