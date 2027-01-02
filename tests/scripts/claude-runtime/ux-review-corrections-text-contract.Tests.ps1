@@ -58,9 +58,9 @@ Describe 'UX review corrections: help blocks of the write boundary' {
             @{ Item = 'the code that is dropped'; Text = 'It drops no other code, and it does not apply with an unreadable profile or state.' }
         )
         $entryItem = $exception + @(
-            @{ Item = 'the store rule'; Text = 'names the parent folder of the store as a whole path segment is denied as a store write in every state (issue #1386).' }
+            @{ Item = 'the store rule'; Text = 'names the parent folder of the store as a whole path segment, or directly after a variable, is denied as a store write in every state (issue #1386).' }
             @{ Item = 'the state used for a sibling worktree'; Text = 'The state that decides is the one of the session-root worktree, also for a hidden target in a sibling worktree.' }
-            @{ Item = 'the accepted cost beside the limits'; Text = 'Accepted cost: a text that only reads the store and also holds a target that cannot be derived is denied in every state, with no run too. Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, and the literal parent folder itself.' }
+            @{ Item = 'the accepted cost beside the limits'; Text = 'Accepted cost: a text that only reads the store and also holds a target that cannot be derived is denied in every state, with no run too. Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, and the literal parent folder itself. The comparison of the name is case-sensitive, so on a file system that ignores case the folder name in another letter case is not recognized.' }
         )
         $policyPath = '.claude/hooks', '.codex/hooks', "$script:ClaudeBundle/.claude/hooks", "$script:CodexBundle/.codex/hooks" | ForEach-Object { "$_/ux-write-boundary-policy.ps1" }
         $entryPath = '.claude/hooks', '.codex/hooks', "$script:ClaudeBundle/.claude/hooks", "$script:CodexBundle/.codex/hooks" | ForEach-Object { "$_/enforce-ux-write-boundary.ps1" }
@@ -122,7 +122,7 @@ Describe 'UX review corrections: coordinator skill and user guide' {
         @{ Item = 'the scope of the refusal'; Heading = '## Mechanically Enforced'; Text = 'while a run is active until all four gates are approved.' }
         @{ Item = 'the source of the scope change'; Heading = '## Mechanically Enforced'; Text = 'This changes the scope of AC-36 of #1327 through #1386.' }
         @{ Item = 'the store rule'; Heading = '## Mechanically Enforced'; Text = 'It refuses a write to the receipt store in every state. Apart from the receipt store, it acts only while a UX run is active.' }
-        @{ Item = 'the accepted cost beside the limits'; Heading = '## Uncovered Write Paths'; Text = 'A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder,' }
+        @{ Item = 'the accepted cost beside the limits'; Heading = '## Uncovered Write Paths'; Text = 'A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder, as in rm -rf ~/.drm-harness. The comparison of the name is case-sensitive, so on a file system that ignores case the folder name in another letter case is not recognized.' }
     ) {
         (Get-FixturePlainText -Path 'docs/ux-gated-workflow.md' -Heading $Heading).Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
     }

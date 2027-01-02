@@ -14,10 +14,10 @@
     of ux-write-boundary-command.ps1 (output redirection, cp, mv, tee, sed -i, touch, mkdir, and rm
     with literal operands). A file tool that names no file gives no output. A hidden target, which is
     an operand that cannot be derived on a modelled write command, is denied while a run is active,
-    until G1, G2, G3, and G4 each have
-    the recorded status approved. Issue #1386 introduced this exception to AC-36 of issue #1327. The
-    statuses are compared, and no hash is recomputed. The state that decides is the one of the
-    session-root worktree, also for a hidden target in a sibling worktree.
+    until G1, G2, G3, and G4 each have the recorded status approved. Issue #1386 introduced this
+    exception to AC-36 of issue #1327. The statuses are compared, and no hash is recomputed. The
+    state that decides is the one of the session-root worktree, also for a hidden target in a
+    sibling worktree.
 
     Outcomes: empty stdin, invalid JSON, and a missing or null tool_input give exit 2, empty stdout,
     and stderr that starts with UX_WRITE_BOUNDARY_BLOCKED: UX_BOUNDARY_INTERNAL_ERROR:, at all times.
@@ -44,12 +44,14 @@
     ux-write-boundary-command-structure.ps1): the operand of each unresolvable record, and each
     word of the blind texts, is resolved against the envelope cwd and the profile path, and a path
     under the receipt store root is denied with and without a run. A text that holds an operand that
-    cannot be derived and names the parent folder of the store as a whole path segment is denied as
-    a store write in every state (issue #1386).
+    cannot be derived and names the parent folder of the store as a whole path segment, or directly
+    after a variable, is denied as a store write in every state (issue #1386).
     Accepted cost: a text that only reads the store and also holds a target that cannot be derived is
     denied in every state, with no run too.
     Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob
-    in the folder name, a script file, and the literal parent folder itself.
+    in the folder name, a script file, and the literal parent folder itself. The comparison of the
+    name is case-sensitive, so on a file system that ignores case the folder name in another letter
+    case is not recognized.
 
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.
@@ -196,7 +198,8 @@ function Test-UxWriteBoundaryEntryStoreNamed {
     .DESCRIPTION
         The name is the parent folder of the store root. Line continuations and quotes are removed,
         and two forms are tested: each backslash as a forward slash, and each backslash removed. The
-        name matches with no letter, digit, dot, underscore, or hyphen directly before or after it.
+        name matches with no letter, digit, dot, underscore, or hyphen directly before or after it. It
+        also matches directly after a plain variable reference, which can end with a slash.
     #>
     [CmdletBinding()]
     [OutputType([bool])]
@@ -207,7 +210,7 @@ function Test-UxWriteBoundaryEntryStoreNamed {
 
     $segment = @((Resolve-UxWriteBoundaryPathText -Path $StoreRoot).Split('/') | Where-Object { $_.Length -gt 0 })
     if ($segment.Count -lt 2) { return $false }
-    $pattern = '(?<![\p{L}\p{Nd}._-])' + [regex]::Escape($segment[-2]) + '(?![\p{L}\p{Nd}._-])'
+    $pattern = '(?:(?<![\p{L}\p{Nd}._-])|(?<=\$[\p{L}\p{Nd}_]+))' + [regex]::Escape($segment[-2]) + '(?![\p{L}\p{Nd}._-])'
     $text = ([string] $CommandText) -creplace '\\\r?\n', '' -creplace '["'']', ''
     return (($text.Replace('\', '/') -cmatch $pattern) -or ($text.Replace('\', '') -cmatch $pattern))
 }

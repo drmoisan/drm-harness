@@ -43,7 +43,7 @@ The write boundary does not judge the following:
 - Script files, interpreters with inline programs, `xargs`, `find -exec`, `git checkout` and `git apply`, package scripts, and formatters with a write option.
 - Tools outside the hook surface: MCP tools that write files, subprocesses of allowed commands, a human edit outside the agent, and Copilot, which has no PreToolUse twin.
 
-The store rule has an accepted cost and limits. A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder, as in `rm -rf ~/.drm-harness`.
+The store rule has an accepted cost and limits. A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder, as in `rm -rf ~/.drm-harness`. The comparison of the name is case-sensitive, so on a file system that ignores case the folder name in another letter case is not recognized.
 
 The coordinator reports an uncovered event in the status of the run.
 

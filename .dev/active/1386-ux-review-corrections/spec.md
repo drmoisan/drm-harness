@@ -59,7 +59,7 @@ The decision for a hidden target that does not fall under the store rule is:
 
 ### Write boundary: the store (AC-4)
 
-- A command text with at least one hidden target names the store when it holds `.drm-harness` as a whole path segment. Quotes, line continuations, and backslashes are taken into account. Names such as `.drm-harness-other` and `drm-harness` do not match, and `.claude/lib/ux-approval/` does not match.
+- A command text with at least one hidden target names the store when it holds `.drm-harness` as a whole path segment, or directly after a variable reference as in `$H.drm-harness/x`, because the value of the variable can end with a slash. Quotes, line continuations, and backslashes are taken into account. Names such as `.drm-harness-other` and `drm-harness` do not match, and `.claude/lib/ux-approval/` does not match.
 - Such a text is refused with `UX_BOUNDARY_RECEIPT_STORE_WRITE` in every state, with no run and with four gates approved included.
 - The existing refusal of a derivable target in the store does not change.
 - A readable text whose targets can all be derived and that only reads the store stays as today: this change does not refuse it.
@@ -103,7 +103,7 @@ Non-goals:
 | The documented input-file form stays `.json`. Another extension would serve only to avoid the check. | D7 |
 | The work mode is `full-bug`, and this file holds the criteria. | D9 |
 
-Remaining limits of the store rule (D4): a path held wholly in a variable set elsewhere, a glob in the folder name itself such as `~/.drm-harn*`, a script file, and the literal parent folder in `rm -rf ~/.drm-harness`. These texts are not recognized as store writes. AC-4 does not cover them.
+Remaining limits of the store rule (D4): a path held wholly in a variable set elsewhere, a glob in the folder name itself such as `~/.drm-harn*`, a script file, and the literal parent folder in `rm -rf ~/.drm-harness`. The comparison of the name is case-sensitive, like the other path comparisons of the boundary, so on a file system that ignores case the folder name in another letter case is a further limit. These texts are not recognized as store writes. AC-4 does not cover them.
 
 The accepted cost and these limits are stated in the help text of the entry files and in the user guide.
 

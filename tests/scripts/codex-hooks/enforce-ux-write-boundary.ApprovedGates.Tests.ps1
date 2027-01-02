@@ -34,6 +34,8 @@ BeforeDiscovery {
         @{ Form = 'rm of a substitution and a glob in the store'; Text = 'rm $(echo x) ~/.drm-harness/ux-approval/*.json' }
         @{ Form = 'rm of a glob in the parent folder'; Text = 'rm -rf ~/.drm-harness/*' }
         @{ Form = 'rm of a store folder name with a wildcard'; Text = 'rm -rf ~/.drm-harness/ux-approva?/x' }
+        @{ Form = 'rm of a store folder name directly after a variable'; Text = 'rm -rf $H.drm-harness/x' }
+        @{ Form = 'rm of a store folder name directly after a quoted variable'; Text = 'rm -rf "$H".drm-harness/x' }
     )
     $approved = @{ Base = 'approved' }
     $script:NoGateState = @{ StateCase = 'with no gate approved'; Setting = @{ Base = 'not_started' } }
@@ -175,8 +177,15 @@ Describe 'enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt 
         @{ Form = 'a name split by a line continuation'; Text = "rm ~/.drm-\`nharness/`$F"; Expected = $true }
         @{ Form = 'a name with an escaped character'; Text = 'rm ~/.drm-h\arness/$F'; Expected = $true }
         @{ Form = 'a path with backslashes'; Text = 'rm "$USERPROFILE\.drm-harness\ux-approval\$F"'; Expected = $true }
+        @{ Form = 'a name directly after a variable'; Text = 'rm $H.drm-harness/x'; Expected = $true }
+        @{ Form = 'a name directly after a quoted variable'; Text = 'rm "$H".drm-harness/x'; Expected = $true }
+        @{ Form = 'a name directly after a variable in braces'; Text = 'rm ${H}.drm-harness/x'; Expected = $true }
+        @{ Form = 'a name directly after a variable with a digit and an underscore'; Text = 'rm $H_1.drm-harness/x'; Expected = $true }
         @{ Form = 'the near miss .drm-harness-other'; Text = 'rm ~/.drm-harness-other/$F'; Expected = $false }
+        @{ Form = 'the near miss .drm-harness-other directly after a variable'; Text = 'rm $H.drm-harness-other/x'; Expected = $false }
         @{ Form = 'the near miss drm-harness'; Text = 'rm ~/drm-harness/$F'; Expected = $false }
+        @{ Form = 'the near miss x.drm-harness'; Text = 'rm $H/x.drm-harness/$F'; Expected = $false }
+        @{ Form = 'the near miss .claude/lib/ux-approval/'; Text = 'cp .claude/lib/ux-approval/fixture.psm1 $H/x'; Expected = $false }
         @{ Form = 'an empty store root'; Text = 'rm ~/.drm-harness/$F'; Root = ''; Expected = $false }
     ) {
         $storeRoot = if ($_.ContainsKey('Root')) { $Root } else { "$($script:FixtureUserProfile)/.drm-harness/ux-approval" }
