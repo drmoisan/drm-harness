@@ -176,6 +176,13 @@ Describe 'Invoke-DocsAnalyzerPythonArchitecture' {
         $output['Elements'].Count | Should -Be 1004
     }
 
+    It 'returns elements in ordinal path order for inputs in reverse path order' {
+        # Raw output: sorting it here would hide the order that this case checks.
+        $captured = ConvertTo-TestCaptured -Source ([ordered]@{ 'src/beta.py' = "import sys`n"; 'src/alpha.py' = "import os`n" })
+        $output = Invoke-DocsAnalyzerPythonArchitecture -CapturedInput $captured -Selection @{ source_roots = @('src') }
+        @($output['Elements'] | ForEach-Object { [string] $_['path'] + '|' + [string] $_['declaration'] }) | Should -BeExactly @('src/alpha.py|alpha', 'src/beta.py|beta')
+    }
+
     It 'property: Invoke-DocsAnalyzerPythonArchitecture output is byte-identical under permuted input order' {
         $seed = 102300
         $random = [System.Random]::new($seed)

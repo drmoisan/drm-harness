@@ -189,6 +189,13 @@ Describe 'Invoke-DocsAnalyzerConfigFiles' {
         $output['Diagnostics'].Count | Should -Be 0
     }
 
+    It 'returns elements in ordinal path order for inputs in reverse path order' {
+        # Raw output: sorting it here would hide the order that this case checks.
+        $captured = ConvertTo-TestCaptured -Source ([ordered]@{ 'b/.env.example' = "BETA=1`n"; 'a/.env.example' = "ALPHA=1`n" })
+        $output = Invoke-DocsAnalyzerConfigFiles -CapturedInput $captured -Selection $null
+        @($output['Elements'] | ForEach-Object { [string] $_['path'] + '|' + [string] $_['declaration'] }) | Should -BeExactly @('a/.env.example|ALPHA', 'b/.env.example|BETA')
+    }
+
     It 'property: Invoke-DocsAnalyzerConfigFiles output is byte-identical under permuted input order' {
         $seed = 102240
         $random = [System.Random]::new($seed)
