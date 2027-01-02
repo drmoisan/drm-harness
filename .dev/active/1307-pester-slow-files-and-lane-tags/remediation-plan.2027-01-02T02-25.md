@@ -62,7 +62,7 @@
   - Acceptance: the committed suites give 0 differences; the generated inputs give at least one difference for the CR-8 form and one for the CR-10 form; two runs give equal SHA-256 values.
 
 ### Phase 1 — Guard Order and Null Argument (CR-8, CR-10)
-- [ ] [P1-T1] [expect-fail] Add the failing cases to `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.BlockContext.Tests.ps1` and `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.HookReference.Tests.ps1`.
+- [x] [P1-T1] [expect-fail] Add the failing cases to `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.BlockContext.Tests.ps1` and `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.HookReference.Tests.ps1`.
   - `BC-ORDERED-COMMAND`, one row per case: the order C, A, B gives A, B, C; an ordered list, one command, and an empty list are returned unchanged. It also asserts that the input array keeps its order.
   - `BC-END-BEFORE-BEGIN`: the suite of finding CR-8 gives exactly `hook dot-source, Import-Module, Mock order violated` for its requirement.
   - `BC-TRAP-ORDER`: a suite with an outermost `BeforeAll` inside a `trap` and another one gives its blocks, and their findings, by start offset.

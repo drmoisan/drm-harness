@@ -6,8 +6,9 @@
     Memo tests of the epic-state isolation guard: the block context and the suite state (issue #1307).
 
 .DESCRIPTION
-    Proves that the block context is computed once per AST instance, that a finding does not depend on
-    how many requirements share the context, that the suite state is computed once per reader instance
+    Proves that the block context is computed once per AST instance, that blocks and commands are read
+    in the order of their start offsets, that a finding does not depend on how many requirements share
+    the context, that the suite state is computed once per reader instance
     and path, and that dot-sourcing the helpers starts with empty memos. Every suite and hook text is
     in memory; no file other than the three helper files is read.
 #>
@@ -92,6 +93,74 @@ Describe 'Get-EpicStateIsolationBlockContext memo (issue #1307)' {
 
         # Assert
         ($findings -join "`n") | Should -BeExactly "no outermost BeforeAll`nno outermost BeforeAll"
+    }
+
+    It 'BC-ORDERED-COMMAND returns <Case> in the order of the start offsets' -ForEach @(
+        @{ Case = 'commands given as C, A, B'; Order = @(2, 0, 1); Expected = 'Get-A, Get-B, Get-C' }
+        @{ Case = 'commands given in order'; Order = @(0, 1, 2); Expected = 'Get-A, Get-B, Get-C' }
+        @{ Case = 'one command'; Order = @(1); Expected = 'Get-B' }
+        @{ Case = 'no command'; Order = @(); Expected = '' }
+    ) {
+        # Arrange
+        $isCommand = { param($node) $node -is [System.Management.Automation.Language.CommandAst] }
+        $command = @((ConvertTo-FixtureAst -Text "Get-A`nGet-B`nGet-C").FindAll($isCommand, $true))
+        $given = [object[]]@(foreach ($index in $Order) { $command[$index] })
+        $givenName = @($given | ForEach-Object { $_.GetCommandName() }) -join ', '
+
+        # Act
+        $ordered = Get-EpicStateIsolationOrderedCommand -Command $given
+
+        # Assert
+        $ordered.Count | Should -Be $Order.Count
+        (@($ordered | ForEach-Object { $_.GetCommandName() }) -join ', ') | Should -BeExactly $Expected
+        (@($given | ForEach-Object { $_.GetCommandName() }) -join ', ') | Should -BeExactly $givenName -Because 'a caller may pass a shared list'
+    }
+
+    It 'BC-END-BEFORE-BEGIN reports a Mock before the hook dot-source when begin is written last' {
+        # Arrange: the tree order visits begin before end, so its Mock is the first one of an unsorted list.
+        $ast = ConvertTo-FixtureAst -Text @'
+Describe 'fixture' {
+    BeforeAll {
+        end {
+            Mock Get-First -ModuleName FixtureModule { $null }
+            . (Join-Path $PSScriptRoot '../../../.claude/hooks/a.ps1')
+            Import-Module ./FixtureModule.psm1
+            Mock Get-First -ModuleName FixtureModule { $null }
+        }
+        begin { Mock Get-First -ModuleName FixtureModule { $null } }
+    }
+}
+'@
+
+        # Act
+        $findings = @(Get-EpicStateIsolationFinding -Ast $ast -Requirement @(@{ Seam = 'Get-First'; ModuleName = 'FixtureModule'; ModuleFile = 'FixtureModule.psm1' }))
+
+        # Assert
+        ($findings -join "`n") | Should -BeExactly 'hook dot-source, Import-Module, Mock order violated'
+    }
+
+    It 'BC-TRAP-ORDER gives the blocks and findings of a suite with a trap by start offset' {
+        # Arrange: the tree order visits a trap before the statements written above it.
+        $ast = ConvertTo-FixtureAst -Text @'
+Describe 'fixture' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '../../../.claude/hooks/a.ps1')
+        Mock Get-First { 'text' }
+    }
+    trap {
+        BeforeAll { . (Join-Path $PSScriptRoot '../../../.claude/hooks/a.ps1') }
+    }
+}
+'@
+
+        # Act
+        $start = @(Get-EpicStateIsolationOutermostBlock -Ast $ast | ForEach-Object { $_.Extent.StartOffset })
+        $findings = @(Get-EpicStateIsolationFinding -Ast $ast -Requirement @(@{ Seam = 'Get-First'; ModuleName = $null; ModuleFile = $null }))
+
+        # Assert
+        $start.Count | Should -Be 2
+        $start[0] | Should -BeLessThan $start[1]
+        ($findings -join "`n") | Should -BeExactly "Mock body is not exactly `$null`nMock of Get-First missing from outermost BeforeAll"
     }
 
     It 'BC-RESET starts with empty memos after a dot-source' {
