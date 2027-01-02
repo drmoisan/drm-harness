@@ -148,7 +148,7 @@
 
 ### Phase 3 — Final QA and Self-Review
 
-- [ ] [P3-T1] Run the PowerShell final QA loop over `.claude/hooks/enforce-ux-agent-write-scope.ps1` and the repository (format, analyze, `Invoke-PoshQCLeakScan`, then one full `pester` gate with coverage), restarting from format after any failure or rewrite.
+- [x] [P3-T1] Run the PowerShell final QA loop over `.claude/hooks/enforce-ux-agent-write-scope.ps1` and the repository (format, analyze, `Invoke-PoshQCLeakScan`, then one full `pester` gate with coverage), restarting from format after any failure or rewrite.
   - Acceptance: `evidence/qa-gates/final-qc.static.powershell.<timestamp>.md` records each static command, exit code, finding count (format reports no changed file), and the leak scan; `final-qc.pester.<timestamp>.md` records Pass type, Tier, Restart reason, Trigger files, Duration seconds, pass and fail counts, and per-file line coverage of the hook and `CodexDeployment.psm1`.
 - [ ] [P3-T2] Run the Python final QA loop over the repository, including `scripts/dev_tools/resolve_codex_deployment.py` (Black, Ruff, Pyright, then one full `pytest` gate with coverage), restarting after any failure or rewrite.
   - Acceptance: `final-qc.static.python.<timestamp>.md` (Black reports nothing to reformat) and `final-qc.pytest.<timestamp>.md` with the same fields and per-file line and branch coverage of the two changed Python files.
