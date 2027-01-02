@@ -157,7 +157,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
 - [x] [P2-T5] Run the full extension Jest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-jest-extension.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
-- [ ] [P2-T6] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
+- [x] [P2-T6] Compare coverage with the `Phase 0 baseline` and record `<FEATURE>/evidence/qa-gates/coverage-comparison.<timestamp>.md`.
   - Subjects: the repo-wide values of each suite; each production file of condition (c) in `[P0-T3]`; WORDS in `.claude/hooks` and `.codex/hooks`; and each production file that `[P2-T1]` changed.
   - Acceptance: each subject has at least 85% line coverage, and Python and TypeScript have at least 75% branch coverage; no changed line that was covered is now uncovered; the new WORDS file is judged on the threshold and on the coverage of the lines moved from COMMAND. No coverage exclusion is added.
 - [ ] [P2-T7] Verify the scope and check off AC-1 to AC-9 in `spec.md` of `<FEATURE>`. Record: `<FEATURE>/evidence/qa-gates/scope-and-criteria.<timestamp>.md`.
