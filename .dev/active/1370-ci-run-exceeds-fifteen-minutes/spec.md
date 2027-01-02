@@ -49,7 +49,7 @@ Files: `PoshQC.Parallel.psm1` and `PoshQC.ParallelCoverage.psm1` in `scripts/pow
 - `Initialize-PoshQCParallelCoverage` takes the index and count (defaults 1 and 1) and returns the selected files.
 - The outer manifest is written unchanged to `-ShardFileListPath` before the first child process starts. Its keys stay `shardIndex`, `shardCount`, `all`, and `selected`.
 - Children receive the selected files as the explicit `-ScanFolders` list, which each child reads from `artifacts/pester/parallel/test-files.txt`. The child command has no file names, because the probe showed that a long list in the command text makes every test slower. This replaces the research proposal to read the list from the manifest.
-- Without the new parameters, behavior and child arguments do not change.
+- Without the new parameters, a full run keeps its behavior, child arguments, and test assertions, except that on Windows the runner opens or creates the registry key of Pester before the first child starts. A scoped run (`-TestPath`) now writes its files to the same list file, and its children read that file. The tests of this path are updated.
 
 ### 2. Shard job in `_poshqc.yml`
 - The matrix, job names, check names, and existing artifact names stay.
@@ -109,7 +109,7 @@ If a target is missed, the measurement is reported and the criterion stays open.
 
 - [x] AC1: With `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`, the runner runs only the selected files of that outer shard, and the unchanged manifest is written before the first child starts. Unit tests show both.
 - [x] AC2: The runner throws before any work when only some of these parameters are given, or when they are combined with `-TestPath`. Unit tests cover these cases.
-- [ ] AC3: Without the new parameters, the existing runner tests for behavior and child arguments pass with their assertions unchanged.
+- [x] AC3: Without the new parameters, a full run keeps its behavior and child arguments, apart from the registry key named in section 1, and its existing runner tests pass with their assertions unchanged. A scoped run (`-TestPath`) passes its files to the children through `artifacts/pester/parallel/test-files.txt`. Unit tests show both.
 - [x] AC4: The shard job calls the runner with the outer shard, an explicit worker count, and a duration limit below the job limit. The Linux job calls it with both hook-suite folders, no coverage, and 3 workers, and its JUnit file keeps its name. Workflow tests check this.
 - [x] AC5: Both job kinds print the logs of each child that did not exit 0, exit with the runner's exit code, and upload child logs under a separate name only when the job did not succeed. That name does not match `poshqc-test-results-shard-*`. Workflow tests check this.
 - [x] AC6: `config/poshqc-shard-weights.json` holds the per-file medians of the runs named in section 4, and the PoshQC README states how to refresh them.

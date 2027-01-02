@@ -125,14 +125,14 @@ No process-reduction ledger entry is needed: no test, check, evidence, or gate i
 - R-008 | A passing outer shard writes the merged JUnit and coverage files, and a failed child gives exit code 1 and its log path | P1-T1 | TEST: OS08-OUTER-RESULT
 - R-009 | The preparation uses the given index and count, and the defaults stay 1 and 1 | P1-T1 | TEST: CP09-OUTER-SHARD-PASSED and CP01-PREPARE-ARGUMENTS
 - R-010 | The preparation returns `selected`, not `all`, and the unchanged manifest text with its four keys | P1-T1 | TEST: CP10-SELECTED-AND-MANIFEST
-- R-011 | Behavior and child arguments without the new parameters do not change | P1-T1 | TEST: PR01-STARTS-ONE-PROCESS-PER-SHARD, PS07-NO-TESTPATH-NEVER-CALLS-SEAM, and CS07-PREPARED-ONCE
-- R-012 | A child start above the Windows command-length limit fails with a clear error | P1-T1 | NO-TEST: the limit belongs to the operating system process start, which unit tests replace; the README states the limit
+- R-011 | Without the new parameters, a full run keeps its behavior and child arguments, apart from the registry key on Windows; a scoped run passes its files through the list file | P1-T1, P3-T2 | TEST: PR01-STARTS-ONE-PROCESS-PER-SHARD, PS07-NO-TESTPATH-NEVER-CALLS-SEAM, CS07-PREPARED-ONCE, TR01-CREATED, and PS14-LIST-FILE-BEFORE-START
+- R-012 | The length of the child command does not depend on the number of files | P3-T2 | TEST: PS15-COMMAND-LENGTH-CONSTANT
 - R-013 | The matrix, job names, check names, and existing artifact names stay | P2-T1 | TEST: the existing job, matrix, and artifact tests of PoshQcWorkflow.Tests.ps1
 - R-014 | The shard job calls the runner with outer shard, explicit worker count, and manifest path | P2-T1 | TEST: the updated shard-parameter test and WF04-SHARD-COUNT-FROM-MATRIX
 - R-015 | The duration limit of both job kinds is below the job limit | P2-T1 | TEST: WF07-DURATION-BELOW-JOB-LIMIT
 - R-016 | Both job kinds print both logs of each child that did not exit 0 and end with the runner's exit code | P2-T1 | TEST: WF08-FAILURE-LOGS-AND-EXIT
 - R-017 | Child logs are uploaded only when the job did not succeed, under names that do not match the download pattern of the merge job | P2-T1 | TEST: WF09-LOG-ARTIFACTS
-- R-018 | The Linux job passes exactly both hook folders, 4 workers, and no coverage | P2-T1 | TEST: the updated Linux folder test and Linux fail and no-coverage test
+- R-018 | The Linux job passes exactly both hook folders, 3 workers, and no coverage | P2-T1, P3-T2 | TEST: the updated Linux folder test and Linux fail and no-coverage test
 - R-019 | The Linux JUnit file keeps its name, and a missing merged file does not hide the failure | P2-T1 | TEST: the updated Linux JUnit upload test, which requires the existence check before the copy
 - R-020 | The Linux job has no direct Pester import or call | P2-T1 | TEST: RS07-WORKFLOW-LINUX-PESTER-RANGE
 - R-021 | The weights are the medians of the runs named in spec section 4 for the files of the newest run | P2-T3, P3-T2 | NO-TEST: the source files are not in the repository; the recalculation in the shard-weights evidence shows zero differences
