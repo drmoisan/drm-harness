@@ -42,7 +42,8 @@
     Trigger scope (issue #952): every merge method (--merge/-m, --squash/-s, --rebase/-r), --auto,
     --admin, and a bare gh pr merge are gated alike, because under a merge queue each spelling
     enqueues the pull request; only a pure --disable-auto is out of scope. The predicate and the
-    PR selector reader live in enforce-epic-merge-gate-command.ps1.
+    PR selector reader live in enforce-epic-merge-gate-command.ps1. Issue #1367: a text with more than
+    one merge action, or with a merge that cannot be read, is denied whatever a checkpoint records.
 
     Design decision: without review_mode concurrent, branches 2-4 trust the on-disk checkpoint and
     never call gh; branch 1 makes two bounded gh calls. Under that key the review guard (issue #1097)
@@ -362,6 +363,7 @@ function Invoke-EpicMergeGateDecision {
     if (-not (Test-EpicMergeGateCommandInScope -CommandText $commandText)) {
         if (-not (Test-EpicMergeGateReviewMergeText -CommandText $commandText)) { return Get-EpicMergeGateAllowDecision }
         $unscopedDecision = Get-EpicMergeGateReviewUnscopedDecision -CommandText $commandText
+        if (-not $unscopedDecision.Denied) { $unscopedDecision = Get-EpicMergeGateMultipleActionDecision -CommandText $commandText }
         if ($unscopedDecision.Denied) { return Get-EpicMergeGateBlockDecision -Reason $unscopedDecision.Reason }
         return Get-EpicMergeGateAllowDecision
     }
@@ -373,8 +375,7 @@ function Invoke-EpicMergeGateDecision {
     # worktree whose checkpoint records the number in pr_gate.pr_number or a standalone
     # record (issue #850); an unresolved item target reads none. A bare command reads the
     # session worktree. The checkpoint read must still bind the number (issue #788).
-    $itemTarget = $null
-    $childRoot = $sessionRoot
+    $itemTarget = $null; $childRoot = $sessionRoot
     if ($null -ne $commandPrNumber) {
         $itemTarget = Resolve-EpicMergeGateItemTarget -PrNumber $commandPrNumber
         $childRoot = if (@('SessionRoot', 'OtherWorktree') -contains $itemTarget.Status) { $itemTarget.WorktreeRoot } else { $null }
@@ -385,6 +386,8 @@ function Invoke-EpicMergeGateDecision {
     $reviewDecision = Get-EpicMergeGateReviewShapeDecision -CommandText $commandText -KnownCheckpoint $childCheckpoint -KnownPrNumber $commandPrNumber -ReadCheckpoint ${function:Read-EpicMergeGateReviewItemCheckpoint}
     if (-not $reviewDecision.Denied) { $reviewDecision = Get-EpicMergeGateReviewDecision -Checkpoint $childCheckpoint -CommandPrNumber $commandPrNumber -GhRoot $sessionRoot -GitRoot $childRoot }
     if (-not $reviewDecision.Denied) { $reviewDecision = Get-EpicMergeGateRegenerationDecision -Checkpoint $childCheckpoint }
+    # Issue #1367: one readable merge for each text. It follows the review guard, which keeps its reasons, and precedes every allow.
+    if (-not $reviewDecision.Denied) { $reviewDecision = Get-EpicMergeGateMultipleActionDecision -CommandText $commandText }
     if ($reviewDecision.Denied) { return Get-EpicMergeGateBlockDecision -Reason $reviewDecision.Reason }
 
     if ((Test-ChildCheckpointAllowsEpicMerge -Checkpoint $childCheckpoint) -and
@@ -396,10 +399,8 @@ function Invoke-EpicMergeGateDecision {
 
     # A bare command targets the current branch's PR, so it reads the session worktree. An
     # explicit PR number locates each run checkpoint that records it (issue #690).
-    $epicTarget = $null
-    $parallelTarget = $null
-    $epicRoot = $sessionRoot
-    $parallelRoot = $sessionRoot
+    $epicTarget = $null; $parallelTarget = $null
+    $epicRoot = $sessionRoot; $parallelRoot = $sessionRoot
     if ($null -ne $commandPrNumber) {
         $epicTarget = Resolve-EpicMergeGateRunTarget -Kind epic -PrNumber $commandPrNumber
         $parallelTarget = Resolve-EpicMergeGateRunTarget -Kind parallel -PrNumber $commandPrNumber
@@ -426,9 +427,7 @@ function Invoke-EpicMergeGateDecision {
     if ($null -ne $commandPrNumber) {
         $envelopeSessionId = [string](Get-ClaudeHookEnvelopeValue -Envelope $payload.Envelope -Name 'session_id')
         $standalone = Test-StandaloneCheckpointAllowsMerge -Checkpoints @($childCheckpoint, $epicCheckpoint, $parallelCheckpoint) -CommandPrNumber $commandPrNumber -EnvelopeSessionId $envelopeSessionId
-        if ($standalone.Allowed) {
-            return Get-EpicMergeGateAllowDecision
-        }
+        if ($standalone.Allowed) { return Get-EpicMergeGateAllowDecision }
         # Docs-only branch (issue #927): evaluated only when no checkpoint records the PR.
         $docsOnlySuffix = ''
         if (Test-EpicMergeGateNoRecordingTarget -ItemTarget $itemTarget -EpicTarget $epicTarget -ParallelTarget $parallelTarget) {
