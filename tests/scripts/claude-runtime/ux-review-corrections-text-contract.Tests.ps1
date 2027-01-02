@@ -71,3 +71,31 @@ Describe 'UX review corrections: help blocks of the write boundary' {
         (Get-FixtureHelpText -Path $Path).Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
     }
 }
+
+Describe 'UX review corrections: input-file form of the Penpot adapter' {
+    BeforeDiscovery {
+        $library = '.claude/lib/ux-evidence', "$script:ClaudeBundle/.claude/lib/ux-evidence", 'extensions/drm-harness/resources/lib/ux-evidence'
+        $skill = '.agents/skills', '.claude/skills', "$script:ClaudeBundle/.claude/skills", "$script:CodexBundle/.agents/skills" | ForEach-Object { "$_/ux-design/SKILL.md" }
+        $path = @($library | ForEach-Object { "$_/Invoke-UxPenpotAdapter.ps1"; "$_/penpot-live-check-runbook.md" }) + $skill
+        $script:FormRow = @(Join-FixtureRow -Path $path -Statement @(
+                @{ Item = 'the form'; Text = 'a .json file that holds one JSON object, in a folder under the temporary folder of the operating system, outside every registered worktree.' }
+                @{ Item = 'the scratch rule'; Text = 'The scratch rule (#1026) of the preimplementation gate admits such a file with no checkpoint.' }
+                @{ Item = 'the refusal with a worktree under the temporary folder'; Text = 'The gate refuses it in three cases: with a registered worktree under the temporary folder,' }
+                @{ Item = 'the refusal on Codex'; Text = 'on Codex through apply_patch,' }
+                @{ Item = 'the refusal in an epic scope'; Text = 'and in an epic scope. ' }
+                @{ Item = 'the checkpoint rule'; Text = "In the first two cases the step then needs a ready checkpoint of the session's feature." }
+                @{ Item = 'the need in an epic scope'; Text = 'In an epic scope, no checkpoint admits the file, so the step then needs a session in a feature worktree with a ready checkpoint.' }
+                @{ Item = 'no other extension'; Text = '' }
+            ))
+    }
+
+    It 'AC-6 states <Item> of the input-file form in <Path>' -ForEach $script:FormRow {
+        $passage = [regex]::Matches((Get-FixturePlainText -Path $Path), 'a \.json file that holds one JSON object.*?a session in a feature worktree with a ready checkpoint\.')
+
+        $passage.Count | Should -Be 1 -Because 'the full statement stands once in each file'
+        $passage[0].Value.Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+        if ($Item -ceq 'no other extension') {
+            @([regex]::Matches($passage[0].Value, '\.[A-Za-z]\w*').Value | Sort-Object -Unique) | Should -Be @('.json')
+        }
+    }
+}
