@@ -60,7 +60,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
 
 ### Phase 1 — Stage A: known work
 
-- [ ] [P1-T1] Move the tables and pure helpers of COMMAND to the new file `.claude/hooks/ux-write-boundary-command-words.ps1` and its copies in the other three hook folders, with every list that names the reader files.
+- [x] [P1-T1] Move the tables and pure helpers of COMMAND to the new file `.claude/hooks/ux-write-boundary-command-words.ps1` and its copies in the other three hook folders, with every list that names the reader files.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command-words.ps1` | `Resolve-UxWriteBoundaryCommandOperand`
     - Edit: `.claude/hooks/enforce-ux-write-boundary.ps1` | `Add-HookDependencyFailure`

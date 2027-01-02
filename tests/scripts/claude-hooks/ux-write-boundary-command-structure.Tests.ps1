@@ -160,6 +160,7 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
 
         It 'holds the reserved words and the prefix words of the command file' {
             . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
+            . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
             . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
 
             $script:UxWriteBoundaryStructureReservedWord | Should -Be $script:UxWriteBoundaryCommandReservedWord
@@ -236,6 +237,7 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
     Context 'span positions' {
         BeforeAll {
             . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
+            . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
             . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
             $script:FixtureValueOption = $script:UxWriteBoundaryCommandValueOption
         }

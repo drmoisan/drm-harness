@@ -63,6 +63,7 @@ try { . (Join-Path $PSScriptRoot 'hook-command-scanner.ps1') } catch { Add-HookD
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-scan.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-scan.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-structure.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-structure.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-policy.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-policy.ps1' -ErrorRecord $_ }
+try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command-words.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command-words.ps1' -ErrorRecord $_ }
 try { . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ps1') } catch { Add-HookDependencyFailure -Name 'ux-write-boundary-command.ps1' -ErrorRecord $_ }
 
 $script:UxWriteBoundaryEntryStatePath = 'artifacts/orchestration/ux-state.json'

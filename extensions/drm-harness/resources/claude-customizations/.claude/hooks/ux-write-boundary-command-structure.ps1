@@ -110,7 +110,7 @@
 
 .NOTES
     Compatible with PowerShell 7+. The two word lists below are copies of the reserved words and
-    the prefix words of ux-write-boundary-command.ps1, compared by the file name part of a word.
+    the prefix words of ux-write-boundary-command-words.ps1, compared by the file name part of a word.
 #>
 
 $script:UxWriteBoundaryStructureReservedWord = @('if', 'then', 'else', 'elif', 'while', 'until', 'do', '!', 'coproc')

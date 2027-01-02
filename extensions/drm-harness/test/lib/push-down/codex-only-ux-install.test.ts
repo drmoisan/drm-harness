@@ -60,6 +60,7 @@ const EXPECTED_PATHS: readonly string[] = [
   ".codex/hooks/record-ux-approval.ps1",
   ".codex/hooks/ux-write-boundary-command-scan.ps1",
   ".codex/hooks/ux-write-boundary-command-structure.ps1",
+  ".codex/hooks/ux-write-boundary-command-words.ps1",
   ".codex/hooks/ux-write-boundary-command.ps1",
   ".codex/hooks/ux-write-boundary-policy.ps1",
   ".codex/lib/ux-approval/UxApprovalReceipt.psm1",
@@ -196,7 +197,7 @@ describe("Codex-only installation of the UX workflow (issue #1330)", () => {
   });
 
   it("publishes every path of the Codex-only expected list", () => {
-    expect(EXPECTED_PATHS).toHaveLength(65);
+    expect(EXPECTED_PATHS).toHaveLength(66);
     expect(EXPECTED_PATHS.filter((path) => !published.includes(path))).toEqual(
       [],
     );

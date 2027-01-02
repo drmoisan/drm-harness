@@ -248,6 +248,7 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
+        . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
         . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
 

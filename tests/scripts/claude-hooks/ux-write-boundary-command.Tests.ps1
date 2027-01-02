@@ -9,7 +9,7 @@
     Every command, working directory, and profile path is a synthetic fixture. Each command text is
     passed to the function under test, which reads it with the scan file and the command scanner of
     the same hook folder and is pure: no command is run, and no file is created or read apart from
-    the file under test, which is parsed for the two text checks.
+    the file under test and its words file, which are parsed for the two text checks.
 #>
 
 Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
@@ -19,9 +19,11 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
     BeforeAll {
         $script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
         $script:CommandPath = Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1"
+        $script:WordsPath = Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1"
         . (Join-Path $script:RepoRoot "$Copy/hook-command-scanner.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-scan.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-structure.ps1")
+        . $script:WordsPath
         . $script:CommandPath
 
         $script:FixtureCwd = '/synthetic-worktrees/fixture-app'
@@ -34,9 +36,10 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         }
 
         function Get-FixtureCode {
-            <# .SYNOPSIS Return the comment-stripped token text of the file under test. #>
+            <# .SYNOPSIS Return the comment-stripped token text of the file under test, or of another file. #>
+            param([string] $Path = $script:CommandPath)
             $token = $null
-            $null = [System.Management.Automation.Language.Parser]::ParseFile($script:CommandPath, [ref] $token, [ref] $null)
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($Path, [ref] $token, [ref] $null)
             return (@($token | Where-Object { $_.Kind -ne [System.Management.Automation.Language.TokenKind]::Comment }) | ForEach-Object { $_.Text }) -join ' '
         }
     }
@@ -465,25 +468,32 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @((Get-UxWriteBoundaryCommandTarget -Cwd $script:FixtureCwd).Target).Count | Should -Be 0
         }
 
-        It 'imports nothing and performs no I/O' {
-            $code = Get-FixtureCode
+        It 'imports nothing and performs no I/O in <Leaf>' -ForEach @(
+            @{ Leaf = 'ux-write-boundary-command.ps1' }
+            @{ Leaf = 'ux-write-boundary-command-words.ps1' }
+        ) {
+            $path = Join-Path $script:RepoRoot "$Copy/$Leaf"
+            $code = Get-FixtureCode -Path $path
             foreach ($forbidden in 'Set-Content', 'Add-Content', 'Out-File', 'New-Item', 'WriteAllText', 'WriteAllBytes', 'Import-Module', 'Get-Content', 'ReadAllText') {
-                $code.Contains($forbidden) | Should -BeFalse -Because "the command file must not use $forbidden"
+                $code.Contains($forbidden) | Should -BeFalse -Because "$Leaf must not use $forbidden"
             }
-            $ast = [System.Management.Automation.Language.Parser]::ParseFile($script:CommandPath, [ref] $null, [ref] $null)
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile($path, [ref] $null, [ref] $null)
             $dotSource = @($ast.FindAll({
                         param($node)
                         $node -is [System.Management.Automation.Language.CommandAst] -and $node.InvocationOperator -eq [System.Management.Automation.Language.TokenKind]::Dot
                     }, $true))
 
-            $dotSource.Count | Should -Be 0 -Because 'the command file dot-sources nothing'
+            $dotSource.Count | Should -Be 0 -Because "$Leaf dot-sources nothing"
         }
 
-        It 'reads no environment variable for the store location' {
-            $code = Get-FixtureCode
+        It 'reads no environment variable for the store location in <Leaf>' -ForEach @(
+            @{ Leaf = 'ux-write-boundary-command.ps1' }
+            @{ Leaf = 'ux-write-boundary-command-words.ps1' }
+        ) {
+            $code = Get-FixtureCode -Path (Join-Path $script:RepoRoot "$Copy/$Leaf")
 
             foreach ($forbidden in '$env:', 'Env:', 'GetEnvironmentVariable') {
-                $code.Contains($forbidden) | Should -BeFalse -Because "the command file must not read the environment ($forbidden)"
+                $code.Contains($forbidden) | Should -BeFalse -Because "$Leaf must not read the environment ($forbidden)"
             }
         }
     }

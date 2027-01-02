@@ -454,6 +454,7 @@
     ".claude/hooks/ux-write-boundary-command.ps1",
     ".claude/hooks/ux-write-boundary-command-scan.ps1",
     ".claude/hooks/ux-write-boundary-command-structure.ps1",
+    ".claude/hooks/ux-write-boundary-command-words.ps1",
     ".claude/hooks/enforce-ux-write-boundary.ps1",
     ".claude/hooks/enforce-ux-agent-write-scope.ps1",
     ".claude/hooks/enforce-ux-approve-typed-invocation.ps1",
