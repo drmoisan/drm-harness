@@ -134,36 +134,25 @@ function Get-EpicStateIsolationVariableKey {
 
 function Get-EpicStateIsolationBindingTable {
     <#
-        Deterministic (issue #1307): the expressions that the suite binds to each variable key, by
-        assignment first and by hashtable entry second (the -ForEach data shape), each in source order.
-        The table is built once per tree, and its keys are compared as -eq compares strings.
+        Deterministic (issue #1307): the assignments of the suite by variable key, and its hashtable
+        entries by key name (the -ForEach data shape), each in source order. Both are built once per tree
+        by a native lookup, and their keys are compared as -eq compares strings.
     #>
     [CmdletBinding()]
-    [OutputType([System.Collections.Generic.Dictionary[string, object]])]
+    [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst)
-    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    $entry = $script:EpicStateSyntaxIndex.GetOrCreateValue($SuiteAst)
     if ($entry.ContainsKey('BindingTable')) { return $entry['BindingTable'] }
-    $table = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::InvariantCultureIgnoreCase)
-    $known = $null
-    foreach ($assignment in (Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Assignment)) {
-        $left = $assignment.Left
-        if ($left -is [System.Management.Automation.Language.ConvertExpressionAst]) { $left = $left.Child }
-        if ($left -isnot [System.Management.Automation.Language.VariableExpressionAst]) { continue }
-        $key = Get-EpicStateIsolationVariableKey -UserPath $left.VariablePath.UserPath
-        if (-not $table.TryGetValue($key, [ref] $known)) { $table[$key] = $known = [System.Collections.Generic.List[object]]::new() }
-        $known.Add($assignment.Right)
+    $selector = Get-EpicStateSyntaxKeySelector
+    $comparer = [System.StringComparer]::InvariantCultureIgnoreCase
+    $hashtable = Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Hashtable
+    # Member enumeration gives $null for one empty hashtable, which Where removes.
+    $pair = [System.Tuple[System.Management.Automation.Language.ExpressionAst, System.Management.Automation.Language.StatementAst][]]@($hashtable.KeyValuePairs).Where({ $null -ne $_ })
+    $entry['BindingTable'] = [pscustomobject]@{
+        Assignment = [System.Linq.Enumerable]::ToLookup([System.Management.Automation.Language.Ast[]](Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Assignment), $selector.Assignment, $comparer)
+        Pair       = [System.Linq.Enumerable]::ToLookup($pair, $selector.Pair, $comparer)
     }
-    foreach ($hashtable in (Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Hashtable)) {
-        foreach ($pair in $hashtable.KeyValuePairs) {
-            $keyText = Get-EpicStateIsolationElementText -Element $pair.Item1
-            if ($null -eq $keyText) { continue }
-            $key = $keyText.ToLowerInvariant()
-            if (-not $table.TryGetValue($key, [ref] $known)) { $table[$key] = $known = [System.Collections.Generic.List[object]]::new() }
-            $known.Add($pair.Item2)
-        }
-    }
-    $entry['BindingTable'] = $table
-    return $table
+    return $entry['BindingTable']
 }
 
 function Get-EpicStateIsolationVariableBinding {
@@ -175,8 +164,9 @@ function Get-EpicStateIsolationVariableBinding {
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
         [Parameter(Mandatory)] [string] $Key
     )
-    $known = $null
-    if ((Get-EpicStateIsolationBindingTable -SuiteAst $SuiteAst).TryGetValue($Key, [ref] $known)) { $known }
+    $table = Get-EpicStateIsolationBindingTable -SuiteAst $SuiteAst
+    foreach ($assignment in $table.Assignment[$Key]) { $assignment.Right }
+    foreach ($pair in $table.Pair[$Key]) { $pair.Item2 }
 }
 
 function Get-EpicStateIsolationHooksRootText {
@@ -188,7 +178,7 @@ function Get-EpicStateIsolationHooksRootText {
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
         [Parameter(Mandatory)] [string] $Key
     )
-    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    $entry = $script:EpicStateSyntaxIndex.GetOrCreateValue($SuiteAst)
     $name = "HooksRoot|$Key"
     if (-not $entry.ContainsKey($name)) {
         $entry[$name] = $null
@@ -420,7 +410,7 @@ function Get-EpicStateIsolationRecordMap {
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst)
-    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    $entry = $script:EpicStateSyntaxIndex.GetOrCreateValue($SuiteAst)
     if ($entry.ContainsKey('RecordMap')) { return $entry['RecordMap'] }
     $map = [pscustomobject]@{ Holder = [System.Collections.Generic.Dictionary[object, object]]::new(); Bound = $false }
     $candidates = [System.Collections.Generic.List[object]]::new([object[]](Get-EpicStateSyntaxNode -Node $SuiteAst -Kind HookCandidate))
@@ -495,13 +485,15 @@ function Get-EpicStateIsolationHookReference {
     if ($map.Holder.Count -eq 0) { return }
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     $visited = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    # A load expression is read once, so its variables are not kept in the syntax index.
+    $isVariable = Get-EpicStateSyntaxPredicate -Kind Variable
     $known = $null
     foreach ($node in @(Get-EpicStateIsolationLoadExpression -Ast $Ast)) {
         $record = [System.Collections.Generic.List[object]]::new()
         if ($map.Holder.TryGetValue($node, [ref] $known)) { $record.AddRange($known) }
         if ($map.Bound) {
             # A variable that an earlier load used adds only records that were already returned.
-            foreach ($variable in (Get-EpicStateSyntaxNode -Node $node -Kind Variable -SearchNestedScriptBlock $false)) {
+            foreach ($variable in $node.FindAll($isVariable, $false)) {
                 if (-not $visited.Add($variable.VariablePath.UserPath)) { continue }
                 foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $Ast -Key (Get-EpicStateIsolationVariableKey -UserPath $variable.VariablePath.UserPath))) {
                     if ($map.Holder.TryGetValue($bound, [ref] $known)) { $record.AddRange($known) }

@@ -143,19 +143,15 @@ function Get-EpicStateIsolationDirectCommand {
         Deterministic: the commands of a script block that are neither inside a nested script block nor
         inside a function body, so a Mock or Import-Module that never runs does not count as isolation. The
         list of the block without nested script blocks leaves those out. The ancestors of a command are
-        examined only when it lies inside a statement that may skip it (issue #1307). -Kind selects a
-        command kind of the syntax index.
+        examined only when it lies inside a statement that may skip it (issue #1307).
     #>
     [OutputType([System.Management.Automation.Language.CommandAst])]
-    param(
-        [Parameter(Mandatory)] [System.Management.Automation.Language.ScriptBlockAst] $Block,
-        [string] $Kind = 'Command'
-    )
-    $commands = Get-EpicStateSyntaxNode -Node $Block -Kind $Kind -SearchNestedScriptBlock $false
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.ScriptBlockAst] $Block)
+    $commands = Get-EpicStateSyntaxNode -Node $Block -Kind Command -SearchNestedScriptBlock $false
     $conditional = Get-EpicStateSyntaxNode -Node $Block -Kind Conditional -SearchNestedScriptBlock $false
     if ($commands.Count -eq 0 -or $conditional.Count -eq 0) { return $commands }
     $inside = [System.Collections.Generic.HashSet[object]]::new()
-    foreach ($statement in $conditional) { $inside.UnionWith([object[]](Get-EpicStateSyntaxNode -Node $statement -Kind $Kind -SearchNestedScriptBlock $false)) }
+    foreach ($statement in $conditional) { $inside.UnionWith([object[]](Get-EpicStateSyntaxNode -Node $statement -Kind Command -SearchNestedScriptBlock $false)) }
     foreach ($command in $commands) {
         $skipped = $false
         $parent = if ($inside.Contains($command)) { $command.Parent }

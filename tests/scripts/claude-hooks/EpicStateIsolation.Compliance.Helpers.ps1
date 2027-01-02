@@ -65,7 +65,7 @@ function Test-EpicStateResolverPinnedForm {
         [Parameter(Mandatory)] [string] $Resolver
     )
     foreach ($block in @(Get-EpicStateIsolationOutermostBlock -Ast $Ast)) {
-        foreach ($command in @(Get-EpicStateIsolationDirectCommand -Block $block -Kind 'Command:Mock')) {
+        foreach ($command in (Select-EpicStateSyntaxNode -List @(Get-EpicStateIsolationDirectCommand -Block $block) -Kind 'Command:Mock')) {
             $binding = Get-EpicStateIsolationMockBinding -Command $command
             if ($binding.CommandName -ne $Resolver -or $null -eq $binding.MockWith) { continue }
             if ($binding.MockWith.Extent.Text.Contains('/synthetic-worktrees/')) { return $true }
@@ -130,9 +130,14 @@ function New-EpicStateSuiteState {
     if ($null -eq $text) { return [pscustomobject]@{ Error = "${RelativePath}: suite file not found"; Ast = $null; Requirement = @() } }
     $parsed = Get-EpicStateParsedSource -Text $text
     if ($parsed.ErrorCount -gt 0) { return [pscustomobject]@{ Error = "${RelativePath}: parse error: $($parsed.FirstError)"; Ast = $null; Requirement = @() } }
-    $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory)
-    $requirement = @(Get-EpicStateSeamRequirement -Census @(Get-EpicStateSeamCensus -ClosureFile $closure))
-    return [pscustomobject]@{ Error = $null; Ast = $parsed.Ast; Requirement = $requirement }
+    # Suites that name the same hooks have the same closure, so they share one requirement list (issue #1307).
+    $table = Get-EpicStateClosureNodeTable -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory
+    $seed = @(Get-EpicStateHookLiteral -SuiteText $text) -join [char]0
+    if (-not $table.Requirement.ContainsKey($seed)) {
+        $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory)
+        $table.Requirement[$seed] = [object[]]@(Get-EpicStateSeamRequirement -Census @(Get-EpicStateSeamCensus -ClosureFile $closure))
+    }
+    return [pscustomobject]@{ Error = $null; Ast = $parsed.Ast; Requirement = $table.Requirement[$seed] }
 }
 
 function Get-EpicStateSuiteCompliance {

@@ -107,7 +107,7 @@
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1` | `Get-EpicStateSuiteState`
     - Test: `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.BlockContext.Tests.ps1` | `BC-FINDING-EQUAL`
   - Acceptance: the direct-command and finding cases of [P1-T1] pass (the suite-reuse cases pass at the latest after [P1-T4]), the epic guard snapshot has the same SHA-256 as in [P0-T2], and the `BlockContext`, `Branches`, `Predicate`, and `Memo` suites pass unedited.
-- [ ] [P1-T4] Implement DD-7 and the memos of DD-3 that belong to this file in `tests/scripts/claude-hooks/EpicStateIsolation.Discovery.Helpers.ps1`, then compare, measure, and apply DD-6 to the whole guard.
+- [x] [P1-T4] Implement DD-7 and the memos of DD-3 that belong to this file in `tests/scripts/claude-hooks/EpicStateIsolation.Discovery.Helpers.ps1`, then compare, measure, and apply DD-6 to the whole guard.
   - Context:
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Discovery.Helpers.ps1` | `Get-EpicStateParsedSource`
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Discovery.Helpers.ps1` | `Get-EpicStateClosureSuccessor`

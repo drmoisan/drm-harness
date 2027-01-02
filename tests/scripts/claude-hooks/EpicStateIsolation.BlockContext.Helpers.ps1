@@ -31,9 +31,10 @@ function Get-EpicStateIsolationBlockContext {
         the Block array of one context object that is memoized by AST instance. Each record holds
         Command (the direct commands in source order), Mock (the direct Mock commands with their bindings,
         by target name, compared as -eq compares strings), Import (the direct Import-Module commands),
-        Finding (the findings of each requirement, filled by Get-EpicStateIsolationFinding), Anchor (the hook dot-source, or the last
-        dot-source of a helper-only block, or $null), HelperSeam (the seams named by the helper form),
-        and LoadMissing (true when the block has dot-sources and none of them loads the hook).
+        Finding (the findings of each requirement, filled by Get-EpicStateIsolationFinding), Anchor (the
+        hook dot-source, or the last dot-source of a helper-only block, or $null), HelperSeam (the seams
+        named by the helper form), and LoadMissing (true when the block has dot-sources and none of them
+        loads the hook).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -42,7 +43,8 @@ function Get-EpicStateIsolationBlockContext {
     $known = $null
     if ($script:EpicStateBlockContextCache.TryGetValue($Ast, [ref] $known)) { return $known }
     $record = foreach ($block in @(Get-EpicStateIsolationOutermostBlock -Ast $Ast)) {
-        $dotSources = Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block -Kind DotSource)
+        $direct = Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block)
+        $dotSources = Select-EpicStateSyntaxNode -List $direct -Kind DotSource
         $dotSource = Get-EpicStateIsolationHookDotSource -DotSource $dotSources -SuiteAst $Ast
         # R2 (issue #935): a block whose dot-sources are all test-helper loads is anchored at the last one.
         $helperOnly = $dotSources.Count -gt 0 -and $null -eq $dotSource -and
@@ -50,17 +52,17 @@ function Get-EpicStateIsolationBlockContext {
         $anchor = if ($helperOnly) { $dotSources[-1] } else { $dotSource }
         $mock = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::InvariantCultureIgnoreCase)
         $list = $null
-        foreach ($command in (Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block -Kind 'Command:Mock'))) {
+        foreach ($command in (Select-EpicStateSyntaxNode -List $direct -Kind 'Command:Mock')) {
             $binding = Get-EpicStateIsolationMockBinding -Command $command
             if ($null -eq $binding.CommandName) { continue }
             if (-not $mock.TryGetValue($binding.CommandName, [ref] $list)) { $mock[$binding.CommandName] = $list = [System.Collections.Generic.List[object]]::new() }
             $list.Add([pscustomobject]@{ Command = $command; Binding = $binding })
         }
-        $register = Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block -Kind 'Command:Register-EpicStateBaselineMock')
+        $register = Select-EpicStateSyntaxNode -List $direct -Kind 'Command:Register-EpicStateBaselineMock'
         [pscustomobject]@{
-            Command     = Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block)
+            Command     = $direct
             Mock        = $mock
-            Import      = Get-EpicStateIsolationOrderedCommand -Command @(Get-EpicStateIsolationDirectCommand -Block $block -Kind 'Command:Import-Module')
+            Import      = Select-EpicStateSyntaxNode -List $direct -Kind 'Command:Import-Module'
             Finding     = [System.Collections.Generic.Dictionary[string, string[]]]::new([System.StringComparer]::Ordinal)
             Anchor      = $anchor
             HelperSeam  = [string[]]@(Get-EpicStateIsolationHelperSeam -Commands $register -DotSource $anchor -SuiteAst $Ast)
