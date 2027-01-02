@@ -400,11 +400,13 @@ repeat: a substep whose outcome already holds is skipped. The full procedure is 
 substeps, in order:
 
 1. **Item worktrees.** For each `merged` item, take the absolute path from
-   `git worktree list --porcelain`, never from the relative `items[].worktree_path`. Run
-   `git worktree unlock <path>` only when the lock reason names the item's own agent, then
-   `git worktree remove <path>` with no force flag. On success set `merge_status: worktree_removed`
-   and `worktree_removed_at`; on refusal leave `merged`, append a `completed_steps` deferral naming
-   the path and refusal reason, and continue.
+   `git worktree list --porcelain`, never from the relative `items[].worktree_path`. Run the lock
+   helper `.claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1` with `-WorktreePath <path>`.
+   Proceed only on `AGENT_LOCK_UNLOCKED` or `AGENT_LOCK_NOT_LOCKED`; every other result is a deferral
+   that names the code. Then run `git -c core.longpaths=true worktree remove <path>` in its own Bash
+   call with no force flag, and quote a path that is not a plain word. On success set
+   `merge_status: worktree_removed` and `worktree_removed_at`; on refusal leave `merged`, append a
+   `completed_steps` deferral naming the path and the refusal code or reason, and continue.
 2. **Final status.** Regenerate `.dev/parallel/<slug>/parallel-status.md`.
 3. **Run documents.** Stage the run folder and the promoted lifecycle files created for the run by
    literal path, with every `git add` and `git commit` pathspec beginning `.dev/`. The
@@ -418,12 +420,18 @@ substeps, in order:
    `Agent(pr-author)` non-isolated with exactly one `branch: parallel/<slug>-plan` line, no canonical
    issue-number line, and the receipt's `model`; never record its number in `items[]`. Merge it with
    `gh pr merge <PR> --merge`, and confirm the merge by the skill's merge-confirmation procedure.
-4. **Scratch worktrees.** After the records merge is confirmed, run the `cleanup-merged-worktrees`
-   report with `bash .claude/skills/cleanup-merged-worktrees/scripts/cleanup-worktrees.sh`, and run
-   it with `--apply` only when every delete-eligible row is a worktree this run created; otherwise
-   apply nothing and report each scratch worktree as a deferral. Add no hook allow.
+4. **Planning worktrees.** After the merge of the run-document pull request is confirmed, for each
+   `planner_worktrees[]` record of `artifacts/orchestration/parallel-planner-state.json`, resolve the
+   absolute path from `git worktree list --porcelain` (named record: the stanza with its `branch`;
+   detached record: the stanza at the main checkout root joined with `path`) and skip one that is no
+   longer registered. Run the lock helper `.claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1`
+   with `-WorktreePath <path>`; on `AGENT_LOCK_UNLOCKED` or `AGENT_LOCK_NOT_LOCKED`, run
+   `git -c core.longpaths=true worktree remove <path>` in its own Bash call with no force flag, and
+   quote a path that is not a plain word. On any other result or a refused removal, record a deferral
+   naming the path and the code.
 5. **Report.** Report every deferral, with LV1 (removal refused after unlock), LV2 (records pull
    request still open in the merge queue or `origin/main` absent at merge-gate time), and LV3 (a
    residual deferral: the records delegation or its receipt Write is still denied after the receipt
    is recorded; report the `PARALLEL_RECORDS_*` sub-code and author the pull request manually) as
-   the named deferral cases.
+   the named deferral cases. Each planning worktree left in place is also
+   a deferral.

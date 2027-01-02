@@ -22,6 +22,8 @@ Describe 'enforce-worktree-removal-gate-planner.ps1' {
         # The run seam is mocked directly: naming it in the helper would also mock the adapter seam under test (R1).
         Register-EpicStateBaselineMock -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot' -Surface 'Claude'
         Mock Get-WorktreeRunCheckpointText -ModuleName WorktreeRunResolution -MockWith { $null }
+        Mock Get-RemovalGateStateRead { [pscustomobject]@{ Presence = 'Absent'; Text = $null } }
+        Mock Get-RemovalGateLiveRoot { '/synthetic-worktrees/main' }
 
         $script:Session = '/synthetic-worktrees/session'
         $script:Target = '/synthetic-worktrees/session/.claude/worktrees/agent-alpha'

@@ -287,6 +287,104 @@ Describe 'hook-planner-worktree-removal.ps1 (<HelperPath>)' -ForEach @(
         }
     }
 
+    Context 'Label, BranchRef, and U6 (issue #1298)' {
+        BeforeAll { $script:Label = "detached worktree '.claude/worktrees/plan-a'" }
+
+        It 'refuses IN_USE with the U6 detail' {
+            $decision = Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ U6 = $true })
+            $decision.Outcome | Should -BeExactly 'Refuse'
+            $decision.Code | Should -BeExactly 'IN_USE'
+            $decision.Detail | Should -BeExactly "U6 a live parallel-orchestrator checkpoint records the worktree of branch 'feature/alpha-1' on an unfinished item"
+        }
+        It 'reports U5 before U6' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ U5 = $true; U6 = $true })).Detail | Should -BeExactly "U5 a live epic checkpoint records the worktree of branch 'feature/alpha-1'"
+        }
+        It 'refuses U6 before requesting Status' {
+            $decision = Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ U6 = $true; StatusExitCode = $null })
+            $decision.Outcome | Should -BeExactly 'Refuse'
+            $decision.Pending | Should -BeNullOrEmpty
+        }
+        It 'uses Label in the <Code> detail' -ForEach @(
+            @{ Code = 'NOT_ELIGIBLE'; Fact = @{ Record = [pscustomobject]@{ purpose = 'review' } }; Detail = "detached worktree '.claude/worktrees/plan-a' needs purpose preparation and preparation_status prepared or fanned_in" }
+            @{ Code = 'DIRTY'; Fact = @{ StatusOutput = '?? a.txt' }; Detail = "detached worktree '.claude/worktrees/plan-a' has uncommitted or untracked changes" }
+            @{ Code = 'NOT_PUSHED'; Fact = @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 1 }; Detail = "detached worktree '.claude/worktrees/plan-a' HEAD is on neither the integration nor the branch remote-tracking ref" }
+        ) {
+            $decision = Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture ($Fact + @{ Label = $script:Label }))
+            $decision.Code | Should -BeExactly $Code
+            $decision.Detail | Should -BeExactly $Detail
+        }
+        It 'uses Label in the <Condition> in-use detail' -ForEach @(
+            @{ Condition = 'U1'; Detail = 'U1 the worktree of {0} is or encloses the session root, or holds the planner checkpoint' }
+            @{ Condition = 'U2'; Detail = 'U2 the worktree of {0} is the main checkout' }
+            @{ Condition = 'U3'; Detail = 'U3 the worktree of {0} is locked' }
+            @{ Condition = 'U4'; Detail = 'U4 the worktree of {0} holds an orchestrator checkpoint that is unparseable or not at S5_atomic_execution' }
+            @{ Condition = 'U5'; Detail = 'U5 a live epic checkpoint records the worktree of {0}' }
+            @{ Condition = 'U6'; Detail = 'U6 a live parallel-orchestrator checkpoint records the worktree of {0} on an unfinished item' }
+        ) {
+            $decision = Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ $Condition = $true; Label = $script:Label })
+            $decision.Detail | Should -BeExactly ($Detail -f $script:Label)
+        }
+        It 'labels the worktree list GIT_FAILED detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ ListingExitCode = 128; Label = $script:Label })).Detail | Should -BeExactly "detached worktree '.claude/worktrees/plan-a': git worktree list exited 128"
+        }
+        It 'labels the AMBIGUOUS detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ MatchCount = 2; Label = $script:Label })).Detail | Should -BeExactly "detached worktree '.claude/worktrees/plan-a' is ambiguous: 2 matching planner records, 1 live roots with it checked out"
+        }
+        It 'labels the git status GIT_FAILED detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ StatusExitCode = 128; Label = $script:Label })).Detail | Should -BeExactly "$($script:Label): git status exited 128"
+        }
+        It 'labels the rev-parse GIT_FAILED detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ HeadExitCode = 128; Label = $script:Label })).Detail | Should -BeExactly "$($script:Label): git rev-parse --verify HEAD exited 128"
+        }
+        It 'labels the integration-ref ancestry GIT_FAILED detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ IntegrationAncestorExitCode = 128; Label = $script:Label })).Detail | Should -BeExactly "$($script:Label): git merge-base --is-ancestor against the integration ref exited 128"
+        }
+        It 'labels the branch-ref ancestry GIT_FAILED detail' {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 128; Label = $script:Label })).Detail | Should -BeExactly "$($script:Label): git merge-base --is-ancestor against the branch ref exited 128"
+        }
+        It 'labeled details carry no branch text' {
+            # One override per refusing step, each evaluated with the label set.
+            $overrides = @(
+                @{ Record = $null }, @{ StatusOutput = '?? a.txt' }, @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 1 }, @{ ListingExitCode = 128 }, @{ MatchCount = 2 }
+                @{ StatusExitCode = 128 }, @{ HeadExitCode = 128 }, @{ IntegrationAncestorExitCode = 128 }, @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 128 }
+                @{ U1 = $true }, @{ U2 = $true }, @{ U3 = $true }, @{ U4 = $true }, @{ U5 = $true }, @{ U6 = $true }
+            )
+            foreach ($override in $overrides) {
+                $decision = Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture ($override + @{ Label = $script:Label }))
+                $decision.Outcome | Should -BeExactly 'Refuse'
+                $decision.Detail | Should -Not -BeLike "*branch '*"
+            }
+        }
+        It 'falls back to the branch label for a blank Label' -ForEach @(@{ Value = '' }, @{ Value = '  ' }, @{ Value = $null }) {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture @{ StatusOutput = '?? a.txt'; Label = $Value })).Detail | Should -BeExactly "branch 'feature/alpha-1' has uncommitted or untracked changes"
+        }
+        It 'keeps every detail without Label' -ForEach @(
+            @{ Fact = @{ ListingExitCode = 128 }; Detail = "branch 'feature/alpha-1': git worktree list exited 128" }
+            @{ Fact = @{ MatchCount = 2; BranchRootCount = 1 }; Detail = "branch 'feature/alpha-1' is ambiguous: 2 matching planner records, 1 live roots with it checked out" }
+            @{ Fact = @{ Record = $null }; Detail = "branch 'feature/alpha-1' needs purpose preparation and preparation_status prepared or fanned_in" }
+            @{ Fact = @{ U1 = $true }; Detail = "U1 the worktree of branch 'feature/alpha-1' is or encloses the session root, or holds the planner checkpoint" }
+            @{ Fact = @{ U2 = $true }; Detail = "U2 the worktree of branch 'feature/alpha-1' is the main checkout" }
+            @{ Fact = @{ U3 = $true }; Detail = "U3 the worktree of branch 'feature/alpha-1' is locked" }
+            @{ Fact = @{ U4 = $true }; Detail = "U4 the worktree of branch 'feature/alpha-1' holds an orchestrator checkpoint that is unparseable or not at S5_atomic_execution" }
+            @{ Fact = @{ U5 = $true }; Detail = "U5 a live epic checkpoint records the worktree of branch 'feature/alpha-1'" }
+            @{ Fact = @{ StatusExitCode = 128 }; Detail = "branch 'feature/alpha-1': git status exited 128" }
+            @{ Fact = @{ HeadExitCode = 128 }; Detail = "branch 'feature/alpha-1': git rev-parse --verify HEAD exited 128" }
+            @{ Fact = @{ IntegrationAncestorExitCode = 128 }; Detail = "branch 'feature/alpha-1': git merge-base --is-ancestor against the integration ref exited 128" }
+            @{ Fact = @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 1 }; Detail = "branch 'feature/alpha-1' HEAD is on neither the integration nor the branch remote-tracking ref" }
+            @{ Fact = @{ IntegrationAncestorExitCode = 1; BranchAncestorExitCode = 128 }; Detail = "branch 'feature/alpha-1': git merge-base --is-ancestor against the branch ref exited 128" }
+        ) {
+            (Get-PlannerWorktreeRemovalDecision -Facts (Get-PlannerFactFixture $Fact)).Detail | Should -BeExactly $Detail
+        }
+        It 'uses BranchRef in the BranchAncestor arguments' {
+            $arguments = Get-PlannerWorktreeGitFactArgument -Pending BranchAncestor -WorktreePath $script:Target -Facts @{ Head = 'abc1234'; Branch = ''; BranchRef = 'main' }
+            $arguments | Should -Be @('-C', $script:Target, 'merge-base', '--is-ancestor', 'abc1234', 'refs/remotes/origin/main')
+        }
+        It 'falls back to Branch for a blank BranchRef' -ForEach @(@{ Extra = @{} }, @{ Extra = @{ BranchRef = '' } }, @{ Extra = @{ BranchRef = ' ' } }) {
+            $arguments = Get-PlannerWorktreeGitFactArgument -Pending BranchAncestor -WorktreePath $script:Target -Facts (@{ Head = 'abc1234'; Branch = 'feature/alpha-1' } + $Extra)
+            $arguments[-1] | Should -BeExactly 'refs/remotes/origin/feature/alpha-1'
+        }
+    }
+
     Context 'git fact arguments' {
         It 'builds the <Pending> arguments' -ForEach @(
             @{ Pending = 'Status'; Expected = '-C|/t|status|--porcelain=v1|--untracked-files=all' }
