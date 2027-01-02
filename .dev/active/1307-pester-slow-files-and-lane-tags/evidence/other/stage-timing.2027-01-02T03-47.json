@@ -1,0 +1,113 @@
+{
+  "issue-num": "1307",
+  "stage_timing": [
+    {
+      "stage": "promotion",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:23:05Z",
+      "ended_at": "2026-12-31T01:25:00Z"
+    },
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:25:00Z",
+      "ended_at": "2026-12-31T01:33:41Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:33:41Z",
+      "ended_at": "2026-12-31T01:38:12Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:38:12Z",
+      "ended_at": "2026-12-31T01:47:22Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2026-12-31T01:47:22Z",
+      "ended_at": "2026-12-31T02:07:38Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 2,
+      "started_at": "2027-01-01T06:34:14Z",
+      "ended_at": "2027-01-01T06:58:03Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 2,
+      "started_at": "2027-01-01T06:58:03Z",
+      "ended_at": "2027-01-01T07:07:19Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 2,
+      "started_at": "2027-01-01T07:07:19Z",
+      "ended_at": "2027-01-01T07:21:52Z"
+    },
+    {
+      "stage": "feature_documents",
+      "attempt": 3,
+      "started_at": "2027-01-01T19:33:25Z",
+      "ended_at": "2027-01-01T19:56:14Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 3,
+      "started_at": "2027-01-01T19:56:14Z",
+      "ended_at": "2027-01-01T20:09:45Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 3,
+      "started_at": "2027-01-01T20:09:45Z",
+      "ended_at": "2027-01-01T20:16:38Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T20:19:24Z",
+      "ended_at": "2027-01-01T23:46:57Z"
+    },
+    {
+      "stage": "pr_creation",
+      "attempt": 1,
+      "started_at": "2027-01-01T23:46:57Z",
+      "ended_at": "2027-01-01T23:48:38Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T23:48:38Z",
+      "ended_at": "2027-01-02T00:16:24Z"
+    },
+    {
+      "stage": "remediation",
+      "attempt": 1,
+      "started_at": "2027-01-02T00:16:24Z",
+      "ended_at": "2027-01-02T02:02:50Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 2,
+      "started_at": "2027-01-02T02:02:50Z",
+      "ended_at": "2027-01-02T02:25:44Z"
+    },
+    {
+      "stage": "remediation",
+      "attempt": 2,
+      "started_at": "2027-01-02T02:25:44Z",
+      "ended_at": "2027-01-02T03:34:01Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 3,
+      "started_at": "2027-01-02T03:34:01Z",
+      "ended_at": "2027-01-02T03:47:36Z"
+    }
+  ]
+}

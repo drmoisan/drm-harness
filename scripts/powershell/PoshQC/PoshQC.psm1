@@ -35,6 +35,10 @@ function Install-PoshQCTool {
 
     $ErrorActionPreference = 'Stop'
 
+    # Issue #1368: a native call inside the registration can leave a non-zero exit code, which a
+    # pwsh CI step would report. The entry value is restored once both modules are verified.
+    $entryExitCode = [int] (Get-Variable -Name LASTEXITCODE -Scope Global -ValueOnly -ErrorAction Ignore)
+
     try {
         & $SetTls
     } catch {
@@ -43,7 +47,11 @@ function Install-PoshQCTool {
     $gallery = & $GetRepository 'PSGallery'
     if (-not $gallery) {
         & $Logger 'PSGallery not found; registering.'
-        & $RegisterRepository
+        try {
+            & $RegisterRepository
+        } catch {
+            & $Logger "Could not register PSGallery: $($_.Exception.Message)" 'Warning'
+        }
     } elseif ($gallery.InstallationPolicy -ne 'Trusted') {
         try {
             & $SetRepository 'PSGallery' 'Trusted'
@@ -70,17 +78,24 @@ function Install-PoshQCTool {
         }
 
         & $Logger "Installing $($module.Name) $($module.Version) (CurrentUser scope)..."
+        # The version check below decides the outcome, so an install error is kept, not rethrown.
+        $installError = ''
         try {
             & $InstallModule $module.Name $module.Version
         } catch {
-            throw "Failed to install $($module.Name) $($module.Version): $($_.Exception.Message)"
+            $installError = ": $($_.Exception.Message)"
         }
 
         if (-not (& $FindModule $module.Name | Where-Object -FilterScript $isSupportedVersion | Select-Object -First 1)) {
-            throw "Failed to install $($module.Name) $($module.Version)."
+            throw "Failed to install $($module.Name) $($module.Version)$(if ($installError) { $installError } else { '.' })"
+        }
+        if ($installError) {
+            & $Logger "$($module.Name) is present although the install reported an error$installError" 'Warning'
         }
         & $Logger "$($module.Name) $($module.Version) installed."
     }
+
+    $global:LASTEXITCODE = $entryExitCode
 }
 
 # PowerShell 7.6+ treats dot-sourced .psm1 files as isolated modules, so
@@ -127,6 +142,7 @@ foreach ($subModuleName in @(
         'PoshQC.ParallelSchedule.psm1',
         'PoshQC.ParallelCoverage.psm1',
         'PoshQC.Parallel.psm1',
+        'PoshQC.Lane.psm1',
         'PoshQC.Testing.psm1'
     )) {
     $subModulePath = Join-Path $script:ModuleRoot $subModuleName
@@ -168,6 +184,9 @@ Export-ModuleMember -Function @(
     'Export-PoshQCShardWeight',
     'Invoke-PoshQCParallelTest',
     'Invoke-PoshQCLeakScan',
-    'Get-PoshQCVendoredCoverageStatus'
+    'Get-PoshQCVendoredCoverageStatus',
+    'Select-PoshQCLaneIncludedTestFile',
+    'New-PoshQCLaneManifest',
+    'Test-PoshQCLaneCompleteness'
 ) -Alias @('Install-PoshQCTools')
 

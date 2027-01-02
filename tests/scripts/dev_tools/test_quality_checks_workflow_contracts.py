@@ -39,6 +39,8 @@ SHARD_HELPER_NAME = "Select-PythonTestShard.ps1"
 XDIST_WORKER_FLAG = "-n"
 XDIST_WORKER_VALUES = ("auto", "4")
 XDIST_LONG_FLAG_PREFIXES = ("--numprocesses", "--dist")
+XDIST_DISTRIBUTION_FLAG = "--dist"
+SHARD_DISTRIBUTION_MODE = "worksteal"
 PYPROJECT_PATH = "pyproject.toml"
 PYTEST_INI_SECTION = "[tool.pytest.ini_options]"
 
@@ -304,6 +306,34 @@ def test_pytest_step_runs_xdist_workers() -> None:
             f"{step_name}: expected a worker count in {XDIST_WORKER_VALUES}, "
             f"found {worker_value!r}"
         )
+
+
+def test_shard_pytest_step_distributes_with_worksteal() -> None:
+    """The shard pytest step must let an idle worker take queued tests.
+
+    Scenario: the coverage pytest step of the shard job and the compatibility
+    pytest step are shell-split (issue #1378). Expected outcome: in the shard
+    step ``--dist`` is the only distribution flag, also in the form
+    ``--dist=<mode>``, and the token after it is ``worksteal``; the
+    compatibility step carries no distribution flag.
+    """
+    # Arrange
+    shard_tokens = run_tokens(job_step_named(SHARD_JOB_ID, PYTEST_STEP_NAME))
+    compat_tokens = run_tokens(job_step_named(COMPAT_JOB_ID, PYTEST_COMPAT_STEP_NAME))
+
+    # Act
+    shard_flags = [
+        token for token in shard_tokens if token.startswith(XDIST_DISTRIBUTION_FLAG)
+    ]
+    compat_flags = [
+        token for token in compat_tokens if token.startswith(XDIST_DISTRIBUTION_FLAG)
+    ]
+
+    # Assert
+    assert shard_flags == [XDIST_DISTRIBUTION_FLAG], f"found {shard_flags}"
+    mode = shard_tokens[shard_tokens.index(XDIST_DISTRIBUTION_FLAG) + 1]
+    assert mode == SHARD_DISTRIBUTION_MODE, f"unexpected mode {mode!r}"
+    assert compat_flags == []
 
 
 def test_pyproject_addopts_carries_no_xdist_flag() -> None:

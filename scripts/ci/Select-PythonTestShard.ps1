@@ -10,9 +10,11 @@
     throws when the shard selects no file.
 
     Verify mode (the combine job): loads every shard manifest and JUnit report, checks with
-    Test-PoshQCShardCompleteness that the shards cover every test file exactly once, and checks with
-    Test-PoshQCShardTestCount that the JUnit test counts sum to the count that pytest --collect-only -q
-    prints in its "N tests collected" summary.
+    Test-PoshQCShardCompleteness that the shards cover every test file exactly once, checks that no test id
+    (classname and name of a testcase element) occurs more than once in the JUnit reports of all shards, and
+    checks with Test-PoshQCShardTestCount that the JUnit test counts sum to the count that
+    pytest --collect-only -q prints in its "N tests collected" summary. Together, the last two checks show
+    that each test ran exactly once.
 
     The logic lives in functions with injected seams (enumeration, file read, file write, file search), and a
     thin guarded entry call follows the Invoke-CiRequiredGate.ps1 pattern: the entry runs only when the script
@@ -199,11 +201,13 @@ function Get-PythonCollectedTestCount {
 function Test-PythonTestShardResult {
     <#
     .SYNOPSIS
-        Verifies shard completeness and that the JUnit test counts sum to the collected count.
+        Verifies shard completeness, that no test id repeats, and that the JUnit test counts sum to the collected count.
     .DESCRIPTION
-        Parses each manifest JSON, calls Test-PoshQCShardCompleteness, sums the tests attribute of every
-        testsuite element across the JUnit texts, and calls Test-PoshQCShardTestCount against the count parsed
-        from CollectCountText. Any failure throws; returns $true otherwise.
+        Parses each manifest JSON and calls Test-PoshQCShardCompleteness. Then it compares the ids
+        (classname::name, case-sensitive) of the testcase elements of all JUnit texts and throws an error that
+        names the first repeated id; a report without testcase elements is valid. Last, it sums the tests
+        attribute of every testsuite element across the JUnit texts and calls Test-PoshQCShardTestCount against
+        the count parsed from CollectCountText. Any failure throws; returns $true otherwise.
     .PARAMETER ManifestJson
         The texts of the shard-files.json manifests.
     .PARAMETER JUnitXml
@@ -221,9 +225,20 @@ function Test-PythonTestShardResult {
 
     $manifests = @($ManifestJson | ForEach-Object { $_ | ConvertFrom-Json })
     Test-PoshQCShardCompleteness -ShardManifest $manifests | Out-Null
-    [int[]] $shardTestCounts = @(foreach ($text in $JUnitXml) {
+    [xml[]] $reports = @($JUnitXml)
+
+    # A repeated id also changes the count, so this check comes first and its message names the test.
+    $seenIds = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    foreach ($case in $reports.SelectNodes('//testcase')) {
+        $testId = $case.GetAttribute('classname') + '::' + $case.GetAttribute('name')
+        if (-not $seenIds.Add($testId)) {
+            throw "The JUnit reports of the shards hold the test '$testId' more than once."
+        }
+    }
+
+    [int[]] $shardTestCounts = @(foreach ($report in $reports) {
             $suiteTotal = 0
-            foreach ($suite in ([xml] $text).SelectNodes('//testsuite')) {
+            foreach ($suite in $report.SelectNodes('//testsuite')) {
                 $suiteTotal += [int] $suite.GetAttribute('tests')
             }
             $suiteTotal

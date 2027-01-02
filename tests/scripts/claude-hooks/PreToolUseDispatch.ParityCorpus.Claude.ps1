@@ -3,7 +3,7 @@
     In-memory PreToolUse parity envelopes for the Claude dispatcher registry (issue #1159).
 
 .DESCRIPTION
-    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Tests.ps1, this script returns one
+    Invoked (not dot-sourced) by PreToolUseDispatch.Parity.Integration.Tests.ps1, this script returns one
     hashtable and defines no function or variable in the caller's scope:
 
       Runtime     'claude'.

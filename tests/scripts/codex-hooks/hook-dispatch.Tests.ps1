@@ -6,8 +6,9 @@
 .DESCRIPTION
     Mirrors tests/scripts/claude-lib/hook-dispatch/HookDispatch.Tests.ps1 and HookDispatchRunner.Tests.ps1
     for Codex: regex matchers with the apply_patch alias, result normalization, combination, registry
-    validation, and the runner through its seams. Inputs are in-memory strings; two cases run the
-    committed fixture tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1. No file is written.
+    validation, and the runner through its seams. Inputs are in-memory strings; one case runs the
+    committed fixture tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1 in process. The case
+    of the default child-process seam is in hook-dispatch.Integration.Tests.ps1. No file is written.
 #>
 
 BeforeAll {
@@ -212,11 +213,5 @@ Describe 'Invoke-CodexHookDispatchRunner' {
         $results = @(Invoke-CodexHookDispatchRunner -PayloadText '{"tool_name":"apply_patch","note":"deny"}' -Registry $registry -ToolName 'apply_patch')
         $results[0].ExitCode | Should -Be 2
         $results[0].Stdout.Trim() | Should -Be '41'
-    }
-
-    It 'starts pwsh -NoProfile -File with the payload on stdin through the default process seam' -Tag 'Integration' {
-        $result = Invoke-CodexHookDispatchChildProcess -Path $script:FixtureHook -PayloadText 'x'
-        $result.ExitCode | Should -Be 0
-        $result.Stdout.Trim() | Should -Be '1'
     }
 }
