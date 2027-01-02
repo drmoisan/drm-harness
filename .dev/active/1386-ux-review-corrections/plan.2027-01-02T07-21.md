@@ -50,7 +50,7 @@ Execution rules:
 
 ### Phase 1 — Constrained Implementation
 
-- [ ] [P1-T1] [expect-fail] Create `tests/scripts/codex-hooks/record-subagent-routing-attestation.UxState.Tests.ps1` with the AC-1 cases, before any edit of RECORDER.
+- [x] [P1-T1] [expect-fail] Create `tests/scripts/codex-hooks/record-subagent-routing-attestation.UxState.Tests.ps1` with the AC-1 cases, before any edit of RECORDER.
   - Context:
     - Edit: `tests/scripts/codex-hooks/record-subagent-routing-attestation.UxState.Tests.ps1` | `Describe 'Codex routing attestation: ux-state.json'`
     - Match: `.codex/hooks/record-subagent-routing-attestation.ps1` | `Invoke-CodexSubagentAttestationCommand`
