@@ -26,4 +26,4 @@ Output Summary: PASS. The diff from the scope base 3b19e131c (the merge base aft
 | AC-8 | PASS | `other/task-check.P1-T7.2027-01-02T13-38.md`; the diff reading above |
 | AC-9 | PASS | `other/stage-b-inputs.2027-01-02T12-46.md`: no failure at 6d4355cca. Read again at the time of this record: head 3b19e131c of pull request #1384, which holds #1386, has 36 checks passed, 0 failed, and 6 skipped |
 
-The spec limits AC-2 by #1386: a hidden target with a governed path is refused while the gates are not all approved. The comparison state "no gate approved" and "G4 not approved" show it.
+The spec limits AC-2 by #1386: a hidden target with a governed path is refused while the gates are not all approved. The comparison states "no gate approved" and "G4 not approved" show it.

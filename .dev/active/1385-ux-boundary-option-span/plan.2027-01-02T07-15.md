@@ -163,7 +163,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
 - [x] [P2-T7] Verify the scope and check off AC-1 to AC-9 in `spec.md` of `<FEATURE>`. Record: `<FEATURE>/evidence/qa-gates/scope-and-criteria.<timestamp>.md`.
   - Scope: the name list of the diff from the scope base to `HEAD`, together with `git status --porcelain`, holds only paths of `## Write Set` and changed paths that the results record of `[P2-T1]` lists. The scope base is the merge base after the merge of `[P2-T1]`.
   - Acceptance: no other path, and no edit that `Boundaries` reserves for #1386; no changed acceptance criterion text in any file, where only the checkboxes of `spec.md` differ from its version at the start of `[P0-T1]`; the record names the evidence of each criterion; a criterion without passing evidence stays unchecked and is reported.
-- [ ] [P2-T8] Do the self-review against the three review checklists and record `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
+- [x] [P2-T8] Do the self-review against the three review checklists and record `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
   - Templates: those that `resolve_policy_audit_template_asset` returns for the selectors `template`, `code-review-template`, and `feature-audit-template`.
   - Mandatory rows: `Superseded statements` (help texts, brief, docs, and spec after the split, F7, F8, and U3) and `Multi-runtime edge values` (Claude and Codex decisions, Windows and POSIX forms, empty values).
   - Acceptance: each row has a result with evidence, and no row is FAIL. A correction restarts the loop at `[P2-T2]`. After the last clean pass the comparison files of `[P1-T4]` are deleted from SCRATCH, and the record states it.
