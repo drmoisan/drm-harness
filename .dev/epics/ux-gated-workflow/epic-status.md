@@ -6,9 +6,9 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Integration branch: epic/ux-gated-workflow-integration
 - Current wave: 1
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: owner_decision_1327_further_remediation_attempt
+- Next step: main_session_records_owner_directive_for_1327
 - Blocked reason: human_decision_required
-- Last updated: 2027-01-02T00:38:46Z
+- Last updated: 2027-01-02T01:30:48Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
