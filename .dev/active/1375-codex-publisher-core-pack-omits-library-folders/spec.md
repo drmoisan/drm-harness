@@ -160,7 +160,7 @@ One additional enumeration of the published roots in pack mode. No threshold app
 - [x] The existing test `test_module_pairs_publish_renamed_resources_in_pack_mode` passes unmodified.
 - [x] The existing full-tree tests of the publisher pass unmodified, and a test shows that full-tree mode does not raise the completeness error when a manifest lists an unpublishable path.
 - [x] The branch diff changes no production file of any publisher other than the Python Codex publisher.
-- [ ] The repository's normal gates pass: format, lint, type check, and tests with coverage thresholds met and no regression on changed lines; integration lanes are evidenced by CI.
+- [x] The repository's normal gates pass: format, lint, type check, and tests with coverage thresholds met and no regression on changed lines; integration lanes are evidenced by CI.
 
 ## Risks & Mitigations
 - Technical or operational risks:
