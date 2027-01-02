@@ -85,7 +85,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
   - Acceptance: both entries read as stated, there is no `[3.0.0]` heading, and the version in `EXT/package.json` is still 2.0.6. `tests/scripts/claude-runtime/copilot-layer-retirement.Tests.ps1`, which reads the changelog, passes through the launcher `pester` suite.
 - [x] [P2-T3] Run `scripts/product-rename/Invoke-ProductRenameGuard.ps1` after staging the changes, and list the remaining files with the old name.
   - Acceptance: the guard exits 0 with zero findings, and `scripts/product-rename/rename-mapping.json` is unchanged from the merge base. A search for `drmCopilotExtension` outside `.dev/` returns exactly the files of `## Remaining Files With the Old Name`. Results are in `<FEATURE>/evidence/qa-gates/rename-guard.<timestamp>.md` and `<FEATURE>/evidence/other/remaining-old-names.<timestamp>.md`.
-- [ ] [P2-T4] [phase-gate] Run the Phase 2 gate inline. Unit stage: `EXT/test/legacy-identity/readme-deprecation-note.test.ts` through `jest-extension` and `tests/scripts/claude-runtime/copilot-layer-retirement.Tests.ps1` through `pester`.
+- [x] [P2-T4] [phase-gate] Run the Phase 2 gate inline. Unit stage: `EXT/test/legacy-identity/readme-deprecation-note.test.ts` through `jest-extension` and `tests/scripts/claude-runtime/copilot-layer-retirement.Tests.ps1` through `pester`.
   - Acceptance: one clean pass, recorded in `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
 
 ### Phase 3 — Final QA
