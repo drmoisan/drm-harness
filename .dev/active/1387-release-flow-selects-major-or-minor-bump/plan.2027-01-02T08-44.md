@@ -87,7 +87,7 @@
   - Add the `pickString` input `ReleaseBumpLevel` with the options `patch`, `minor`, and `major` and the default `patch`. "Release: Open Full Version-Bump PR" and "Release: Automate Full Release Flow" pass it as `-BumpLevel`, and their details describe the selected level instead of a fixed patch bump.
   - Existing tests: `VsCodeQualityTasks.Tests.ps1` asserts quality tasks only, and `policy-toolchain-naming.Tests.ps1` and `copilot-layer-retirement.Tests.ps1` in `tests/scripts/claude-runtime/` scan for unrelated names; all stay unchanged.
   - Acceptance: the task tests of `ReleaseBumpLevel.Contract.Tests.ps1` and the three suites above pass.
-- [ ] [P1-T6] Document the level and the recovery rule in `README.md` and `extensions/drm-harness/PUBLISHING.md`.
+- [x] [P1-T6] Document the level and the recovery rule in `README.md` and `extensions/drm-harness/PUBLISHING.md`.
   - In `README.md`, under `## CI and release workflows`, add a `### Full release flow` section with the level, its default, an example with `major`, and the recovery rule.
   - In `PUBLISHING.md`, replace `### Mode 3: Publish to Marketplace` with a `### Full release flow` section for the routine flow that has the same content. Remove the `-Publish`, `-VersionBump`, and `-Tag` options, their example, and the notes that depend on them, and correct the introduction and the mode count. Keep the fact that Marketplace versions are immutable.
   - Recovery rule in both files: after the release PR has merged, recover with `Invoke-ReleaseTagPush.ps1` and never repeat the flow; if the run stopped before the merge, close the open release PR first.

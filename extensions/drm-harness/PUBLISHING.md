@@ -3,8 +3,10 @@
 This runbook covers building, validating, and publishing the
 `extensions/drm-harness/` extension to the VS Code Marketplace.
 
-All operations are wrapped by `scripts/powershell/Publish-DrmHarnessExtension.ps1`.
-Run the script from the repository root.
+`scripts/powershell/Publish-DrmHarnessExtension.ps1` validates and packages the
+extension locally. `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` runs the
+release, and the CI workflows publish. Run both scripts from the repository
+root.
 
 ## One-Time Setup
 
@@ -46,7 +48,8 @@ require re-entering it until the PAT expires.
 
 ## Publish Workflow
 
-Three modes. Always run earlier modes first.
+Two local modes, followed by the full release flow. Always run the earlier
+steps first.
 
 ### Mode 1: Dry run
 
@@ -86,44 +89,39 @@ code-insiders --install-extension "artifacts/vsix/drm-harness-0.0.1-20260502-101
 Verify the extension loads, commands appear, and the MCP provider registers
 in a real VS Code window before publishing.
 
-### Mode 3: Publish to Marketplace
+### Full release flow
 
-Validate, build, package, and publish. Requires confirmation by typing the
-version number when prompted.
+`scripts/dev-tools/Invoke-FullReleaseFlow.ps1` opens the version-bump pull
+request, waits for every check, merges, and pushes the release tags. The tags
+start the CI publish workflows (see `## CI/CD`). Nothing is published from the
+local machine. The VS Code task "Release: Automate Full Release Flow" runs the
+same script.
 
-```powershell
-pwsh ./scripts/powershell/Publish-DrmHarnessExtension.ps1 -Publish
-```
+`-BumpLevel` is `patch`, `minor`, or `major`, in lower case, and applies to the
+extension and the MCP server package together. The default is `patch`. Any other
+value is refused before any git, gh, or npm call.
 
-Optional flags:
-
-- `-VersionBump patch` (or `minor`, `major`) bumps `package.json` version
-  before packaging. Versions must increase; you cannot republish an existing
-  version.
-- `-Tag` creates a `v<version>` git tag after a successful publish. Push the
-  tag manually with `git push origin v<version>`.
-
-Example: bump patch version, publish, and tag:
+Example for a major release:
 
 ```powershell
-pwsh ./scripts/powershell/Publish-DrmHarnessExtension.ps1 -Publish -VersionBump patch -Tag
+pwsh ./scripts/dev-tools/Invoke-FullReleaseFlow.ps1 -ConfirmToken yes -BumpLevel major
 ```
+
+Each run of the flow bumps the version again, so a second major run after 3.0.0
+gives 4.0.0. To recover from an interrupted run:
+
+- After the release PR has merged, recover with
+  `scripts/dev-tools/Invoke-ReleaseTagPush.ps1` and never repeat the flow.
+- If the run stopped before the merge, close the open release PR before starting
+  the flow again.
+- When `Invoke-ReleaseTagPush.ps1` reports `VERSION_CONSUMED_ELSEWHERE`, a new
+  bump is needed, normally at `patch`.
 
 ## Important Notes
 
 - **Marketplace versions are immutable.** A published version cannot be
-  republished or deleted, only unpublished. Confirm the version is correct
-  before invoking `-Publish`.
-- **The script does not push the version-bump commit or the git tag.** After
-  publishing, commit the bumped `package.json` and push the tag manually:
-  ```powershell
-  git add extensions/drm-harness/package.json extensions/drm-harness/CHANGELOG.md
-  git commit -m "chore(drm-harness): release v0.0.2"
-  git push origin main
-  git push origin v0.0.2
-  ```
-- **The script never runs `vsce publish` automatically.** A confirmation
-  prompt requires typing the version number.
+  republished or deleted, only unpublished. Confirm the bump level before
+  starting the full release flow.
 
 ## Troubleshooting
 

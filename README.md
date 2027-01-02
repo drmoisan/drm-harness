@@ -445,6 +445,14 @@ The repository uses the following GitHub Actions workflows under [.github/workfl
 - `publish-extension.yml` — tag-driven publication of the VS Code extension to the Marketplace, gated on the extension test matrix; pull requests that touch the extension build and package without publishing.
 - `npm-audit-gate.yml` — npm dependency audit gate.
 
+### Full release flow
+
+- Command: `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` opens the version-bump pull request through `scripts/dev-tools/Invoke-FullRelease.ps1`, waits for every check, merges, and pushes the release tags through `scripts/dev-tools/Invoke-ReleaseTagPush.ps1`. The VS Code task "Release: Automate Full Release Flow" runs it.
+- Bump level: `-BumpLevel` is `patch`, `minor`, or `major`, in lower case, and applies to the extension and the MCP server package together. The default is `patch`. Any other value is refused before any git, gh, or npm call.
+- Example for a major release: `pwsh ./scripts/dev-tools/Invoke-FullReleaseFlow.ps1 -ConfirmToken yes -BumpLevel major`.
+- Recovery: each run of the flow bumps the version again, so a second major run after 3.0.0 gives 4.0.0. After the release PR has merged, recover with `scripts/dev-tools/Invoke-ReleaseTagPush.ps1` and never repeat the flow. If the run stopped before the merge, close the open release PR before starting the flow again.
+- Exception: when `Invoke-ReleaseTagPush.ps1` reports `VERSION_CONSUMED_ELSEWHERE`, a new bump is needed, normally at `patch`.
+
 ### npm publish release procedure
 
 - Trigger: push a git tag matching `mcp-server-v*` such as `mcp-server-v0.0.1`.
