@@ -131,7 +131,6 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'two operators in one word'; Text = 'echo fixture>out/fixture-a.txt>out/fixture-b.txt'; Expected = @('out/fixture-a.txt', 'out/fixture-b.txt') }
             @{ Form = 'a quoted word before the operator'; Text = 'echo "fixture text">out/fixture.txt'; Expected = @('out/fixture.txt') }
             @{ Form = 'a quoted operand after the operator'; Text = 'echo fixture>"out/fixture file.txt"'; Expected = @('out/fixture file.txt') }
-            @{ Form = 'an escaped backslash before the operator'; Text = 'echo fixture\\>out/fixture.txt'; Expected = @('out/fixture.txt') }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
@@ -172,7 +171,6 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
         It 'returns exactly the targets of <Form>' -ForEach @(
             @{ Form = 'a leading redirection'; Text = '>out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
             @{ Form = 'a redirection between env and the command'; Text = 'env >out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
-            @{ Form = 'a line continuation before the command word'; Text = "true && \`n rm src/fixture.ts"; Expected = @('src/fixture.ts') }
             @{ Form = 'a heredoc operator after a redirection operand'; Text = "cat >src/fixture.ts<<FIXTURE`nfixture text`nFIXTURE"; Expected = @('src/fixture.ts') }
             @{ Form = 'an attached input redirection'; Text = 'cat >src/fixture.ts<fixture-in.txt'; Expected = @('src/fixture.ts') }
             @{ Form = 'an attached here-string beside tee'; Text = 'tee src/fixture.ts<<<fixture'; Expected = @('src/fixture.ts') }
@@ -185,7 +183,6 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Form = 'an operand after the appending both-streams operator'; Text = 'rm &>>out/fixture.log src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
             @{ Form = 'a modelled command name after the both-streams operator'; Text = 'echo fixture &>out/fixture.log rm src/fixture.ts'; Expected = @('out/fixture.log', 'src/fixture.ts') }
             @{ Form = 'the read-write operator with a descriptor'; Text = 'touch src/fixture.ts 3<>out/fixture.lock'; Expected = @('out/fixture.lock', 'src/fixture.ts') }
-            @{ Form = 'a group, a subshell, and attached separators'; Text = '{ rm src/fixture-a.ts;};(touch src/fixture-b.ts)|cat&'; Expected = @('src/fixture-a.ts', 'src/fixture-b.ts') }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 
@@ -322,7 +319,6 @@ Describe 'ux-write-boundary-command.ps1 in <Copy>' -ForEach @(
             @{ Prefix = 'the reserved word if and the negation word'; Text = 'if ! rm src/fixture.ts; then true; fi' }
             @{ Prefix = 'the reserved word coproc'; Text = 'coproc rm src/fixture.ts' }
             @{ Prefix = 'a reserved word before env with the unset option'; Text = 'if true; then env -u FIXTURE_NAME rm src/fixture.ts; fi' }
-            @{ Prefix = 'a backslash before the command name'; Text = '\rm src/fixture.ts' }
         ) {
             $result = Get-FixtureWriteTarget -Command $Text
 

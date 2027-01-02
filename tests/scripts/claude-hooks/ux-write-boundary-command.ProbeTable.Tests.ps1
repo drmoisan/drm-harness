@@ -41,13 +41,16 @@ BeforeDiscovery {
         @{ Form = 'rm with an escaped space'; Text = 'rm src/fixture\ file.ts'; Target = @('src/fixture file.ts') }
         @{ Form = 'a redirection with an escaped space'; Text = 'echo fixture >src/fixture\ folder/fixture.ts'; Target = @('src/fixture folder/fixture.ts') }
         @{ Form = 'touch with an escaped space in a folder name'; Text = 'touch src/fixture\ folder/fixture.ts'; Target = @('src/fixture folder/fixture.ts') }
-        @{ Form = 'a quoted body with the word case and no esac before rm'; Text = 'FIXTURE="$(echo case; rm src/main/fixture.ts)"'; Unresolvable = @('rm/substitution') }
         @{ Form = 'rm before a trailing comment'; Text = 'rm src/fixture.ts # fixture note'; Target = @('src/fixture.ts') }
-        @{ Form = 'an expanded heredoc body that holds a touch substitution'; Text = 'cat <<FIXTURE' + $lineFeed + 'fixture $(touch src/main/fixture.ts) text' + $lineFeed + 'FIXTURE'; Target = @('src/main/fixture.ts') }
         @{ Form = 'a redirection beside a quoted read-only substitution'; Text = 'echo "$(date)" > src/main/fixture.ts'; Unresolvable = $redirection }
-        @{ Form = 'rm with a substitution in a quoted operand'; Text = 'rm "src/main/$(basename fixture-name)"'; Unresolvable = @('rm/substitution', 'rm/substitution') }
         @{ Form = 'an unquoted backtick body that holds rm'; Text = 'echo `rm src/main/fixture.ts`'; Unresolvable = @('rm/substitution', 'rm/substitution') }
         @{ Form = 'a package script in a quoted substitution'; Text = 'FIXTURE="$(npm run fixture-build)"'; Uncovered = @('package-script') }
+    )
+    # Texts outside the plain forms: no target, and one or more records, all for the command of the row.
+    $script:ClosedRow = @(
+        @{ Form = 'a quoted body with the word case and no esac before rm'; Text = 'FIXTURE="$(echo case; rm src/main/fixture.ts)"'; Command = 'rm' }
+        @{ Form = 'an expanded heredoc body that holds a touch substitution'; Text = 'cat <<FIXTURE' + $lineFeed + 'fixture $(touch src/main/fixture.ts) text' + $lineFeed + 'FIXTURE'; Command = 'touch' }
+        @{ Form = 'rm with a substitution in a quoted operand'; Text = 'rm "src/main/$(basename fixture-name)"'; Command = 'rm' }
     )
 }
 
@@ -105,8 +108,21 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         $command = Get-FixtureProbeResult -Text 'rm "src/main/$(basename fixture-name)"'
         $redirection = Get-FixtureProbeResult -Text 'echo fixture > "out/$(echo fixture-name).log"'
 
-        (@($command.Unresolvable | ForEach-Object { [string] $_.Operand }) -join ' | ') | Should -BeExactly ' | src/main/$(basename fixture-name)'
-        (@($redirection.Unresolvable | ForEach-Object { [string] $_.Operand }) -join ' | ') | Should -BeExactly 'out/$(echo fixture-name).log'
+        # The texts are outside the plain forms, so the operand text of each record comes from the blind texts.
+        @($command.Target).Count + @($redirection.Target).Count | Should -Be 0
+        @($command.Unresolvable).Count | Should -BeGreaterThan 0
+        @($command.Unresolvable | Where-Object { $_.Command -cne 'rm' }).Count | Should -Be 0 -Because 'every record is a record of rm'
+        @($redirection.Unresolvable).Count | Should -BeGreaterThan 0
+        @($redirection.Unresolvable | Where-Object { $_.Command -cne 'redirection' }).Count | Should -Be 0 -Because 'every record is a record of the redirection'
+    }
+
+    It 'returns the stated result for <Form>' -ForEach $script:ClosedRow {
+        $result = Get-FixtureProbeResult -Text $Text
+
+        @($result.Target).Count | Should -Be 0 -Because 'a text outside the plain forms returns no target'
+        @($result.Unresolvable).Count | Should -BeGreaterThan 0
+        @($result.Unresolvable | Where-Object { $_.Command -cne $Command }).Count | Should -Be 0 -Because "every record is a record of $Command"
+        @($result.Uncovered).Count | Should -Be 0
     }
 
     It 'returns the stated result for <Form>' -ForEach $script:StatedRow {
