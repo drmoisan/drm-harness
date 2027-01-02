@@ -54,7 +54,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
 
 ### Phase 0 — Shared Baselines and Fixed Text Set
 
-- [ ] [P0-T1] Record the static baseline of the unchanged tree and the `Phase 0 baseline` of the pester and pytest suites under `<FEATURE>/evidence/baseline/`.
+- [x] [P0-T1] Record the static baseline of the unchanged tree and the `Phase 0 baseline` of the pester and pytest suites under `<FEATURE>/evidence/baseline/`.
   - Static: PowerShell format check and analyzer, Python format, lint, and type check, and the harness generator and Codex agent generator in check mode. Suites: the `baseline` command of `Invoke-TestCadence.ps1`.
   - Acceptance: `<FEATURE>/evidence/baseline/static.<timestamp>.md` holds `Timestamp:`, `Command:`, `EXIT_CODE:`, and `Output Summary:` with the finding count for each step, and `git status --porcelain` before and after shows no source change.
   - Acceptance: `<FEATURE>/evidence/baseline/ci-baseline.pester.<timestamp>.md` and `<FEATURE>/evidence/baseline/ci-baseline.pytest.<timestamp>.md` hold the run, pass and fail counts, repository coverage, and elapsed seconds; pester also holds the coverage of the two dispatchers, the allowlist hook, and the UX helper in both hook trees. For a suite that reports `local-fallback`, one local full run is recorded with the reason code. Jest has no baseline, because no TypeScript file changes.
