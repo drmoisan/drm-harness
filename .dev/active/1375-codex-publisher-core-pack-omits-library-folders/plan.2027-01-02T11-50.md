@@ -83,7 +83,7 @@ No test or configuration was found that enumerates individual `scripts/dev_tools
     - Match: `scripts/dev_tools/push_down_codex_pack_selection.py` | `ManifestError`
     - Test: `tests/scripts/dev_tools/test_push_down_codex_pack_publication.py` | `test_error_names_every_missing_path_in_sorted_order`
 - [x] [P1-T3] Record the fail-before run of the new test file in `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md`, with a non-zero `EXIT_CODE:` and a matching `ExpectedExitCode:`. Acceptance: the artifact lists the six per-pack failures, the missing library folders named in their messages, the five synthetic failures, and the two passing tests.
-- [ ] [P1-T4] [phase-gate] Run the phase gate over the union of the test selections of [P1-T1] and [P1-T2] and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. Acceptance: the static stages pass, and the only unit failures are the `[expect-fail]` tests named in [P1-T1] and [P1-T2], each confirmed failing and listed by name.
+- [x] [P1-T4] [phase-gate] Run the phase gate over the union of the test selections of [P1-T1] and [P1-T2] and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`. Acceptance: the static stages pass, and the only unit failures are the `[expect-fail]` tests named in [P1-T1] and [P1-T2], each confirmed failing and listed by name.
 
 ### Phase 2 — Fix
 
