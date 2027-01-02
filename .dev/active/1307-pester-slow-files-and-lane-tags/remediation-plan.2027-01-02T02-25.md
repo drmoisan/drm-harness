@@ -69,7 +69,7 @@
   - `F-3 skips an ArgumentList.Add call without arguments`: the call stands beside a hook reference that is still returned.
   - The fixtures name hooks only through the markers that these suites already use, so that the guard rows over the suites stay green.
   - Acceptance: `<FEATURE>/evidence/regression-testing/remediation2-fail-before.<timestamp>.md` shows the out-of-order row, `BC-END-BEFORE-BEGIN`, `BC-TRAP-ORDER`, and the `F-3` case failing for the reasons in CR-8 and CR-10, and every other case passing.
-- [ ] [P1-T2] Correct `Get-EpicStateIsolationOrderedCommand` in `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` as DD-1 states.
+- [x] [P1-T2] Correct `Get-EpicStateIsolationOrderedCommand` in `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` as DD-1 states.
   - Acceptance: the three `BC-` cases pass, and all cases of the `BlockContext`, `Memo`, `Branches`, `Predicate`, and `SyntaxIndex` suites pass.
 - [ ] [P1-T3] Correct `Get-EpicStateIsolationLoadExpression` in `tests/scripts/claude-hooks/EpicStateIsolation.HookReference.Helpers.ps1` as DD-2 states.
   - Acceptance: the new `F-3` case passes, and all cases of the `HookReference` and `SyntaxIndex` suites pass.

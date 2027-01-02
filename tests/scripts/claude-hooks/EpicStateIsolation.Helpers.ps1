@@ -347,7 +347,9 @@ function Get-EpicStateIsolationOrderedCommand {
     [OutputType([object[]])]
     param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Command)
     $ordered = [object[]]$Command.Clone()
-    if ($ordered.Count -gt 1) { [System.Array]::Sort([int[]]$ordered.Extent.StartOffset, $ordered) }
+    # Both arguments are passed as [System.Array]. Without the casts PowerShell selects the generic overload and
+    # passes a converted copy of the commands, so only the offsets would be sorted.
+    if ($ordered.Count -gt 1) { [System.Array]::Sort([System.Array][int[]]$ordered.Extent.StartOffset, [System.Array]$ordered) }
     return , $ordered
 }
 
