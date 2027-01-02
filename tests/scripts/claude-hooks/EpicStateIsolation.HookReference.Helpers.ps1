@@ -7,9 +7,13 @@
     hook script. This file is dot-sourced from the top of EpicStateIsolation.Helpers.ps1 and
     calls one helper defined there (Get-EpicStateIsolationElementText) at run time.
 
-    Every function is pure. No function creates a file, runs a process, or reads gitignored
+    Nodes are read through the syntax index of EpicStateIsolation.SyntaxIndex.Helpers.ps1, which this
+    file dot-sources (issue #1307). The binding table, the hooks-root texts, and the reference records of
+    a tree are computed once and kept in the index entry of its root, so -SuiteAst is the root of the
+    tree that holds -Node. Apart from these memos every function is pure. No function creates a file, runs a process, or reads gitignored
     state. This file is not mirrored under extensions/drm-harness/resources/.
 #>
+. (Join-Path $PSScriptRoot 'EpicStateIsolation.SyntaxIndex.Helpers.ps1')
 
 function Get-EpicStateIsolationPattern {
     # Pure (issue #935, CR-N2): the shared regular-expression patterns of the hook-reference helpers.
@@ -27,19 +31,14 @@ function Get-EpicStateIsolationPattern {
 }
 
 function Get-EpicStateIsolationStringNode {
-    # Pure (issue #935, CR-N2): the string-constant and expandable-string nodes under Node, in FindAll order.
+    # Deterministic (issue #935, CR-N2): the string-constant and expandable-string nodes under Node, in FindAll order.
     [CmdletBinding()]
     [OutputType([System.Management.Automation.Language.Ast])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Node,
         [bool] $SearchNestedScriptBlock = $true
     )
-    $isString = {
-        param($candidate)
-        $candidate -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
-        $candidate -is [System.Management.Automation.Language.ExpandableStringExpressionAst]
-    }
-    foreach ($candidate in $Node.FindAll($isString, $SearchNestedScriptBlock)) { $candidate }
+    (Get-EpicStateSyntaxNode -Node $Node -Kind String -SearchNestedScriptBlock $SearchNestedScriptBlock)
 }
 
 function Test-EpicStateIsolationSeparateValue {
@@ -79,50 +78,49 @@ function Test-EpicStateIsolationExcludedHookName {
 }
 
 function Get-EpicStateIsolationJoinPathCommand {
-    # Pure (issue #935, CR-R2): the Join-Path command nodes under Node, in FindAll order.
+    # Deterministic (issue #935, CR-R2): the Join-Path command nodes under Node, in FindAll order.
     [CmdletBinding()]
     [OutputType([System.Management.Automation.Language.CommandAst])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Node,
         [bool] $SearchNestedScriptBlock = $true
     )
-    $isJoinPath = {
-        param($candidate)
-        $candidate -is [System.Management.Automation.Language.CommandAst] -and $candidate.GetCommandName() -eq 'Join-Path'
-    }
-    foreach ($command in $Node.FindAll($isJoinPath, $SearchNestedScriptBlock)) { $command }
+    (Get-EpicStateSyntaxNode -Node $Node -Kind 'Command:Join-Path' -SearchNestedScriptBlock $SearchNestedScriptBlock)
 }
 
 function Get-EpicStateIsolationVariableNode {
-    # Pure (issue #935, CR-R2): the variable-expression nodes under Node, in FindAll order.
+    # Deterministic (issue #935, CR-R2): the variable-expression nodes under Node, in FindAll order.
     [CmdletBinding()]
     [OutputType([System.Management.Automation.Language.VariableExpressionAst])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Node,
         [bool] $SearchNestedScriptBlock = $true
     )
-    $isVariable = {
-        param($candidate)
-        $candidate -is [System.Management.Automation.Language.VariableExpressionAst]
+    (Get-EpicStateSyntaxNode -Node $Node -Kind Variable -SearchNestedScriptBlock $SearchNestedScriptBlock)
+}
+
+function Get-EpicStateIsolationHookLiteralName {
+    # Pure (issue #1307): the hook names that the hooks/<name>.ps1 matches of each text give, in order, other
+    # than the EpicStateIsolation helper files and other than a test file path.
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Text)
+    $pattern = Get-EpicStateIsolationPattern -Name HookLiteral
+    foreach ($value in $Text -cmatch $pattern) {
+        foreach ($match in [regex]::Matches($value, $pattern)) {
+            $name = $match.Groups['name'].Value
+            if (-not (Test-EpicStateIsolationExcludedHookName -Name $name)) { $name }
+        }
     }
-    foreach ($variable in $Node.FindAll($isVariable, $SearchNestedScriptBlock)) { $variable }
 }
 
 function Test-EpicStateIsolationHookLiteral {
-    # Pure: true when an AST holds a string literal that names a hook script, hooks/<name>.ps1,
+    # Deterministic: true when an AST holds a string literal that names a hook script, hooks/<name>.ps1,
     # other than the EpicStateIsolation helper files and other than a test file path.
     [OutputType([bool])]
     param([AllowNull()] [System.Management.Automation.Language.Ast] $Node)
     if ($null -eq $Node) { return $false }
-    $hookLiteralPattern = Get-EpicStateIsolationPattern -Name HookLiteral
-    foreach ($literal in @(Get-EpicStateIsolationStringNode -Node $Node)) {
-        foreach ($match in [regex]::Matches([string]$literal.Value, $hookLiteralPattern)) {
-            $name = $match.Groups['name'].Value
-            if (Test-EpicStateIsolationExcludedHookName -Name $name) { continue }
-            return $true
-        }
-    }
-    return $false
+    return @(Get-EpicStateIsolationHookLiteralName -Text (Get-EpicStateSyntaxValue -Node $Node)).Count -gt 0
 }
 
 function Get-EpicStateIsolationVariableKey {
@@ -134,61 +132,84 @@ function Get-EpicStateIsolationVariableKey {
     return $name.ToLowerInvariant()
 }
 
-function Test-EpicStateIsolationVariableBoundToHook {
-    # Pure: true when the suite binds the named variable, by assignment or by a hashtable entry
-    # with the same key name (the -ForEach data shape), to an expression holding a hook literal.
-    [OutputType([bool])]
-    param(
-        [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
-        [Parameter(Mandatory)] [string] $Key
-    )
-    foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $Key)) {
-        if (Test-EpicStateIsolationHookLiteral -Node $bound) { return $true }
+function Get-EpicStateIsolationBindingTable {
+    <#
+        Deterministic (issue #1307): the expressions that the suite binds to each variable key, by
+        assignment first and by hashtable entry second (the -ForEach data shape), each in source order.
+        The table is built once per tree, and its keys are compared as -eq compares strings.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Collections.Generic.Dictionary[string, object]])]
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst)
+    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    if ($entry.ContainsKey('BindingTable')) { return $entry['BindingTable'] }
+    $table = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::InvariantCultureIgnoreCase)
+    $known = $null
+    foreach ($assignment in (Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Assignment)) {
+        $left = $assignment.Left
+        if ($left -is [System.Management.Automation.Language.ConvertExpressionAst]) { $left = $left.Child }
+        if ($left -isnot [System.Management.Automation.Language.VariableExpressionAst]) { continue }
+        $key = Get-EpicStateIsolationVariableKey -UserPath $left.VariablePath.UserPath
+        if (-not $table.TryGetValue($key, [ref] $known)) { $table[$key] = $known = [System.Collections.Generic.List[object]]::new() }
+        $known.Add($assignment.Right)
     }
-    return $false
+    foreach ($hashtable in (Get-EpicStateSyntaxNode -Node $SuiteAst -Kind Hashtable)) {
+        foreach ($pair in $hashtable.KeyValuePairs) {
+            $keyText = Get-EpicStateIsolationElementText -Element $pair.Item1
+            if ($null -eq $keyText) { continue }
+            $key = $keyText.ToLowerInvariant()
+            if (-not $table.TryGetValue($key, [ref] $known)) { $table[$key] = $known = [System.Collections.Generic.List[object]]::new() }
+            $known.Add($pair.Item2)
+        }
+    }
+    $entry['BindingTable'] = $table
+    return $table
 }
 
 function Get-EpicStateIsolationVariableBinding {
-    # Pure: the expressions the suite binds to the named variable, by assignment or by a hashtable
-    # entry with the same key name (the -ForEach data shape), in source order (issue #935).
+    # Deterministic: the expressions the suite binds to the named variable, by assignment or by a hashtable
+    # entry with the same key name (the -ForEach data shape), from the binding table of the suite (issue #935).
     [CmdletBinding()]
     [OutputType([System.Management.Automation.Language.Ast])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
         [Parameter(Mandatory)] [string] $Key
     )
-    $isAssignment = { param($candidate) $candidate -is [System.Management.Automation.Language.AssignmentStatementAst] }
-    foreach ($assignment in $SuiteAst.FindAll($isAssignment, $true)) {
-        $left = $assignment.Left
-        if ($left -is [System.Management.Automation.Language.ConvertExpressionAst]) { $left = $left.Child }
-        if ($left -isnot [System.Management.Automation.Language.VariableExpressionAst]) { continue }
-        if ((Get-EpicStateIsolationVariableKey -UserPath $left.VariablePath.UserPath) -eq $Key) { $assignment.Right }
-    }
-    $isHashtable = { param($candidate) $candidate -is [System.Management.Automation.Language.HashtableAst] }
-    foreach ($table in $SuiteAst.FindAll($isHashtable, $true)) {
-        foreach ($pair in $table.KeyValuePairs) {
-            $keyText = Get-EpicStateIsolationElementText -Element $pair.Item1
-            if ($null -ne $keyText -and $keyText.ToLowerInvariant() -eq $Key) { $pair.Item2 }
+    $known = $null
+    if ((Get-EpicStateIsolationBindingTable -SuiteAst $SuiteAst).TryGetValue($Key, [ref] $known)) { $known }
+}
+
+function Get-EpicStateIsolationHooksRootText {
+    # Deterministic (issue #1307): the first bound string of a variable key whose value ends with a hooks path
+    # segment, or $null. One level of indirection. Computed once per tree and key.
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
+        [Parameter(Mandatory)] [string] $Key
+    )
+    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    $name = "HooksRoot|$Key"
+    if (-not $entry.ContainsKey($name)) {
+        $entry[$name] = $null
+        foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $Key)) {
+            $text = @((Get-EpicStateSyntaxValue -Node $bound) -cmatch (Get-EpicStateIsolationPattern -Name HooksRoot))
+            if ($text.Count -gt 0) { $entry[$name] = $text[0]; break }
         }
     }
+    return $entry[$name]
 }
 
 function Test-EpicStateIsolationHooksRootBinding {
-    # Pure (issue #935, R1): true when the suite binds the variable (assignment or hashtable entry) to an
-    # expression holding a string literal whose value ends with a hooks path segment. One level of indirection.
+    # Deterministic (issue #935, R1): true when the suite binds the variable (assignment or hashtable entry) to an
+    # expression holding a string literal whose value ends with a hooks path segment.
     [CmdletBinding()]
     [OutputType([bool])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
         [Parameter(Mandatory)] [string] $Key
     )
-    $hooksRootPattern = Get-EpicStateIsolationPattern -Name HooksRoot
-    foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $Key)) {
-        foreach ($literal in @(Get-EpicStateIsolationStringNode -Node $bound)) {
-            if ([regex]::IsMatch([string]$literal.Value, $hooksRootPattern)) { return $true }
-        }
-    }
-    return $false
+    return -not [string]::IsNullOrEmpty((Get-EpicStateIsolationHooksRootText -SuiteAst $SuiteAst -Key $Key))
 }
 
 function Get-EpicStateIsolationJoinPathPart {
@@ -252,10 +273,9 @@ function Test-EpicStateIsolationHookReference {
     $leafPattern = Get-EpicStateIsolationPattern -Name Leaf
     $expandablePattern = Get-EpicStateIsolationPattern -Name ExpandableLeaf
     $hooksRootPattern = Get-EpicStateIsolationPattern -Name HooksRoot
-    $isExpandable = { param($candidate) $candidate -is [System.Management.Automation.Language.ExpandableStringExpressionAst] }
-    foreach ($string in $Node.FindAll($isExpandable, $true)) {
-        $match = [regex]::Match([string]$string.Value, $expandablePattern)
-        if (-not $match.Success -or $match.Groups['leaf'].Value -notmatch $leafPattern) { continue }
+    foreach ($value in (Get-EpicStateSyntaxValue -Node $Node -Kind Expandable) -cmatch $expandablePattern) {
+        $match = [regex]::Match($value, $expandablePattern)
+        if ($match.Groups['leaf'].Value -notmatch $leafPattern) { continue }
         if (Test-EpicStateIsolationHooksRootBinding -SuiteAst $SuiteAst -Key (Get-EpicStateIsolationVariableKey -UserPath $match.Groups['var'].Value)) { return $true }
     }
     foreach ($command in @(Get-EpicStateIsolationJoinPathCommand -Node $Node)) {
@@ -293,7 +313,6 @@ function Get-EpicStateIsolationHookDotSource {
     foreach ($candidate in $candidates) {
         foreach ($variable in @(Get-EpicStateIsolationVariableNode -Node $candidate)) {
             $key = Get-EpicStateIsolationVariableKey -UserPath $variable.VariablePath.UserPath
-            if (Test-EpicStateIsolationVariableBoundToHook -SuiteAst $SuiteAst -Key $key) { return $candidate }
             foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $key)) {
                 if (Test-EpicStateIsolationHookReference -Node $bound -SuiteAst $SuiteAst) { return $candidate }
             }
@@ -332,125 +351,165 @@ function Get-EpicStateIsolationHookRoot {
     return $null
 }
 
-function Get-EpicStateIsolationReferenceRecord {
-    <#
-        Pure (issue #935, F-3): the hook-reference records of one expression found in a load position.
-        Nested script blocks are not searched. Each record carries Name (the leaf, or * when the leaf is
-        not a literal), Form (Literal, RootVariable, Segment, Dynamic) and Root (.claude/hooks,
-        .codex/hooks, or $null).
-    #>
+function Get-EpicStateIsolationStringRecord {
+    # Deterministic (issue #935, F-3): the hook-reference records of one string literal: the hooks/<name>.ps1
+    # names it holds, then the "$<var>/<leaf>" form when the variable is bound to a hooks root.
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param(
-        [AllowNull()] [System.Management.Automation.Language.Ast] $Node,
+        [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Literal,
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst
     )
-    if ($null -eq $Node -or $Node -is [System.Management.Automation.Language.ScriptBlockExpressionAst]) { return }
-    $leafPattern = Get-EpicStateIsolationPattern -Name Leaf
-    $hooksPattern = Get-EpicStateIsolationPattern -Name HooksRoot
-    $hookLiteralPattern = Get-EpicStateIsolationPattern -Name HookLiteral
-    $expandablePattern = Get-EpicStateIsolationPattern -Name ExpandableLeaf
-    $rootOf = {
-        param([string] $Key)
-        foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $Key)) {
-            foreach ($text in @(Get-EpicStateIsolationStringNode -Node $bound | ForEach-Object { [string]$_.Value })) {
-                if ([regex]::IsMatch($text, $hooksPattern)) { return (Get-EpicStateIsolationHookRoot -Text $text) }
-            }
-        }
-        return $null
-    }
+    $value = [string]$Literal.Value
     $hooksSegmentLength = 'hooks'.Length
-    foreach ($literal in @(Get-EpicStateIsolationStringNode -Node $Node -SearchNestedScriptBlock $false)) {
-        $value = [string]$literal.Value
-        foreach ($match in [regex]::Matches($value, $hookLiteralPattern)) {
-            $name = $match.Groups['name'].Value
-            if (Test-EpicStateIsolationExcludedHookName -Name $name) { continue }
-            [pscustomobject]@{ Name = $name; Form = 'Literal'; Root = (Get-EpicStateIsolationHookRoot -Text $value.Substring(0, $match.Index + $hooksSegmentLength)) }
-        }
-        if ($literal -isnot [System.Management.Automation.Language.ExpandableStringExpressionAst]) { continue }
-        $match = [regex]::Match($value, $expandablePattern)
-        if (-not $match.Success) { continue }
-        $key = Get-EpicStateIsolationVariableKey -UserPath $match.Groups['var'].Value
-        if (-not (Test-EpicStateIsolationHooksRootBinding -SuiteAst $SuiteAst -Key $key)) { continue }
-        $leaf = $match.Groups['leaf'].Value
-        if ($leaf -match $leafPattern) { [pscustomobject]@{ Name = $leaf; Form = 'RootVariable'; Root = (& $rootOf $key) } }
-        elseif ($leaf.StartsWith('$', [System.StringComparison]::Ordinal)) { [pscustomobject]@{ Name = '*'; Form = 'Dynamic'; Root = (& $rootOf $key) } }
+    foreach ($match in [regex]::Matches($value, (Get-EpicStateIsolationPattern -Name HookLiteral))) {
+        $name = $match.Groups['name'].Value
+        if (Test-EpicStateIsolationExcludedHookName -Name $name) { continue }
+        [pscustomobject]@{ Name = $name; Form = 'Literal'; Root = (Get-EpicStateIsolationHookRoot -Text $value.Substring(0, $match.Index + $hooksSegmentLength)) }
     }
-    foreach ($command in @(Get-EpicStateIsolationJoinPathCommand -Node $Node -SearchNestedScriptBlock $false)) {
-        $part = Get-EpicStateIsolationJoinPathPart -Command $command
-        $segment = @(Get-EpicStateIsolationJoinPathSegment -Part $part)
-        $count = $segment.Count
-        if ($count -ge 2 -and [string]$segment[$count - 1] -match $leafPattern -and [regex]::IsMatch([string]$segment[$count - 2], $hooksPattern)) {
-            [pscustomobject]@{ Name = [string]$segment[$count - 1]; Form = 'Segment'; Root = (Get-EpicStateIsolationHookRoot -Text (@($segment[0..($count - 2)]) -join '/')) }
-            continue
-        }
-        if ($null -eq $part.Path -or $null -eq $part.ChildPath -or $part.Additional.Count -gt 0) { continue }
-        $rootKey = @(Get-EpicStateIsolationVariableNode -Node $part.Path | ForEach-Object { Get-EpicStateIsolationVariableKey -UserPath $_.VariablePath.UserPath } |
-                Where-Object { Test-EpicStateIsolationHooksRootBinding -SuiteAst $SuiteAst -Key $_ }) | Select-Object -First 1
-        if ($null -eq $rootKey) { continue }
-        if ($part.ChildPath -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
-            if ([string]$part.ChildPath.Value -match $leafPattern) { [pscustomobject]@{ Name = [string]$part.ChildPath.Value; Form = 'RootVariable'; Root = (& $rootOf $rootKey) } }
-        } else {
-            [pscustomobject]@{ Name = '*'; Form = 'Dynamic'; Root = (& $rootOf $rootKey) }
-        }
-    }
+    if ($Literal -isnot [System.Management.Automation.Language.ExpandableStringExpressionAst]) { return }
+    $match = [regex]::Match($value, (Get-EpicStateIsolationPattern -Name ExpandableLeaf))
+    if (-not $match.Success) { return }
+    $rootText = Get-EpicStateIsolationHooksRootText -SuiteAst $SuiteAst -Key (Get-EpicStateIsolationVariableKey -UserPath $match.Groups['var'].Value)
+    if ([string]::IsNullOrEmpty($rootText)) { return }
+    $leaf = $match.Groups['leaf'].Value
+    if ($leaf -match (Get-EpicStateIsolationPattern -Name Leaf)) { [pscustomobject]@{ Name = $leaf; Form = 'RootVariable'; Root = (Get-EpicStateIsolationHookRoot -Text $rootText) } }
+    elseif ($leaf.StartsWith('$', [System.StringComparison]::Ordinal)) { [pscustomobject]@{ Name = '*'; Form = 'Dynamic'; Root = (Get-EpicStateIsolationHookRoot -Text $rootText) } }
 }
 
-function Get-EpicStateIsolationHookReference {
+function Get-EpicStateIsolationJoinPathRecord {
+    # Deterministic (issue #935, F-3): the hook-reference record of one Join-Path command, or nothing: a segment
+    # list ending in 'hooks', '<name>.ps1', or a child path over a variable bound to a hooks root.
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [System.Management.Automation.Language.CommandAst] $Command,
+        [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst
+    )
+    $leafPattern = Get-EpicStateIsolationPattern -Name Leaf
+    $part = Get-EpicStateIsolationJoinPathPart -Command $Command
+    $segment = @(Get-EpicStateIsolationJoinPathSegment -Part $part)
+    $count = $segment.Count
+    if ($count -ge 2 -and [string]$segment[$count - 1] -match $leafPattern -and [regex]::IsMatch([string]$segment[$count - 2], (Get-EpicStateIsolationPattern -Name HooksRoot))) {
+        return [pscustomobject]@{ Name = [string]$segment[$count - 1]; Form = 'Segment'; Root = (Get-EpicStateIsolationHookRoot -Text (@($segment[0..($count - 2)]) -join '/')) }
+    }
+    if ($null -eq $part.Path -or $null -eq $part.ChildPath -or $part.Additional.Count -gt 0) { return }
+    $rootText = $null
+    foreach ($variable in @(Get-EpicStateIsolationVariableNode -Node $part.Path)) {
+        $rootText = Get-EpicStateIsolationHooksRootText -SuiteAst $SuiteAst -Key (Get-EpicStateIsolationVariableKey -UserPath $variable.VariablePath.UserPath)
+        if (-not [string]::IsNullOrEmpty($rootText)) { break }
+    }
+    if ([string]::IsNullOrEmpty($rootText)) { return }
+    $root = Get-EpicStateIsolationHookRoot -Text $rootText
+    if ($part.ChildPath -isnot [System.Management.Automation.Language.StringConstantExpressionAst]) { return [pscustomobject]@{ Name = '*'; Form = 'Dynamic'; Root = $root } }
+    if ([string]$part.ChildPath.Value -match $leafPattern) { [pscustomobject]@{ Name = [string]$part.ChildPath.Value; Form = 'RootVariable'; Root = $root } }
+}
+
+function Get-EpicStateIsolationRecordMap {
     <#
-        Pure (issue #935, #737 F-3): one record per hook reference in a load position, deduplicated.
-        Load positions: the argument of a . or & invocation; Import-Module path arguments; ProcessStartInfo
-        FileName assignments and ArgumentList.Add arguments; process-start cmdlet -FilePath and
-        -ArgumentList arguments (and its positional arguments); and the expressions bound to a variable
-        used in one of those positions. A Join-Path read only by Get-FileHash, Get-Content or ParseFile is
-        in no load position and is not reported. The cmdlet name is composed from fragments. The
-        separate-token value of a value-taking parameter outside the load positions is not a load
-        (issue #935, CR-N3).
+        Deterministic (issue #1307): the hook-reference records of every expression of a tree, by node
+        instance. Each candidate (a string that matches a reference pattern, or a Join-Path command) is
+        resolved once, strings before Join-Path commands, and its records are added to the candidate and to
+        each ancestor up to the nearest script-block expression or function definition. Holder is the map,
+        and Bound is true when a holder is the value of an assignment or of a hashtable entry. Without a
+        string that ends with a hooks segment, no variable is bound to a hooks root and no segment list
+        names one, so only a hooks/<name>.ps1 literal can give a record.
+        Each record carries Name (the leaf, or * when the leaf is not a literal), Form (Literal,
+        RootVariable, Segment, Dynamic) and Root (.claude/hooks, .codex/hooks, or $null).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst)
+    $entry = Get-EpicStateSyntaxIndex -Node $SuiteAst
+    if ($entry.ContainsKey('RecordMap')) { return $entry['RecordMap'] }
+    $map = [pscustomobject]@{ Holder = [System.Collections.Generic.Dictionary[object, object]]::new(); Bound = $false }
+    $candidates = [System.Collections.Generic.List[object]]::new([object[]](Get-EpicStateSyntaxNode -Node $SuiteAst -Kind HookCandidate))
+    if (@((Get-EpicStateSyntaxValue -Node $SuiteAst) -cmatch (Get-EpicStateIsolationPattern -Name HooksRoot)).Count -gt 0) {
+        $candidates.AddRange([object[]](Get-EpicStateSyntaxNode -Node $SuiteAst -Kind 'Command:Join-Path'))
+    }
+    $known = $null
+    foreach ($candidate in $candidates) {
+        $record = [object[]]@(if ($candidate -is [System.Management.Automation.Language.CommandAst]) { Get-EpicStateIsolationJoinPathRecord -Command $candidate -SuiteAst $SuiteAst } else { Get-EpicStateIsolationStringRecord -Literal $candidate -SuiteAst $SuiteAst })
+        if ($record.Count -eq 0) { continue }
+        $holder = $candidate
+        while ($null -ne $holder -and $holder -isnot [System.Management.Automation.Language.ScriptBlockExpressionAst] -and $holder -isnot [System.Management.Automation.Language.FunctionDefinitionAst]) {
+            if (-not $map.Holder.TryGetValue($holder, [ref] $known)) { $map.Holder[$holder] = $known = [System.Collections.Generic.List[object]]::new() }
+            $known.AddRange($record)
+            $holder = $holder.Parent
+            if ($holder -is [System.Management.Automation.Language.AssignmentStatementAst] -or $holder -is [System.Management.Automation.Language.HashtableAst]) { $map.Bound = $true }
+        }
+    }
+    $entry['RecordMap'] = $map
+    return $map
+}
+
+function Get-EpicStateIsolationLoadExpression {
+    <#
+        Deterministic (issue #935, F-3): the expressions in a load position, in the order commands,
+        assignments, invocations, each in source order: the argument of a . or & invocation; Import-Module
+        path arguments; process-start cmdlet -FilePath and -ArgumentList arguments (and its positional
+        arguments); ProcessStartInfo FileName assignments; and ArgumentList.Add arguments.
+    #>
+    [CmdletBinding()]
+    [OutputType([System.Management.Automation.Language.Ast])]
     param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Ast)
-    $cmdlet = 'Start' + '-' + 'Process'
-    $loads = [System.Collections.Generic.List[object]]::new()
-    foreach ($command in $Ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true)) {
+    foreach ($command in (Get-EpicStateSyntaxNode -Node $Ast -Kind Load)) {
         $elements = $command.CommandElements
         $operator = $command.InvocationOperator
-        if ($operator -eq [System.Management.Automation.Language.TokenKind]::Dot -or $operator -eq [System.Management.Automation.Language.TokenKind]::Ampersand) { $loads.Add($elements[0]); continue }
-        $pathParameter = $null
-        if ($command.GetCommandName() -eq 'Import-Module') { $pathParameter = @('Name', 'Path') }
-        elseif ($command.GetCommandName() -eq $cmdlet) { $pathParameter = @('FilePath', 'ArgumentList') }
-        if ($null -eq $pathParameter) { continue }
+        if ($operator -eq [System.Management.Automation.Language.TokenKind]::Dot -or $operator -eq [System.Management.Automation.Language.TokenKind]::Ampersand) { $elements[0]; continue }
+        $pathParameter = if ($command.GetCommandName() -eq 'Import-Module') { @('Name', 'Path') } else { @('FilePath', 'ArgumentList') }
         for ($index = 1; $index -lt $elements.Count; $index++) {
             $element = $elements[$index]
-            if ($element -isnot [System.Management.Automation.Language.CommandParameterAst]) { $loads.Add($element); continue }
+            if ($element -isnot [System.Management.Automation.Language.CommandParameterAst]) { $element; continue }
             if ($pathParameter -notcontains $element.ParameterName) {
                 if (Test-EpicStateIsolationSeparateValue -Element $elements -Index $index) { $index++ }
                 continue
             }
             $value = $element.Argument
             if ($null -eq $value -and ($index + 1) -lt $elements.Count) { $index++; $value = $elements[$index] }
-            if ($null -ne $value) { $loads.Add($value) }
+            if ($null -ne $value) { $value }
         }
     }
-    foreach ($assignment in $Ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.AssignmentStatementAst] }, $true)) {
-        if ($assignment.Left -is [System.Management.Automation.Language.MemberExpressionAst] -and (Get-EpicStateIsolationElementText -Element $assignment.Left.Member) -eq 'FileName') { $loads.Add($assignment.Right) }
+    foreach ($assignment in (Get-EpicStateSyntaxNode -Node $Ast -Kind MemberAssignment)) {
+        if ((Get-EpicStateIsolationElementText -Element $assignment.Left.Member) -eq 'FileName') { $assignment.Right }
     }
-    foreach ($invoke in $Ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true)) {
-        if ((Get-EpicStateIsolationElementText -Element $invoke.Member) -ne 'Add' -or $invoke.Expression -isnot [System.Management.Automation.Language.MemberExpressionAst]) { continue }
-        if ((Get-EpicStateIsolationElementText -Element $invoke.Expression.Member) -eq 'ArgumentList') { foreach ($argument in @($invoke.Arguments)) { $loads.Add($argument) } }
+    foreach ($invoke in (Get-EpicStateSyntaxNode -Node $Ast -Kind MemberCall)) {
+        if ((Get-EpicStateIsolationElementText -Element $invoke.Member) -ne 'Add') { continue }
+        if ((Get-EpicStateIsolationElementText -Element $invoke.Expression.Member) -eq 'ArgumentList') { $invoke.Arguments }
     }
+}
+
+function Get-EpicStateIsolationHookReference {
+    <#
+        Deterministic (issue #935, #737 F-3): one record per hook reference in a load position,
+        deduplicated. Load positions: those of Get-EpicStateIsolationLoadExpression, and the expressions
+        bound to a variable used in one of them. A Join-Path read only by Get-FileHash, Get-Content or
+        ParseFile is in no load position and is not reported. The separate-token value of a value-taking
+        parameter outside the load positions is not a load (issue #935, CR-N3). A tree without a record
+        builds no load list (issue #1307).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Ast)
+    $map = Get-EpicStateIsolationRecordMap -SuiteAst $Ast
+    if ($map.Holder.Count -eq 0) { return }
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
-    foreach ($node in $loads) {
-        if ($null -eq $node -or $node -is [System.Management.Automation.Language.ScriptBlockExpressionAst]) { continue }
-        $records = [System.Collections.Generic.List[object]]::new()
-        foreach ($record in @(Get-EpicStateIsolationReferenceRecord -Node $node -SuiteAst $Ast)) { $records.Add($record) }
-        foreach ($variable in @(Get-EpicStateIsolationVariableNode -Node $node -SearchNestedScriptBlock $false)) {
-            foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $Ast -Key (Get-EpicStateIsolationVariableKey -UserPath $variable.VariablePath.UserPath))) {
-                foreach ($record in @(Get-EpicStateIsolationReferenceRecord -Node $bound -SuiteAst $Ast)) { $records.Add($record) }
+    $visited = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $known = $null
+    foreach ($node in @(Get-EpicStateIsolationLoadExpression -Ast $Ast)) {
+        $record = [System.Collections.Generic.List[object]]::new()
+        if ($map.Holder.TryGetValue($node, [ref] $known)) { $record.AddRange($known) }
+        if ($map.Bound) {
+            # A variable that an earlier load used adds only records that were already returned.
+            foreach ($variable in (Get-EpicStateSyntaxNode -Node $node -Kind Variable -SearchNestedScriptBlock $false)) {
+                if (-not $visited.Add($variable.VariablePath.UserPath)) { continue }
+                foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $Ast -Key (Get-EpicStateIsolationVariableKey -UserPath $variable.VariablePath.UserPath))) {
+                    if ($map.Holder.TryGetValue($bound, [ref] $known)) { $record.AddRange($known) }
+                }
             }
         }
-        foreach ($record in $records) {
-            if ($seen.Add("$($record.Form)|$($record.Name)|$($record.Root)")) { $record }
+        foreach ($item in $record) {
+            if ($seen.Add("$($item.Form)|$($item.Name)|$($item.Root)")) { $item }
         }
     }
 }
