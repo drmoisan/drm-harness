@@ -62,7 +62,7 @@
   - Update the Verify paragraph in the script help and the synopsis and description of `Test-PythonTestShardResult`.
   - The existing `SH09` and `SH10` cases stay unchanged and pass: their reports have no `testcase` elements or fail for an earlier reason.
   - Acceptance: the failing run is recorded with exactly those four failures, and every test in the suite passes after the change.
-- [ ] [P1-T3] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T3] [phase-gate] Run the phase gate and record `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Stages 1 to 6 across the repository: PoshQC format and analyze, the leak scan, Black, Ruff, Pyright, actionlint on the changed workflow, the Codex generator check, and the tier check.
   - Unit stage, pytest: the contract file of P1-T1, `tests/scripts/dev_tools/test_host_environment_contracts.py`, `tests/scripts/dev_tools/test_ruff_config_alignment.py`, and `tests/scripts/dev_tools/test_execution_environment_brief_contracts.py`.
   - Unit stage, Pester: the suite of P1-T2, `tests/scripts/workflows/CiChangeScopeWorkflow.Tests.ps1`, `tests/scripts/workflows/CiJobTimeLimit.Tests.ps1` (reads the workflow through `ci.yml`), `tests/scripts/claude-runtime/runtime-tier-ledger.Tests.ps1`, `tests/scripts/claude-runtime/runtime-tier-wording.Tests.ps1`, and `tests/scripts/ci/FileSizePolicy.RepoGate.Tests.ps1`.
