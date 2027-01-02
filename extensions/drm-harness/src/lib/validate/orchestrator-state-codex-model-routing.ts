@@ -53,6 +53,9 @@ const GENERATED_AGENT_FAMILIES: ReadonlySet<string> = new Set([
   "csharp-typed-engineer",
   "typescript-engineer",
   ...DISCOVERY_GENERATED_AGENT_FAMILIES,
+  "ux-brief-facilitator",
+  "ux-designer",
+  "ux-reviewer",
 ]);
 export const LOGICAL_AGENT_ALIASES: Readonly<Record<string, string>> = {
   "feature-review": "feature-reviewer",

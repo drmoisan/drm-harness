@@ -47,6 +47,9 @@ GENERATED_AGENT_FAMILIES: frozenset[str] = frozenset(
         "runtime-characterization-analyst",
         "requirements-reconciler",
         "migration-coverage-reviewer",
+        "ux-brief-facilitator",
+        "ux-designer",
+        "ux-reviewer",
     }
 )
 LOGICAL_AGENT_ALIASES: dict[str, str] = {"feature-review": "feature-reviewer"}

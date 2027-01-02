@@ -79,7 +79,10 @@ $script:GENERATED_AGENT_FAMILIES = @(
     'legacy-parity-analyst',
     'runtime-characterization-analyst',
     'requirements-reconciler',
-    'migration-coverage-reviewer'
+    'migration-coverage-reviewer',
+    'ux-brief-facilitator',
+    'ux-designer',
+    'ux-reviewer'
 )
 $script:LOGICAL_AGENT_ALIASES = @{ 'feature-review' = 'feature-reviewer' }
 

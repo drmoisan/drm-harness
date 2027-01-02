@@ -6,4 +6,4 @@ EXIT_CODE: 1
 Output Summary: only intermediate failures until [P1-T7], which renders the two `.claude` copies of the brief and the new agents and skills.
 
 - Python: 27 passed, 1 failed: `test_brief_copies_are_byte_identical`.
-- Pester: the five suites that read the brief pass. `HarnessGeneration.RepoGate.Tests.ps1`: 1 passed, 2 failed: `reports no drift for any generated target in the working tree` (named in the plan) and `names the drifted path when a target differs from its source`. The plan does not name the second test. It has the same cause: it expects exactly one drifted path, and the tree holds unrendered sources.
+- Pester: the five suites that read the brief pass. `HarnessGeneration.RepoGate.Tests.ps1`: 1 passed, 2 failed: `reports no drift for any generated target in the working tree` (named in the plan) and `names the drifted path when a target differs from its source`. The plan does not name the second test. Both stop with the same error: the new agent source is not yet a parity-matrix target, which [P1-T6] adds.
