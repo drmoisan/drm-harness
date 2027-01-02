@@ -1,0 +1,950 @@
+Timestamp: 2027-01-02T14-06
+Command: Invoke-TestCadence.ps1 baseline -Format evidence -Suite pester,pytest
+EXIT_CODE: 0
+Output Summary:
+- merge base: 0a82ff97b439391dd4c2aa725b8866e88d01c9db
+- pester: source ci-merge-base; reason CI_BASELINE_OK; detail ; run id 53279076955; passed 39737; failed 0; repository line 97.33; repository branch 
+  - .claude/hooks/bash-command-shape-guidance.ps1: line 100; branch 
+  - .claude/hooks/check-powershell-test-purity.ps1: line 93.44; branch 
+  - .claude/hooks/check-python-test-purity.ps1: line 93.94; branch 
+  - .claude/hooks/discovery-capability-probe.ps1: line 96.97; branch 
+  - .claude/hooks/docs-role-contract.ps1: line 100; branch 
+  - .claude/hooks/enforce-batch-budget-route.ps1: line 100; branch 
+  - .claude/hooks/enforce-checkpoint-monotonic.ps1: line 96; branch 
+  - .claude/hooks/enforce-completion-consistency.ps1: line 96.89; branch 
+  - .claude/hooks/enforce-completion-helpers.ps1: line 93.75; branch 
+  - .claude/hooks/enforce-discovery-artifact-gate.ps1: line 100; branch 
+  - .claude/hooks/enforce-discovery-planning-gate.ps1: line 100; branch 
+  - .claude/hooks/enforce-docs-complete-gate-target.ps1: line 100; branch 
+  - .claude/hooks/enforce-docs-complete-gate.ps1: line 95; branch 
+  - .claude/hooks/enforce-docs-role-write-scope.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-invocation-origin.ps1: line 90.79; branch 
+  - .claude/hooks/enforce-epic-merge-gate-authorization.ps1: line 99.03; branch 
+  - .claude/hooks/enforce-epic-merge-gate-child-ci.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-command.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-direct-planner.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-direct.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-green-ci.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-regeneration.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-release.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-merge-gate-resolution.ps1: line 93.62; branch 
+  - .claude/hooks/enforce-epic-merge-gate-review.ps1: line 99.39; branch 
+  - .claude/hooks/enforce-epic-merge-gate.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-wave-barrier.ps1: line 100; branch 
+  - .claude/hooks/enforce-epic-worktree-removal-gate-resolution.ps1: line 96.55; branch 
+  - .claude/hooks/enforce-epic-worktree-removal-gate.ps1: line 95.24; branch 
+  - .claude/hooks/enforce-evidence-locations.ps1: line 89.13; branch 
+  - .claude/hooks/enforce-feature-folder-order.ps1: line 92.54; branch 
+  - .claude/hooks/enforce-file-size-limit.ps1: line 100; branch 
+  - .claude/hooks/enforce-mermaid-validation.ps1: line 94.12; branch 
+  - .claude/hooks/enforce-model-routing-receipt-docs.ps1: line 95.06; branch 
+  - .claude/hooks/enforce-model-routing-receipt-parallel.ps1: line 100; branch 
+  - .claude/hooks/enforce-model-routing-receipt-records.ps1: line 100; branch 
+  - .claude/hooks/enforce-model-routing-receipt-release.ps1: line 100; branch 
+  - .claude/hooks/enforce-model-routing-receipt.ps1: line 96.72; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-child-recovery.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-classify.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-cleanup.ps1: line 98.73; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-commands.ps1: line 99; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-docs.ps1: line 96.3; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1: line 98.03; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-foreign.ps1: line 95; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1: line 99.4; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-modes.ps1: line 98.56; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-operands.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-parallel-records.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-records.ps1: line 98.08; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-release.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-targets.ps1: line 99.4; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1: line 100; branch 
+  - .claude/hooks/enforce-orchestration-preimplementation-gate.ps1: line 96.77; branch 
+  - .claude/hooks/enforce-owner-directive-pass-down.ps1: line 91.41; branch 
+  - .claude/hooks/enforce-parallel-abandon-gate.ps1: line 94.12; branch 
+  - .claude/hooks/enforce-parallel-cohort-barrier-helpers.ps1: line 99.07; branch 
+  - .claude/hooks/enforce-parallel-cohort-barrier.ps1: line 100; branch 
+  - .claude/hooks/enforce-parallel-drift-gate-helpers.ps1: line 100; branch 
+  - .claude/hooks/enforce-parallel-drift-gate.ps1: line 99.23; branch 
+  - .claude/hooks/enforce-parallel-worktree-removal-gate.ps1: line 95.93; branch 
+  - .claude/hooks/enforce-powershell-batch-budget.ps1: line 94.08; branch 
+  - .claude/hooks/enforce-pr-author-command-allowlist.ps1: line 100; branch 
+  - .claude/hooks/enforce-pr-author-skill-helpers.ps1: line 97.73; branch 
+  - .claude/hooks/enforce-pr-author-skill.artifact-root.ps1: line 96.97; branch 
+  - .claude/hooks/enforce-pr-author-skill.cleanup.ps1: line 98.63; branch 
+  - .claude/hooks/enforce-pr-author-skill.current-branch.ps1: line 95.45; branch 
+  - .claude/hooks/enforce-pr-author-skill.docs-only.ps1: line 98.18; branch 
+  - .claude/hooks/enforce-pr-author-skill.epic-base-branch.ps1: line 93.55; branch 
+  - .claude/hooks/enforce-pr-author-skill.ps1: line 93.15; branch 
+  - .claude/hooks/enforce-pr-author-skill.release.ps1: line 100; branch 
+  - .claude/hooks/enforce-prd-feature-before-planner-helpers.ps1: line 98.63; branch 
+  - .claude/hooks/enforce-prd-feature-before-planner.ps1: line 96.97; branch 
+  - .claude/hooks/enforce-promotion-mcp-only.ps1: line 92.42; branch 
+  - .claude/hooks/enforce-python-batch-budget.ps1: line 94.08; branch 
+  - .claude/hooks/enforce-test-execution-policy.ps1: line 91.67; branch 
+  - .claude/hooks/enforce-worktree-poetry-venv.ps1: line 100; branch 
+  - .claude/hooks/enforce-worktree-removal-gate-planner.ps1: line 96.47; branch 
+  - .claude/hooks/enforce-worktree-removal-gate-standalone.ps1: line 95.59; branch 
+  - .claude/hooks/epic-invocation-nesting-depth.ps1: line 100; branch 
+  - .claude/hooks/epic-wave-barrier-early-start.ps1: line 100; branch 
+  - .claude/hooks/feature-folder-resolution.ps1: line 99.16; branch 
+  - .claude/hooks/feature-review-coverage-thresholds.ps1: line 100; branch 
+  - .claude/hooks/hook-cleanup-context.ps1: line 97.96; branch 
+  - .claude/hooks/hook-command-heredoc.ps1: line 100; branch 
+  - .claude/hooks/hook-command-invocation-operands.ps1: line 100; branch 
+  - .claude/hooks/hook-command-invocation.ps1: line 100; branch 
+  - .claude/hooks/hook-command-payload-powershell.ps1: line 100; branch 
+  - .claude/hooks/hook-command-payload.ps1: line 100; branch 
+  - .claude/hooks/hook-command-scanner.ps1: line 100; branch 
+  - .claude/hooks/hook-dependency-guard.ps1: line 100; branch 
+  - .claude/hooks/hook-docs-estate-context.ps1: line 100; branch 
+  - .claude/hooks/hook-docs-only-diff.ps1: line 98.51; branch 
+  - .claude/hooks/hook-epic-bound-child.ps1: line 100; branch 
+  - .claude/hooks/hook-epic-fan-in.ps1: line 100; branch 
+  - .claude/hooks/hook-epic-regeneration.ps1: line 97.8; branch 
+  - .claude/hooks/hook-parallel-records-context.ps1: line 100; branch 
+  - .claude/hooks/hook-planner-worktree-removal-parallel.ps1: line 100; branch 
+  - .claude/hooks/hook-planner-worktree-removal.ps1: line 100; branch 
+  - .claude/hooks/hook-records-only-context.ps1: line 99.37; branch 
+  - .claude/hooks/hook-release-allowance-context.ps1: line 100; branch 
+  - .claude/hooks/hook-release-pull-request-context.ps1: line 100; branch 
+  - .claude/hooks/hook-standalone-worktree-removal.ps1: line 100; branch 
+  - .claude/hooks/invoke-pretooluse-dispatch.ps1: line 100; branch 
+  - .claude/hooks/owner-directive-pass-down-target.ps1: line 92.5; branch 
+  - .claude/hooks/persist-session-id.ps1: line 88.1; branch 
+  - .claude/hooks/premortem-section.ps1: line 100; branch 
+  - .claude/hooks/record-discovery-agent-start.ps1: line 100; branch 
+  - .claude/hooks/subagentstop-envelope.ps1: line 100; branch 
+  - .claude/hooks/subagentstop-running-child.ps1: line 94.44; branch 
+  - .claude/hooks/subagentstop-target-worktree.ps1: line 100; branch 
+  - .claude/hooks/test-execution-command-form.ps1: line 96.74; branch 
+  - .claude/hooks/test-execution-lock-decision.ps1: line 100; branch 
+  - .claude/hooks/test-execution-lock.ps1: line 99.21; branch 
+  - .claude/hooks/test-execution-policy.ps1: line 100; branch 
+  - .claude/hooks/validate-agent-memory-committed.ps1: line 92.45; branch 
+  - .claude/hooks/validate-bash.ps1: line 94.23; branch 
+  - .claude/hooks/validate-discovery-artifact-gate.ps1: line 100; branch 
+  - .claude/hooks/validate-docs-role-output.ps1: line 100; branch 
+  - .claude/hooks/validate-executor-output.ps1: line 100; branch 
+  - .claude/hooks/validate-feature-review-coverage-freshness.ps1: line 98.73; branch 
+  - .claude/hooks/validate-feature-review-coverage-metrics.ps1: line 100; branch 
+  - .claude/hooks/validate-feature-review-coverage-rules.ps1: line 99; branch 
+  - .claude/hooks/validate-feature-review-coverage.ps1: line 100; branch 
+  - .claude/hooks/validate-human-exception-runbook-output.ps1: line 93.1; branch 
+  - .claude/hooks/validate-orchestrator-output-feature-folder.ps1: line 92.59; branch 
+  - .claude/hooks/validate-orchestrator-output-owner-pass-down.ps1: line 94.81; branch 
+  - .claude/hooks/validate-orchestrator-output-rejection.ps1: line 100; branch 
+  - .claude/hooks/validate-orchestrator-output-resolution.ps1: line 98.95; branch 
+  - .claude/hooks/validate-orchestrator-output-routing.ps1: line 97.73; branch 
+  - .claude/hooks/validate-orchestrator-output-target.ps1: line 100; branch 
+  - .claude/hooks/validate-orchestrator-output.ps1: line 99.39; branch 
+  - .claude/hooks/validate-planner-output.ps1: line 99.55; branch 
+  - .claude/hooks/validate-pr-author-output.ps1: line 100; branch 
+  - .claude/hooks/validate-prd-feature-output.ps1: line 100; branch 
+  - .claude/hooks/validate-required-artifact-output.ps1: line 98.75; branch 
+  - .claude/hooks/validate-task-researcher-output.ps1: line 98.43; branch 
+  - .claude/hooks/worktree-poetry-venv-policy.ps1: line 100; branch 
+  - .claude/lib/agent-memory/AgentMemoryCommit.psm1: line 100; branch 
+  - .claude/lib/agent-memory/Invoke-AgentMemoryCommitCheck.ps1: line 97.3; branch 
+  - .claude/lib/blast-radius/BlastRadius.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusAccess.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusAggregate.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusCombination.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusConfig.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusConflict.psm1: line 98.2; branch 
+  - .claude/lib/blast-radius/BlastRadiusExtraction.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusGlob.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusNormalization.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusScheduling.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusTokenShape.psm1: line 100; branch 
+  - .claude/lib/blast-radius/BlastRadiusValidation.psm1: line 97.06; branch 
+  - .claude/lib/blast-radius/BlastRadiusWriteIntent.psm1: line 98.2; branch 
+  - .claude/lib/child-recovery/ChildWorktreeRecovery.psm1: line 100; branch 
+  - .claude/lib/child-recovery/Invoke-ChildWorktreeRecovery.ps1: line 94.12; branch 
+  - .claude/lib/ci-gate/Invoke-CiGateParser.ps1: line 100; branch 
+  - .claude/lib/ci-gate/Invoke-MergeConfirmationParser.ps1: line 100; branch 
+  - .claude/lib/cleanup-manifest/CleanupWorktreeManifest.psm1: line 91.3; branch 
+  - .claude/lib/codex-routing/CodexDeployment.psm1: line 100; branch 
+  - .claude/lib/codex-routing/CodexDiscoveryRouting.psm1: line 100; branch 
+  - .claude/lib/codex-routing/CodexTopology.psm1: line 100; branch 
+  - .claude/lib/development-docs/DevelopmentDocsRoot.psm1: line 97.09; branch 
+  - .claude/lib/discovery-validation/DiscoveryAuthority.psm1: line 94.56; branch 
+  - .claude/lib/discovery-validation/DiscoveryAuthorization.psm1: line 97.8; branch 
+  - .claude/lib/discovery-validation/DiscoveryCapability.psm1: line 99.51; branch 
+  - .claude/lib/discovery-validation/DiscoveryEncoding.psm1: line 100; branch 
+  - .claude/lib/discovery-validation/DiscoveryManifest.psm1: line 93.98; branch 
+  - .claude/lib/discovery-validation/DiscoveryObservation.psm1: line 100; branch 
+  - .claude/lib/discovery-validation/DiscoveryPayload.psm1: line 100; branch 
+  - .claude/lib/discovery-validation/DiscoveryPlanning.psm1: line 97.69; branch 
+  - .claude/lib/discovery-validation/DiscoveryRootGrant.psm1: line 100; branch 
+  - .claude/lib/discovery-validation/DiscoveryStart.psm1: line 97.86; branch 
+  - .claude/lib/discovery-validation/DiscoveryStartRecord.psm1: line 95.1; branch 
+  - .claude/lib/discovery-validation/DiscoveryStop.psm1: line 97.04; branch 
+  - .claude/lib/discovery-validation/DiscoveryToolRouting.psm1: line 98.59; branch 
+  - .claude/lib/discovery-validation/DiscoveryValidation.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerArchitecture.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerConfigFiles.psm1: line 99.25; branch 
+  - .claude/lib/docs/DocsAnalyzerDotnetApi.psm1: line 98.2; branch 
+  - .claude/lib/docs/DocsAnalyzerDotnetConfig.psm1: line 99.06; branch 
+  - .claude/lib/docs/DocsAnalyzerDotnetHttp.psm1: line 99.45; branch 
+  - .claude/lib/docs/DocsAnalyzerExtensionImport.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerPythonApi.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerPythonCli.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerPythonHttp.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerPythonNative.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerRegistry.psm1: line 100; branch 
+  - .claude/lib/docs/DocsAnalyzerTypeScriptCli.psm1: line 95.09; branch 
+  - .claude/lib/docs/DocsAnalyzerTypeScriptExports.psm1: line 96.58; branch 
+  - .claude/lib/docs/DocsAnalyzerTypeScriptHttp.psm1: line 95.12; branch 
+  - .claude/lib/docs/DocsCompleteGate.psm1: line 100; branch 
+  - .claude/lib/docs/DocsCoverageReport.psm1: line 100; branch 
+  - .claude/lib/docs/DocsCSharpMember.psm1: line 99.13; branch 
+  - .claude/lib/docs/DocsCSharpSyntax.psm1: line 100; branch 
+  - .claude/lib/docs/DocsCSharpTokens.psm1: line 92.71; branch 
+  - .claude/lib/docs/DocsEvidencePins.psm1: line 96.84; branch 
+  - .claude/lib/docs/DocsExtensionShape.psm1: line 100; branch 
+  - .claude/lib/docs/DocsFamilyCheck.psm1: line 100; branch 
+  - .claude/lib/docs/DocsFinding.psm1: line 100; branch 
+  - .claude/lib/docs/DocsInventory.psm1: line 100; branch 
+  - .claude/lib/docs/DocsInventorySnapshot.psm1: line 100; branch 
+  - .claude/lib/docs/DocsJson.psm1: line 100; branch 
+  - .claude/lib/docs/DocsJsonSchemaKeys.psm1: line 100; branch 
+  - .claude/lib/docs/DocsLedger.psm1: line 98.27; branch 
+  - .claude/lib/docs/DocsLedgerBatch.psm1: line 100; branch 
+  - .claude/lib/docs/DocsLedgerBindRefs.psm1: line 100; branch 
+  - .claude/lib/docs/DocsLedgerCommands.psm1: line 99.7; branch 
+  - .claude/lib/docs/DocsLedgerMutation.psm1: line 98.39; branch 
+  - .claude/lib/docs/DocsLedgerRules.psm1: line 98.95; branch 
+  - .claude/lib/docs/DocsPageCheck.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageDiataxis.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageFrontMatter.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageLinks.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageMarkdown.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageMetadata.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPageOrphans.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPagePlaceholder.psm1: line 100; branch 
+  - .claude/lib/docs/DocsParity.psm1: line 98.92; branch 
+  - .claude/lib/docs/DocsProfile.psm1: line 100; branch 
+  - .claude/lib/docs/DocsProfileCommands.psm1: line 97.87; branch 
+  - .claude/lib/docs/DocsProfileFamilies.psm1: line 100; branch 
+  - .claude/lib/docs/DocsProfileSourceRoot.psm1: line 97.83; branch 
+  - .claude/lib/docs/DocsPythonBindings.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonCliArgparse.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonCliClick.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonCliTyper.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonHttpSites.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonNativeProtocol.psm1: line 100; branch 
+  - .claude/lib/docs/DocsPythonSyntax.psm1: line 99.45; branch 
+  - .claude/lib/docs/DocsPythonTokens.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReceipt.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReceiptRevision.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceFrontMatter.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceMarkers.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferencePlan.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceRender.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceReport.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceSplit.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReferenceWriter.psm1: line 100; branch 
+  - .claude/lib/docs/DocsReviewCadence.psm1: line 100; branch 
+  - .claude/lib/docs/DocsScannerCommon.psm1: line 98.34; branch 
+  - .claude/lib/docs/DocsSchema.psm1: line 100; branch 
+  - .claude/lib/docs/DocsSchemaWalk.psm1: line 100; branch 
+  - .claude/lib/docs/DocsSourceText.psm1: line 100; branch 
+  - .claude/lib/docs/DocsStaleness.psm1: line 100; branch 
+  - .claude/lib/docs/DocsSurface.psm1: line 99.24; branch 
+  - .claude/lib/docs/DocsSurfaceDelta.psm1: line 100; branch 
+  - .claude/lib/docs/DocsSurfaceDeltaCommands.psm1: line 97.33; branch 
+  - .claude/lib/docs/DocsTomlKeys.psm1: line 99.46; branch 
+  - .claude/lib/docs/DocsTypeScriptCliSupport.psm1: line 100; branch 
+  - .claude/lib/docs/DocsTypeScriptHttpDeclaration.psm1: line 100; branch 
+  - .claude/lib/docs/DocsTypeScriptHttpSupport.psm1: line 100; branch 
+  - .claude/lib/docs/DocsTypeScriptSyntax.psm1: line 99.07; branch 
+  - .claude/lib/docs/DocsTypeScriptTokens.psm1: line 97.05; branch 
+  - .claude/lib/docs/DocsValidateCommands.psm1: line 100; branch 
+  - .claude/lib/docs/DocsValidation.psm1: line 98.8; branch 
+  - .claude/lib/docs/DocsYamlKeys.psm1: line 99.35; branch 
+  - .claude/lib/docs/Invoke-DocsCommand.ps1: line 91.08; branch 
+  - .claude/lib/epic-wave/EpicCrossDependency.psm1: line 98.09; branch 
+  - .claude/lib/epic-wave/EpicWave.psm1: line 100; branch 
+  - .claude/lib/epic-wave/Invoke-EpicCrossReadiness.ps1: line 100; branch 
+  - .claude/lib/epic-wave/Invoke-EpicWave.ps1: line 100; branch 
+  - .claude/lib/file-size-policy/FileSizePolicy.psm1: line 100; branch 
+  - .claude/lib/hook-dispatch/HookDispatch.psm1: line 100; branch 
+  - .claude/lib/hook-dispatch/HookDispatchRunner.psm1: line 98.82; branch 
+  - .claude/lib/hook-payload/HookPayload.psm1: line 98.08; branch 
+  - .claude/lib/mermaid/MermaidGrammar.psm1: line 99.31; branch 
+  - .claude/lib/mermaid/MermaidLineScanner.psm1: line 99.41; branch 
+  - .claude/lib/mermaid/MermaidMarkdownFences.psm1: line 100; branch 
+  - .claude/lib/mermaid/MermaidValidation.psm1: line 98.71; branch 
+  - .claude/lib/model-routing/ModelRouting.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorState.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateCheckpointValue.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateCodexModelReceipts.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateCodexTopologyReceipts.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateCompletionChecks.psm1: line 98.71; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateEpicCrossDependency.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateEpicWaveBarrier.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateFeatureFolderRecord.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateIssueAdoption.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateModelReceipts.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveDecision.psm1: line 98.53; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveSelection.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateReceipts.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateRemediationAccounting.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateRoutingContract.psm1: line 99.13; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateRoutingMatrix.psm1: line 100; branch 
+  - .claude/lib/orchestrator-state/OrchestratorStateUnconditional.psm1: line 100; branch 
+  - .claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1: line 97.14; branch 
+  - .claude/lib/parallel-admission/ParallelAdmission.psm1: line 100; branch 
+  - .claude/lib/parallel-admission/ParallelAdmissionJson.psm1: line 100; branch 
+  - .claude/lib/parallel-admission/ParallelAdmissionPrecedence.psm1: line 100; branch 
+  - .claude/lib/parallel-admission/ParallelAdmissionPrecedenceGate.psm1: line 100; branch 
+  - .claude/lib/parallel-admission/ParallelSchedulingInput.psm1: line 100; branch 
+  - .claude/lib/parallel-drift/Invoke-ParallelDriftDetection.ps1: line 94.79; branch 
+  - .claude/lib/parallel-drift/ParallelDrift.psm1: line 100; branch 
+  - .claude/lib/parallel-drift/ParallelDriftAccess.psm1: line 100; branch 
+  - .claude/lib/parallel-drift/ParallelDriftHalt.psm1: line 100; branch 
+  - .claude/lib/project-file-merge/ProjectFileMerge.psm1: line 100; branch 
+  - .claude/lib/project-file-merge/ProjectFileMergeGrammar.psm1: line 99.19; branch 
+  - .claude/lib/project-file-merge/Resolve-MergeableConflict.ps1: line 86.15; branch 
+  - .claude/lib/regeneration/Invoke-RegenerationPath.ps1: line 91.33; branch 
+  - .claude/lib/regeneration/RegenerationClassifier.psm1: line 100; branch 
+  - .claude/lib/regeneration/RegenerationConfig.psm1: line 98; branch 
+  - .claude/lib/regeneration/RegenerationDelta.psm1: line 100; branch 
+  - .claude/lib/requirements/GeneratedDocumentCounters.psm1: line 100; branch 
+  - .claude/lib/review-verdict/Invoke-ReviewVerdictStatus.ps1: line 97.87; branch 
+  - .claude/lib/review-verdict/ReviewVerdictEligibility.psm1: line 100; branch 
+  - .claude/lib/runbook/RunbookCommandVersion.psm1: line 100; branch 
+  - .claude/lib/worktree-lock/AgentWorktreeLock.psm1: line 95.71; branch 
+  - .claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1: line 100; branch 
+  - .claude/lib/worktree-resolution/AgentTargetWorktree.psm1: line 98.77; branch 
+  - .claude/lib/worktree-resolution/EpicScopeReadiness.psm1: line 98; branch 
+  - .claude/lib/worktree-resolution/EpicScopeResolution.psm1: line 94.64; branch 
+  - .claude/lib/worktree-resolution/HookTargetWorktree.psm1: line 99.35; branch 
+  - .claude/lib/worktree-resolution/WorktreeItemResolution.psm1: line 98.53; branch 
+  - .claude/lib/worktree-resolution/WorktreeResolution.psm1: line 98.65; branch 
+  - .claude/lib/worktree-resolution/WorktreeRunRecordPath.psm1: line 100; branch 
+  - .claude/lib/worktree-resolution/WorktreeRunResolution.psm1: line 100; branch 
+  - .claude/lib/worktree-resolution/WorktreeTargetResolution.psm1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CriticalPath.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CrossEpic.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Durations.ps1: line 98.39; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Gather.ps1: line 99.49; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Logic.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Metrics.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.ps1: line 96.49; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Render.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Schedule.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Stages.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.State.ps1: line 100; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Steps.ps1: line 98.54; branch 
+  - .claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Velocity.ps1: line 100; branch 
+  - .claude/skills/test-execution-policy/scripts/Invoke-PesterSuite.ps1: line 94.74; branch 
+  - .claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1: line 98.95; branch 
+  - .claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1: line 93.85; branch 
+  - .claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1: line 94.2; branch 
+  - .claude/skills/test-execution-policy/scripts/TestCadenceCoverage.psm1: line 100; branch 
+  - .claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1: line 99.25; branch 
+  - .claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1: line 99.64; branch 
+  - .codex/hooks/agent-target-worktree.ps1: line 98.72; branch 
+  - .codex/hooks/authorize-root-epic-invocation.ps1: line 98.23; branch 
+  - .codex/hooks/check-powershell-test-purity.ps1: line 100; branch 
+  - .codex/hooks/check-python-test-purity.ps1: line 100; branch 
+  - .codex/hooks/codex-agent-profile-attestation.ps1: line 92.55; branch 
+  - .codex/hooks/codex-authority-store.ps1: line 76.27; branch 
+  - .codex/hooks/codex-epic-child-launch-attestation.ps1: line 98.48; branch 
+  - .codex/hooks/codex-pretooluse-file-mapping.ps1: line 99.03; branch 
+  - .codex/hooks/discovery-capability-probe.ps1: line 96.43; branch 
+  - .codex/hooks/discovery-start-attestation.ps1: line 100; branch 
+  - .codex/hooks/enforce-batch-budget-route.ps1: line 100; branch 
+  - .codex/hooks/enforce-checkpoint-monotonic.ps1: line 99.09; branch 
+  - .codex/hooks/enforce-codex-model-routing.ps1: line 100; branch 
+  - .codex/hooks/enforce-completion-consistency.ps1: line 100; branch 
+  - .codex/hooks/enforce-completion-helpers.ps1: line 100; branch 
+  - .codex/hooks/enforce-discovery-artifact-gate.ps1: line 100; branch 
+  - .codex/hooks/enforce-discovery-planning-gate.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-child-worktree-binding.ps1: line 95.78; branch 
+  - .codex/hooks/enforce-epic-merge-gate-child-ci.ps1: line 98.8; branch 
+  - .codex/hooks/enforce-epic-merge-gate-command.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-merge-gate-direct-planner.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-merge-gate-direct.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-merge-gate-regeneration.ps1: line 97.73; branch 
+  - .codex/hooks/enforce-epic-merge-gate-release.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-merge-gate-review.ps1: line 93.25; branch 
+  - .codex/hooks/enforce-epic-merge-gate.ps1: line 99.48; branch 
+  - .codex/hooks/enforce-epic-planning-only.ps1: line 95.93; branch 
+  - .codex/hooks/enforce-epic-root-invocation.ps1: line 100; branch 
+  - .codex/hooks/enforce-epic-wave-barrier.ps1: line 95.89; branch 
+  - .codex/hooks/enforce-epic-worktree-removal-gate-planner.ps1: line 93.33; branch 
+  - .codex/hooks/enforce-epic-worktree-removal-gate.ps1: line 100; branch 
+  - .codex/hooks/enforce-evidence-locations.ps1: line 100; branch 
+  - .codex/hooks/enforce-file-size-limit.ps1: line 100; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1: line 100; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-classify.ps1: line 100; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-cleanup.ps1: line 91.72; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-commands.ps1: line 99; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-docs.ps1: line 94.07; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-epic-resolution.ps1: line 93.88; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1: line 98.14; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-foreign.ps1: line 95; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1: line 99.4; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-modes.ps1: line 98.54; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-operands.ps1: line 100; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-records.ps1: line 98.08; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-release.ps1: line 100; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate-targets.ps1: line 99.4; branch 
+  - .codex/hooks/enforce-orchestration-preimplementation-gate.ps1: line 100; branch 
+  - .codex/hooks/enforce-powershell-batch-budget.ps1: line 95.8; branch 
+  - .codex/hooks/enforce-promotion-mcp-only.ps1: line 100; branch 
+  - .codex/hooks/enforce-python-batch-budget.ps1: line 95.8; branch 
+  - .codex/hooks/enforce-test-execution-policy.ps1: line 97.08; branch 
+  - .codex/hooks/enforce-worktree-poetry-venv.ps1: line 100; branch 
+  - .codex/hooks/epic-wave-barrier-early-start.ps1: line 100; branch 
+  - .codex/hooks/feature-folder-resolution.ps1: line 99.16; branch 
+  - .codex/hooks/feature-review-coverage-target.ps1: line 98.81; branch 
+  - .codex/hooks/feature-review-coverage-thresholds.ps1: line 100; branch 
+  - .codex/hooks/file-size-policy.ps1: line 100; branch 
+  - .codex/hooks/hook-cleanup-context.ps1: line 97.96; branch 
+  - .codex/hooks/hook-command-heredoc.ps1: line 100; branch 
+  - .codex/hooks/hook-command-invocation-operands.ps1: line 100; branch 
+  - .codex/hooks/hook-command-invocation.ps1: line 100; branch 
+  - .codex/hooks/hook-command-payload-powershell.ps1: line 100; branch 
+  - .codex/hooks/hook-command-payload.ps1: line 100; branch 
+  - .codex/hooks/hook-command-scanner.ps1: line 100; branch 
+  - .codex/hooks/hook-dependency-guard.ps1: line 100; branch 
+  - .codex/hooks/hook-dispatch.ps1: line 99.35; branch 
+  - .codex/hooks/hook-docs-estate-context.ps1: line 100; branch 
+  - .codex/hooks/hook-docs-only-diff.ps1: line 97.76; branch 
+  - .codex/hooks/hook-epic-fan-in.ps1: line 100; branch 
+  - .codex/hooks/hook-epic-regeneration.ps1: line 97.8; branch 
+  - .codex/hooks/hook-planner-worktree-removal.ps1: line 100; branch 
+  - .codex/hooks/hook-records-only-context.ps1: line 99.37; branch 
+  - .codex/hooks/hook-release-allowance-context.ps1: line 100; branch 
+  - .codex/hooks/hook-release-pull-request-context.ps1: line 96.3; branch 
+  - .codex/hooks/hook-target-worktree.ps1: line 99.33; branch 
+  - .codex/hooks/invoke-pretooluse-dispatch.ps1: line 100; branch 
+  - .codex/hooks/record-subagent-routing-attestation.ps1: line 93.06; branch 
+  - .codex/hooks/subagentstop-envelope.ps1: line 96.67; branch 
+  - .codex/hooks/test-execution-command-form.ps1: line 96.74; branch 
+  - .codex/hooks/test-execution-lock-decision.ps1: line 100; branch 
+  - .codex/hooks/test-execution-lock.ps1: line 100; branch 
+  - .codex/hooks/test-execution-policy.ps1: line 100; branch 
+  - .codex/hooks/validate-bash.ps1: line 100; branch 
+  - .codex/hooks/validate-codex-subagent-routing.ps1: line 100; branch 
+  - .codex/hooks/validate-discovery-agent-output.ps1: line 100; branch 
+  - .codex/hooks/validate-feature-review-coverage-freshness.ps1: line 98.73; branch 
+  - .codex/hooks/validate-feature-review-coverage.ps1: line 100; branch 
+  - .codex/hooks/validate-pr-author-output.ps1: line 100; branch 
+  - .codex/hooks/worktree-poetry-venv-policy.ps1: line 100; branch 
+  - .codex/scripts/codex-routing-cli-common.ps1: line 100; branch 
+  - .codex/scripts/epic-child-launch-contract.ps1: line 94.07; branch 
+  - .codex/scripts/epic-child-launch-runtime.ps1: line 93.64; branch 
+  - .codex/scripts/epic-child-persistence-runtime.ps1: line 56.86; branch 
+  - .codex/scripts/epic-child-sandbox-preflight.ps1: line 76.47; branch 
+  - .codex/scripts/launch-epic-child-wave.ps1: line 33.11; branch 
+  - .codex/scripts/post-codex-worktree-session.ps1: line 0; branch 
+  - .codex/scripts/Resolve-CodexDeployment.ps1: line 100; branch 
+  - .codex/scripts/Resolve-CodexTopology.ps1: line 100; branch 
+  - .codex/scripts/resume-epic-child.ps1: line 20.99; branch 
+  - .github/hooks/discovery-agent-start.ps1: line 100; branch 
+  - .github/hooks/discovery-agent-stop.ps1: line 100; branch 
+  - .github/hooks/discovery-capability-probe.ps1: line 96.43; branch 
+  - .github/hooks/discovery-planning.ps1: line 100; branch 
+  - .github/hooks/discovery-pre-tool.ps1: line 100; branch 
+  - scripts/ci/CiChangeScope.psm1: line 93.62; branch 
+  - scripts/ci/CiRequiredGate.psm1: line 100; branch 
+  - scripts/ci/FileSizeBaseline.psm1: line 100; branch 
+  - scripts/ci/HarnessSelfTest.psm1: line 100; branch 
+  - scripts/ci/Invoke-CiChangeScope.ps1: line 91.15; branch 
+  - scripts/ci/Invoke-CiRequiredGate.ps1: line 90; branch 
+  - scripts/ci/Invoke-HarnessSelfTest.ps1: line 91.67; branch 
+  - scripts/ci/Invoke-NpmAuditGate.ps1: line 90.91; branch 
+  - scripts/ci/New-FileSizeBaseline.ps1: line 100; branch 
+  - scripts/ci/NpmAuditGate.psm1: line 100; branch 
+  - scripts/ci/PushDownPrivacyScan.psm1: line 100; branch 
+  - scripts/ci/Select-PythonTestShard.ps1: line 90.67; branch 
+  - scripts/ci/Set-CiRequiredChecks.ps1: line 98.39; branch 
+  - scripts/ci/Wait-PinnedMcpServerVersion.ps1: line 92.73; branch 
+  - scripts/dev-tools/activate.ps1: line 96.3; branch 
+  - scripts/dev-tools/bootstrap-host.ps1: line 100; branch 
+  - scripts/dev-tools/DrmHarnessPromptSupport.ps1: line 87.5; branch 
+  - scripts/dev-tools/Enter-DrmHarnessShell.ps1: line 100; branch 
+  - scripts/dev-tools/format-powershell.ps1: line 0; branch 
+  - scripts/dev-tools/Get-EpicProgressReport.ps1: line 100; branch 
+  - scripts/dev-tools/Get-ReviewFindingReport.ps1: line 100; branch 
+  - scripts/dev-tools/Get-StageTimingReport.ps1: line 100; branch 
+  - scripts/dev-tools/HookProcessCost.psm1: line 99.44; branch 
+  - scripts/dev-tools/HostBootstrap.psm1: line 100; branch 
+  - scripts/dev-tools/HostBootstrapWorkspace.psm1: line 100; branch 
+  - scripts/dev-tools/HostTooling.psm1: line 95.24; branch 
+  - scripts/dev-tools/HostVerification.psm1: line 100; branch 
+  - scripts/dev-tools/Invoke-FullRelease.ps1: line 91.35; branch 
+  - scripts/dev-tools/Invoke-FullReleaseFlow.CheckHelpers.ps1: line 100; branch 
+  - scripts/dev-tools/Invoke-FullReleaseFlow.MergeWait.ps1: line 100; branch 
+  - scripts/dev-tools/Invoke-FullReleaseFlow.ps1: line 94.37; branch 
+  - scripts/dev-tools/Invoke-MarketplacePublish.ps1: line 90.32; branch 
+  - scripts/dev-tools/Invoke-ReleaseReconciliation.ps1: line 90.7; branch 
+  - scripts/dev-tools/Invoke-ReleaseTagPush.ps1: line 98.13; branch 
+  - scripts/dev-tools/Invoke-ReleaseVerification.ps1: line 100; branch 
+  - scripts/dev-tools/Invoke-TaskTrial.ps1: line 100; branch 
+  - scripts/dev-tools/link-feature-docs.ps1: line 91.3; branch 
+  - scripts/dev-tools/link-parent-child.ps1: line 93; branch 
+  - scripts/dev-tools/load-openai-key.ps1: line 0; branch 
+  - scripts/dev-tools/Measure-HookProcessCost.ps1: line 86.36; branch 
+  - scripts/dev-tools/new-claude-worktree-session.ps1: line 61.33; branch 
+  - scripts/dev-tools/new-potential-entry.ps1: line 91.4; branch 
+  - scripts/dev-tools/ProcessReductionChain.psm1: line 100; branch 
+  - scripts/dev-tools/ProcessReductionLedger.psm1: line 100; branch 
+  - scripts/dev-tools/publish-sideloaded-extension.ps1: line 93.75; branch 
+  - scripts/dev-tools/ReviewFinding.psm1: line 100; branch 
+  - scripts/dev-tools/run-actionlint.ps1: line 8; branch 
+  - scripts/dev-tools/run-pester.ps1: line 0; branch 
+  - scripts/dev-tools/run-poshqc-suite.ps1: line 91.07; branch 
+  - scripts/dev-tools/run-psscriptanalyzer.ps1: line 0; branch 
+  - scripts/dev-tools/SideloadedExtensionPublish.psm1: line 97.86; branch 
+  - scripts/dev-tools/StageTiming.psm1: line 100; branch 
+  - scripts/dev-tools/TaskTrial.psm1: line 100; branch 
+  - scripts/dev-tools/TaskTrialPlan.psm1: line 100; branch 
+  - scripts/dev-tools/TaskTrialRecord.psm1: line 100; branch 
+  - scripts/dev-tools/Test-DiscoveryHostCapability.ps1: line 95.24; branch 
+  - scripts/dev-tools/tree.ps1: line 57.89; branch 
+  - scripts/dev-tools/verify-host.ps1: line 100; branch 
+  - scripts/dev-tools/vscode-cli.helpers.ps1: line 48.15; branch 
+  - scripts/harness-generation/HarnessAgentGeneration.psm1: line 100; branch 
+  - scripts/harness-generation/HarnessGeneration.psm1: line 100; branch 
+  - scripts/harness-generation/HarnessInstructions.psm1: line 100; branch 
+  - scripts/harness-generation/HarnessMcpConfig.psm1: line 100; branch 
+  - scripts/harness-generation/HarnessRuleGeneration.psm1: line 100; branch 
+  - scripts/harness-generation/HarnessSkillMirror.psm1: line 100; branch 
+  - scripts/harness-generation/Invoke-HarnessGeneration.ps1: line 86.67; branch 
+  - scripts/harness/HarnessHookParity.psm1: line 100; branch 
+  - scripts/harness/HarnessInventory.psm1: line 100; branch 
+  - scripts/harness/HarnessParityMatrix.psm1: line 99.25; branch 
+  - scripts/harness/HarnessSkillContract.psm1: line 100; branch 
+  - scripts/powershell/PoshQC/convert-poshqc-coverage.ps1: line 0; branch 
+  - scripts/powershell/PoshQC/PoshQC.Analyzer.psm1: line 84.62; branch 
+  - scripts/powershell/PoshQC/PoshQC.Coverage.psm1: line 94.92; branch 
+  - scripts/powershell/PoshQC/PoshQC.CoverageMerge.psm1: line 100; branch 
+  - scripts/powershell/PoshQC/PoshQC.FileDiscovery.psm1: line 81.63; branch 
+  - scripts/powershell/PoshQC/PoshQC.Lane.psm1: line 100; branch 
+  - scripts/powershell/PoshQC/PoshQC.LeakAllowlist.psm1: line 95.56; branch 
+  - scripts/powershell/PoshQC/PoshQC.LeakScan.psm1: line 98.22; branch 
+  - scripts/powershell/PoshQC/PoshQC.Parallel.psm1: line 97.91; branch 
+  - scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1: line 99.12; branch 
+  - scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1: line 100; branch 
+  - scripts/powershell/PoshQC/PoshQC.psm1: line 89.55; branch 
+  - scripts/powershell/PoshQC/PoshQC.ScanConfig.psm1: line 91.3; branch 
+  - scripts/powershell/PoshQC/PoshQC.Shard.psm1: line 100; branch 
+  - scripts/powershell/PoshQC/PoshQC.Testing.psm1: line 94.65; branch 
+  - scripts/powershell/PoshQC/PoshQC.VendoredCoverage.psm1: line 99.09; branch 
+  - scripts/powershell/Publish-DrmHarnessExtension.ps1: line 93.97; branch 
+  - scripts/product-rename/Invoke-ProductRename.ps1: line 96.82; branch 
+  - scripts/product-rename/Invoke-ProductRenameGuard.ps1: line 98.44; branch 
+  - scripts/product-rename/ProductRename.Mapping.psm1: line 100; branch 
+  - scripts/product-rename/ProductRename.Report.psm1: line 99.22; branch 
+  - scripts/product-rename/ProductRename.Surface.psm1: line 100; branch 
+- pytest: source ci-merge-base; reason CI_BASELINE_OK; detail ; run id 53279076955; passed 17707; failed 0; repository line 98.02; repository branch 95.56
+  - .claude/lib/docs/python/docs_python_native/__init__.py: line ; branch 
+  - .claude/lib/docs/python/docs_python_native/architecture.py: line 100; branch 97.37
+  - .claude/lib/docs/python/docs_python_native/call_sites.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/cli.py: line 99.29; branch 98.44
+  - .claude/lib/docs/python/docs_python_native/cli_argparse.py: line 100; branch 99.12
+  - .claude/lib/docs/python/docs_python_native/cli_click.py: line 98.51; branch 96.43
+  - .claude/lib/docs/python/docs_python_native/cli_typer.py: line 99.48; branch 95.83
+  - .claude/lib/docs/python/docs_python_native/facts.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/imports.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/module_names.py: line 98.11; branch 94.44
+  - .claude/lib/docs/python/docs_python_native/protocol.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/public_api.py: line 98.11; branch 96.88
+  - .claude/lib/docs/python/docs_python_native/route_model.py: line 100; branch 
+  - .claude/lib/docs/python/docs_python_native/route_sites.py: line 100; branch 98.44
+  - .claude/lib/docs/python/docs_python_native/routes.py: line 100; branch 100
+  - .claude/lib/docs/python/docs_python_native/source.py: line 97.35; branch 92.86
+  - .claude/lib/docs/python/docs_python_native/walk.py: line 97.44; branch 90
+  - .claude/lib/docs/python/run_docs_python_native.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/__init__.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation.py: line 97.92; branch 95.65
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation_context.py: line 98.4; branch 95.16
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_render_text.py: line 95.74; branch 92
+  - packages/discovery-runtime/src/drm_harness_discovery/acceptance_rules.py: line 98.68; branch 96.05
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_filesystem.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/activation_store.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/agent_output.py: line 99.29; branch 98.53
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/__init__.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_access.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_interop.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration_input.py: line 98.53; branch 93.33
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_declarations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_tokens.py: line 98.98; branch 97.92
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependencies.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_dotnet.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_node.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_python.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_values.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_inventory.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_projects.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/emitter.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/event_subscriptions.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/filesystem_access.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/findings.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/input_capture.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/inventory.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/__init__.py: line ; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_office.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_patterns.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_syntax.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/pipeline.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry_access.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/solution_input.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/source_text.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_reference_syntax.py: line 98.39; branch 97.37
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_references.py: line 98.12; branch 94.83
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/ui_callbacks.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/analyzer/xml_input.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/build_identity.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/catalog.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/claim_rules.py: line 99.22; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/cli.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/cli_arguments.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/cli_commands.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/completion_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/completion_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/configuration.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_population.py: line 98.26; branch 92
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/coverage_scope_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/decision_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/dimension_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/doctor.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/domain_profile.py: line 99.51; branch 98.78
+  - packages/discovery-runtime/src/drm_harness_discovery/domain_profile_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/draft_contracts.py: line 99.17; branch 97.37
+  - packages/discovery-runtime/src/drm_harness_discovery/draft_scenarios.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/evidence_linking.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/evidence_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_results.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/extension_validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/findings.py: line 100; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host.py: line 96.24; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_baseline.py: line 96.3; branch 90
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_reads.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_host_store.py: line 90; branch 83.33
+  - packages/discovery-runtime/src/drm_harness_discovery/gateway_local.py: line 99.32; branch 97.5
+  - packages/discovery-runtime/src/drm_harness_discovery/gherkin.py: line 99.32; branch 98.28
+  - packages/discovery-runtime/src/drm_harness_discovery/init_flow.py: line 98.53; branch 94.44
+  - packages/discovery-runtime/src/drm_harness_discovery/init_io.py: line 97.86; branch 94
+  - packages/discovery-runtime/src/drm_harness_discovery/init_models.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/init_projection.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/io.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_capture.py: line 96.67; branch 90.91
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_conversion.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/migration_v1.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_filesystem.py: line 98.61; branch 94.44
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_io.py: line 99.26; branch 97.22
+  - packages/discovery-runtime/src/drm_harness_discovery/mutation_plan.py: line 98.6; branch 96.88
+  - packages/discovery-runtime/src/drm_harness_discovery/operation_grants.py: line 96.15; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/operations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_entry_rules.py: line 98.56; branch 94.64
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_metrics.py: line 100; branch 91.07
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_models.py: line 100; branch 
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_report.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_rules.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/parity_target_rules.py: line 100; branch 98
+  - packages/discovery-runtime/src/drm_harness_discovery/parsing.py: line 97.09; branch 97.67
+  - packages/discovery-runtime/src/drm_harness_discovery/path_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/path_policy.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/profile_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/profile_v2.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/protected_records.py: line 96.4; branch 96.15
+  - packages/discovery-runtime/src/drm_harness_discovery/reference_links.py: line 100; branch 97.06
+  - packages/discovery-runtime/src/drm_harness_discovery/references.py: line 98.84; branch 97.62
+  - packages/discovery-runtime/src/drm_harness_discovery/rendering.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/report_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/report_rendering.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/repository_binding.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/repository_reader.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/resources.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/revision_rules.py: line 99.47; branch 98.15
+  - packages/discovery-runtime/src/drm_harness_discovery/runtime_claim_rules.py: line 97.83; branch 91.67
+  - packages/discovery-runtime/src/drm_harness_discovery/schema_validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service.py: line 99.18; branch 96.67
+  - packages/discovery-runtime/src/drm_harness_discovery/service_bootstrap.py: line 95.5; branch 82.14
+  - packages/discovery-runtime/src/drm_harness_discovery/service_contracts.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_finalization.py: line 95.45; branch 87.5
+  - packages/discovery-runtime/src/drm_harness_discovery/service_inspection.py: line 99.17; branch 97.06
+  - packages/discovery-runtime/src/drm_harness_discovery/service_mutations.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_preparation.py: line 95; branch 95
+  - packages/discovery-runtime/src/drm_harness_discovery/service_reports.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/service_request_rules.py: line 97.33; branch 96.55
+  - packages/discovery-runtime/src/drm_harness_discovery/service_selection.py: line 99.14; branch 98
+  - packages/discovery-runtime/src/drm_harness_discovery/service_serialization.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_inventory_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_io.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/snapshot_loading.py: line 100; branch 98.31
+  - packages/discovery-runtime/src/drm_harness_discovery/source_read_models.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/source_reads.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/source_snapshots.py: line 98.68; branch 96.15
+  - packages/discovery-runtime/src/drm_harness_discovery/transport_manifest.py: line 97.39; branch 93.75
+  - packages/discovery-runtime/src/drm_harness_discovery/validation.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/validation_inputs.py: line 100; branch 100
+  - packages/discovery-runtime/src/drm_harness_discovery/validation_operation.py: line 100; branch 100
+  - scripts/dev_tools/__init__.py: line ; branch 
+  - scripts/dev_tools/_blast_radius_aggregate.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_combination.py: line 100; branch 95.83
+  - scripts/dev_tools/_blast_radius_conflicts.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_extraction.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_glob.py: line 98.28; branch 96.43
+  - scripts/dev_tools/_blast_radius_guards.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_mergeable.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_normalization.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_scheduling.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_speed_first.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_thresholds.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_token_shapes.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_validation.py: line 100; branch 100
+  - scripts/dev_tools/_blast_radius_write_intent.py: line 98.02; branch 95.24
+  - scripts/dev_tools/_codex_discovery_routing.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_launch_binding.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_resolution.py: line 100; branch 100
+  - scripts/dev_tools/_epic_orchestrator_state_wave_barrier.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_blocked_reason.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_codex_model_routing.py: line 93.68; branch 83.33
+  - scripts/dev_tools/_orchestrator_state_codex_topology.py: line 100; branch 95.83
+  - scripts/dev_tools/_orchestrator_state_complexity.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_concurrent_review.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_feature_folder_record.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_human_interaction.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_issue_adoption.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_light_cycle.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_model_routing.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_model_routing_gate.py: line 98.57; branch 92.11
+  - scripts/dev_tools/_orchestrator_state_pr_creation_readiness.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_preparation_terminal.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_promotion_tools.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_remediation_loop.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_route_decision.py: line 100; branch 100
+  - scripts/dev_tools/_orchestrator_state_route_gates.py: line 94.55; branch 87.5
+  - scripts/dev_tools/_orchestrator_state_routing.py: line 93.33; branch 85.71
+  - scripts/dev_tools/_orchestrator_state_step_status.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_cli_io.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_scheduling.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_drift_shape.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_kickoff_tables.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_mutation_entries.py: line 100; branch 
+  - scripts/dev_tools/_parallel_mutation_errors.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_mutation_models.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_cohort_barrier.py: line 99.08; branch 98.21
+  - scripts/dev_tools/_parallel_orchestrator_state_drift.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_mode_completion.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_orchestrator_state_mutations.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_planner_state_routing.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_common.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_records.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_scheduling_fields.py: line 100; branch 100
+  - scripts/dev_tools/_parallel_state_structures.py: line 100; branch 100
+  - scripts/dev_tools/agentic_sync.py: line 98.02; branch 94.12
+  - scripts/dev_tools/agentic_sync_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/agentic_sync_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/atomic_executor/__init__.py: line 100; branch 
+  - scripts/dev_tools/atomic_executor/cli.py: line 93.44; branch 82.69
+  - scripts/dev_tools/atomic_executor/cli_copilot_runtime.py: line 82.13; branch 69.32
+  - scripts/dev_tools/atomic_executor/cli_execute_one_task.py: line 89.47; branch 76.09
+  - scripts/dev_tools/atomic_executor/cli_preflight.py: line 100; branch 98.78
+  - scripts/dev_tools/atomic_executor/cli_task_runtime.py: line 98.84; branch 94.23
+  - scripts/dev_tools/atomic_executor/cli_workspace.py: line 89.52; branch 79.41
+  - scripts/dev_tools/atomic_executor/copilot_runner.py: line 100; branch 
+  - scripts/dev_tools/atomic_executor/copilot_throttling.py: line 90.91; branch 73.08
+  - scripts/dev_tools/atomic_executor/feature_resolver.py: line 98.36; branch 96.15
+  - scripts/dev_tools/atomic_executor/plan_discovery.py: line 100; branch 91.67
+  - scripts/dev_tools/atomic_executor/plan_parser.py: line 93.78; branch 85.11
+  - scripts/dev_tools/atomic_executor/prompt_builder.py: line 100; branch 100
+  - scripts/dev_tools/atomic_executor/pytest_expectations.py: line 77.56; branch 63.41
+  - scripts/dev_tools/atomic_executor/qc_runner.py: line 93.58; branch 81.82
+  - scripts/dev_tools/atomic_executor/qc_runner_expectations.py: line 100; branch 97.14
+  - scripts/dev_tools/atomic_executor/qc_runner_loop.py: line 83.64; branch 73.53
+  - scripts/dev_tools/atomic_executor/qc_runner_process.py: line 61.29; branch 25
+  - scripts/dev_tools/atomic_executor/qc_toolchain.py: line 100; branch 
+  - scripts/dev_tools/build_discovery_runtime.py: line 100; branch 100
+  - scripts/dev_tools/check_python_coverage_thresholds.py: line 96.72; branch 85.71
+  - scripts/dev_tools/check_quality_tiers.py: line 100; branch 92.86
+  - scripts/dev_tools/clean_devcontainer.py: line 94.44; branch 90
+  - scripts/dev_tools/codex_native_converter/__init__.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/__main__.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/_pipeline_traces.py: line 95.83; branch 80
+  - scripts/dev_tools/codex_native_converter/_reporting_topology.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/classifier.py: line 96.88; branch 94.12
+  - scripts/dev_tools/codex_native_converter/classifier_claude.py: line 93.02; branch 90
+  - scripts/dev_tools/codex_native_converter/cli.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/engine.py: line 98.97; branch 96.88
+  - scripts/dev_tools/codex_native_converter/intermediate_state.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/inventory.py: line 97.78; branch 95
+  - scripts/dev_tools/codex_native_converter/mapping.py: line 96.43; branch 92.31
+  - scripts/dev_tools/codex_native_converter/models.py: line 98.75; branch 
+  - scripts/dev_tools/codex_native_converter/models_intermediate.py: line 100; branch 
+  - scripts/dev_tools/codex_native_converter/parser.py: line 90.91; branch 78.95
+  - scripts/dev_tools/codex_native_converter/pipeline.py: line 98.77; branch 95
+  - scripts/dev_tools/codex_native_converter/reporting.py: line 95.31; branch 100
+  - scripts/dev_tools/codex_native_converter/rewrites.py: line 90.24; branch 80
+  - scripts/dev_tools/codex_native_converter/rewrites_detection.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/section_intent.py: line 100; branch 100
+  - scripts/dev_tools/codex_native_converter/validation.py: line 98.28; branch 96.88
+  - scripts/dev_tools/collect_commit_context.py: line 99.19; branch 95
+  - scripts/dev_tools/compute_blast_radius.py: line 100; branch 100
+  - scripts/dev_tools/compute_complexity_floor.py: line 100; branch 100
+  - scripts/dev_tools/copy_research_to_issue.py: line 100; branch 100
+  - scripts/dev_tools/discovery/__init__.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/__init__.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/__main__.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/cli.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/dotnet_inventory.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/emitter.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/inventory.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/models.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/pipeline.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/source_text.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/stack_cli.py: line 100; branch 
+  - scripts/dev_tools/discovery/analyzer/vsto_office.py: line 100; branch 100
+  - scripts/dev_tools/discovery/analyzer/vsto_patterns.py: line 100; branch 100
+  - scripts/dev_tools/discovery/completion_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/coverage_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/domain_profile.py: line 100; branch 
+  - scripts/dev_tools/discovery/domain_profile_models.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_cli.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_flow.py: line 100; branch 
+  - scripts/dev_tools/discovery/init_models.py: line 100; branch 
+  - scripts/dev_tools/discovery/io.py: line 100; branch 
+  - scripts/dev_tools/discovery/parity_report.py: line 100; branch 100
+  - scripts/dev_tools/discovery/profile_cli.py: line 100; branch 100
+  - scripts/dev_tools/discovery/rendering.py: line 100; branch 
+  - scripts/dev_tools/discovery_build_identity.py: line 100; branch 100
+  - scripts/dev_tools/epic_kickoff_contract.py: line 92.81; branch 85.94
+  - scripts/dev_tools/epic_planner_git_integrity.py: line 100; branch 100
+  - scripts/dev_tools/epic_planner_launch_evidence.py: line 92.31; branch 89.13
+  - scripts/dev_tools/epic_planner_readiness.py: line 100; branch 93.18
+  - scripts/dev_tools/epic_wave_computation.py: line 100; branch 100
+  - scripts/dev_tools/fix_all.py: line 84.15; branch 70.31
+  - scripts/dev_tools/fix_all_branches.py: line 100; branch 100
+  - scripts/dev_tools/fix_all_branches_extra.py: line 100; branch 100
+  - scripts/dev_tools/fix_all_runtime.py: line 98.8; branch 95.45
+  - scripts/dev_tools/format_json.py: line 100; branch 100
+  - scripts/dev_tools/generate_acceptance_scenarios.py: line 100; branch 
+  - scripts/dev_tools/generate_codex_agent_variants.py: line 95.28; branch 90.91
+  - scripts/dev_tools/json_config.py: line 99.19; branch 97.73
+  - scripts/dev_tools/markdown_label_formatter.py: line 100; branch 100
+  - scripts/dev_tools/new_active_feature_folder.py: line 100; branch 
+  - scripts/dev_tools/new_active_feature_folder_docs.py: line 98.75; branch 90
+  - scripts/dev_tools/new_active_feature_folder_flow.py: line 91.88; branch 90.32
+  - scripts/dev_tools/new_active_feature_folder_io.py: line 97.39; branch 90
+  - scripts/dev_tools/new_active_feature_folder_markdown.py: line 96.97; branch 76.09
+  - scripts/dev_tools/new_active_feature_folder_models.py: line 98.63; branch 92.86
+  - scripts/dev_tools/new_potential_bug_entry.py: line 95.1; branch 100
+  - scripts/dev_tools/orchestration_handoff_adapters.py: line 100; branch 100
+  - scripts/dev_tools/orchestration_handoff_contract.py: line 98.7; branch 94.57
+  - scripts/dev_tools/orchestration_handoff_contract_support.py: line 92.13; branch 81.58
+  - scripts/dev_tools/parallel_cohort_computation.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_detection.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_detection_cli.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_halt.py: line 100; branch 100
+  - scripts/dev_tools/parallel_drift_resolution.py: line 100; branch 
+  - scripts/dev_tools/parallel_kickoff_contract.py: line 100; branch 100
+  - scripts/dev_tools/parallel_lane_assertion.py: line 100; branch 100
+  - scripts/dev_tools/parallel_manifest_contract.py: line 100; branch 100
+  - scripts/dev_tools/parallel_mutation_abandon_cli.py: line 100; branch 100
+  - scripts/dev_tools/parallel_mutation_protocol.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_commands.py: line 99.1; branch 95
+  - scripts/dev_tools/plan_gate_context.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_coverage.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_discrimination.py: line 99.29; branch 98.08
+  - scripts/dev_tools/plan_gate_document.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_inventory.py: line 100; branch 100
+  - scripts/dev_tools/plan_gate_observability.py: line 97.12; branch 91.94
+  - scripts/dev_tools/plan_gate_scratch.py: line 100; branch 100
+  - scripts/dev_tools/plan_progress_report.py: line 99.02; branch 96.15
+  - scripts/dev_tools/potential_to_issue.py: line 99.31; branch 97.5
+  - scripts/dev_tools/potential_to_issue_adapters.py: line 100; branch 100
+  - scripts/dev_tools/potential_to_issue_content.py: line 97.06; branch 82.14
+  - scripts/dev_tools/potential_to_issue_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/pr_context/__init__.py: line 100; branch 
+  - scripts/dev_tools/pr_context/autoclose.py: line 100; branch 100
+  - scripts/dev_tools/pr_context/collector.py: line 93.53; branch 84
+  - scripts/dev_tools/pr_context/collector_documents.py: line 96.67; branch 90.91
+  - scripts/dev_tools/pr_context/feature_docs.py: line 94.58; branch 88.64
+  - scripts/dev_tools/pr_context/git.py: line 100; branch 90
+  - scripts/dev_tools/pr_context/github.py: line 93.43; branch 81.33
+  - scripts/dev_tools/pr_context/models.py: line 99.21; branch 92.86
+  - scripts/dev_tools/pr_context/render.py: line 83.7; branch 73.91
+  - scripts/dev_tools/pr_context/render_feature_excerpts.py: line 86.84; branch 76.32
+  - scripts/dev_tools/pr_context/render_pr_helpers.py: line 96.21; branch 95.45
+  - scripts/dev_tools/pr_context/summary_helpers.py: line 91.36; branch 81.43
+  - scripts/dev_tools/pr_context/verification_evidence.py: line 100; branch 93.75
+  - scripts/dev_tools/prompt_mode_contract.py: line 97.73; branch 96.15
+  - scripts/dev_tools/push_down_claude_blast_radius_derive.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_derive_core.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_derive_manifests.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_blast_radius_overlay.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_customizations.py: line 93.67; branch 87.5
+  - scripts/dev_tools/push_down_claude_destination_writes.py: line 99.01; branch 92.86
+  - scripts/dev_tools/push_down_claude_exclusion_filter.py: line 99; branch 93.75
+  - scripts/dev_tools/push_down_claude_filesystem.py: line 96.46; branch 92.86
+  - scripts/dev_tools/push_down_claude_gitignore_merge.py: line 100; branch 100
+  - scripts/dev_tools/push_down_claude_pack_selection.py: line 93.98; branch 83.33
+  - scripts/dev_tools/push_down_claude_routing_merge.py: line 100; branch 100
+  - scripts/dev_tools/push_down_codex_and_agents_customizations.py: line 98.2; branch 88.89
+  - scripts/dev_tools/push_down_codex_filesystem.py: line 93.48; branch 87.5
+  - scripts/dev_tools/push_down_codex_pack_selection.py: line 98.99; branch 95.24
+  - scripts/dev_tools/push_down_copilot_customizations.py: line 95.38; branch 83.33
+  - scripts/dev_tools/push_down_copilot_customizations_filesystem.py: line 100; branch 100
+  - scripts/dev_tools/push_down_copilot_customizations_rewrites.py: line 98.25; branch 90
+  - scripts/dev_tools/push_down_exclusion_manifest.py: line 100; branch 100
+  - scripts/dev_tools/quality_tiers_contract.py: line 100; branch 100
+  - scripts/dev_tools/resolve_codex_deployment.py: line 100; branch 100
+  - scripts/dev_tools/resolve_codex_topology.py: line 100; branch 100
+  - scripts/dev_tools/resolve_delegation_model.py: line 100; branch 100
+  - scripts/dev_tools/resolve_execute_plan_prompt.py: line 95.35; branch 91.67
+  - scripts/dev_tools/resolve_file_prompt.py: line 92.9; branch 85.19
+  - scripts/dev_tools/resolve_hard_lock_prompt.py: line 97.62; branch 97.06
+  - scripts/dev_tools/schema_loading.py: line 100; branch 100
+  - scripts/dev_tools/skill_bundle_contract.py: line 96.45; branch 95
+  - scripts/dev_tools/skill_bundle_contract_cli.py: line 93.1; branch 77.27
+  - scripts/dev_tools/tk_dialog_helpers.py: line 42.42; branch 53.33
+  - scripts/dev_tools/validate_discovery_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/validate_discovery_profile.py: line 100; branch 100
+  - scripts/dev_tools/validate_discovery_schema_artifacts.py: line 100; branch 100
+  - scripts/dev_tools/validate_epic_orchestrator_state.py: line 98.46; branch 96.77
+  - scripts/dev_tools/validate_epic_planner_state.py: line 100; branch 99.21
+  - scripts/dev_tools/validate_evidence_locations.py: line 100; branch 100
+  - scripts/dev_tools/validate_json.py: line 79.59; branch 57.89
+  - scripts/dev_tools/validate_orchestration_artifacts.py: line 97.99; branch 92.86
+  - scripts/dev_tools/validate_orchestration_review_artifacts.py: line 100; branch 90
+  - scripts/dev_tools/validate_orchestrator_state.py: line 99.53; branch 99
+  - scripts/dev_tools/validate_orchestrator_state_cli.py: line 96.97; branch 100
+  - scripts/dev_tools/validate_parallel_orchestrator_state.py: line 97.78; branch 94.12
+  - scripts/dev_tools/validate_parallel_planner_state.py: line 100; branch 100
+  - scripts/dev_tools/validate_policy_audit_artifact.py: line 90.4; branch 85.14
+Result JSON: {"schema_version":1,"command":"baseline","exit_code":0,"errors":[],"merge_base":"0a82ff97b439391dd4c2aa725b8866e88d01c9db","suites":[{"suite":"pester","source":"ci-merge-base","reason":"CI_BASELINE_OK","detail":null,"run_id":53279076955,"tests_passed":39737,"tests_failed":0,"repo_line_coverage":97.33,"repo_branch_coverage":null,"files":[{"path":".claude/hooks/bash-command-shape-guidance.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/check-powershell-test-purity.ps1","line_coverage":93.44,"branch_coverage":null},{"path":".claude/hooks/check-python-test-purity.ps1","line_coverage":93.94,"branch_coverage":null},{"path":".claude/hooks/discovery-capability-probe.ps1","line_coverage":96.97,"branch_coverage":null},{"path":".claude/hooks/docs-role-contract.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-batch-budget-route.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-checkpoint-monotonic.ps1","line_coverage":96.0,"branch_coverage":null},{"path":".claude/hooks/enforce-completion-consistency.ps1","line_coverage":96.89,"branch_coverage":null},{"path":".claude/hooks/enforce-completion-helpers.ps1","line_coverage":93.75,"branch_coverage":null},{"path":".claude/hooks/enforce-discovery-artifact-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-discovery-planning-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-docs-complete-gate-target.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-docs-complete-gate.ps1","line_coverage":95.0,"branch_coverage":null},{"path":".claude/hooks/enforce-docs-role-write-scope.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-invocation-origin.ps1","line_coverage":90.79,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-authorization.ps1","line_coverage":99.03,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-child-ci.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-command.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-direct-planner.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-direct.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-green-ci.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-regeneration.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-resolution.ps1","line_coverage":93.62,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate-review.ps1","line_coverage":99.39,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-merge-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-wave-barrier.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-worktree-removal-gate-resolution.ps1","line_coverage":96.55,"branch_coverage":null},{"path":".claude/hooks/enforce-epic-worktree-removal-gate.ps1","line_coverage":95.24,"branch_coverage":null},{"path":".claude/hooks/enforce-evidence-locations.ps1","line_coverage":89.13,"branch_coverage":null},{"path":".claude/hooks/enforce-feature-folder-order.ps1","line_coverage":92.54,"branch_coverage":null},{"path":".claude/hooks/enforce-file-size-limit.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-mermaid-validation.ps1","line_coverage":94.12,"branch_coverage":null},{"path":".claude/hooks/enforce-model-routing-receipt-docs.ps1","line_coverage":95.06,"branch_coverage":null},{"path":".claude/hooks/enforce-model-routing-receipt-parallel.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-model-routing-receipt-records.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-model-routing-receipt-release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-model-routing-receipt.ps1","line_coverage":96.72,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-child-recovery.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-classify.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-cleanup.ps1","line_coverage":98.73,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-commands.ps1","line_coverage":99.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-docs.ps1","line_coverage":96.3,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1","line_coverage":98.03,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-foreign.ps1","line_coverage":95.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1","line_coverage":99.4,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-modes.ps1","line_coverage":98.56,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-operands.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-parallel-records.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-records.ps1","line_coverage":98.08,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-release-receipt.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-targets.ps1","line_coverage":99.4,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate-task-trial.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-orchestration-preimplementation-gate.ps1","line_coverage":96.77,"branch_coverage":null},{"path":".claude/hooks/enforce-owner-directive-pass-down.ps1","line_coverage":91.41,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-abandon-gate.ps1","line_coverage":94.12,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-cohort-barrier-helpers.ps1","line_coverage":99.07,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-cohort-barrier.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-drift-gate-helpers.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-drift-gate.ps1","line_coverage":99.23,"branch_coverage":null},{"path":".claude/hooks/enforce-parallel-worktree-removal-gate.ps1","line_coverage":95.93,"branch_coverage":null},{"path":".claude/hooks/enforce-powershell-batch-budget.ps1","line_coverage":94.08,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-command-allowlist.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill-helpers.ps1","line_coverage":97.73,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.artifact-root.ps1","line_coverage":96.97,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.cleanup.ps1","line_coverage":98.63,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.current-branch.ps1","line_coverage":95.45,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.docs-only.ps1","line_coverage":98.18,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.epic-base-branch.ps1","line_coverage":93.55,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.ps1","line_coverage":93.15,"branch_coverage":null},{"path":".claude/hooks/enforce-pr-author-skill.release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-prd-feature-before-planner-helpers.ps1","line_coverage":98.63,"branch_coverage":null},{"path":".claude/hooks/enforce-prd-feature-before-planner.ps1","line_coverage":96.97,"branch_coverage":null},{"path":".claude/hooks/enforce-promotion-mcp-only.ps1","line_coverage":92.42,"branch_coverage":null},{"path":".claude/hooks/enforce-python-batch-budget.ps1","line_coverage":94.08,"branch_coverage":null},{"path":".claude/hooks/enforce-test-execution-policy.ps1","line_coverage":91.67,"branch_coverage":null},{"path":".claude/hooks/enforce-worktree-poetry-venv.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/enforce-worktree-removal-gate-planner.ps1","line_coverage":96.47,"branch_coverage":null},{"path":".claude/hooks/enforce-worktree-removal-gate-standalone.ps1","line_coverage":95.59,"branch_coverage":null},{"path":".claude/hooks/epic-invocation-nesting-depth.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/epic-wave-barrier-early-start.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/feature-folder-resolution.ps1","line_coverage":99.16,"branch_coverage":null},{"path":".claude/hooks/feature-review-coverage-thresholds.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-cleanup-context.ps1","line_coverage":97.96,"branch_coverage":null},{"path":".claude/hooks/hook-command-heredoc.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-command-invocation-operands.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-command-invocation.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-command-payload-powershell.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-command-payload.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-command-scanner.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-dependency-guard.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-docs-estate-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-docs-only-diff.ps1","line_coverage":98.51,"branch_coverage":null},{"path":".claude/hooks/hook-epic-bound-child.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-epic-fan-in.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-epic-regeneration.ps1","line_coverage":97.8,"branch_coverage":null},{"path":".claude/hooks/hook-parallel-records-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-planner-worktree-removal-parallel.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-planner-worktree-removal.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-records-only-context.ps1","line_coverage":99.37,"branch_coverage":null},{"path":".claude/hooks/hook-release-allowance-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-release-pull-request-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/hook-standalone-worktree-removal.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/invoke-pretooluse-dispatch.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/owner-directive-pass-down-target.ps1","line_coverage":92.5,"branch_coverage":null},{"path":".claude/hooks/persist-session-id.ps1","line_coverage":88.1,"branch_coverage":null},{"path":".claude/hooks/premortem-section.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/record-discovery-agent-start.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/subagentstop-envelope.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/subagentstop-running-child.ps1","line_coverage":94.44,"branch_coverage":null},{"path":".claude/hooks/subagentstop-target-worktree.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/test-execution-command-form.ps1","line_coverage":96.74,"branch_coverage":null},{"path":".claude/hooks/test-execution-lock-decision.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/test-execution-lock.ps1","line_coverage":99.21,"branch_coverage":null},{"path":".claude/hooks/test-execution-policy.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-agent-memory-committed.ps1","line_coverage":92.45,"branch_coverage":null},{"path":".claude/hooks/validate-bash.ps1","line_coverage":94.23,"branch_coverage":null},{"path":".claude/hooks/validate-discovery-artifact-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-docs-role-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-executor-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-feature-review-coverage-freshness.ps1","line_coverage":98.73,"branch_coverage":null},{"path":".claude/hooks/validate-feature-review-coverage-metrics.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-feature-review-coverage-rules.ps1","line_coverage":99.0,"branch_coverage":null},{"path":".claude/hooks/validate-feature-review-coverage.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-human-exception-runbook-output.ps1","line_coverage":93.1,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-feature-folder.ps1","line_coverage":92.59,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-owner-pass-down.ps1","line_coverage":94.81,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-rejection.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-resolution.ps1","line_coverage":98.95,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-routing.ps1","line_coverage":97.73,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output-target.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-orchestrator-output.ps1","line_coverage":99.39,"branch_coverage":null},{"path":".claude/hooks/validate-planner-output.ps1","line_coverage":99.55,"branch_coverage":null},{"path":".claude/hooks/validate-pr-author-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-prd-feature-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/hooks/validate-required-artifact-output.ps1","line_coverage":98.75,"branch_coverage":null},{"path":".claude/hooks/validate-task-researcher-output.ps1","line_coverage":98.43,"branch_coverage":null},{"path":".claude/hooks/worktree-poetry-venv-policy.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/agent-memory/AgentMemoryCommit.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/agent-memory/Invoke-AgentMemoryCommitCheck.ps1","line_coverage":97.3,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadius.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusAccess.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusAggregate.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusCombination.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusConfig.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusConflict.psm1","line_coverage":98.2,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusExtraction.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusGlob.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusNormalization.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusScheduling.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusSpeedFirst.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusTokenShape.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusValidation.psm1","line_coverage":97.06,"branch_coverage":null},{"path":".claude/lib/blast-radius/BlastRadiusWriteIntent.psm1","line_coverage":98.2,"branch_coverage":null},{"path":".claude/lib/child-recovery/ChildWorktreeRecovery.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/child-recovery/Invoke-ChildWorktreeRecovery.ps1","line_coverage":94.12,"branch_coverage":null},{"path":".claude/lib/ci-gate/Invoke-CiGateParser.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/ci-gate/Invoke-MergeConfirmationParser.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/cleanup-manifest/CleanupWorktreeManifest.psm1","line_coverage":91.3,"branch_coverage":null},{"path":".claude/lib/codex-routing/CodexDeployment.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/codex-routing/CodexDiscoveryRouting.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/codex-routing/CodexTopology.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/development-docs/DevelopmentDocsRoot.psm1","line_coverage":97.09,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryAuthority.psm1","line_coverage":94.56,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryAuthorization.psm1","line_coverage":97.8,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryCapability.psm1","line_coverage":99.51,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryEncoding.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryManifest.psm1","line_coverage":93.98,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryObservation.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryPayload.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryPlanning.psm1","line_coverage":97.69,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryRootGrant.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryStart.psm1","line_coverage":97.86,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryStartRecord.psm1","line_coverage":95.1,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryStop.psm1","line_coverage":97.04,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryToolRouting.psm1","line_coverage":98.59,"branch_coverage":null},{"path":".claude/lib/discovery-validation/DiscoveryValidation.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerArchitecture.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerConfigFiles.psm1","line_coverage":99.25,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerDotnetApi.psm1","line_coverage":98.2,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerDotnetConfig.psm1","line_coverage":99.06,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerDotnetHttp.psm1","line_coverage":99.45,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerExtensionImport.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerPythonApi.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerPythonCli.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerPythonHttp.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerPythonNative.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerRegistry.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerTypeScriptCli.psm1","line_coverage":95.09,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerTypeScriptExports.psm1","line_coverage":96.58,"branch_coverage":null},{"path":".claude/lib/docs/DocsAnalyzerTypeScriptHttp.psm1","line_coverage":95.12,"branch_coverage":null},{"path":".claude/lib/docs/DocsCompleteGate.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsCoverageReport.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsCSharpMember.psm1","line_coverage":99.13,"branch_coverage":null},{"path":".claude/lib/docs/DocsCSharpSyntax.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsCSharpTokens.psm1","line_coverage":92.71,"branch_coverage":null},{"path":".claude/lib/docs/DocsEvidencePins.psm1","line_coverage":96.84,"branch_coverage":null},{"path":".claude/lib/docs/DocsExtensionShape.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsFamilyCheck.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsFinding.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsInventory.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsInventorySnapshot.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsJson.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsJsonSchemaKeys.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedger.psm1","line_coverage":98.27,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedgerBatch.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedgerBindRefs.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedgerCommands.psm1","line_coverage":99.7,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedgerMutation.psm1","line_coverage":98.39,"branch_coverage":null},{"path":".claude/lib/docs/DocsLedgerRules.psm1","line_coverage":98.95,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageCheck.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageDiataxis.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageFrontMatter.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageLinks.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageMarkdown.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageMetadata.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPageOrphans.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPagePlaceholder.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsParity.psm1","line_coverage":98.92,"branch_coverage":null},{"path":".claude/lib/docs/DocsProfile.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsProfileCommands.psm1","line_coverage":97.87,"branch_coverage":null},{"path":".claude/lib/docs/DocsProfileFamilies.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsProfileSourceRoot.psm1","line_coverage":97.83,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonBindings.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonCliArgparse.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonCliClick.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonCliTyper.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonHttpSites.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonNativeProtocol.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonSyntax.psm1","line_coverage":99.45,"branch_coverage":null},{"path":".claude/lib/docs/DocsPythonTokens.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReceipt.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReceiptRevision.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceFrontMatter.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceMarkers.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferencePlan.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceRender.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceReport.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceSplit.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReferenceWriter.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsReviewCadence.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsScannerCommon.psm1","line_coverage":98.34,"branch_coverage":null},{"path":".claude/lib/docs/DocsSchema.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsSchemaWalk.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsSourceText.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsStaleness.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsSurface.psm1","line_coverage":99.24,"branch_coverage":null},{"path":".claude/lib/docs/DocsSurfaceDelta.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsSurfaceDeltaCommands.psm1","line_coverage":97.33,"branch_coverage":null},{"path":".claude/lib/docs/DocsTomlKeys.psm1","line_coverage":99.46,"branch_coverage":null},{"path":".claude/lib/docs/DocsTypeScriptCliSupport.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsTypeScriptHttpDeclaration.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsTypeScriptHttpSupport.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsTypeScriptSyntax.psm1","line_coverage":99.07,"branch_coverage":null},{"path":".claude/lib/docs/DocsTypeScriptTokens.psm1","line_coverage":97.05,"branch_coverage":null},{"path":".claude/lib/docs/DocsValidateCommands.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/DocsValidation.psm1","line_coverage":98.8,"branch_coverage":null},{"path":".claude/lib/docs/DocsYamlKeys.psm1","line_coverage":99.35,"branch_coverage":null},{"path":".claude/lib/docs/Invoke-DocsCommand.ps1","line_coverage":91.08,"branch_coverage":null},{"path":".claude/lib/epic-wave/EpicCrossDependency.psm1","line_coverage":98.09,"branch_coverage":null},{"path":".claude/lib/epic-wave/EpicWave.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/epic-wave/Invoke-EpicCrossReadiness.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/epic-wave/Invoke-EpicWave.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/file-size-policy/FileSizePolicy.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/hook-dispatch/HookDispatch.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/hook-dispatch/HookDispatchRunner.psm1","line_coverage":98.82,"branch_coverage":null},{"path":".claude/lib/hook-payload/HookPayload.psm1","line_coverage":98.08,"branch_coverage":null},{"path":".claude/lib/mermaid/MermaidGrammar.psm1","line_coverage":99.31,"branch_coverage":null},{"path":".claude/lib/mermaid/MermaidLineScanner.psm1","line_coverage":99.41,"branch_coverage":null},{"path":".claude/lib/mermaid/MermaidMarkdownFences.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/mermaid/MermaidValidation.psm1","line_coverage":98.71,"branch_coverage":null},{"path":".claude/lib/model-routing/ModelRouting.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorState.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateCheckpointValue.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateCodexModelReceipts.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateCodexTopologyReceipts.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateCompletion.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateCompletionChecks.psm1","line_coverage":98.71,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateEpicCrossDependency.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateEpicWaveBarrier.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateFastMode.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateFeatureFolderRecord.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateIssueAdoption.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateModelReceipts.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveDecision.psm1","line_coverage":98.53,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectives.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateOwnerDirectiveSelection.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateReceipts.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateRemediationAccounting.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateRouteDecision.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateRoutingContract.psm1","line_coverage":99.13,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateRoutingMatrix.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/orchestrator-state/OrchestratorStateUnconditional.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-admission/Invoke-ParallelAdmission.ps1","line_coverage":97.14,"branch_coverage":null},{"path":".claude/lib/parallel-admission/ParallelAdmission.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-admission/ParallelAdmissionJson.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-admission/ParallelAdmissionPrecedence.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-admission/ParallelAdmissionPrecedenceGate.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-admission/ParallelSchedulingInput.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-drift/Invoke-ParallelDriftDetection.ps1","line_coverage":94.79,"branch_coverage":null},{"path":".claude/lib/parallel-drift/ParallelDrift.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-drift/ParallelDriftAccess.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/parallel-drift/ParallelDriftHalt.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/project-file-merge/ProjectFileMerge.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/project-file-merge/ProjectFileMergeGrammar.psm1","line_coverage":99.19,"branch_coverage":null},{"path":".claude/lib/project-file-merge/Resolve-MergeableConflict.ps1","line_coverage":86.15,"branch_coverage":null},{"path":".claude/lib/regeneration/Invoke-RegenerationPath.ps1","line_coverage":91.33,"branch_coverage":null},{"path":".claude/lib/regeneration/RegenerationClassifier.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/regeneration/RegenerationConfig.psm1","line_coverage":98.0,"branch_coverage":null},{"path":".claude/lib/regeneration/RegenerationDelta.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/requirements/GeneratedDocumentCounters.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/review-verdict/Invoke-ReviewVerdictStatus.ps1","line_coverage":97.87,"branch_coverage":null},{"path":".claude/lib/review-verdict/ReviewVerdictEligibility.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/runbook/RunbookCommandVersion.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/worktree-lock/AgentWorktreeLock.psm1","line_coverage":95.71,"branch_coverage":null},{"path":".claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/AgentTargetWorktree.psm1","line_coverage":98.77,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/EpicScopeReadiness.psm1","line_coverage":98.0,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/EpicScopeResolution.psm1","line_coverage":94.64,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/HookTargetWorktree.psm1","line_coverage":99.35,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/WorktreeItemResolution.psm1","line_coverage":98.53,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/WorktreeResolution.psm1","line_coverage":98.65,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/WorktreeRunRecordPath.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/WorktreeRunResolution.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/worktree-resolution/WorktreeTargetResolution.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CriticalPath.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.CrossEpic.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Durations.ps1","line_coverage":98.39,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Gather.ps1","line_coverage":99.49,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Logic.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Metrics.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.ps1","line_coverage":96.49,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Render.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Schedule.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Stages.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.State.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Steps.ps1","line_coverage":98.54,"branch_coverage":null},{"path":".claude/skills/epic-progress-report/scripts/Get-EpicProgressReport.Velocity.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/Invoke-PesterSuite.ps1","line_coverage":94.74,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/Invoke-PhaseGate.ps1","line_coverage":98.95,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1","line_coverage":93.85,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/Invoke-TestSuite.ps1","line_coverage":94.2,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/TestCadenceCoverage.psm1","line_coverage":100.0,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/TestCadenceDiagnostic.psm1","line_coverage":99.25,"branch_coverage":null},{"path":".claude/skills/test-execution-policy/scripts/TestCadenceTier.psm1","line_coverage":99.64,"branch_coverage":null},{"path":".codex/hooks/agent-target-worktree.ps1","line_coverage":98.72,"branch_coverage":null},{"path":".codex/hooks/authorize-root-epic-invocation.ps1","line_coverage":98.23,"branch_coverage":null},{"path":".codex/hooks/check-powershell-test-purity.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/check-python-test-purity.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/codex-agent-profile-attestation.ps1","line_coverage":92.55,"branch_coverage":null},{"path":".codex/hooks/codex-authority-store.ps1","line_coverage":76.27,"branch_coverage":null},{"path":".codex/hooks/codex-epic-child-launch-attestation.ps1","line_coverage":98.48,"branch_coverage":null},{"path":".codex/hooks/codex-pretooluse-file-mapping.ps1","line_coverage":99.03,"branch_coverage":null},{"path":".codex/hooks/discovery-capability-probe.ps1","line_coverage":96.43,"branch_coverage":null},{"path":".codex/hooks/discovery-start-attestation.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-batch-budget-route.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-checkpoint-monotonic.ps1","line_coverage":99.09,"branch_coverage":null},{"path":".codex/hooks/enforce-codex-model-routing.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-completion-consistency.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-completion-helpers.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-discovery-artifact-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-discovery-planning-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-child-worktree-binding.ps1","line_coverage":95.78,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-child-ci.ps1","line_coverage":98.8,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-command.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-direct-planner.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-direct.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-regeneration.ps1","line_coverage":97.73,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate-review.ps1","line_coverage":93.25,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-merge-gate.ps1","line_coverage":99.48,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-planning-only.ps1","line_coverage":95.93,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-root-invocation.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-wave-barrier.ps1","line_coverage":95.89,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-worktree-removal-gate-planner.ps1","line_coverage":93.33,"branch_coverage":null},{"path":".codex/hooks/enforce-epic-worktree-removal-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-evidence-locations.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-file-size-limit.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-bookkeeping.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-classify.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-cleanup.ps1","line_coverage":91.72,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-commands.ps1","line_coverage":99.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-docs.ps1","line_coverage":94.07,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-epic-resolution.ps1","line_coverage":93.88,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-epic-scope.ps1","line_coverage":98.14,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-foreign.ps1","line_coverage":95.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-helpers.ps1","line_coverage":99.4,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-modes.ps1","line_coverage":98.54,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-operands.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-records.ps1","line_coverage":98.08,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-release.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate-targets.ps1","line_coverage":99.4,"branch_coverage":null},{"path":".codex/hooks/enforce-orchestration-preimplementation-gate.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-powershell-batch-budget.ps1","line_coverage":95.8,"branch_coverage":null},{"path":".codex/hooks/enforce-promotion-mcp-only.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/enforce-python-batch-budget.ps1","line_coverage":95.8,"branch_coverage":null},{"path":".codex/hooks/enforce-test-execution-policy.ps1","line_coverage":97.08,"branch_coverage":null},{"path":".codex/hooks/enforce-worktree-poetry-venv.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/epic-wave-barrier-early-start.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/feature-folder-resolution.ps1","line_coverage":99.16,"branch_coverage":null},{"path":".codex/hooks/feature-review-coverage-target.ps1","line_coverage":98.81,"branch_coverage":null},{"path":".codex/hooks/feature-review-coverage-thresholds.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/file-size-policy.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-cleanup-context.ps1","line_coverage":97.96,"branch_coverage":null},{"path":".codex/hooks/hook-command-heredoc.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-command-invocation-operands.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-command-invocation.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-command-payload-powershell.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-command-payload.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-command-scanner.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-dependency-guard.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-dispatch.ps1","line_coverage":99.35,"branch_coverage":null},{"path":".codex/hooks/hook-docs-estate-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-docs-only-diff.ps1","line_coverage":97.76,"branch_coverage":null},{"path":".codex/hooks/hook-epic-fan-in.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-epic-regeneration.ps1","line_coverage":97.8,"branch_coverage":null},{"path":".codex/hooks/hook-planner-worktree-removal.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-records-only-context.ps1","line_coverage":99.37,"branch_coverage":null},{"path":".codex/hooks/hook-release-allowance-context.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/hook-release-pull-request-context.ps1","line_coverage":96.3,"branch_coverage":null},{"path":".codex/hooks/hook-target-worktree.ps1","line_coverage":99.33,"branch_coverage":null},{"path":".codex/hooks/invoke-pretooluse-dispatch.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/record-subagent-routing-attestation.ps1","line_coverage":93.06,"branch_coverage":null},{"path":".codex/hooks/subagentstop-envelope.ps1","line_coverage":96.67,"branch_coverage":null},{"path":".codex/hooks/test-execution-command-form.ps1","line_coverage":96.74,"branch_coverage":null},{"path":".codex/hooks/test-execution-lock-decision.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/test-execution-lock.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/test-execution-policy.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/validate-bash.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/validate-codex-subagent-routing.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/validate-discovery-agent-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/validate-feature-review-coverage-freshness.ps1","line_coverage":98.73,"branch_coverage":null},{"path":".codex/hooks/validate-feature-review-coverage.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/validate-pr-author-output.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/hooks/worktree-poetry-venv-policy.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/scripts/codex-routing-cli-common.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/scripts/epic-child-launch-contract.ps1","line_coverage":94.07,"branch_coverage":null},{"path":".codex/scripts/epic-child-launch-runtime.ps1","line_coverage":93.64,"branch_coverage":null},{"path":".codex/scripts/epic-child-persistence-runtime.ps1","line_coverage":56.86,"branch_coverage":null},{"path":".codex/scripts/epic-child-sandbox-preflight.ps1","line_coverage":76.47,"branch_coverage":null},{"path":".codex/scripts/launch-epic-child-wave.ps1","line_coverage":33.11,"branch_coverage":null},{"path":".codex/scripts/post-codex-worktree-session.ps1","line_coverage":0.0,"branch_coverage":null},{"path":".codex/scripts/Resolve-CodexDeployment.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/scripts/Resolve-CodexTopology.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".codex/scripts/resume-epic-child.ps1","line_coverage":20.99,"branch_coverage":null},{"path":".github/hooks/discovery-agent-start.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".github/hooks/discovery-agent-stop.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".github/hooks/discovery-capability-probe.ps1","line_coverage":96.43,"branch_coverage":null},{"path":".github/hooks/discovery-planning.ps1","line_coverage":100.0,"branch_coverage":null},{"path":".github/hooks/discovery-pre-tool.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/CiChangeScope.psm1","line_coverage":93.62,"branch_coverage":null},{"path":"scripts/ci/CiRequiredGate.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/FileSizeBaseline.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/HarnessSelfTest.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/Invoke-CiChangeScope.ps1","line_coverage":91.15,"branch_coverage":null},{"path":"scripts/ci/Invoke-CiRequiredGate.ps1","line_coverage":90.0,"branch_coverage":null},{"path":"scripts/ci/Invoke-HarnessSelfTest.ps1","line_coverage":91.67,"branch_coverage":null},{"path":"scripts/ci/Invoke-NpmAuditGate.ps1","line_coverage":90.91,"branch_coverage":null},{"path":"scripts/ci/New-FileSizeBaseline.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/NpmAuditGate.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/PushDownPrivacyScan.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/ci/Select-PythonTestShard.ps1","line_coverage":90.67,"branch_coverage":null},{"path":"scripts/ci/Set-CiRequiredChecks.ps1","line_coverage":98.39,"branch_coverage":null},{"path":"scripts/ci/Wait-PinnedMcpServerVersion.ps1","line_coverage":92.73,"branch_coverage":null},{"path":"scripts/dev-tools/activate.ps1","line_coverage":96.3,"branch_coverage":null},{"path":"scripts/dev-tools/bootstrap-host.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/DrmHarnessPromptSupport.ps1","line_coverage":87.5,"branch_coverage":null},{"path":"scripts/dev-tools/Enter-DrmHarnessShell.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/format-powershell.ps1","line_coverage":0.0,"branch_coverage":null},{"path":"scripts/dev-tools/Get-EpicProgressReport.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Get-ReviewFindingReport.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Get-StageTimingReport.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/HookProcessCost.psm1","line_coverage":99.44,"branch_coverage":null},{"path":"scripts/dev-tools/HostBootstrap.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/HostBootstrapWorkspace.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/HostTooling.psm1","line_coverage":95.24,"branch_coverage":null},{"path":"scripts/dev-tools/HostVerification.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-FullRelease.ps1","line_coverage":91.35,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-FullReleaseFlow.CheckHelpers.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-FullReleaseFlow.MergeWait.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-FullReleaseFlow.ps1","line_coverage":94.37,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-MarketplacePublish.ps1","line_coverage":90.32,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-ReleaseReconciliation.ps1","line_coverage":90.7,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-ReleaseTagPush.ps1","line_coverage":98.13,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-ReleaseVerification.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Invoke-TaskTrial.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/link-feature-docs.ps1","line_coverage":91.3,"branch_coverage":null},{"path":"scripts/dev-tools/link-parent-child.ps1","line_coverage":93.0,"branch_coverage":null},{"path":"scripts/dev-tools/load-openai-key.ps1","line_coverage":0.0,"branch_coverage":null},{"path":"scripts/dev-tools/Measure-HookProcessCost.ps1","line_coverage":86.36,"branch_coverage":null},{"path":"scripts/dev-tools/new-claude-worktree-session.ps1","line_coverage":61.33,"branch_coverage":null},{"path":"scripts/dev-tools/new-potential-entry.ps1","line_coverage":91.4,"branch_coverage":null},{"path":"scripts/dev-tools/ProcessReductionChain.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/ProcessReductionLedger.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/publish-sideloaded-extension.ps1","line_coverage":93.75,"branch_coverage":null},{"path":"scripts/dev-tools/ReviewFinding.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/run-actionlint.ps1","line_coverage":8.0,"branch_coverage":null},{"path":"scripts/dev-tools/run-pester.ps1","line_coverage":0.0,"branch_coverage":null},{"path":"scripts/dev-tools/run-poshqc-suite.ps1","line_coverage":91.07,"branch_coverage":null},{"path":"scripts/dev-tools/run-psscriptanalyzer.ps1","line_coverage":0.0,"branch_coverage":null},{"path":"scripts/dev-tools/SideloadedExtensionPublish.psm1","line_coverage":97.86,"branch_coverage":null},{"path":"scripts/dev-tools/StageTiming.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/TaskTrial.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/TaskTrialPlan.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/TaskTrialRecord.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/Test-DiscoveryHostCapability.ps1","line_coverage":95.24,"branch_coverage":null},{"path":"scripts/dev-tools/tree.ps1","line_coverage":57.89,"branch_coverage":null},{"path":"scripts/dev-tools/verify-host.ps1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev-tools/vscode-cli.helpers.ps1","line_coverage":48.15,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessAgentGeneration.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessGeneration.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessInstructions.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessMcpConfig.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessRuleGeneration.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/HarnessSkillMirror.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness-generation/Invoke-HarnessGeneration.ps1","line_coverage":86.67,"branch_coverage":null},{"path":"scripts/harness/HarnessHookParity.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness/HarnessInventory.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/harness/HarnessParityMatrix.psm1","line_coverage":99.25,"branch_coverage":null},{"path":"scripts/harness/HarnessSkillContract.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/convert-poshqc-coverage.ps1","line_coverage":0.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Analyzer.psm1","line_coverage":84.62,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Coverage.psm1","line_coverage":94.92,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.CoverageMerge.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.FileDiscovery.psm1","line_coverage":81.63,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Lane.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.LeakAllowlist.psm1","line_coverage":95.56,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.LeakScan.psm1","line_coverage":98.22,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Parallel.psm1","line_coverage":97.91,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.ParallelCoverage.psm1","line_coverage":99.12,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.ParallelSchedule.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.psm1","line_coverage":89.55,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.ScanConfig.psm1","line_coverage":91.3,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Shard.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.Testing.psm1","line_coverage":94.65,"branch_coverage":null},{"path":"scripts/powershell/PoshQC/PoshQC.VendoredCoverage.psm1","line_coverage":99.09,"branch_coverage":null},{"path":"scripts/powershell/Publish-DrmHarnessExtension.ps1","line_coverage":93.97,"branch_coverage":null},{"path":"scripts/product-rename/Invoke-ProductRename.ps1","line_coverage":96.82,"branch_coverage":null},{"path":"scripts/product-rename/Invoke-ProductRenameGuard.ps1","line_coverage":98.44,"branch_coverage":null},{"path":"scripts/product-rename/ProductRename.Mapping.psm1","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/product-rename/ProductRename.Report.psm1","line_coverage":99.22,"branch_coverage":null},{"path":"scripts/product-rename/ProductRename.Surface.psm1","line_coverage":100.0,"branch_coverage":null}]},{"suite":"pytest","source":"ci-merge-base","reason":"CI_BASELINE_OK","detail":null,"run_id":53279076955,"tests_passed":17707,"tests_failed":0,"repo_line_coverage":98.02,"repo_branch_coverage":95.56,"files":[{"path":".claude/lib/docs/python/docs_python_native/__init__.py","line_coverage":null,"branch_coverage":null},{"path":".claude/lib/docs/python/docs_python_native/architecture.py","line_coverage":100.0,"branch_coverage":97.37},{"path":".claude/lib/docs/python/docs_python_native/call_sites.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/cli.py","line_coverage":99.29,"branch_coverage":98.44},{"path":".claude/lib/docs/python/docs_python_native/cli_argparse.py","line_coverage":100.0,"branch_coverage":99.12},{"path":".claude/lib/docs/python/docs_python_native/cli_click.py","line_coverage":98.51,"branch_coverage":96.43},{"path":".claude/lib/docs/python/docs_python_native/cli_typer.py","line_coverage":99.48,"branch_coverage":95.83},{"path":".claude/lib/docs/python/docs_python_native/facts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/imports.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/module_names.py","line_coverage":98.11,"branch_coverage":94.44},{"path":".claude/lib/docs/python/docs_python_native/protocol.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/public_api.py","line_coverage":98.11,"branch_coverage":96.88},{"path":".claude/lib/docs/python/docs_python_native/route_model.py","line_coverage":100.0,"branch_coverage":null},{"path":".claude/lib/docs/python/docs_python_native/route_sites.py","line_coverage":100.0,"branch_coverage":98.44},{"path":".claude/lib/docs/python/docs_python_native/routes.py","line_coverage":100.0,"branch_coverage":100.0},{"path":".claude/lib/docs/python/docs_python_native/source.py","line_coverage":97.35,"branch_coverage":92.86},{"path":".claude/lib/docs/python/docs_python_native/walk.py","line_coverage":97.44,"branch_coverage":90.0},{"path":".claude/lib/docs/python/run_docs_python_native.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation.py","line_coverage":97.92,"branch_coverage":95.65},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_generation_context.py","line_coverage":98.4,"branch_coverage":95.16},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_render_text.py","line_coverage":95.74,"branch_coverage":92.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/acceptance_rules.py","line_coverage":98.68,"branch_coverage":96.05},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/activation_store.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/agent_output.py","line_coverage":99.29,"branch_coverage":98.53},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_access.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/api_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_interop.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/com_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/configuration_input.py","line_coverage":98.53,"branch_coverage":93.33},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_declarations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/csharp_tokens.py","line_coverage":98.98,"branch_coverage":97.92},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependencies.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_dotnet.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_node.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_python.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dependency_values.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_inventory.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/dotnet_projects.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/emitter.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/event_subscriptions.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/filesystem_access.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/findings.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/input_capture.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/inventory.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/__init__.py","line_coverage":null,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_office.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_patterns.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/optional/vsto_syntax.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/pipeline.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/registry_access.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/solution_input.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/source_text.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_reference_syntax.py","line_coverage":98.39,"branch_coverage":97.37},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/test_references.py","line_coverage":98.12,"branch_coverage":94.83},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/ui_callbacks.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/analyzer/xml_input.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/build_identity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/catalog.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/claim_rules.py","line_coverage":99.22,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli_arguments.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/cli_commands.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/completion_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/completion_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/configuration.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_population.py","line_coverage":98.26,"branch_coverage":92.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/coverage_scope_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/decision_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/dimension_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/doctor.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/domain_profile.py","line_coverage":99.51,"branch_coverage":98.78},{"path":"packages/discovery-runtime/src/drm_harness_discovery/domain_profile_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/draft_contracts.py","line_coverage":99.17,"branch_coverage":97.37},{"path":"packages/discovery-runtime/src/drm_harness_discovery/draft_scenarios.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/evidence_linking.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/evidence_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_results.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/extension_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/findings.py","line_coverage":100.0,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host.py","line_coverage":96.24,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_baseline.py","line_coverage":96.3,"branch_coverage":90.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_reads.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_host_store.py","line_coverage":90.0,"branch_coverage":83.33},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gateway_local.py","line_coverage":99.32,"branch_coverage":97.5},{"path":"packages/discovery-runtime/src/drm_harness_discovery/gherkin.py","line_coverage":99.32,"branch_coverage":98.28},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_flow.py","line_coverage":98.53,"branch_coverage":94.44},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_io.py","line_coverage":97.86,"branch_coverage":94.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/init_projection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_capture.py","line_coverage":96.67,"branch_coverage":90.91},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_conversion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/migration_v1.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_filesystem.py","line_coverage":98.61,"branch_coverage":94.44},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_io.py","line_coverage":99.26,"branch_coverage":97.22},{"path":"packages/discovery-runtime/src/drm_harness_discovery/mutation_plan.py","line_coverage":98.6,"branch_coverage":96.88},{"path":"packages/discovery-runtime/src/drm_harness_discovery/operation_grants.py","line_coverage":96.15,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/operations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_entry_rules.py","line_coverage":98.56,"branch_coverage":94.64},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_metrics.py","line_coverage":100.0,"branch_coverage":91.07},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_rules.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parity_target_rules.py","line_coverage":100.0,"branch_coverage":98.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/parsing.py","line_coverage":97.09,"branch_coverage":97.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/path_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/path_policy.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/profile_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/profile_v2.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/protected_records.py","line_coverage":96.4,"branch_coverage":96.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/reference_links.py","line_coverage":100.0,"branch_coverage":97.06},{"path":"packages/discovery-runtime/src/drm_harness_discovery/references.py","line_coverage":98.84,"branch_coverage":97.62},{"path":"packages/discovery-runtime/src/drm_harness_discovery/rendering.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/report_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/report_rendering.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/repository_binding.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/repository_reader.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/resources.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/revision_rules.py","line_coverage":99.47,"branch_coverage":98.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/runtime_claim_rules.py","line_coverage":97.83,"branch_coverage":91.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/schema_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service.py","line_coverage":99.18,"branch_coverage":96.67},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_bootstrap.py","line_coverage":95.5,"branch_coverage":82.14},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_contracts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_finalization.py","line_coverage":95.45,"branch_coverage":87.5},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_inspection.py","line_coverage":99.17,"branch_coverage":97.06},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_mutations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_preparation.py","line_coverage":95.0,"branch_coverage":95.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_reports.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_request_rules.py","line_coverage":97.33,"branch_coverage":96.55},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_selection.py","line_coverage":99.14,"branch_coverage":98.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/service_serialization.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_inventory_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/snapshot_loading.py","line_coverage":100.0,"branch_coverage":98.31},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_read_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_reads.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/source_snapshots.py","line_coverage":98.68,"branch_coverage":96.15},{"path":"packages/discovery-runtime/src/drm_harness_discovery/transport_manifest.py","line_coverage":97.39,"branch_coverage":93.75},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation_inputs.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"packages/discovery-runtime/src/drm_harness_discovery/validation_operation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/__init__.py","line_coverage":null,"branch_coverage":null},{"path":"scripts/dev_tools/_blast_radius_aggregate.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_combination.py","line_coverage":100.0,"branch_coverage":95.83},{"path":"scripts/dev_tools/_blast_radius_conflicts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_extraction.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_glob.py","line_coverage":98.28,"branch_coverage":96.43},{"path":"scripts/dev_tools/_blast_radius_guards.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_mergeable.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_normalization.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_scheduling.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_speed_first.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_thresholds.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_token_shapes.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_validation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_blast_radius_write_intent.py","line_coverage":98.02,"branch_coverage":95.24},{"path":"scripts/dev_tools/_codex_discovery_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_launch_binding.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_resolution.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_epic_orchestrator_state_wave_barrier.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_blocked_reason.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_codex_model_routing.py","line_coverage":93.68,"branch_coverage":83.33},{"path":"scripts/dev_tools/_orchestrator_state_codex_topology.py","line_coverage":100.0,"branch_coverage":95.83},{"path":"scripts/dev_tools/_orchestrator_state_complexity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_concurrent_review.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_feature_folder_record.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_human_interaction.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_issue_adoption.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_light_cycle.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_model_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_model_routing_gate.py","line_coverage":98.57,"branch_coverage":92.11},{"path":"scripts/dev_tools/_orchestrator_state_pr_creation_readiness.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_preparation_terminal.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_promotion_tools.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_remediation_loop.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_route_decision.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_orchestrator_state_route_gates.py","line_coverage":94.55,"branch_coverage":87.5},{"path":"scripts/dev_tools/_orchestrator_state_routing.py","line_coverage":93.33,"branch_coverage":85.71},{"path":"scripts/dev_tools/_orchestrator_state_step_status.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_cli_io.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_scheduling.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_drift_shape.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_kickoff_tables.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_mutation_entries.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/_parallel_mutation_errors.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_mutation_models.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_cohort_barrier.py","line_coverage":99.08,"branch_coverage":98.21},{"path":"scripts/dev_tools/_parallel_orchestrator_state_drift.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_mode_completion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_orchestrator_state_mutations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_planner_state_routing.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_common.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_records.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_scheduling_fields.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/_parallel_state_structures.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/agentic_sync.py","line_coverage":98.02,"branch_coverage":94.12},{"path":"scripts/dev_tools/agentic_sync_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/agentic_sync_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/atomic_executor/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/atomic_executor/cli.py","line_coverage":93.44,"branch_coverage":82.69},{"path":"scripts/dev_tools/atomic_executor/cli_copilot_runtime.py","line_coverage":82.13,"branch_coverage":69.32},{"path":"scripts/dev_tools/atomic_executor/cli_execute_one_task.py","line_coverage":89.47,"branch_coverage":76.09},{"path":"scripts/dev_tools/atomic_executor/cli_preflight.py","line_coverage":100.0,"branch_coverage":98.78},{"path":"scripts/dev_tools/atomic_executor/cli_task_runtime.py","line_coverage":98.84,"branch_coverage":94.23},{"path":"scripts/dev_tools/atomic_executor/cli_workspace.py","line_coverage":89.52,"branch_coverage":79.41},{"path":"scripts/dev_tools/atomic_executor/copilot_runner.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/atomic_executor/copilot_throttling.py","line_coverage":90.91,"branch_coverage":73.08},{"path":"scripts/dev_tools/atomic_executor/feature_resolver.py","line_coverage":98.36,"branch_coverage":96.15},{"path":"scripts/dev_tools/atomic_executor/plan_discovery.py","line_coverage":100.0,"branch_coverage":91.67},{"path":"scripts/dev_tools/atomic_executor/plan_parser.py","line_coverage":93.78,"branch_coverage":85.11},{"path":"scripts/dev_tools/atomic_executor/prompt_builder.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/atomic_executor/pytest_expectations.py","line_coverage":77.56,"branch_coverage":63.41},{"path":"scripts/dev_tools/atomic_executor/qc_runner.py","line_coverage":93.58,"branch_coverage":81.82},{"path":"scripts/dev_tools/atomic_executor/qc_runner_expectations.py","line_coverage":100.0,"branch_coverage":97.14},{"path":"scripts/dev_tools/atomic_executor/qc_runner_loop.py","line_coverage":83.64,"branch_coverage":73.53},{"path":"scripts/dev_tools/atomic_executor/qc_runner_process.py","line_coverage":61.29,"branch_coverage":25.0},{"path":"scripts/dev_tools/atomic_executor/qc_toolchain.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/build_discovery_runtime.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/check_python_coverage_thresholds.py","line_coverage":96.72,"branch_coverage":85.71},{"path":"scripts/dev_tools/check_quality_tiers.py","line_coverage":100.0,"branch_coverage":92.86},{"path":"scripts/dev_tools/clean_devcontainer.py","line_coverage":94.44,"branch_coverage":90.0},{"path":"scripts/dev_tools/codex_native_converter/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/__main__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/_pipeline_traces.py","line_coverage":95.83,"branch_coverage":80.0},{"path":"scripts/dev_tools/codex_native_converter/_reporting_topology.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/classifier.py","line_coverage":96.88,"branch_coverage":94.12},{"path":"scripts/dev_tools/codex_native_converter/classifier_claude.py","line_coverage":93.02,"branch_coverage":90.0},{"path":"scripts/dev_tools/codex_native_converter/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/engine.py","line_coverage":98.97,"branch_coverage":96.88},{"path":"scripts/dev_tools/codex_native_converter/intermediate_state.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/inventory.py","line_coverage":97.78,"branch_coverage":95.0},{"path":"scripts/dev_tools/codex_native_converter/mapping.py","line_coverage":96.43,"branch_coverage":92.31},{"path":"scripts/dev_tools/codex_native_converter/models.py","line_coverage":98.75,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/models_intermediate.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/codex_native_converter/parser.py","line_coverage":90.91,"branch_coverage":78.95},{"path":"scripts/dev_tools/codex_native_converter/pipeline.py","line_coverage":98.77,"branch_coverage":95.0},{"path":"scripts/dev_tools/codex_native_converter/reporting.py","line_coverage":95.31,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/rewrites.py","line_coverage":90.24,"branch_coverage":80.0},{"path":"scripts/dev_tools/codex_native_converter/rewrites_detection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/section_intent.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/codex_native_converter/validation.py","line_coverage":98.28,"branch_coverage":96.88},{"path":"scripts/dev_tools/collect_commit_context.py","line_coverage":99.19,"branch_coverage":95.0},{"path":"scripts/dev_tools/compute_blast_radius.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/compute_complexity_floor.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/copy_research_to_issue.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/__init__.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/__main__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/dotnet_inventory.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/emitter.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/inventory.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/pipeline.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/source_text.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/stack_cli.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/analyzer/vsto_office.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/analyzer/vsto_patterns.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/completion_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/coverage_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/domain_profile.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/domain_profile_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_cli.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_flow.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/init_models.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/io.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery/parity_report.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/profile_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/discovery/rendering.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/discovery_build_identity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/epic_kickoff_contract.py","line_coverage":92.81,"branch_coverage":85.94},{"path":"scripts/dev_tools/epic_planner_git_integrity.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/epic_planner_launch_evidence.py","line_coverage":92.31,"branch_coverage":89.13},{"path":"scripts/dev_tools/epic_planner_readiness.py","line_coverage":100.0,"branch_coverage":93.18},{"path":"scripts/dev_tools/epic_wave_computation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all.py","line_coverage":84.15,"branch_coverage":70.31},{"path":"scripts/dev_tools/fix_all_branches.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all_branches_extra.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/fix_all_runtime.py","line_coverage":98.8,"branch_coverage":95.45},{"path":"scripts/dev_tools/format_json.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/generate_acceptance_scenarios.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/generate_codex_agent_variants.py","line_coverage":95.28,"branch_coverage":90.91},{"path":"scripts/dev_tools/json_config.py","line_coverage":99.19,"branch_coverage":97.73},{"path":"scripts/dev_tools/markdown_label_formatter.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/new_active_feature_folder.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/new_active_feature_folder_docs.py","line_coverage":98.75,"branch_coverage":90.0},{"path":"scripts/dev_tools/new_active_feature_folder_flow.py","line_coverage":91.88,"branch_coverage":90.32},{"path":"scripts/dev_tools/new_active_feature_folder_io.py","line_coverage":97.39,"branch_coverage":90.0},{"path":"scripts/dev_tools/new_active_feature_folder_markdown.py","line_coverage":96.97,"branch_coverage":76.09},{"path":"scripts/dev_tools/new_active_feature_folder_models.py","line_coverage":98.63,"branch_coverage":92.86},{"path":"scripts/dev_tools/new_potential_bug_entry.py","line_coverage":95.1,"branch_coverage":100.0},{"path":"scripts/dev_tools/orchestration_handoff_adapters.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/orchestration_handoff_contract.py","line_coverage":98.7,"branch_coverage":94.57},{"path":"scripts/dev_tools/orchestration_handoff_contract_support.py","line_coverage":92.13,"branch_coverage":81.58},{"path":"scripts/dev_tools/parallel_cohort_computation.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_detection.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_detection_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_halt.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_drift_resolution.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/parallel_kickoff_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_lane_assertion.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_manifest_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_mutation_abandon_cli.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/parallel_mutation_protocol.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_commands.py","line_coverage":99.1,"branch_coverage":95.0},{"path":"scripts/dev_tools/plan_gate_context.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_coverage.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_discrimination.py","line_coverage":99.29,"branch_coverage":98.08},{"path":"scripts/dev_tools/plan_gate_document.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_inventory.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_gate_observability.py","line_coverage":97.12,"branch_coverage":91.94},{"path":"scripts/dev_tools/plan_gate_scratch.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/plan_progress_report.py","line_coverage":99.02,"branch_coverage":96.15},{"path":"scripts/dev_tools/potential_to_issue.py","line_coverage":99.31,"branch_coverage":97.5},{"path":"scripts/dev_tools/potential_to_issue_adapters.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/potential_to_issue_content.py","line_coverage":97.06,"branch_coverage":82.14},{"path":"scripts/dev_tools/potential_to_issue_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/pr_context/__init__.py","line_coverage":100.0,"branch_coverage":null},{"path":"scripts/dev_tools/pr_context/autoclose.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/pr_context/collector.py","line_coverage":93.53,"branch_coverage":84.0},{"path":"scripts/dev_tools/pr_context/collector_documents.py","line_coverage":96.67,"branch_coverage":90.91},{"path":"scripts/dev_tools/pr_context/feature_docs.py","line_coverage":94.58,"branch_coverage":88.64},{"path":"scripts/dev_tools/pr_context/git.py","line_coverage":100.0,"branch_coverage":90.0},{"path":"scripts/dev_tools/pr_context/github.py","line_coverage":93.43,"branch_coverage":81.33},{"path":"scripts/dev_tools/pr_context/models.py","line_coverage":99.21,"branch_coverage":92.86},{"path":"scripts/dev_tools/pr_context/render.py","line_coverage":83.7,"branch_coverage":73.91},{"path":"scripts/dev_tools/pr_context/render_feature_excerpts.py","line_coverage":86.84,"branch_coverage":76.32},{"path":"scripts/dev_tools/pr_context/render_pr_helpers.py","line_coverage":96.21,"branch_coverage":95.45},{"path":"scripts/dev_tools/pr_context/summary_helpers.py","line_coverage":91.36,"branch_coverage":81.43},{"path":"scripts/dev_tools/pr_context/verification_evidence.py","line_coverage":100.0,"branch_coverage":93.75},{"path":"scripts/dev_tools/prompt_mode_contract.py","line_coverage":97.73,"branch_coverage":96.15},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive_core.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_derive_manifests.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_blast_radius_overlay.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_customizations.py","line_coverage":93.67,"branch_coverage":87.5},{"path":"scripts/dev_tools/push_down_claude_destination_writes.py","line_coverage":99.01,"branch_coverage":92.86},{"path":"scripts/dev_tools/push_down_claude_exclusion_filter.py","line_coverage":99.0,"branch_coverage":93.75},{"path":"scripts/dev_tools/push_down_claude_filesystem.py","line_coverage":96.46,"branch_coverage":92.86},{"path":"scripts/dev_tools/push_down_claude_gitignore_merge.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_claude_pack_selection.py","line_coverage":93.98,"branch_coverage":83.33},{"path":"scripts/dev_tools/push_down_claude_routing_merge.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_codex_and_agents_customizations.py","line_coverage":98.2,"branch_coverage":88.89},{"path":"scripts/dev_tools/push_down_codex_filesystem.py","line_coverage":93.48,"branch_coverage":87.5},{"path":"scripts/dev_tools/push_down_codex_pack_selection.py","line_coverage":98.99,"branch_coverage":95.24},{"path":"scripts/dev_tools/push_down_copilot_customizations.py","line_coverage":95.38,"branch_coverage":83.33},{"path":"scripts/dev_tools/push_down_copilot_customizations_filesystem.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/push_down_copilot_customizations_rewrites.py","line_coverage":98.25,"branch_coverage":90.0},{"path":"scripts/dev_tools/push_down_exclusion_manifest.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/quality_tiers_contract.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_codex_deployment.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_codex_topology.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_delegation_model.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/resolve_execute_plan_prompt.py","line_coverage":95.35,"branch_coverage":91.67},{"path":"scripts/dev_tools/resolve_file_prompt.py","line_coverage":92.9,"branch_coverage":85.19},{"path":"scripts/dev_tools/resolve_hard_lock_prompt.py","line_coverage":97.62,"branch_coverage":97.06},{"path":"scripts/dev_tools/schema_loading.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/skill_bundle_contract.py","line_coverage":96.45,"branch_coverage":95.0},{"path":"scripts/dev_tools/skill_bundle_contract_cli.py","line_coverage":93.1,"branch_coverage":77.27},{"path":"scripts/dev_tools/tk_dialog_helpers.py","line_coverage":42.42,"branch_coverage":53.33},{"path":"scripts/dev_tools/validate_discovery_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_discovery_profile.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_discovery_schema_artifacts.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_epic_orchestrator_state.py","line_coverage":98.46,"branch_coverage":96.77},{"path":"scripts/dev_tools/validate_epic_planner_state.py","line_coverage":100.0,"branch_coverage":99.21},{"path":"scripts/dev_tools/validate_evidence_locations.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_json.py","line_coverage":79.59,"branch_coverage":57.89},{"path":"scripts/dev_tools/validate_orchestration_artifacts.py","line_coverage":97.99,"branch_coverage":92.86},{"path":"scripts/dev_tools/validate_orchestration_review_artifacts.py","line_coverage":100.0,"branch_coverage":90.0},{"path":"scripts/dev_tools/validate_orchestrator_state.py","line_coverage":99.53,"branch_coverage":99.0},{"path":"scripts/dev_tools/validate_orchestrator_state_cli.py","line_coverage":96.97,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_parallel_orchestrator_state.py","line_coverage":97.78,"branch_coverage":94.12},{"path":"scripts/dev_tools/validate_parallel_planner_state.py","line_coverage":100.0,"branch_coverage":100.0},{"path":"scripts/dev_tools/validate_policy_audit_artifact.py","line_coverage":90.4,"branch_coverage":85.14}]}]}
+
+## Notes (P0-T2)
+
+- Both suites report `ci-merge-base` with reason `CI_BASELINE_OK`. No local suite run was needed.
+- pester: passed 39737, failed 0, repository line coverage 97.33. Duration seconds: 306 (longest CI shard job of the same run, from the `test-cadence-tier` evidence).
+- pytest: passed 17707, failed 0, repository line coverage 98.02, branch coverage 95.56. Duration seconds: 427 (same source).
+- In-scope files: `scripts/dev-tools/Invoke-FullRelease.ps1` line 91.35; `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` line 94.37.

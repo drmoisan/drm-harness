@@ -11,9 +11,9 @@
       1. Verifies a clean working tree (git status --porcelain). A non-empty
          status blocks the run with a reported error and a non-zero exit.
       2. Creates a release branch from the current HEAD.
-      3. Patch-bumps both manifests (extensions/drm-harness/package.json and
-         packages/mcp-server/package.json) via npm with --no-git-tag-version
-         (smallest increment; npm does not create a tag).
+      3. Bumps both manifests (extensions/drm-harness/package.json and
+         packages/mcp-server/package.json) by the level of -BumpLevel via npm
+         with --no-git-tag-version (npm does not create a tag).
       4. Pins the root and bundled Codex MCP transports to the newly bumped
          mcp-server package version.
       5. Commits the bumped manifests, lockfiles, and Codex configurations on
@@ -26,6 +26,12 @@
     post-merge tag-push task (Invoke-ReleaseTagPush.ps1) pushes the release
     tags.
 
+    Recovery: each run bumps the version again, so a second major run after
+    3.0.0 gives 4.0.0. After the release PR has merged, recover with
+    Invoke-ReleaseTagPush.ps1 and never repeat this script or the flow. If the
+    run stopped before the merge, close the open release PR before starting
+    again.
+
     All external executable calls are isolated behind wrapper-function seams
     (Invoke-GitExe, Invoke-NpmExe, Invoke-GhExe) so Pester unit tests can mock
     them without touching real git/npm/gh or the network, per repo policy.
@@ -36,14 +42,26 @@
     exit code 2. Named -ConfirmToken (rather than -Confirm) to avoid collision
     with the PowerShell common parameter -Confirm.
 
+.PARAMETER BumpLevel
+    The version level for both packages: patch, minor, or major, in lower case.
+    The default is patch. Any other value is a parameter binding error, raised
+    before any git, gh, or npm call.
+
 .EXAMPLE
     pwsh ./scripts/dev-tools/Invoke-FullRelease.ps1 -ConfirmToken yes
+
+.EXAMPLE
+    pwsh ./scripts/dev-tools/Invoke-FullRelease.ps1 -ConfirmToken yes -BumpLevel major
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [string]$ConfirmToken
+    [string]$ConfirmToken,
+
+    [Parameter()]
+    [ValidateSet('patch', 'minor', 'major', IgnoreCase = $false)]
+    [string]$BumpLevel = 'patch'
 )
 
 function Write-StderrLine {
@@ -215,8 +233,8 @@ function Invoke-FullReleaseGuarded {
     <#
     .SYNOPSIS
         Validates the confirmation token and opens a full release PR: verify a
-        clean tree, create a release branch, patch-bump both manifests, commit,
-        and open a PR against main. Never publishes and never tags.
+        clean tree, create a release branch, bump both manifests by BumpLevel,
+        commit, and open a PR against main. Never publishes and never tags.
     .OUTPUTS
         Integer exit code: 0 on success; 1 on a missing manifest, a dirty tree,
         or a failed git/gh seam; 2 on missing confirmation; or the npm bump
@@ -228,7 +246,10 @@ function Invoke-FullReleaseGuarded {
         [Parameter(Mandatory = $true)]
         [string]$ConfirmToken,
         [Parameter(Mandatory = $true)]
-        [string]$RepoRoot
+        [string]$RepoRoot,
+        [Parameter()]
+        [ValidateSet('patch', 'minor', 'major', IgnoreCase = $false)]
+        [string]$BumpLevel = 'patch'
     )
 
     if ($ConfirmToken -cne 'yes') {
@@ -280,13 +301,13 @@ function Invoke-FullReleaseGuarded {
         return 1
     }
 
-    # Step 3: patch-bump both manifests (npm does not create a tag).
-    $extBumpExit = Invoke-NpmExe -NpmArgs @('--prefix', $extensionDir, 'version', 'patch', '--no-git-tag-version')
+    # Step 3: bump both manifests by the selected level (npm does not create a tag).
+    $extBumpExit = Invoke-NpmExe -NpmArgs @('--prefix', $extensionDir, 'version', $BumpLevel, '--no-git-tag-version')
     if ($extBumpExit -ne 0) {
         Write-StderrLine -Message "Extension version bump failed (npm exit code $extBumpExit)."
         return $extBumpExit
     }
-    $mcpBumpExit = Invoke-NpmExe -NpmArgs @('--prefix', $mcpServerDir, 'version', 'patch', '--no-git-tag-version')
+    $mcpBumpExit = Invoke-NpmExe -NpmArgs @('--prefix', $mcpServerDir, 'version', $BumpLevel, '--no-git-tag-version')
     if ($mcpBumpExit -ne 0) {
         Write-StderrLine -Message "mcp-server version bump failed (npm exit code $mcpBumpExit)."
         return $mcpBumpExit
@@ -351,6 +372,6 @@ function Invoke-FullReleaseGuarded {
 # Entry point: skipped when the script is dot-sourced for testing.
 if ($MyInvocation.InvocationName -ne '.') {
     $resolvedRepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-    $exitCode = Invoke-FullReleaseGuarded -ConfirmToken $ConfirmToken -RepoRoot $resolvedRepoRoot
+    $exitCode = Invoke-FullReleaseGuarded -ConfirmToken $ConfirmToken -RepoRoot $resolvedRepoRoot -BumpLevel $BumpLevel
     exit $exitCode
 }
