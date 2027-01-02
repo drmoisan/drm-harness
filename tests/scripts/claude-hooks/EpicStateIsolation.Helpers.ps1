@@ -12,15 +12,17 @@
     followed by a $null Mock of Get-WorktreeRunCheckpointText in module scope
     WorktreeRunResolution.
 
-    Every function is pure, apart from the block-context memo that Get-EpicStateIsolationFinding
-    reads, except Get-EpicStateIsolationSuiteFinding, which reads one
+    Every function is pure, apart from the syntax index and the block-context memo that the
+    functions read, except Get-EpicStateIsolationSuiteFinding, which reads one
     committed suite file located from the supplied repository root. No function creates a
     file, runs a process, or reads gitignored state.
 
     The hook-reference functions (hook-literal and root-variable identification and the
     dot-source selector) live in the dot-sourced EpicStateIsolation.HookReference.Helpers.ps1
-    (issue #935). The block context that every requirement of one suite shares lives in the dot-sourced
-    EpicStateIsolation.BlockContext.Helpers.ps1 (issue #1307).
+    (issue #935). The block context and the pair findings that every requirement of one suite shares live
+    in the dot-sourced EpicStateIsolation.BlockContext.Helpers.ps1, and the syntax index, which walks each
+    tree once per node kind, in EpicStateIsolation.SyntaxIndex.Helpers.ps1, which both files dot-source
+    (issue #1307).
 
     The shape-B residual limit (issue #935, #737): a suite that loads its hook only inside It
     bodies is outside this BeforeAll model. Its module seams stay covered by the baseline mocks,
@@ -137,25 +139,31 @@ function Test-EpicStateIsolationConditionalAncestor {
 }
 
 function Get-EpicStateIsolationDirectCommand {
-    # Pure: the commands of a script block that are neither inside a nested script block nor inside
-    # a function body, so a Mock or Import-Module that never runs does not count as isolation.
+    <#
+        Deterministic: the commands of a script block that are neither inside a nested script block nor
+        inside a function body, so a Mock or Import-Module that never runs does not count as isolation. The
+        list of the block without nested script blocks leaves those out. The ancestors of a command are
+        examined only when it lies inside a statement that may skip it (issue #1307). -Kind selects a
+        command kind of the syntax index.
+    #>
     [OutputType([System.Management.Automation.Language.CommandAst])]
-    param([Parameter(Mandatory)] [System.Management.Automation.Language.ScriptBlockAst] $Block)
-    $isCommand = { param($node) $node -is [System.Management.Automation.Language.CommandAst] }
-    foreach ($command in $Block.FindAll($isCommand, $true)) {
-        $nested = $false
-        $parent = $command.Parent
+    param(
+        [Parameter(Mandatory)] [System.Management.Automation.Language.ScriptBlockAst] $Block,
+        [string] $Kind = 'Command'
+    )
+    $commands = Get-EpicStateSyntaxNode -Node $Block -Kind $Kind -SearchNestedScriptBlock $false
+    $conditional = Get-EpicStateSyntaxNode -Node $Block -Kind Conditional -SearchNestedScriptBlock $false
+    if ($commands.Count -eq 0 -or $conditional.Count -eq 0) { return $commands }
+    $inside = [System.Collections.Generic.HashSet[object]]::new()
+    foreach ($statement in $conditional) { $inside.UnionWith([object[]](Get-EpicStateSyntaxNode -Node $statement -Kind $Kind -SearchNestedScriptBlock $false)) }
+    foreach ($command in $commands) {
+        $skipped = $false
+        $parent = if ($inside.Contains($command)) { $command.Parent }
         while ($null -ne $parent -and -not [object]::ReferenceEquals($parent, $Block)) {
-            if ($parent -is [System.Management.Automation.Language.ScriptBlockAst] -or
-                $parent -is [System.Management.Automation.Language.ScriptBlockExpressionAst] -or
-                $parent -is [System.Management.Automation.Language.FunctionDefinitionAst]) {
-                $nested = $true
-                break
-            }
-            if (Test-EpicStateIsolationConditionalAncestor -Node $parent -Command $command) { $nested = $true; break }
+            if (Test-EpicStateIsolationConditionalAncestor -Node $parent -Command $command) { $skipped = $true; break }
             $parent = $parent.Parent
         }
-        if (-not $nested) { $command }
+        if (-not $skipped) { $command }
     }
 }
 
@@ -169,16 +177,7 @@ function Test-EpicStateIsolationModulePathNode {
         [Parameter(Mandatory)] [string] $ModuleFile
     )
     if ($null -eq $Node) { return $false }
-    $isLiteral = {
-        param($candidate)
-        $candidate -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
-        $candidate -is [System.Management.Automation.Language.ExpandableStringExpressionAst]
-    }
-    $pattern = '(^|[\\/])' + [regex]::Escape($ModuleFile) + '$'
-    foreach ($literal in $Node.FindAll($isLiteral, $true)) {
-        if ([regex]::IsMatch([string]$literal.Value, $pattern)) { return $true }
-    }
-    return $false
+    return @((Get-EpicStateSyntaxValue -Node $Node) -cmatch ('(^|[\\/])' + [regex]::Escape($ModuleFile) + '$')).Count -gt 0
 }
 
 function Test-EpicStateIsolationModuleImport {
@@ -212,33 +211,28 @@ function Test-EpicStateIsolationModuleImport {
 
 function Get-EpicStateIsolationPairFinding {
     <#
-        Pure: the findings for one import-and-mock pair among the commands of an outermost
-        BeforeAll: the $null Mock of MockCommand in module scope ModuleName, preceded by an
-        Import-Module of ModuleFile without -Force, both after the hook dot-source. A $null
-        ModuleName marks a script-scope seam: the Mock carries no -ModuleName, no import is
-        required, and the Mock follows the hook dot-source.
+        Deterministic: the findings for one import-and-mock pair in the block record of an outermost
+        BeforeAll (Get-EpicStateIsolationBlockContext): the $null Mock of MockCommand in module
+        scope ModuleName, preceded by an Import-Module of ModuleFile without -Force, both after the
+        hook dot-source. A $null ModuleName marks a script-scope seam: the Mock carries no
+        -ModuleName, no import is required, and the Mock follows the hook dot-source.
     #>
     [OutputType([string])]
     param(
-        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Commands,
-        [AllowNull()] [System.Management.Automation.Language.CommandAst] $DotSource,
+        [Parameter(Mandatory)] [pscustomobject] $Block,
         [Parameter(Mandatory)] [string] $MockCommand,
         [AllowNull()] [string] $ModuleName,
         [AllowNull()] [string] $ModuleFile
     )
 
     $scriptScope = [string]::IsNullOrEmpty($ModuleName)
-    $mocks = [System.Collections.Generic.List[object]]::new()
-    foreach ($command in $Commands) {
-        if ($command.GetCommandName() -ne 'Mock') { continue }
-        $candidate = Get-EpicStateIsolationMockBinding -Command $command
-        if ($candidate.CommandName -eq $MockCommand) { $mocks.Add([pscustomobject]@{ Command = $command; Binding = $candidate }) }
-    }
+    $mocks = $null
+    if (-not $Block.Mock.TryGetValue($MockCommand, [ref] $mocks)) { $mocks = @() }
     $import = $null
     if (-not $scriptScope) {
-        $import = $Commands | Where-Object {
-            $_.GetCommandName() -eq 'Import-Module' -and (Test-EpicStateIsolationModuleImport -Command $_ -ModuleFile $ModuleFile)
-        } | Select-Object -First 1
+        foreach ($command in $Block.Import) {
+            if (Test-EpicStateIsolationModuleImport -Command $command -ModuleFile $ModuleFile) { $import = $command; break }
+        }
     }
 
     $findings = [System.Collections.Generic.List[string]]::new()
@@ -263,49 +257,34 @@ function Get-EpicStateIsolationPairFinding {
         }
     }
     if ($mocks.Count -gt 0 -and ($scriptScope -or $null -ne $import)) {
-        $firstMock = ($mocks | Sort-Object -Property { $_.Command.Extent.StartOffset } | Select-Object -First 1).Command
-        $ordered = $null -ne $DotSource -and $DotSource.Extent.StartOffset -lt $firstMock.Extent.StartOffset
+        $firstMock = $mocks[0].Command
+        $dotSource = $Block.Anchor
+        $ordered = $null -ne $dotSource -and $dotSource.Extent.StartOffset -lt $firstMock.Extent.StartOffset
         if ($ordered -and -not $scriptScope) {
-            $ordered = $DotSource.Extent.StartOffset -lt $import.Extent.StartOffset -and $import.Extent.StartOffset -lt $firstMock.Extent.StartOffset
+            $ordered = $dotSource.Extent.StartOffset -lt $import.Extent.StartOffset -and $import.Extent.StartOffset -lt $firstMock.Extent.StartOffset
         }
         if (-not $ordered) { $findings.Add('hook dot-source, Import-Module, Mock order violated') }
     }
-    $findings | Select-Object -Unique
+    if ($findings.Count -gt 1) { $findings | Select-Object -Unique } else { $findings }
 }
 
 function Get-EpicStateIsolationStringConstant {
-    # Pure: every string-constant value inside an AST node (a bareword counts), in source order.
+    # Deterministic: every string-constant value inside an AST node (a bareword counts), in source order.
     [OutputType([string])]
     param([AllowNull()] [System.Management.Automation.Language.Ast] $Node)
     if ($null -eq $Node) { return }
-    $isConstant = { param($candidate) $candidate -is [System.Management.Automation.Language.StringConstantExpressionAst] }
-    foreach ($constant in $Node.FindAll($isConstant, $true)) { [string]$constant.Value }
+    (Get-EpicStateSyntaxValue -Node $Node -Kind StringConstant)
 }
 
 function Get-EpicStateIsolationBoundConstant {
-    # Pure: the string constants bound to a variable name anywhere in the suite, by assignment or by
+    # Deterministic: the string constants bound to a variable name anywhere in the suite, by assignment or by
     # a hashtable entry with the same key name. A binding to an empty array literal contributes nothing.
     [OutputType([string])]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $SuiteAst,
         [Parameter(Mandatory)] [string] $Key
     )
-    $isAssignment = { param($candidate) $candidate -is [System.Management.Automation.Language.AssignmentStatementAst] }
-    foreach ($assignment in $SuiteAst.FindAll($isAssignment, $true)) {
-        $left = $assignment.Left
-        if ($left -is [System.Management.Automation.Language.ConvertExpressionAst]) { $left = $left.Child }
-        if ($left -isnot [System.Management.Automation.Language.VariableExpressionAst]) { continue }
-        if ((Get-EpicStateIsolationVariableKey -UserPath $left.VariablePath.UserPath) -ne $Key) { continue }
-        Get-EpicStateIsolationStringConstant -Node $assignment.Right
-    }
-    $isHashtable = { param($candidate) $candidate -is [System.Management.Automation.Language.HashtableAst] }
-    foreach ($table in $SuiteAst.FindAll($isHashtable, $true)) {
-        foreach ($pair in $table.KeyValuePairs) {
-            $keyText = Get-EpicStateIsolationElementText -Element $pair.Item1
-            if ($null -eq $keyText -or $keyText.ToLowerInvariant() -ne $Key) { continue }
-            Get-EpicStateIsolationStringConstant -Node $pair.Item2
-        }
-    }
+    foreach ($bound in @(Get-EpicStateIsolationVariableBinding -SuiteAst $SuiteAst -Key $Key)) { Get-EpicStateIsolationStringConstant -Node $bound }
 }
 
 function Get-EpicStateIsolationHelperSeam {
@@ -351,18 +330,29 @@ function Get-EpicStateIsolationDefaultRequirement {
 }
 
 function Get-EpicStateIsolationOutermostBlock {
-    # Pure: the script block of every BeforeAll at the minimum command depth (the outermost
+    # Deterministic: the script block of every BeforeAll at the minimum command depth (the outermost
     # BeforeAll blocks), in source order. Empty when the suite holds none.
     [OutputType([System.Management.Automation.Language.ScriptBlockAst])]
     param([Parameter(Mandatory)] [System.Management.Automation.Language.ScriptBlockAst] $Ast)
-    $beforeAll = @($Ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'BeforeAll' }, $true))
-    if ($beforeAll.Count -eq 0) { return }
-    $minimum = ($beforeAll | ForEach-Object { Get-EpicStateIsolationCommandDepth -Node $_ } | Measure-Object -Minimum).Minimum
-    $outermost = @($beforeAll | Where-Object { (Get-EpicStateIsolationCommandDepth -Node $_) -eq $minimum } | Sort-Object -Property { $_.Extent.StartOffset })
+    $outermost = Get-EpicStateSyntaxNode -Node $Ast -Kind 'Command:BeforeAll'
+    if ($outermost.Count -gt 1) {
+        $depth = [int[]]@(foreach ($command in $outermost) { Get-EpicStateIsolationCommandDepth -Node $command })
+        $minimum = ($depth | Measure-Object -Minimum).Minimum
+        $outermost = Get-EpicStateIsolationOrderedCommand -Command @(for ($index = 0; $index -lt $depth.Count; $index++) { if ($depth[$index] -eq $minimum) { $outermost[$index] } })
+    }
     foreach ($command in $outermost) {
         $expression = @($command.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.ScriptBlockExpressionAst] }) | Select-Object -First 1
         if ($null -ne $expression) { $expression.ScriptBlock }
     }
+}
+
+function Get-EpicStateIsolationOrderedCommand {
+    # Pure (issue #1307): the commands in the order of their start offsets, as one array object.
+    [OutputType([object[]])]
+    param([Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Command)
+    $ordered = [object[]]$Command.Clone()
+    if ($ordered.Count -gt 1) { [System.Array]::Sort([int[]]$ordered.Extent.StartOffset, $ordered) }
+    return , $ordered
 }
 
 function Get-EpicStateIsolationFinding {
@@ -370,7 +360,9 @@ function Get-EpicStateIsolationFinding {
         Deterministic: the epic-state isolation findings for one parsed suite, empty when the
         suite's outermost BeforeAll dot-sources the hook, then carries both the
         EpicScopeResolution pair and the WorktreeRunResolution pair (issue #690). The facts that do
-        not depend on a requirement come from the memoized block context (issue #1307).
+        not depend on a requirement come from the memoized block context, and the findings of one
+        requirement are computed once per block. Their key is compared ordinally, because the finding
+        text repeats the letter case of the requirement (issue #1307).
     #>
     [OutputType([string])]
     param(
@@ -388,7 +380,11 @@ function Get-EpicStateIsolationFinding {
         if ($block.LoadMissing) { 'no dot-source loads the hook' }
         foreach ($item in $Requirement) {
             if ($block.HelperSeam -contains $item.Seam) { continue }
-            Get-EpicStateIsolationPairFinding -Commands $block.Command -DotSource $block.Anchor -MockCommand $item.Seam -ModuleName $item.ModuleName -ModuleFile $item.ModuleFile
+            $key = "$($item.Seam)`0$($item.ModuleName)`0$($item.ModuleFile)"
+            if (-not $block.Finding.ContainsKey($key)) {
+                $block.Finding[$key] = [string[]]@(Get-EpicStateIsolationPairFinding -Block $block -MockCommand $item.Seam -ModuleName $item.ModuleName -ModuleFile $item.ModuleFile)
+            }
+            $block.Finding[$key]
         }
     }
 }

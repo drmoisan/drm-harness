@@ -99,7 +99,7 @@
   - The callers in the other helper files, including `Get-EpicStateIsolationBoundConstant` in `EpicStateIsolation.Helpers.ps1`, move to the index in [P1-T3] and [P1-T4].
   - Before rewiring, a SCRATCH script compares each list of each chosen form with the script-predicate `FindAll` over every discovered suite, by node identity and order. The task-check evidence states the chosen forms.
   - Acceptance: the list comparison and the hook-reference records of the saved suite list show no difference, the index, binding, and reference cases of [P1-T1] pass, and the `HookReference`, `Branches`, and `Predicate` suites pass unedited.
-- [ ] [P1-T3] Implement DD-3 and the remaining index callers of DD-1 and DD-2 in `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1`, `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1`, and `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1`.
+- [x] [P1-T3] Implement DD-3 and the remaining index callers of DD-1 and DD-2 in `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1`, `tests/scripts/claude-hooks/EpicStateIsolation.BlockContext.Helpers.ps1`, and `tests/scripts/claude-hooks/EpicStateIsolation.Compliance.Helpers.ps1`.
   - Context:
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` | `Get-EpicStateIsolationDirectCommand`
     - Edit: `tests/scripts/claude-hooks/EpicStateIsolation.Helpers.ps1` | `Get-EpicStateIsolationFinding`
