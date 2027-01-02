@@ -88,9 +88,20 @@
         ]
       }
     ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "ux-approve",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File .claude/hooks/record-ux-approval.ps1"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
-        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*",
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|Skill|mcp__.*",
         "hooks": [
           {
             "type": "command",

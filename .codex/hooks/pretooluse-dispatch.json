@@ -97,6 +97,12 @@
             "command": "pwsh -NoProfile -File \"$(git rev-parse --show-toplevel)/.codex/hooks/enforce-epic-child-worktree-binding.ps1\"",
             "command_windows": "pwsh -NoProfile -File \"$(git rev-parse --show-toplevel)/.codex/hooks/enforce-epic-child-worktree-binding.ps1\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File \"$(git rev-parse --show-toplevel)/.codex/hooks/enforce-ux-write-boundary.ps1\"",
+            "command_windows": "pwsh -NoProfile -File \"$(git rev-parse --show-toplevel)/.codex/hooks/enforce-ux-write-boundary.ps1\"",
+            "timeout": 30
           }
         ]
       },

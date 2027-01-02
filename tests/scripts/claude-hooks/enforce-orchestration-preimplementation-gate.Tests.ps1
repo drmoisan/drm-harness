@@ -335,8 +335,8 @@ Describe 'enforce-orchestration-preimplementation-gate.ps1' {
             $script:DocsEstateCheckpointPaths | Should -Not -Contain 'artifacts/orchestration/ux-state.json'
         }
 
-        It 'denies a .json write under .dev/ux/ with no ready checkpoint' {
-            $json = ConvertTo-ImplementationWriteToolInput -FilePath '.dev/ux/fixture-checkout/approvals/G1-1.json'
+        It 'denies a non-record .json write under .dev/ux/ with no ready checkpoint' {
+            $json = ConvertTo-ImplementationWriteToolInput -FilePath '.dev/ux/fixture-checkout/fixture-notes.json'
             $checkpoint = ConvertTo-CheckpointRaw -RouteId '' -LifecycleReady $false
 
             $decision = Invoke-OrchestrationPreimplementationGateDecision -ToolInputRaw $json -CheckpointRaw $checkpoint

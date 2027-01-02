@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../config/harness-generation/agent-source.schema.json",
+  "claude": {
+    "frontmatter": [
+      {
+        "key": "name",
+        "value": " ux-designer"
+      },
+      {
+        "key": "description",
+        "value": " \"Design specialist of the gated UX workflow. Develops structural and visual alternatives, revises and combines candidates, specifies states and interactions, and captures rendered evidence. Use only when ux-orchestrate delegates design work.\""
+      },
+      {
+        "key": "model",
+        "value": " opus"
+      },
+      {
+        "key": "tools",
+        "value": "\n  - Read\n  - Grep\n  - Glob\n  - Write\n  - Edit\n  - \"Bash(pwsh -NoProfile -File .claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1 *)\""
+      },
+      {
+        "key": "skills",
+        "value": "\n  - ux-design"
+      },
+      {
+        "key": "memory",
+        "value": " project"
+      }
+    ],
+    "path": ".claude/agents/ux-designer.md",
+    "sections": [
+      "head",
+      "working-rules"
+    ]
+  },
+  "codex": {
+    "delimiter": "'''",
+    "keys": [
+      {
+        "key": "name",
+        "value": "\"ux-designer\""
+      },
+      {
+        "key": "description",
+        "value": "\"Design specialist of the gated UX workflow: alternatives, candidates, states and interactions, and rendered evidence.\""
+      }
+    ],
+    "path": ".codex/agents/ux-designer.toml",
+    "sections": [
+      "head-codex",
+      "working-rules-codex"
+    ]
+  }
+}

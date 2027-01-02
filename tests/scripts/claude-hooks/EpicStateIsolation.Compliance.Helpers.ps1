@@ -14,7 +14,17 @@
     or $null out), so fixtures run over in-memory text. No function creates a file, runs a
     process, or reads gitignored state. This file is not mirrored under
     extensions/drm-harness/resources/.
+
+    $script:EpicStateSuiteStateCache is a deliberate memo exception to the no-mutable-state rule
+    (issue #1307), as in EpicStateIsolation.Discovery.Helpers.ps1: it is deterministic and keyed by
+    reader instance and suite path, so the compliance, probe-seam, and probe rows of one suite share one
+    suite state. The report rows read the suite text through the same per-reader memo as the closure and
+    reuse the loads computed for that text. Dot-sourcing this file replaces the memo with an empty one.
+    Callers do not modify a state.
 #>
+. (Join-Path $PSScriptRoot 'EpicStateIsolation.SyntaxIndex.Helpers.ps1')
+
+$script:EpicStateSuiteStateCache = [System.Collections.Generic.Dictionary[object, object]]::new()
 
 function Test-EpicStateSeamUnderTestForm {
     # Pure: form F2. True when every direct call to the seam passes a /synthetic-worktrees/ literal
@@ -24,22 +34,15 @@ function Test-EpicStateSeamUnderTestForm {
         [Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Ast,
         [Parameter(Mandatory)] [string] $Seam
     )
-    $isCommand = { param($node) $node -is [System.Management.Automation.Language.CommandAst] }
-    $isLiteral = {
-        param($node)
-        $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
-        $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst]
-    }
-    $commands = @($Ast.FindAll($isCommand, $true))
-    $calls = @($commands | Where-Object { $_.GetCommandName() -eq $Seam })
+    $calls = Get-EpicStateSyntaxNode -Node $Ast -Kind "Command:$Seam"
     if ($calls.Count -eq 0) { return $false }
     foreach ($call in $calls) {
-        $synthetic = @($call.FindAll($isLiteral, $true) | Where-Object { ([string]$_.Value).StartsWith('/synthetic-worktrees/', [System.StringComparison]::Ordinal) })
+        $synthetic = @((Get-EpicStateSyntaxValue -Node $call) -cmatch '^/synthetic-worktrees/')
         if ($synthetic.Count -eq 0) { return $false }
     }
     foreach ($target in 'Test-Path', 'Get-Content') {
         $filtered = $false
-        foreach ($mock in @($commands | Where-Object { $_.GetCommandName() -eq 'Mock' })) {
+        foreach ($mock in (Get-EpicStateSyntaxNode -Node $Ast -Kind 'Command:Mock')) {
             if ((Get-EpicStateIsolationMockBinding -Command $mock).CommandName -ne $target) { continue }
             $elements = $mock.CommandElements
             for ($index = 1; $index -lt $elements.Count; $index++) {
@@ -63,8 +66,7 @@ function Test-EpicStateResolverPinnedForm {
         [Parameter(Mandatory)] [string] $Resolver
     )
     foreach ($block in @(Get-EpicStateIsolationOutermostBlock -Ast $Ast)) {
-        foreach ($command in @(Get-EpicStateIsolationDirectCommand -Block $block)) {
-            if ($command.GetCommandName() -ne 'Mock') { continue }
+        foreach ($command in (Select-EpicStateSyntaxNode -List @(Get-EpicStateIsolationDirectCommand -Block $block) -Kind 'Command:Mock')) {
             $binding = Get-EpicStateIsolationMockBinding -Command $command
             if ($binding.CommandName -ne $Resolver -or $null -eq $binding.MockWith) { continue }
             if ($binding.MockWith.Extent.Text.Contains('/synthetic-worktrees/')) { return $true }
@@ -96,26 +98,47 @@ function Get-EpicStateSeamRequirement {
 }
 
 function Get-EpicStateSuiteState {
-    # Pure over the reader: the AST and requirements of one suite, or an error finding.
+    # Deterministic over the reader: the AST and requirements of one suite, or an error finding.
+    # Memoized per reader instance and path; the key also states whether the reader is the repository
+    # reader, because only that call adds the library directories (issue #1307).
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory)] [string] $RepoRoot,
         [Parameter(Mandatory)] [string] $RelativePath,
         [scriptblock] $ReadSource
     )
-    $reader = $ReadSource
-    $library = @()
-    if ($null -eq $reader) {
-        $reader = Get-EpicStateSourceReader -RepoRoot $RepoRoot
-        $library = @(Get-EpicStateLibraryDirectory -RepoRoot $RepoRoot)
-    }
-    $text = & $reader $RelativePath
+    $isRepositoryReader = $null -eq $ReadSource
+    $reader = if ($isRepositoryReader) { Get-EpicStateSourceReader -RepoRoot $RepoRoot } else { $ReadSource }
+    $key = [System.Tuple[object, string]]::new($reader, "$isRepositoryReader" + [char]0 + $RelativePath)
+    $known = $null
+    if ($script:EpicStateSuiteStateCache.TryGetValue($key, [ref] $known)) { return $known }
+    $library = @(if ($isRepositoryReader) { Get-EpicStateLibraryDirectory -RepoRoot $RepoRoot })
+    $state = New-EpicStateSuiteState -RelativePath $RelativePath -ReadSource $reader -LibraryDirectory $library
+    $script:EpicStateSuiteStateCache[$key] = $state
+    return $state
+}
+
+function New-EpicStateSuiteState {
+    # Deterministic over the reader: compute one suite state without the memo of Get-EpicStateSuiteState.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Builds one in-memory object and changes no system state.')]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [string] $RelativePath,
+        [Parameter(Mandatory)] [scriptblock] $ReadSource,
+        [string[]] $LibraryDirectory = @()
+    )
+    $text = Get-EpicStateMemoSourceText -Path $RelativePath -ReadSource $ReadSource
     if ($null -eq $text) { return [pscustomobject]@{ Error = "${RelativePath}: suite file not found"; Ast = $null; Requirement = @() } }
     $parsed = Get-EpicStateParsedSource -Text $text
     if ($parsed.ErrorCount -gt 0) { return [pscustomobject]@{ Error = "${RelativePath}: parse error: $($parsed.FirstError)"; Ast = $null; Requirement = @() } }
-    $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $reader -LibraryDirectory $library)
-    $requirement = @(Get-EpicStateSeamRequirement -Census @(Get-EpicStateSeamCensus -ClosureFile $closure))
-    return [pscustomobject]@{ Error = $null; Ast = $parsed.Ast; Requirement = $requirement }
+    # Suites that name the same hooks have the same closure, so they share one requirement list (issue #1307).
+    $table = Get-EpicStateClosureNodeTable -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory
+    $seed = @(Get-EpicStateHookLiteral -SuiteText $text) -join [char]0
+    if (-not $table.Requirement.ContainsKey($seed)) {
+        $closure = @(Get-EpicStateLoadedSourceClosure -SuiteText $text -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory)
+        $table.Requirement[$seed] = [object[]]@(Get-EpicStateSeamRequirement -Census @(Get-EpicStateSeamCensus -ClosureFile $closure))
+    }
+    return [pscustomobject]@{ Error = $null; Ast = $parsed.Ast; Requirement = $table.Requirement[$seed] }
 }
 
 function Get-EpicStateSuiteCompliance {
@@ -162,8 +185,7 @@ function Test-EpicStateProbeCalledFromIt {
     # Pure: true when the suite AST calls Invoke-EpicStateInterceptionProbe from inside an It script block.
     [OutputType([bool])]
     param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Ast)
-    $isProbe = { param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Invoke-EpicStateInterceptionProbe' }
-    foreach ($call in $Ast.FindAll($isProbe, $true)) {
+    foreach ($call in (Get-EpicStateSyntaxNode -Node $Ast -Kind 'Command:Invoke-EpicStateInterceptionProbe')) {
         $parent = $call.Parent
         while ($null -ne $parent) {
             if ($parent -is [System.Management.Automation.Language.CommandAst] -and $parent.GetCommandName() -eq 'It') { return $true }
@@ -204,7 +226,7 @@ function Get-EpicStateProcessSpawningReport {
     )
     $reader = $ReadSource
     if ($null -eq $reader) { $reader = Get-EpicStateSourceReader -RepoRoot $RepoRoot }
-    $text = & $reader $RelativePath
+    $text = Get-EpicStateMemoSourceText -Path $RelativePath -ReadSource $reader
     if ($null -eq $text) { return }
     $launched = @(Get-EpicStateProcessSpawningHook -SuiteText $text)
     if ($launched.Count -gt 0) { "REPORT: $RelativePath launches $($launched -join ', ')" }
@@ -222,7 +244,7 @@ function Get-EpicStateVariableHookLoadReport {
     )
     $reader = $ReadSource
     if ($null -eq $reader) { $reader = Get-EpicStateSourceReader -RepoRoot $RepoRoot }
-    $text = & $reader $RelativePath
+    $text = Get-EpicStateMemoSourceText -Path $RelativePath -ReadSource $reader
     if ($null -eq $text) { return }
     $loads = @(Get-EpicStateVariableHookLoad -SuiteText $text)
     if ($loads.Count -gt 0) { "REPORT-VARIABLE-LOAD: $RelativePath loads $($loads -join ', ')" }

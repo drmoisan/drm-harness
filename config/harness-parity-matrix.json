@@ -592,6 +592,69 @@
       "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
     },
     {
+      "id": "claude:agent:ux-brief-facilitator",
+      "ecosystem": "claude",
+      "kind": "agent",
+      "name": "ux-brief-facilitator",
+      "source_path": ".claude/agents/ux-brief-facilitator.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/agents/ux-brief-facilitator.md"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-brief-facilitator.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
+      "id": "claude:agent:ux-designer",
+      "ecosystem": "claude",
+      "kind": "agent",
+      "name": "ux-designer",
+      "source_path": ".claude/agents/ux-designer.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/agents/ux-designer.md"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-designer.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
+      "id": "claude:agent:ux-reviewer",
+      "ecosystem": "claude",
+      "kind": "agent",
+      "name": "ux-reviewer",
+      "source_path": ".claude/agents/ux-reviewer.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/agents/ux-reviewer.md"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-reviewer.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
       "id": "claude:hook-registration:PreToolUse/Agent/enforce-discovery-planning-gate",
       "ecosystem": "claude",
       "kind": "hook-registration",
@@ -724,14 +787,14 @@
       "notes": "GAP:DEFER: the Claude source imports .claude/lib/worktree-resolution/WorktreeTargetResolution.psm1, WorktreeItemResolution.psm1 and .claude/lib/hook-payload/HookPayload.psm1; lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3)."
     },
     {
-      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/enforce-discovery-artifact-gate",
+      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7CSkill%7Cmcp__.%2A/invoke-pretooluse-dispatch",
       "ecosystem": "claude",
       "kind": "hook-registration",
-      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/enforce-discovery-artifact-gate",
-      "source_path": ".claude/hooks/pretooluse-dispatch.json",
-      "source_pointer": "/hooks/PreToolUse/3/hooks/0",
+      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|Skill|mcp__.*/invoke-pretooluse-dispatch",
+      "source_path": ".claude/settings.json",
+      "source_pointer": "/hooks/PreToolUse/0/hooks/0",
       "disposition": "native",
-      "parity_group": "hook:enforce-discovery-artifact-gate",
+      "parity_group": "hook:invoke-pretooluse-dispatch",
       "consumers": [
         "claude-code"
       ],
@@ -740,14 +803,14 @@
       "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
-      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/invoke-pretooluse-dispatch",
+      "id": "claude:hook-registration:PreToolUse/Bash%7CWrite%7CEdit%7CMultiEdit%7CNotebookEdit%7CAgent%7CTask%7CWebFetch%7CWebSearch%7Cmcp__.%2A/enforce-discovery-artifact-gate",
       "ecosystem": "claude",
       "kind": "hook-registration",
-      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/invoke-pretooluse-dispatch",
-      "source_path": ".claude/settings.json",
-      "source_pointer": "/hooks/PreToolUse/0/hooks/0",
+      "name": "PreToolUse/Bash|Write|Edit|MultiEdit|NotebookEdit|Agent|Task|WebFetch|WebSearch|mcp__.*/enforce-discovery-artifact-gate",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/3/hooks/0",
       "disposition": "native",
-      "parity_group": "hook:invoke-pretooluse-dispatch",
+      "parity_group": "hook:enforce-discovery-artifact-gate",
       "consumers": [
         "claude-code"
       ],
@@ -970,6 +1033,23 @@
       "notes": "Divergence (spec AD-5): the Codex validate-bash.ps1 omits the cd-chained read leg that the Claude copy carries; the destructive patterns are shared."
     },
     {
+      "id": "claude:hook-registration:PreToolUse/Skill/enforce-ux-approve-typed-invocation",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Skill/enforce-ux-approve-typed-invocation",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/7/hooks/0",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-approve-typed-invocation",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md",
+      "notes": "GAP:NOT-APPLICABLE: the hook denies a model call of the Claude Skill tool for ux-approve (DD-13 of issue #1327); Codex has no Skill tool and no model-invocable skill call that reaches a PreToolUse hook, and Codex approval capture runs on UserPromptSubmit, so no Codex twin exists."
+    },
+    {
       "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-docs-role-write-scope",
       "ecosystem": "claude",
       "kind": "hook-registration",
@@ -985,6 +1065,39 @@
       "decision_status": "provisional",
       "decision_ref": "#1030:hook-parity-dispositions.md",
       "notes": "GAP:DEFER: the Claude source imports .claude/lib/hook-payload/HookPayload.psm1; lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3)."
+    },
+    {
+      "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-ux-agent-write-scope",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Write|Edit|MultiEdit|NotebookEdit|Bash/enforce-ux-agent-write-scope",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/5/hooks/2",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-agent-write-scope",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md",
+      "notes": "GAP:NOT-EXPRESSIBLE: no Codex PreToolUse hook reads an agent identity, so the Codex reviewer restriction is policy-only text of the ux-review skill."
+    },
+    {
+      "id": "claude:hook-registration:PreToolUse/Write%7CEdit%7CMultiEdit%7CNotebookEdit%7CBash/enforce-ux-write-boundary",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "PreToolUse/Write|Edit|MultiEdit|NotebookEdit|Bash/enforce-ux-write-boundary",
+      "source_path": ".claude/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/5/hooks/1",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-write-boundary",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
       "id": "claude:hook-registration:PreToolUse/Write%7CEdit/check-powershell-test-purity",
@@ -1604,6 +1717,22 @@
       "notes": "GAP:DEFER: the Claude source dot-sources subagentstop-target-worktree.ps1, which imports .claude/lib/worktree-resolution/HookTargetWorktree.psm1 (with AgentTargetWorktree.psm1, WorktreeTargetResolution.psm1 and WorktreeItemResolution.psm1); lib-dependent ports wait for .codex/lib publication by child 4 (spec OQ-3) (spec AD-2)."
     },
     {
+      "id": "claude:hook-registration:UserPromptExpansion/ux-approve/record-ux-approval",
+      "ecosystem": "claude",
+      "kind": "hook-registration",
+      "name": "UserPromptExpansion/ux-approve/record-ux-approval",
+      "source_path": ".claude/settings.json",
+      "source_pointer": "/hooks/UserPromptExpansion/0/hooks/0",
+      "disposition": "native",
+      "parity_group": "hook:ux-approval-capture",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
+    },
+    {
       "id": "claude:instructions:CLAUDE.md",
       "ecosystem": "claude",
       "kind": "instructions",
@@ -2215,6 +2344,22 @@
       "source_pointer": "description",
       "disposition": "native",
       "parity_group": "skill-field:description",
+      "consumers": [
+        "claude-code"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
+    },
+    {
+      "id": "claude:skill-frontmatter-field:disable-model-invocation",
+      "ecosystem": "claude",
+      "kind": "skill-frontmatter-field",
+      "name": "disable-model-invocation",
+      "source_path": ".claude/skills",
+      "source_pointer": "disable-model-invocation",
+      "disposition": "native",
+      "parity_group": "skill-field:disable-model-invocation",
       "consumers": [
         "claude-code"
       ],
@@ -3852,6 +3997,116 @@
       "generated_from": ".agents/skills/update-status/SKILL.md",
       "generator": "harness-generation/skills",
       "parity_group": "skill:update-status",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-approve",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-approve",
+      "source_path": ".claude/skills/ux-approve/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-approve/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-approve/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-approve",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-brief",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-brief",
+      "source_path": ".claude/skills/ux-brief/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-brief/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-brief/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-brief",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-design",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-design",
+      "source_path": ".claude/skills/ux-design/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-design/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-design/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-design",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-orchestrate",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-orchestrate",
+      "source_path": ".claude/skills/ux-orchestrate/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-orchestrate/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-orchestrate/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-orchestrate",
+      "consumers": [
+        "claude-code",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "claude:skill:ux-review",
+      "ecosystem": "claude",
+      "kind": "skill",
+      "name": "ux-review",
+      "source_path": ".claude/skills/ux-review/SKILL.md",
+      "disposition": "generated",
+      "target_paths": [
+        ".claude/skills/ux-review/SKILL.md"
+      ],
+      "generated_from": ".agents/skills/ux-review/SKILL.md",
+      "generator": "harness-generation/skills",
+      "parity_group": "skill:ux-review",
       "consumers": [
         "claude-code",
         "copilot-vscode",
@@ -6349,6 +6604,336 @@
       "decision_status": "approved"
     },
     {
+      "id": "codex:agent:ux-brief-facilitator",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator",
+      "source_path": ".codex/agents/ux-brief-facilitator.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator.toml"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-brief-facilitator.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
+      "id": "codex:agent:ux-brief-facilitator-c1",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator-c1",
+      "source_path": ".codex/agents/ux-brief-facilitator-c1.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator-c1.toml"
+      ],
+      "generated_from": ".codex/agents/ux-brief-facilitator.toml",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-brief-facilitator-c2",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator-c2",
+      "source_path": ".codex/agents/ux-brief-facilitator-c2.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator-c2.toml"
+      ],
+      "generated_from": ".codex/agents/ux-brief-facilitator.toml",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-brief-facilitator-c3",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator-c3",
+      "source_path": ".codex/agents/ux-brief-facilitator-c3.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator-c3.toml"
+      ],
+      "generated_from": ".codex/agents/ux-brief-facilitator.toml",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-brief-facilitator-c3-elevated",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator-c3-elevated",
+      "source_path": ".codex/agents/ux-brief-facilitator-c3-elevated.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator-c3-elevated.toml"
+      ],
+      "generated_from": ".codex/agents/ux-brief-facilitator.toml",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-brief-facilitator-c4",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-brief-facilitator-c4",
+      "source_path": ".codex/agents/ux-brief-facilitator-c4.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-brief-facilitator-c4.toml"
+      ],
+      "generated_from": ".codex/agents/ux-brief-facilitator.toml",
+      "parity_group": "agent:ux-brief-facilitator",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-designer",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer",
+      "source_path": ".codex/agents/ux-designer.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer.toml"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-designer.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
+      "id": "codex:agent:ux-designer-c1",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer-c1",
+      "source_path": ".codex/agents/ux-designer-c1.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer-c1.toml"
+      ],
+      "generated_from": ".codex/agents/ux-designer.toml",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-designer-c2",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer-c2",
+      "source_path": ".codex/agents/ux-designer-c2.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer-c2.toml"
+      ],
+      "generated_from": ".codex/agents/ux-designer.toml",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-designer-c3",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer-c3",
+      "source_path": ".codex/agents/ux-designer-c3.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer-c3.toml"
+      ],
+      "generated_from": ".codex/agents/ux-designer.toml",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-designer-c3-elevated",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer-c3-elevated",
+      "source_path": ".codex/agents/ux-designer-c3-elevated.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer-c3-elevated.toml"
+      ],
+      "generated_from": ".codex/agents/ux-designer.toml",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-designer-c4",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-designer-c4",
+      "source_path": ".codex/agents/ux-designer-c4.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-designer-c4.toml"
+      ],
+      "generated_from": ".codex/agents/ux-designer.toml",
+      "parity_group": "agent:ux-designer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-reviewer",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer",
+      "source_path": ".codex/agents/ux-reviewer.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer.toml"
+      ],
+      "generated_from": "scripts/harness-generation/sources/agents/ux-reviewer.json",
+      "generator": "harness-generation/agents",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e4-copilot-workspace-settings.runbook.md"
+    },
+    {
+      "id": "codex:agent:ux-reviewer-c1",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer-c1",
+      "source_path": ".codex/agents/ux-reviewer-c1.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer-c1.toml"
+      ],
+      "generated_from": ".codex/agents/ux-reviewer.toml",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-reviewer-c2",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer-c2",
+      "source_path": ".codex/agents/ux-reviewer-c2.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer-c2.toml"
+      ],
+      "generated_from": ".codex/agents/ux-reviewer.toml",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-reviewer-c3",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer-c3",
+      "source_path": ".codex/agents/ux-reviewer-c3.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer-c3.toml"
+      ],
+      "generated_from": ".codex/agents/ux-reviewer.toml",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-reviewer-c3-elevated",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer-c3-elevated",
+      "source_path": ".codex/agents/ux-reviewer-c3-elevated.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer-c3-elevated.toml"
+      ],
+      "generated_from": ".codex/agents/ux-reviewer.toml",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
+      "id": "codex:agent:ux-reviewer-c4",
+      "ecosystem": "codex",
+      "kind": "agent",
+      "name": "ux-reviewer-c4",
+      "source_path": ".codex/agents/ux-reviewer-c4.toml",
+      "disposition": "generated",
+      "target_paths": [
+        ".codex/agents/ux-reviewer-c4.toml"
+      ],
+      "generated_from": ".codex/agents/ux-reviewer.toml",
+      "parity_group": "agent:ux-reviewer",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": null,
+      "decision_status": "approved"
+    },
+    {
       "id": "codex:agent:voidbeast-gpt41enhanced",
       "ecosystem": "codex",
       "kind": "agent",
@@ -6502,6 +7087,22 @@
       "source_pointer": "/hooks/PreToolUse/2/hooks/4",
       "disposition": "native",
       "parity_group": "hook:enforce-epic-wave-barrier",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
+    },
+    {
+      "id": "codex:hook-registration:PreToolUse/%5E%28Bash%7Cshell_command%7Capply_patch%7CEdit%7CWrite%7Cmcp__.%2A%29%24/enforce-ux-write-boundary",
+      "ecosystem": "codex",
+      "kind": "hook-registration",
+      "name": "PreToolUse/^(Bash|shell_command|apply_patch|Edit|Write|mcp__.*)$/enforce-ux-write-boundary",
+      "source_path": ".codex/hooks/pretooluse-dispatch.json",
+      "source_pointer": "/hooks/PreToolUse/2/hooks/6",
+      "disposition": "native",
+      "parity_group": "hook:enforce-ux-write-boundary",
       "consumers": [
         "codex"
       ],
@@ -6865,6 +7466,22 @@
       "decision_ref": "#1030:hook-parity-dispositions.md"
     },
     {
+      "id": "codex:hook-registration:UserPromptSubmit//record-ux-approval",
+      "ecosystem": "codex",
+      "kind": "hook-registration",
+      "name": "UserPromptSubmit//record-ux-approval",
+      "source_path": ".codex/config.toml",
+      "source_pointer": "[[hooks.UserPromptSubmit]]",
+      "disposition": "native",
+      "parity_group": "hook:ux-approval-capture",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 5,
+      "decision_status": "provisional",
+      "decision_ref": "#1030:hook-parity-dispositions.md"
+    },
+    {
       "id": "codex:mcp-server:drm-harness",
       "ecosystem": "codex",
       "kind": "mcp-server",
@@ -7010,6 +7627,22 @@
       "source_pointer": "description",
       "disposition": "native",
       "parity_group": "skill-field:description",
+      "consumers": [
+        "codex"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e2-codex-claude-frontmatter.runbook.md"
+    },
+    {
+      "id": "codex:skill-frontmatter-field:disable-model-invocation",
+      "ecosystem": "codex",
+      "kind": "skill-frontmatter-field",
+      "name": "disable-model-invocation",
+      "source_path": ".agents/skills",
+      "source_pointer": "disable-model-invocation",
+      "disposition": "native",
+      "parity_group": "skill-field:disable-model-invocation",
       "consumers": [
         "codex"
       ],
@@ -8896,6 +9529,106 @@
         ".claude/skills/update-status/SKILL.md"
       ],
       "parity_group": "skill:update-status",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-approve",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-approve",
+      "source_path": ".agents/skills/ux-approve/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-approve/SKILL.md"
+      ],
+      "parity_group": "skill:ux-approve",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-brief",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-brief",
+      "source_path": ".agents/skills/ux-brief/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-brief/SKILL.md"
+      ],
+      "parity_group": "skill:ux-brief",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-design",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-design",
+      "source_path": ".agents/skills/ux-design/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-design/SKILL.md"
+      ],
+      "parity_group": "skill:ux-design",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-orchestrate",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-orchestrate",
+      "source_path": ".agents/skills/ux-orchestrate/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-orchestrate/SKILL.md"
+      ],
+      "parity_group": "skill:ux-orchestrate",
+      "consumers": [
+        "codex",
+        "copilot-vscode",
+        "copilot-cli"
+      ],
+      "owner_child": 3,
+      "decision_status": "provisional",
+      "decision_ref": "#1025:runbooks/e1-copilot-duplicate-skill-listing.runbook.md"
+    },
+    {
+      "id": "codex:skill:ux-review",
+      "ecosystem": "codex",
+      "kind": "skill",
+      "name": "ux-review",
+      "source_path": ".agents/skills/ux-review/SKILL.md",
+      "disposition": "shared",
+      "target_paths": [
+        ".claude/skills/ux-review/SKILL.md"
+      ],
+      "parity_group": "skill:ux-review",
       "consumers": [
         "codex",
         "copilot-vscode",

@@ -162,6 +162,14 @@
           {
             "type": "command",
             "command": "pwsh -NoProfile -File .claude/hooks/enforce-docs-role-write-scope.ps1"
+          },
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File .claude/hooks/enforce-ux-write-boundary.ps1"
+          },
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File .claude/hooks/enforce-ux-agent-write-scope.ps1"
           }
         ]
       },
@@ -171,6 +179,15 @@
           {
             "type": "command",
             "command": "pwsh -NoProfile -File .claude/hooks/enforce-owner-directive-pass-down.ps1"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -File .claude/hooks/enforce-ux-approve-typed-invocation.ps1"
           }
         ]
       }

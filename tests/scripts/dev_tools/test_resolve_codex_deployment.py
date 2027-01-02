@@ -200,6 +200,32 @@ def test_resolves_discovery_specialist_families(family: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "family", ["ux-brief-facilitator", "ux-designer", "ux-reviewer"]
+)
+@pytest.mark.parametrize(
+    ("band", "context", "suffix", "model", "reasoning"),
+    [
+        ("C1", "standalone", "c1", "gpt-6-luna", "low"),
+        ("C2", "standalone", "c2", "gpt-6.1-sol", "medium"),
+        ("C3", "standalone", "c3", "gpt-6.1-sol", "high"),
+        ("C4", "standalone", "c4", "gpt-6-astra", "max"),
+        ("C3", "epic_execution_child", "c3-elevated", "gpt-6-astra", "high"),
+    ],
+)
+def test_resolves_ux_agent_families_per_band(
+    family: str, band: str, context: str, suffix: str, model: str, reasoning: str
+) -> None:
+    """Route each agent of the gated UX workflow to its band profile (#1328)."""
+
+    receipt = resolve_codex_deployment(family, band, context, band)
+
+    assert receipt["logical_agent"] == family
+    assert receipt["deployment_agent"] == f"{family}-{suffix}"
+    assert receipt["model"] == model
+    assert receipt["model_reasoning_effort"] == reasoning
+
+
+@pytest.mark.parametrize(
     ("agent", "band", "context", "ceiling", "message"),
     [
         ("unknown", "C1", "standalone", "C1", "Unsupported Codex logical agent"),

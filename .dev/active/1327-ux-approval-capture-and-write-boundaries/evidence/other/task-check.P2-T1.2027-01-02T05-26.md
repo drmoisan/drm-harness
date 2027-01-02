@@ -1,0 +1,6 @@
+# task-check.P2-T1 (remediation cycle 4, issue #1327)
+
+Timestamp: 2027-01-02T05-26
+Command: sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pester -TestPath <the 19 Pester files of the gate union>; env -u VIRTUAL_ENV sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh pytest <the seven pytest files of the union>; sh .claude/skills/test-execution-policy/scripts/run-test-suite.sh jest-extension test/lib/push-down/push-down-bundle-manifest-completeness.test.ts
+EXIT_CODE: 1
+Output Summary: Task check of P2-T1. Pester union: 3511 passed, 564 failed, 6 skipped, read from the shard logs; launcher exit 1 because the [expect-fail] cases of Phase 1 still fail until P2-T2. The sorted list of failing names equals the list of the Phase 1 gate, so no case that passed before the task fails, and every case of ux-write-boundary-command-structure.Tests.ps1 passes on both copies. pytest: exit 0, 78 passed. jest-extension: exit 0, 6 passed. The four copies of ux-write-boundary-command-structure.ps1 have one SHA-256 hash (339 lines); each entry file equals its bundle copy. Format check and analyzer: 0 drift and 0 findings on the eight changed PowerShell files. Each pack manifest gained one line.

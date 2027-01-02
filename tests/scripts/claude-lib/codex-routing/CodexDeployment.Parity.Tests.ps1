@@ -107,12 +107,32 @@ Describe 'Resolve-CodexDeployment agent family resolution' {
             'task-researcher', 'prd-feature', 'pr-author', 'commit-steward', 'python-typed-engineer',
             'powershell-typed-engineer', 'csharp-typed-engineer', 'typescript-engineer',
             'legacy-parity-analyst', 'runtime-characterization-analyst',
-            'requirements-reconciler', 'migration-coverage-reviewer'
+            'requirements-reconciler', 'migration-coverage-reviewer',
+            'ux-brief-facilitator', 'ux-designer', 'ux-reviewer'
         )
         foreach ($family in $families) {
             $result = Resolve-CodexDeployment -LogicalAgent $family -ComplexityBand 'C1' `
                 -ExecutionContext 'standalone' -OrchestrationComplexityCeiling 'C1'
             $result['deployment_agent'] | Should -Be "$family-c1"
+        }
+    }
+
+    It 'resolves each UX agent family to its deployment per band' {
+        # Issue #1328: the last row is the C3 elevation of an epic child.
+        $rows = @(
+            @{ Band = 'C1'; Context = 'standalone'; Suffix = 'c1'; Model = 'gpt-6-luna' }
+            @{ Band = 'C2'; Context = 'standalone'; Suffix = 'c2'; Model = 'gpt-6.1-sol' }
+            @{ Band = 'C3'; Context = 'standalone'; Suffix = 'c3'; Model = 'gpt-6.1-sol' }
+            @{ Band = 'C4'; Context = 'standalone'; Suffix = 'c4'; Model = 'gpt-6-astra' }
+            @{ Band = 'C3'; Context = 'epic_execution_child'; Suffix = 'c3-elevated'; Model = 'gpt-6-astra' }
+        )
+        foreach ($family in 'ux-brief-facilitator', 'ux-designer', 'ux-reviewer') {
+            foreach ($row in $rows) {
+                $result = Resolve-CodexDeployment -LogicalAgent $family -ComplexityBand $row.Band `
+                    -ExecutionContext $row.Context -OrchestrationComplexityCeiling $row.Band
+                $result['deployment_agent'] | Should -Be "$family-$($row.Suffix)"
+                $result['model'] | Should -Be $row.Model
+            }
         }
     }
 

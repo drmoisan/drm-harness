@@ -39,6 +39,10 @@ $script:ConfigMergeablePathKey = 'mergeable_paths'
 # third matching step so a root-level file can satisfy it (Test-MergeablePath).
 $script:AnyDepthPrefix = '**/'
 
+# Mergeable-path verdicts by content (Test-MergeablePath, issue #1307). The comparison
+# is ordinal, and a -Force import starts a new, empty memo.
+$script:MergeableVerdictMemo = [System.Collections.Generic.Dictionary[string, bool]]::new([System.StringComparer]::Ordinal)
+
 # Separator used in an overlapping-pair detail string. The pair is ordered
 # ordinally before formatting so the detail is identical in both argument orders.
 $script:PairDetailSeparator = ' ~ '
@@ -85,6 +89,11 @@ function Test-MergeablePath {
         and so excludes a root-level file; retesting a concrete entry with the
         anchor removed admits packages.config at the repository root.
 
+        The verdict depends only on the two arguments, so each distinct
+        combination is evaluated once per module instance (issue #1307). The
+        memo key holds the pattern count, each pattern preceded by its length,
+        and the entry, so two different combinations never share a key.
+
     .PARAMETER Entry
         One radius paths entry: a concrete repository-relative path or a glob.
 
@@ -96,6 +105,46 @@ function Test-MergeablePath {
         System.Boolean. True when the entry belongs to the mergeable class and is
         therefore excluded from the comparison. A glob entry is never mergeable
         unless it equals a configured pattern character for character.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
+        [string] $Entry,
+        [Parameter(Mandatory = $true)]
+        [AllowEmptyCollection()]
+        [AllowEmptyString()]
+        [string[]] $MergeablePath
+    )
+
+    $key = [System.Text.StringBuilder]::new()
+    [void] $key.Append($MergeablePath.Count).Append(';')
+    foreach ($pattern in $MergeablePath) {
+        [void] $key.Append($pattern.Length).Append(':').Append($pattern)
+    }
+    $memoKey = $key.Append($Entry).ToString()
+    $verdict = $false
+    if (-not $script:MergeableVerdictMemo.TryGetValue($memoKey, [ref] $verdict)) {
+        $verdict = Get-MergeablePathVerdict -Entry $Entry -MergeablePath $MergeablePath
+        $script:MergeableVerdictMemo[$memoKey] = $verdict
+    }
+    return $verdict
+}
+
+function Get-MergeablePathVerdict {
+    <#
+    .SYNOPSIS
+        Evaluate the three comparisons of Test-MergeablePath without the memo (private helper).
+
+    .PARAMETER Entry
+        One radius paths entry.
+
+    .PARAMETER MergeablePath
+        Configured patterns; an empty collection matches nothing.
+
+    .OUTPUTS
+        System.Boolean. True when the entry belongs to the mergeable class.
     #>
     [CmdletBinding()]
     [OutputType([bool])]

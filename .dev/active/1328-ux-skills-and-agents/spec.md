@@ -3,9 +3,9 @@
 - **Issue:** #1328
 - **Parent:** epic ux-gated-workflow (#1325), wave-2 child; integration branch `epic/ux-gated-workflow-integration`
 - **Owner:** drmoisan
-- **Last Updated:** 2026-12-31
+- **Last Updated:** 2027-01-02
 - **Status:** Draft
-- **Version:** 0.2
+- **Version:** 0.3
 - **Work Mode:** full-feature
 - **Run mode:** epic fast mode, `child_ci: integration_only`
 - **Primary technical source:** `.dev/active/1328-ux-skills-and-agents/research/research.2026-12-31T01-28.md`
@@ -17,7 +17,7 @@ The ux-gated-workflow epic (#1325) adds a gated UX workflow to drm-harness. Wave
 
 This child adds four skills (`ux-orchestrate`, `ux-brief`, `ux-design`, `ux-review`), three agents (`ux-brief-facilitator`, `ux-designer`, `ux-reviewer`), the Codex model-routing entries for the three agents, and one Claude PreToolUse hook (`enforce-ux-agent-write-scope.ps1`) that restricts the write scope of the three agents. All skill and agent files are produced through the harness sources and `scripts/harness-generation/Invoke-HarnessGeneration.ps1` for Claude and Codex, and reach Copilot through the consumer lists of `config/harness-parity-matrix.json` (D1, D3, D9).
 
-The counts above (four skills, three agents) and the five Codex profile variants per agent are supported by `## Numeric Derivation Evidence` in `.dev/active/1328-ux-skills-and-agents/research/2026-12-31T01-45-ux-skills-and-agents-research.md`, claims N2 and N1, each derived over an exhaustive repository search scope with two independent derivations and an explicit member-set comparison.
+The counts above (four skills, three agents) and the five Codex profile variants per agent are supported by `## Numeric Derivation Evidence` in `.dev/active/1328-ux-skills-and-agents/research/2026-12-31T01-35-ux-skills-and-agents-research.md`, claims N2a, N2b, and N1, each derived over an exhaustive repository search scope with two independent derivations and an explicit member-set comparison.
 
 ## Scope and Owned Scenarios
 
@@ -32,10 +32,10 @@ The counts above (four skills, three agents) and the five Codex profile variants
 - Runs in the main session, as `orchestrate` does (D9). The Claude copy carries no `context` and no `agent` frontmatter key. The Codex source uses root-session wording and reads the operation and arguments from the invoking user request.
 - Claude-only frontmatter and the `$ARGUMENTS` block enter through `scripts/harness-generation/sources/skills/ux-orchestrate.substitutions.json`: `argument-hint: "[start|resume|status|revise|select|approve|handoff] [workflow-slug] [args]"` and an `## Invocation Argument` section.
 - Operations, each a `###` subsection under `## Operations`:
-  - `### Start`: creates a run for a workflow slug and an application profile (`electron-react-sidecar` or `web-react`) through the wave-0 functions, optionally names an approved shared visual foundation (see `### Shared visual foundation reuse`), and delegates the application audit and interview to `ux-brief-facilitator`.
-  - `### Resume`: reads `artifacts/orchestration/ux-state.json`, verifies through the wave-0 functions that every referenced artifact exists and that every recorded approval manifest hash still equals the recomputed hash, reports each stale approval, and distinguishes a run waiting for an owner decision from a technical execution failure.
+  - `### Start`: creates a run for a workflow slug and an application profile (`electron-react-sidecar` or `web-react`), optionally names an approved shared visual foundation (see `### Shared visual foundation reuse`), and delegates the application audit and interview to `ux-brief-facilitator`. The `repository` value of the run is the value of `Get-UxApprovalRepositoryKey`. The profile is read with `Get-UxApplicationProfile` from `.dev/ux/application-profile.json`; there is no default profile, and a refusal is reported with its next action.
+  - `### Resume`: reads `artifacts/orchestration/ux-state.json` through `Get-UxResumptionReport`, with the scriptblock of `Get-UxApprovalReceiptLookup` passed as `-ReceiptLookup`, verifies that every referenced artifact exists and that every recorded approval manifest hash still equals the recomputed hash, reports each stale approval, and distinguishes a run waiting for an owner decision from a technical execution failure.
   - `### Status`: reports the current gate, the state of G1 to G4, the pending decision or blocker, the next required action, and the uncovered write-boundary paths recorded for the run (D14).
-  - `### Revise`: applies a requested change to a decision through the wave-0 dependency-tag invalidation function (D15). A change to a tagged input reopens that gate and every downstream gate. Any other change is recorded as a correction, and `ux-reviewer` is delegated to state its materiality.
+  - `### Revise`: applies a requested change to a decision through `Get-UxInvalidatedGates` (D15). A change to a tagged input reopens that gate and every downstream gate. Any other change is recorded as a correction in `corrections.md` of the workflow's durable records, and `ux-reviewer` is delegated to state its materiality.
   - `### Select`: records the owner's choice among presented alternatives at G2 or G3 as the candidate for approval. A selection is not an approval.
   - `### Approve`: records an approval only under `## Approval Recording`.
   - `### Handoff Request`: permitted only when G4 is approved, the G4 approval is not stale, and no blocking finding is unresolved. Until the wave-3 skill `ux-implementation-handoff` exists, the operation reports that skill as unavailable by name and performs no handoff.
@@ -51,23 +51,33 @@ The counts above (four skills, three agents) and the five Codex profile variants
   - G2 structure: information architecture, navigation, principal flows, and low-fidelity layouts for two or three alternatives with equivalent tasks and content, as rendered evidence.
   - G3 visual direction: representative screens on the selected structure (hierarchy, typography, spacing, density, color, components, profile window sizes), as rendered evidence.
   - G4 interaction and readiness: state and transition specification, a bounded preview where needed, and the `ux-reviewer` findings with every finding resolved or explicitly dispositioned.
-- `## Readiness`: a gate presentation does not claim readiness when any required review material is missing, when a manifest file hash does not match, or when a blocking finding is unresolved. In each case it states the next required action (UX-10).
-- `## Approval Recording`: the coordinator records an approval only after it consumes, through the wave-1 receipt lookup function, a receipt that satisfies every condition below. The section lists the conditions as labeled items:
+- `## Readiness`: readiness is evaluated with `Test-UxGateReadiness` (`Ready`, `ReasonCodes`, `NextAction`). A gate presentation does not claim readiness when any required review material is missing, when a manifest file hash does not match, or when a blocking finding is unresolved. In each case it states the next required action (UX-10).
+- `## Approval Recording`: the coordinator records an approval only after it consumes, through `Find-UxApprovalReceipt`, a receipt that satisfies every condition below. The section lists the conditions as labeled items:
   - `- Gate match:` the receipt gate equals the current pending gate.
   - `- Option match:` the receipt option equals the selected option.
   - `- Scope match:` the receipt repository and workflow scope equal the run scope.
   - `- Unexpired:` the receipt is within its validity window as defined by the wave-1 contract.
   - `- Manifest hash match:` the approval manifest recomputed at recording time equals the manifest hash of the material presented at the gate.
-  - The recorded approval record carries the wave-0 fields: gate, repository and workflow scope, option, `manifest_sha256`, receipt reference (`receipt_sha256`, session, time), accepted uncertainties, next permitted scope, and `depends_on` tags.
+  - `- Not replayed:` the receipt was created at or after the instant at which the gate was last opened (`gate_opened_at`), and its hash is not already used by an approval record.
+  - The section states the recording order:
+    1. `Find-UxApprovalReceipt` must return the status `Found`. Any other status (`Missing`, `Expired`, `UnrelatedScope`, `Malformed`, `Replayed`) records nothing.
+    2. The receipt reference is taken from the receipt that `Get-UxApprovalReceiptByHash` returns.
+    3. The record path is `.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json` with the next sequence, beside `<gate>-<sequence>.manifest.json`. An existing record is not overwritten.
+    4. The record is checked with `Test-UxApprovalRecord -AtRecordTime -ReceiptLookup <scriptblock>`, where the scriptblock is that of `Get-UxApprovalReceiptLookup`. It is written only when the check returns valid.
+  - The recorded approval record carries the delivered fields: `schema_version`, `gate`, `scope.repository`, `scope.workflow_slug`, `option`, `candidate_lineage`, `manifest_sha256`, `receipt.receipt_sha256`, `receipt.session`, `receipt.recorded_at`, `receipt.expires_at`, `approved_at`, `accepted_uncertainties`, `next_permitted_scope` (`none` for G1 and G2, `preview` for G3, `production` for G4), `depends_on`, `reuses`, `source` (`owner_receipt`), and `fixture` (optional; synthetic records only).
   - When any condition fails, no approval is recorded, and the coordinator reports the failing condition and instructs the owner to type `/ux-approve <gate> <option>`. The coordinator does not define that command (wave 1 owns it).
 - `## Not Consent`: a labeled list stating that none of the following constitutes an approval: an agent recommendation, a planning directive, an owner-directive block, validator success, the existence of a hash, an approval of a different candidate, and any `ux-reviewer` output.
 - `## Model Routing`: on Claude, the coordinator applies `## Model Selection` of the `orchestrate` skill to each delegation to the three agents (assess band, resolve model, record the routing receipt in the run state, pass `model` on the delegation). On Codex, the coordinator resolves the agent profile through `codex-model-routing` (`<agent>-c<n>`).
-- `## Enforcement Boundaries`: states what is mechanical and what is policy: the wave-1 write-boundary hook (Claude and Codex), the Claude hook `enforce-ux-agent-write-scope.ps1` (Claude only), the receipt requirement (both runtimes; prevents agent fabrication, not cryptographic authentication, D11), and the Codex reviewer restriction (policy only). It states that a `Write(<path>)` entry in an agent `tools` list is not a mechanical boundary.
+- `## Enforcement Boundaries`: states what is mechanical and what is policy: the wave-1 write-boundary hook (Claude and Codex), the Claude hook `enforce-ux-agent-write-scope.ps1` (Claude only), the receipt requirement (both runtimes; prevents agent fabrication, not cryptographic authentication, D11), and the Codex reviewer restriction (policy only). It states that a `Write(<path>)` entry in an agent `tools` list is not a mechanical boundary. It also states that:
+  - staging or committing `.dev/ux/` records is not exempt from the preimplementation gate (epic coordinator decision CD-2), and the coordinator reports uncommitted records;
+  - preview and production code remains an implementation write under that gate, in addition to the UX write boundary;
+  - the uncovered path classes are those of the `## Uncovered Paths` section of the `ux-approve` skill, which this section carries.
 - `## Upstream Contracts`: cites each consumed contract by its Planned Contract Name (see `## Upstream Contract Verification`).
+- Library use: no command-line entry exists for the library. The skill gives one worked PowerShell 7 call form that imports the module and passes the byte reader (path to raw bytes, or null when unreadable), the clock, and, for the receipt functions, the directory lister. The Claude libraries are at `.claude/lib/ux-workflow/` and `.claude/lib/ux-approval/`. On Codex they are at `.codex/lib/ux-workflow/` and `.codex/lib/ux-approval/`, stored under `extensions/drm-harness/resources/lib/`; no physical `.codex/lib/` directory is created in this repository.
 
 ### Shared visual foundation reuse (UX-15, skill side)
 
-- `ux-orchestrate` `### Start` accepts an explicit reference to an approved shared visual foundation from another workflow slug in the same repository. The coordinator records the reference (approval record path, `manifest_sha256`, `depends_on` tags), verifies through the wave-0 staleness check that it is not stale, and never copies the approval record into the new run.
+- `ux-orchestrate` `### Start` accepts an explicit reference to an approved shared visual foundation from another workflow slug in the same repository. The coordinator records the reference with its `depends_on` tags, and the new approval record carries it as a `reuses` entry (`workflow_slug`, `gate`, `approval_record_path`, `manifest_sha256`). The coordinator verifies through `Test-UxApprovalManifestCurrent` that it is not stale, and never copies the approval record into the new run.
 - `ux-design` `## Shared Visual Foundation Reuse` states that reused decisions are cited with their approval reference, and that every new workflow-specific decision goes through its gate.
 
 ### Skill `ux-brief`
@@ -89,7 +99,7 @@ Required sections:
 - `## Visual Alternatives`: alternatives built on the selected structure with comparable content.
 - `## Revised and Combined Candidates`: a revised, rejected-then-revised, or combined candidate is rendered and its evidence captured before it is presented for approval; an approval of a previous candidate does not transfer (UX-04).
 - `## State and Interaction Coverage`: default, loading, empty, success, error, cancellation, recovery, and unavailable-service states, keyboard navigation, focus, transitions, and asynchronous sidecar behavior; an inapplicable state is marked with a reason.
-- `## Visual Evidence`: G2 and G3 evidence is rendered HTML/CSS captured to PNG through the wave-1 capture command and recorded as approval-manifest entries; prose is never visual evidence (D5); optional Penpot targets are recorded through the wave-1 adapter only.
+- `## Visual Evidence`: G2 and G3 evidence is rendered HTML/CSS captured to PNG through the wave-1 capture command and recorded as approval-manifest entries; prose is never visual evidence (D5); optional Penpot targets are recorded through the wave-1 adapter only. The coordinator performs an optional Penpot step, because `ux-designer` has no Penpot tool and no adapter entry. The section states that the evidence library has no Codex copy until #1330, so the capture command is not available on a Codex destination before then.
 - `## Shared Visual Foundation Reuse`: as above.
 
 ### Skill `ux-review`
@@ -107,7 +117,7 @@ Required sections:
 | Agent | Claude `tools` | `skills` preload | Claude `model` default | Notes |
 |---|---|---|---|---|
 | `ux-brief-facilitator` | `Read`, `Grep`, `Glob`, `Write`, `Edit` | `ux-brief` | `sonnet` | No Bash. Writes brief drafts under `.dev/ux/<workflow-slug>/`. |
-| `ux-designer` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, one Bash entry for the wave-1 capture command | `ux-design` | `opus` | The Bash entry form is fixed by the Phase 0 reconciliation of the evidence-capture contract. |
+| `ux-designer` | `Read`, `Grep`, `Glob`, `Write`, `Edit`, one Bash entry for `Invoke-UxEvidenceCapture.ps1` | `ux-design` | `opus` | The Bash entry covers `pwsh -NoProfile -File .claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1` and its arguments only. No Penpot tool and no Penpot adapter entry. |
 | `ux-reviewer` | `Read`, `Grep`, `Glob`, `Write(/.dev/ux/**/review/**)` | `ux-review` | `opus` | No `Bash`, `Edit`, `MultiEdit`, `NotebookEdit`, or MCP entry. |
 
 - All three: `memory: project`; no agent-scoped hooks in frontmatter; no `context` key.
@@ -123,15 +133,15 @@ Modeled on `.claude/hooks/enforce-docs-role-write-scope.ps1` (dependency guard, 
 | U0 | Payload has no `agent_type`, or `agent_type` is not `ux-brief-facilitator`, `ux-designer`, or `ux-reviewer` | No output (passthrough). |
 | U1 | `agent_type` is `ux-reviewer` and the tool is `Bash` | Deny. |
 | U2 | `agent_type` is `ux-reviewer`, the tool is `Write`, `Edit`, `MultiEdit`, or `NotebookEdit`, and the normalized target is not under `.dev/ux/<workflow-slug>/review/` | Deny. |
-| U3 | Any of the three agents, a file-writing tool, and the normalized target is the approval-record path, `artifacts/orchestration/ux-state.json`, or under the receipt store root | Deny. |
-| U4 | `ux-brief-facilitator` or `ux-designer`, the tool is `Bash`, and the command text contains a protected path of U3 as a literal | Deny. |
+| U3 | Any of the three agents, a file-writing tool, and the target is a file under `.dev/ux/<workflow-slug>/approvals/`, is `artifacts/orchestration/ux-state.json`, or is under the receipt store root | Deny. |
+| U4 | `ux-brief-facilitator` or `ux-designer`, the tool is `Bash`, and the command text contains a protected path of U3 as a literal; for the receipt store, the absolute store root or its last two path segments, which covers the `~/` spelling | Deny. |
 | U5 | Any other call by the three agents | No output (other hooks decide). |
 | U6 | The dependency guard fails to load or a dependency fails | Deny (fail closed), as the docs-role hook does. |
 
 - Deny reasons start with `UX_AGENT_WRITE_SCOPE_BLOCKED: rule <id> - ` followed by the detail.
 - Path normalization: a target is converted to a repository-relative, forward-slash path; an absolute path outside the repository root, a path containing a `..` segment, and a `<workflow-slug>` segment that is empty, `.`, or `..` are outside the findings path. Comparison is ordinal and case-sensitive.
-- The approval-record subpath and the receipt store root are constants fixed by the Phase 0 reconciliation task. Until reconciled, U2 (an allowlist) is complete without them.
-- Registration: one hook entry in `.claude/hooks/pretooluse-dispatch.json` in the existing `Write|Edit|MultiEdit|NotebookEdit|Bash` group (appended after the docs-role hook so that existing `source_pointer` values do not shift; the plan confirms the group index), with the bundle registry copy and a `claude:hook-registration:` matrix entry. Never registered beside the dispatcher (execution-environment `## Hook Execution Context`).
+- The receipt store root is the value that `Get-UxApprovalReceiptStoreRoot` returns through an injectable profile resolver. The store lies outside the repository, so an absolute target is compared with the store root before the repository-relative step.
+- Registration: one hook entry in `.claude/hooks/pretooluse-dispatch.json` in the existing `Write|Edit|MultiEdit|NotebookEdit|Bash` group (appended as the last hook of the group, after `enforce-ux-write-boundary.ps1`, so that existing `source_pointer` values do not shift), with the bundle registry copy and a `claude:hook-registration:` matrix entry. Never registered beside the dispatcher (execution-environment `## Hook Execution Context`).
 - Obfuscated Bash commands (variable-held or run-time-built paths) are out of scope for U4, consistent with D14 and decision D18 of the preimplementation gate.
 - Codex: no Codex PreToolUse hook reads an agent identity. On Codex the reviewer restriction is policy-only, stated in `ux-review` `## No Approval Authority` and `ux-orchestrate` `## Enforcement Boundaries`; the D11 receipt requirement is the backstop.
 - Isolated subagents run `main`'s hook scripts, so this hook is proven by its Pester suite, not by a live subagent run (execution-environment `## Hook Execution Context`).
@@ -159,14 +169,38 @@ Modeled on `.claude/hooks/enforce-docs-role-write-scope.ps1` (dependency guard, 
 
 ## Data & State
 
-- Run state: `artifacts/orchestration/ux-state.json` (wave-0 schema). The coordinator records `complexity_assessments[]` and `model_routing_receipts[]` for UX delegations there under key names confirmed in Phase 0.
-- Durable records: `.dev/ux/<workflow-slug>/` (brief, alternatives, evidence, approval records, review findings under `review/`, handoff).
+- Run state: `artifacts/orchestration/ux-state.json` (wave-0 schema). The coordinator records four top-level keys there: `complexity_assessments` and `model_routing_receipts` for UX delegations, in the shape of the orchestrator checkpoint; `gate_opened_at`, one instant per gate, the instant at which the gate was last opened; and `uncovered_write_boundary_events`, the uncovered write-boundary paths recorded for the run. The #1326 schema tolerates unknown top-level keys, so no schema or validator changes.
+- Durable records: `.dev/ux/<workflow-slug>/` (brief, alternatives, evidence, approval records and manifests under `approvals/`, `corrections.md`, review findings under `review/`, handoff).
 - Receipts: outside the workspace (wave 1). The run state and approval record hold only the receipt reference.
 - No migration or backfill.
 
 ## Upstream Contract Verification
 
-None of the upstream contracts exists in this worktree (research section 4, negative-evidence record). This child cites the Planned Contract Names of `.dev/epics/ux-gated-workflow/epic.md` as its consumed contracts:
+Status on 2027-01-02, from `.dev/active/1328-ux-skills-and-agents/evidence/other/contract-reconciliation.2027-01-02T01-37.md` and, on the merged tree, `.dev/active/1328-ux-skills-and-agents/evidence/other/upstream-contracts.2027-01-02T06-54.md`:
+
+- Merged into `epic/ux-gated-workflow-integration`, with final names: #1326 (ux-run-state-and-approval-manifest), #1327 (ux-approval-capture-and-write-boundaries), #1329 (ux-visual-evidence-and-design-tools), and #1369 (Penpot adapter changes).
+- Not merged: none.
+
+Resolved names:
+
+| Contract | Resolved name | Source |
+|---|---|---|
+| Run-state artifact | `artifacts/orchestration/ux-state.json`; `validate_orchestration_artifacts.py ux-state <path>`; `scripts/dev_tools/validate_ux_state.py`; `extensions/drm-harness/src/lib/validate/ux-state-core.ts` | #1326, merged |
+| Shared library | `.claude/lib/ux-workflow/UxWorkflow.psm1`: `New-UxApprovalManifest`, `Get-UxApprovalManifestHash`, `Test-UxApprovalManifestCurrent`, `Get-UxInvalidatedGates`, `Get-UxGateState`, `Read-UxGateState`, `Test-UxGateReadiness`, `Get-UxResumptionReport`, `Test-UxApprovalRecord`, `Get-UxApplicationProfile` | #1326, merged |
+| Application profile selection | `.dev/ux/application-profile.json` | #1326, merged |
+| Approval record and manifest | `.dev/ux/<workflow-slug>/approvals/<gate>-<sequence>.json` and `<gate>-<sequence>.manifest.json`; fields as listed in `### Skill ux-orchestrate (main-session coordinator)` | #1326, merged |
+| Evidence capture | `.claude/lib/ux-evidence/Invoke-UxEvidenceCapture.ps1` | #1329, merged |
+| Penpot adapter | `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`; runbook `.claude/lib/ux-evidence/penpot-live-check-runbook.md` | #1329 and #1369, merged |
+| Preview templates | `.claude/lib/ux-evidence/templates/` | #1329, merged |
+| Receipt library | `.claude/lib/ux-approval/UxApprovalReceipt.psm1` and `UxApprovalReceiptLookup.psm1`: `Find-UxApprovalReceipt`, `Get-UxApprovalReceiptByHash` and `Get-UxApprovalReceiptLookup` (epic coordinator decision CD-1), `Get-UxApprovalRepositoryKey`, `Get-UxApprovalReceiptStoreRoot` | #1327, merged |
+| Receipt store | normally `<user profile>/.drm-harness/ux-approval`, outside the repository; receipt lifetime 60 minutes | #1327, merged |
+| Owner command | skill `ux-approve`, typed only by the owner; its `## Uncovered Paths` section | #1327, merged |
+| Write-boundary hook | `enforce-ux-write-boundary.ps1`, last hook of the `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash` group; context prefix `UX_WRITE_BOUNDARY_UNCOVERED:` | #1327, merged |
+| Preimplementation gate exemption | `.dev/ux/application-profile.json` and the record and manifest files under `approvals/` only; `git add` and `git commit` are not exempt (CD-2) | #1327, merged |
+
+CD-1 and CD-2 are decisions of the epic coordinator, not owner approvals.
+
+This child cites the Planned Contract Names of `.dev/epics/ux-gated-workflow/epic.md` as its consumed contracts:
 
 | Contract | Planned name | Owner child | Consumed by |
 |---|---|---|---|
@@ -192,6 +226,12 @@ Phase 0 procedure (required of the plan):
 ## Contract Changes
 
 None. This child changes no Planned Contract Name. It adds the hook `enforce-ux-agent-write-scope.ps1` and the deny prefix `UX_AGENT_WRITE_SCOPE_BLOCKED:`, which no other child consumes.
+
+Additions, which change no upstream path, schema, or validator:
+
+- The findings folder `.dev/ux/<workflow-slug>/review/` in the record layout of #1326.
+- Four top-level keys of `ux-state.json` that the #1326 schema tolerates: `complexity_assessments`, `model_routing_receipts`, `gate_opened_at`, and `uncovered_write_boundary_events`.
+- The order in the `Write|Edit|MultiEdit|NotebookEdit|Bash` dispatch group: `enforce-ux-write-boundary.ps1` (#1327) is followed by `enforce-ux-agent-write-scope.ps1`, so the boundary hook is no longer the last hook of its group on Claude. The order assertion of #1327 is updated (see `### Tests`).
 
 ## Scope Note for Wave 3
 
@@ -231,7 +271,7 @@ Tests:
 - `tests/scripts/claude-hooks/enforce-ux-agent-write-scope.Tests.ps1`
 - `tests/scripts/claude-runtime/ux-skills-and-agents-contract.Tests.ps1`
 
-Modified files (not new) that wave 3 should know about: `config/harness-parity-matrix.json`; the three pack manifests above; `.claude/hooks/pretooluse-dispatch.json` and its bundle copy; the routing files in `## Files` (Routing).
+Modified files (not new) that wave 3 should know about: `config/harness-parity-matrix.json`; the three pack manifests above; `.claude/hooks/pretooluse-dispatch.json` and its bundle copy; the routing files in `## Files` (Routing); `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` (owned by #1327).
 
 ## Files
 
@@ -292,6 +332,7 @@ Per-surface inventory from research section 1 and section 2.
 |---|---|
 | `tests/scripts/claude-hooks/enforce-ux-agent-write-scope.Tests.ps1` | new |
 | `tests/scripts/claude-runtime/ux-skills-and-agents-contract.Tests.ps1` | new |
+| `tests/scripts/claude-hooks/ux-hooks.Registration.Tests.ps1` | modified (owned by #1327; the Claude order assertion is updated) |
 | `tests/scripts/claude-lib/codex-routing/CodexDeployment.Parity.Tests.ps1` | extended (rows for the new families) |
 | `tests/scripts/claude-lib/codex-routing/CodexDeployment.GeneratedFamilies.Parity.Tests.ps1` | unchanged; must pass |
 | `tests/scripts/dev_tools/test_resolve_codex_deployment.py` | extended |
@@ -303,14 +344,20 @@ Per-surface inventory from research section 1 and section 2.
 
 ## Constraints & Risks
 
-- Upstream contracts are prepared concurrently and are absent in this worktree; Phase 0 reconciles them on the integration branch and records `BLOCKED` when one is absent.
+- Upstream status: #1326, #1327, #1329, and #1369 are merged into the integration branch. Phase 0 confirmed their names on the merged tree and found none absent.
 - Generated files are never hand-edited; a conflict in a generated file is resolved by regenerating (D3).
 - Synthetic fixtures only; every simulated receipt and approval is labeled as a fixture. Tests verify structure, behavior, and integration, not exact prompt wording. No test creates a temporary file.
 - Production-file batch budget: five PowerShell production files (the hook and its bundle copy; `CodexDeployment.psm1` and two bundle copies) exceed the direct-mode cap of three; the run requires the large, preparation, or epic route exemption (execution-environment `## Batch Budget`).
 - `jest-extension` is in scope because of the TypeScript port edit; the cadence resolution `evidence/baseline/test-cadence-tier.2026-12-31T01-28.md` includes `pester`, `pytest`, and `jest-extension`.
 - Linux hook-suite CI runs on a case-sensitive file system: fixtures use forward-slash relative paths and exact case (execution-environment `## CI-Only Failure Classes`).
-- `/ux-approve` is a slash form that no skill defines; whether Claude Code delivers it to a UserPromptSubmit hook is a wave-1 risk. `ux-orchestrate` only instructs the owner to type it.
+- The skill `ux-approve` is delivered by #1327 and is typed only by the owner. This child does not create, edit, or call it; `ux-orchestrate` only instructs the owner to type it.
 - The dispatch registry `source_pointer` of existing matrix entries must not shift; the hook is appended to an existing group.
+
+## Open Question
+
+D13 states that the durable records are committed in the consuming repository. This spec defines no commit step, and CD-2 leaves `git add` and `git commit` of those records to the preimplementation gate: they need a ready orchestrator checkpoint or a declared bookkeeping root. The skill states this limit and reports uncommitted records. Whether the coordinator gets a commit operation, or the epic ships a default, is a scope decision for the epic and is not decided here.
+
+This question does not block execution of this child.
 
 ## Implementation Strategy
 
@@ -324,57 +371,57 @@ Per-surface inventory from research section 1 and section 2.
 
 UX-01 (primary owner) and coordinator operations:
 
-- [ ] `ux-orchestrate` source and every generated copy contain `## Operations` with the subsections `### Start`, `### Resume`, `### Status`, `### Revise`, `### Select`, `### Approve`, and `### Handoff Request`, verified by a heading-structure test over `.agents/skills/ux-orchestrate/SKILL.md`, `.claude/skills/ux-orchestrate/SKILL.md`, and both bundle copies.
-- [ ] The Claude copy of `ux-orchestrate` has frontmatter `argument-hint` and an `## Invocation Argument` section containing `$ARGUMENTS`, and has no `context` key and no `agent` key; the `.agents` source frontmatter has exactly the keys `name` and `description`. Verified by a frontmatter parse test.
-- [ ] `ux-orchestrate` `## Gate Order` contains a table whose gate rows are G1, G2, G3, G4 in that order, and the section states that a gate is presented only when every earlier gate is approved and not stale and that an approval is recorded only for the current pending gate. Verified by a table-order test.
-- [ ] `ux-orchestrate` `## Gate Presentation` contains the labeled items `Review material:`, `Recommendation:`, `Tradeoffs:`, `Uncertainties:`, and `Next permitted scope:` in that order, and names the gate-specific review material of G1, G2, G3, and G4. Verified by a label-order test.
-- [ ] `ux-orchestrate` `## Approval Recording` contains the labeled conditions `Gate match:`, `Option match:`, `Scope match:`, `Unexpired:`, and `Manifest hash match:`, names the wave-1 receipt lookup function by its reconciled name, and lists the approval-record fields of the wave-0 contract. Verified by a label test and a cross-reference test.
-- [ ] `ux-orchestrate` `## Not Consent` lists agent recommendation, planning directive, owner-directive block, validator success, hash existence, approval of a different candidate, and reviewer output. Verified by a label test.
-- [ ] `### Handoff Request` states the preconditions (G4 approved, not stale, no unresolved blocking finding) and that the operation reports `ux-implementation-handoff` as unavailable until that skill exists. Verified by a cross-reference test that accepts the name because it is listed in the epic Planned Contract Names.
-- [ ] `ux-brief` contains `## Application Audit`, `## Interview Batches`, `## Fact and Assumption Labels`, `## Brief Content`, `## No Invented Findings`, and `## Readiness for G1`, and `## Brief Content` contains a table with the ten areas of handoff section 3. Verified by heading and table-row tests.
-- [ ] Every cited skill, agent, and repository path in the four skills resolves to an existing file or to a name in the epic Planned Contract Names table (data-driven list in the test).
+- [x] `ux-orchestrate` source and every generated copy contain `## Operations` with the subsections `### Start`, `### Resume`, `### Status`, `### Revise`, `### Select`, `### Approve`, and `### Handoff Request`, verified by a heading-structure test over `.agents/skills/ux-orchestrate/SKILL.md`, `.claude/skills/ux-orchestrate/SKILL.md`, and both bundle copies.
+- [x] The Claude copy of `ux-orchestrate` has frontmatter `argument-hint` and an `## Invocation Argument` section containing `$ARGUMENTS`, and has no `context` key and no `agent` key; the `.agents` source frontmatter has exactly the keys `name` and `description`. Verified by a frontmatter parse test.
+- [x] `ux-orchestrate` `## Gate Order` contains a table whose gate rows are G1, G2, G3, G4 in that order, and the section states that a gate is presented only when every earlier gate is approved and not stale and that an approval is recorded only for the current pending gate. Verified by a table-order test.
+- [x] `ux-orchestrate` `## Gate Presentation` contains the labeled items `Review material:`, `Recommendation:`, `Tradeoffs:`, `Uncertainties:`, and `Next permitted scope:` in that order, and names the gate-specific review material of G1, G2, G3, and G4. Verified by a label-order test.
+- [x] `ux-orchestrate` `## Approval Recording` contains the labeled conditions `Gate match:`, `Option match:`, `Scope match:`, `Unexpired:`, and `Manifest hash match:`, names the wave-1 receipt lookup function by its reconciled name, and lists the approval-record fields of the wave-0 contract. Verified by a label test and a cross-reference test.
+- [x] `ux-orchestrate` `## Not Consent` lists agent recommendation, planning directive, owner-directive block, validator success, hash existence, approval of a different candidate, and reviewer output. Verified by a label test.
+- [x] `### Handoff Request` states the preconditions (G4 approved, not stale, no unresolved blocking finding) and that the operation reports `ux-implementation-handoff` as unavailable until that skill exists. Verified by a cross-reference test that accepts the name because it is listed in the epic Planned Contract Names.
+- [x] `ux-brief` contains `## Application Audit`, `## Interview Batches`, `## Fact and Assumption Labels`, `## Brief Content`, `## No Invented Findings`, and `## Readiness for G1`, and `## Brief Content` contains a table with the ten areas of handoff section 3. Verified by heading and table-row tests.
+- [x] Every cited skill, agent, and repository path in the four skills resolves to an existing file or to a name in the epic Planned Contract Names table (data-driven list in the test).
 
 Skill side of UX-03, UX-04, UX-10, UX-15:
 
-- [ ] UX-03: `ux-design` contains `## Structural Alternatives`, `## Visual Alternatives`, and `## Visual Evidence`; `## Visual Evidence` cites the wave-1 capture command and states that prose is not visual evidence. Verified by heading and cross-reference tests.
-- [ ] UX-04: `ux-design` contains `## Revised and Combined Candidates`, which states that the candidate is rendered and captured before it is presented and that a previous approval does not transfer; `ux-orchestrate` `## Approval Recording` requires the manifest hash match. Verified by heading and label tests.
-- [ ] UX-10: `ux-orchestrate` contains `## Readiness`, and `ux-review` contains `## Blocking Findings and Readiness`; both state the next required action when material is missing or a blocking finding is unresolved. Verified by heading tests.
-- [ ] UX-15: `ux-orchestrate` `### Start` and `ux-design` `## Shared Visual Foundation Reuse` reference the shared foundation by approval reference and `depends_on` tags and require review of new workflow-specific decisions. Verified by heading and cross-reference tests.
-- [ ] `ux-review` contains `## Review Independence`, `## Findings`, `## Blocking Findings and Readiness`, `## Correction Materiality`, and `## No Approval Authority`, and `## Findings` names the fields artifact, severity, evidence, and disposition and the path `.dev/ux/<workflow-slug>/review/`. Verified by heading and label tests.
-- [ ] `ux-design` contains `## State and Interaction Coverage` naming the states default, loading, empty, success, error, cancellation, recovery, and unavailable-service. Verified by a label test.
+- [x] UX-03: `ux-design` contains `## Structural Alternatives`, `## Visual Alternatives`, and `## Visual Evidence`; `## Visual Evidence` cites the wave-1 capture command and states that prose is not visual evidence. Verified by heading and cross-reference tests.
+- [x] UX-04: `ux-design` contains `## Revised and Combined Candidates`, which states that the candidate is rendered and captured before it is presented and that a previous approval does not transfer; `ux-orchestrate` `## Approval Recording` requires the manifest hash match. Verified by heading and label tests.
+- [x] UX-10: `ux-orchestrate` contains `## Readiness`, and `ux-review` contains `## Blocking Findings and Readiness`; both state the next required action when material is missing or a blocking finding is unresolved. Verified by heading tests.
+- [x] UX-15: `ux-orchestrate` `### Start` and `ux-design` `## Shared Visual Foundation Reuse` reference the shared foundation by approval reference and `depends_on` tags and require review of new workflow-specific decisions. Verified by heading and cross-reference tests.
+- [x] `ux-review` contains `## Review Independence`, `## Findings`, `## Blocking Findings and Readiness`, `## Correction Materiality`, and `## No Approval Authority`, and `## Findings` names the fields artifact, severity, evidence, and disposition and the path `.dev/ux/<workflow-slug>/review/`. Verified by heading and label tests.
+- [x] `ux-design` contains `## State and Interaction Coverage` naming the states default, loading, empty, success, error, cancellation, recovery, and unavailable-service. Verified by a label test.
 
 Agents and model routing:
 
-- [ ] `.claude/agents/ux-brief-facilitator.md`, `.claude/agents/ux-designer.md`, and `.claude/agents/ux-reviewer.md` exist, each preloads exactly its phase skill (`ux-brief`, `ux-design`, `ux-review`), and each declares `memory: project` and no `context` key. Verified by a frontmatter parse test and by `test_claude_rules_frontmatter.py` preload resolution.
-- [ ] `ux-reviewer` `tools` contains no `Bash`, `Edit`, `MultiEdit`, `NotebookEdit`, or MCP entry, and exactly one `Write(...)` entry whose pattern lies under `.dev/ux/`; `ux-brief-facilitator` `tools` contains no `Bash`. Verified by a frontmatter parse test.
-- [ ] `.codex/agents/<agent>.toml` exists for the three agents with the C3 model pair inserted by the generator, and the variants `-c1`, `-c2`, `-c3`, `-c3-elevated`, `-c4` exist for each; `generate_codex_agent_variants.py --check` exits 0.
-- [ ] `ux-brief-facilitator`, `ux-designer`, and `ux-reviewer` are members of `codex_model_policy.generated_agent_families` in all three routing-config copies, `GENERATED_AGENT_FAMILIES` in Python and TypeScript, and `$script:GENERATED_AGENT_FAMILIES` in all three `CodexDeployment.psm1` copies; `test_codex_model_policy_config_parity.py` and `CodexDeployment.GeneratedFamilies.Parity.Tests.ps1` pass.
-- [ ] `resolve_codex_deployment` and `Resolve-CodexDeployment` return `<agent>-c<n>` for each new family at each band, and the TypeScript validator accepts a routing receipt naming each new family. Verified by extended Python, Pester, and Jest tests.
-- [ ] `resolve_delegation_model` returns the base table model for each new agent under each `fable_policy`, and no new agent is added to `preferred_overlay.agents` or to `Get-ModelRoutingGatedAgent`. Verified by an extended Python test and a configuration assertion.
-- [ ] `ux-orchestrate` `## Model Routing` cites `## Model Selection` of the `orchestrate` skill for Claude and `codex-model-routing` for Codex. Verified by a cross-reference test.
+- [x] `.claude/agents/ux-brief-facilitator.md`, `.claude/agents/ux-designer.md`, and `.claude/agents/ux-reviewer.md` exist, each preloads exactly its phase skill (`ux-brief`, `ux-design`, `ux-review`), and each declares `memory: project` and no `context` key. Verified by a frontmatter parse test and by `test_claude_rules_frontmatter.py` preload resolution.
+- [x] `ux-reviewer` `tools` contains no `Bash`, `Edit`, `MultiEdit`, `NotebookEdit`, or MCP entry, and exactly one `Write(...)` entry whose pattern lies under `.dev/ux/`; `ux-brief-facilitator` `tools` contains no `Bash`. Verified by a frontmatter parse test.
+- [x] `.codex/agents/<agent>.toml` exists for the three agents with the C3 model pair inserted by the generator, and the variants `-c1`, `-c2`, `-c3`, `-c3-elevated`, `-c4` exist for each; `generate_codex_agent_variants.py --check` exits 0.
+- [x] `ux-brief-facilitator`, `ux-designer`, and `ux-reviewer` are members of `codex_model_policy.generated_agent_families` in all three routing-config copies, `GENERATED_AGENT_FAMILIES` in Python and TypeScript, and `$script:GENERATED_AGENT_FAMILIES` in all three `CodexDeployment.psm1` copies; `test_codex_model_policy_config_parity.py` and `CodexDeployment.GeneratedFamilies.Parity.Tests.ps1` pass.
+- [x] `resolve_codex_deployment` and `Resolve-CodexDeployment` return `<agent>-c<n>` for each new family at each band, and the TypeScript validator accepts a routing receipt naming each new family. Verified by extended Python, Pester, and Jest tests.
+- [x] `resolve_delegation_model` returns the base table model for each new agent under each `fable_policy`, and no new agent is added to `preferred_overlay.agents` or to `Get-ModelRoutingGatedAgent`. Verified by an extended Python test and a configuration assertion.
+- [x] `ux-orchestrate` `## Model Routing` cites `## Model Selection` of the `orchestrate` skill for Claude and `codex-model-routing` for Codex. Verified by a cross-reference test.
 
 Reviewer approval prohibition and write-scope hook (DEC-2):
 
-- [ ] `enforce-ux-agent-write-scope.ps1` emits no output for a payload without `agent_type` and for a non-UX `agent_type` (U0). Verified by Pester with in-memory synthetic payloads.
-- [ ] The hook denies `ux-reviewer` Bash (U1) and denies `ux-reviewer` Write, Edit, MultiEdit, and NotebookEdit to a target outside `.dev/ux/<workflow-slug>/review/`, including a `..` segment, an empty or dot slug, and an absolute path outside the repository (U2); it allows a `ux-reviewer` Write inside the findings path. Verified by Pester.
-- [ ] The hook denies each of the three agents a file write to the approval-record path, `artifacts/orchestration/ux-state.json`, and the receipt store root (U3), and denies `ux-brief-facilitator` and `ux-designer` a Bash command whose text contains one of those paths (U4). Verified by Pester.
-- [ ] Every deny reason starts with `UX_AGENT_WRITE_SCOPE_BLOCKED: rule <id> - `, and a dependency-load failure denies (U6). Verified by Pester.
-- [ ] The hook reaches at least 85% line coverage, and `Invoke-PoshQCLeakScan` reports no leak from its tests.
-- [ ] The hook is registered once in `.claude/hooks/pretooluse-dispatch.json` in the `Write|Edit|MultiEdit|NotebookEdit|Bash` group, the bundle registry copy is equal, no existing matrix `source_pointer` changes, and `mcp-tool-name-matchers.Tests.ps1` passes.
-- [ ] `ux-review` `## No Approval Authority` and `ux-orchestrate` `## Enforcement Boundaries` state that the Codex reviewer restriction is policy-only with the D11 receipt as the backstop, that `Write(<path>)` is not a mechanical boundary, and that Copilot CLI and Copilot cloud do not see the three agents. Verified by heading and label tests.
+- [x] `enforce-ux-agent-write-scope.ps1` emits no output for a payload without `agent_type` and for a non-UX `agent_type` (U0). Verified by Pester with in-memory synthetic payloads.
+- [x] The hook denies `ux-reviewer` Bash (U1) and denies `ux-reviewer` Write, Edit, MultiEdit, and NotebookEdit to a target outside `.dev/ux/<workflow-slug>/review/`, including a `..` segment, an empty or dot slug, and an absolute path outside the repository (U2); it allows a `ux-reviewer` Write inside the findings path. Verified by Pester.
+- [x] The hook denies each of the three agents a file write to the approval-record path, `artifacts/orchestration/ux-state.json`, and the receipt store root (U3), and denies `ux-brief-facilitator` and `ux-designer` a Bash command whose text contains one of those paths (U4). Verified by Pester.
+- [x] Every deny reason starts with `UX_AGENT_WRITE_SCOPE_BLOCKED: rule <id> - `, and a dependency-load failure denies (U6). Verified by Pester.
+- [x] The hook reaches at least 85% line coverage, and `Invoke-PoshQCLeakScan` reports no leak from its tests.
+- [x] The hook is registered once in `.claude/hooks/pretooluse-dispatch.json` in the `Write|Edit|MultiEdit|NotebookEdit|Bash` group, the bundle registry copy is equal, no existing matrix `source_pointer` changes, and `mcp-tool-name-matchers.Tests.ps1` passes.
+- [x] `ux-review` `## No Approval Authority` and `ux-orchestrate` `## Enforcement Boundaries` state that the Codex reviewer restriction is policy-only with the D11 receipt as the backstop, that `Write(<path>)` is not a mechanical boundary, and that Copilot CLI and Copilot cloud do not see the three agents. Verified by heading and label tests.
 
 Generation, parity, and distribution:
 
-- [ ] `Invoke-HarnessGeneration.ps1 -Check` reports no drift, missing, or extra file, and `HarnessGeneration.RepoGate.Tests.ps1` passes.
-- [ ] `config/harness-parity-matrix.json` contains the skill, agent, variant, and hook-registration entries listed in `## Files`, sorted ordinally, and `HarnessParityMatrix.RepoGate.Tests.ps1` passes, including the skill-contract check of the four `references/standard.md` files.
-- [ ] The push-down resource tests, both pack-manifest completeness tests (Python and TypeScript), and the dependency-closure test pass with this child's files listed in Claude `core.json`, Codex `core.json`, and Codex `shared.json` (DEC-1).
-- [ ] `test_scratch_location_contracts.py` and `test_push_down_issue_824_follow_ups.py` pass over the new skill and agent files.
-- [ ] spec.md contains `## Scope Note for Wave 3` listing every new file of this child.
+- [x] `Invoke-HarnessGeneration.ps1 -Check` reports no drift, missing, or extra file, and `HarnessGeneration.RepoGate.Tests.ps1` passes.
+- [x] `config/harness-parity-matrix.json` contains the skill, agent, variant, and hook-registration entries listed in `## Files`, sorted ordinally, and `HarnessParityMatrix.RepoGate.Tests.ps1` passes, including the skill-contract check of the four `references/standard.md` files.
+- [x] The push-down resource tests, both pack-manifest completeness tests (Python and TypeScript), and the dependency-closure test pass with this child's files listed in Claude `core.json`, Codex `core.json`, and Codex `shared.json` (DEC-1).
+- [x] `test_scratch_location_contracts.py` and `test_push_down_issue_824_follow_ups.py` pass over the new skill and agent files.
+- [x] spec.md contains `## Scope Note for Wave 3` listing every new file of this child.
 
 Phase 0 and CI:
 
-- [ ] A Phase 0 evidence file under `evidence/other/` records each Planned Contract Name with its resolved name on `origin/epic/ux-gated-workflow-integration` and its source spec, or `BLOCKED`.
-- [ ] Local final QC passes for `pester`, `pytest`, and `jest-extension` at the cadence recorded in `evidence/baseline/test-cadence-tier.2026-12-31T01-28.md`, with formatting, linting, and type checking clean.
+- [x] A Phase 0 evidence file under `evidence/other/` records each Planned Contract Name with its resolved name on `origin/epic/ux-gated-workflow-integration` and its source spec, or `BLOCKED`.
+- [x] Local final QC passes for `pester`, `pytest`, and `jest-extension` at the cadence recorded in `evidence/baseline/test-cadence-tier.2026-12-31T01-28.md`, with formatting, linting, and type checking clean.
 - [ ] `poshqc / PowerShell hook suites (Linux)` passes for `tests/scripts/claude-hooks/enforce-ux-agent-write-scope.Tests.ps1` on the integration branch (pending integration CI).
 - [ ] `drm-harness-extension-tests` passes on `ubuntu-latest` and `windows-latest` with the TypeScript routing change (pending integration CI).
 - [ ] `CI Required Gate` is green on the integration pull request into `main` that contains this child (pending integration CI).
@@ -394,14 +441,14 @@ Phase 0 and CI:
 
 ## Definition of Done
 
-- [ ] Acceptance criteria mapped to plan tasks and tests.
-- [ ] Phase 0 upstream contract verification recorded.
-- [ ] Generator and variant-generator checks clean.
-- [ ] Toolchain loop clean for PowerShell, Python, and TypeScript in scope.
-- [ ] CI-dependent criteria recorded as pending integration CI.
+- [x] Acceptance criteria mapped to plan tasks and tests.
+- [x] Phase 0 upstream contract verification recorded.
+- [x] Generator and variant-generator checks clean.
+- [x] Toolchain loop clean for PowerShell, Python, and TypeScript in scope.
+- [x] CI-dependent criteria recorded as pending integration CI.
 
 ## Seeded Test Conditions (from potential)
 
-- [ ] Contract tests over the generated skill and agent files on each surface.
-- [ ] Routing configuration and model-routing resolution for the three agents.
-- [ ] Reviewer tool restrictions (no approval-recording capability).
+- [x] Contract tests over the generated skill and agent files on each surface.
+- [x] Routing configuration and model-routing resolution for the three agents.
+- [x] Reviewer tool restrictions (no approval-recording capability).

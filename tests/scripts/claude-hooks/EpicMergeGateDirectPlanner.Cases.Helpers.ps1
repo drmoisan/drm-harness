@@ -9,7 +9,14 @@
     differences from the fixture defaults. The readers and the git answers are in-memory fakes that
     record their calls. This file starts no process and writes no file; roots are synthetic
     forward-slash paths.
+
+    Each completed evaluation of a row records one observation (issue #1307), which the aggregate cases
+    read through Get-EpicMergeGateDirectPlannerRowObservation instead of evaluating the row again.
+    Dot-sourcing this file starts with no observation.
 #>
+
+# Row observations by entry id. The key is case-sensitive, like the row lookup.
+$script:PlannerRowObservation = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 
 function Import-EpicMergeGateDirectPlannerTable {
     <#
@@ -138,6 +145,7 @@ function Initialize-EpicMergeGateDirectPlannerCase {
     }
     $script:PlannerGitCalls = [System.Collections.Generic.List[string]]::new()
     $script:PlannerReads = [System.Collections.Generic.List[string]]::new()
+    $script:PlannerGhCallCount = 0
 }
 
 function Invoke-EpicMergeGateDirectPlannerFakeReader {
@@ -166,12 +174,12 @@ function Invoke-EpicMergeGateDirectPlannerFakeReader {
 function Register-EpicMergeGateDirectPlannerMock {
     <#
     .SYNOPSIS
-        Mock the git seam from the loaded row, and fail on any gh call.
+        Mock the git seam from the loaded row, and count and fail any gh call.
     #>
     [CmdletBinding()]
     param()
 
-    Mock Invoke-DocsOnlyGhExe { throw 'The planning fan-in route makes no gh call.' }
+    Mock Invoke-DocsOnlyGhExe { $script:PlannerGhCallCount++; throw 'The planning fan-in route makes no gh call.' }
     Mock Invoke-DocsOnlyGitExe {
         $script:PlannerGitCalls.Add((@($WorktreeRoot) + $GitArgs) -join '|')
         $answers = $script:PlannerCase.Answers
@@ -211,7 +219,7 @@ function Get-EpicMergeGateDirectPlannerReader {
 function Invoke-EpicMergeGateDirectPlannerCase {
     <#
     .SYNOPSIS
-        Run the direct-merge leg of the loaded runtime copy on one row.
+        Run the direct-merge leg of the loaded runtime copy on one row and record its observation.
     .PARAMETER Id
         The entry id.
     .OUTPUTS
@@ -223,7 +231,44 @@ function Invoke-EpicMergeGateDirectPlannerCase {
 
     Initialize-EpicMergeGateDirectPlannerCase -Id $Id
     $readers = Get-EpicMergeGateDirectPlannerReader
-    return Get-EpicMergeGateDirectMergeDecision -CommandText $script:PlannerCase.Command -GetSessionRoot { $script:PlannerCase.SessionRoot } @readers
+    $decision = Get-EpicMergeGateDirectMergeDecision -CommandText $script:PlannerCase.Command -GetSessionRoot { $script:PlannerCase.SessionRoot } @readers
+    # Copies, so that a later row does not change them; an evaluation that throws records nothing.
+    $script:PlannerRowObservation[$Id] = [pscustomobject]@{ GitCalls = $script:PlannerGitCalls.ToArray(); ExpectedGitCalls = [string[]]@($script:PlannerCase.GitCalls); GhCallCount = $script:PlannerGhCallCount }
+    return $decision
+}
+
+function Get-EpicMergeGateDirectPlannerRowObservation {
+    <#
+    .SYNOPSIS
+        Return a copy of the observation of one row; a row that has none is evaluated first.
+    .PARAMETER Id
+        The entry id.
+    .OUTPUTS
+        System.Management.Automation.PSCustomObject with GitCalls, ExpectedGitCalls, and GhCallCount.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)][string] $Id)
+
+    if (-not $script:PlannerRowObservation.ContainsKey($Id)) { $null = Invoke-EpicMergeGateDirectPlannerCase -Id $Id 2>$null }
+    $stored = $script:PlannerRowObservation[$Id]
+    return [pscustomobject]@{ GitCalls = [string[]]$stored.GitCalls.Clone(); ExpectedGitCalls = [string[]]$stored.ExpectedGitCalls.Clone(); GhCallCount = $stored.GhCallCount }
+}
+
+function Get-EpicMergeGateDirectPlannerGhCallFinding {
+    <#
+    .SYNOPSIS
+        Return '<id>: gh calls' when the evaluation of a row called gh, and nothing otherwise.
+    .PARAMETER Id
+        The entry id.
+    .OUTPUTS
+        System.String
+    #>
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string] $Id)
+
+    if ((Get-EpicMergeGateDirectPlannerRowObservation -Id $Id).GhCallCount -ne 0) { "${Id}: gh calls" }
 }
 
 function Assert-EpicMergeGateDirectPlannerCase {
@@ -255,7 +300,8 @@ function Remove-EpicMergeGateDirectPlannerCaseFunction {
     param()
 
     foreach ($name in 'Import-EpicMergeGateDirectPlannerTable', 'Get-EpicMergeGateDirectPlannerTableDefect', 'Edit-EpicMergeGateDirectPlannerCheckpoint', 'Initialize-EpicMergeGateDirectPlannerCase',
-        'Invoke-EpicMergeGateDirectPlannerFakeReader', 'Register-EpicMergeGateDirectPlannerMock', 'Get-EpicMergeGateDirectPlannerReader', 'Invoke-EpicMergeGateDirectPlannerCase', 'Assert-EpicMergeGateDirectPlannerCase') {
+        'Invoke-EpicMergeGateDirectPlannerFakeReader', 'Register-EpicMergeGateDirectPlannerMock', 'Get-EpicMergeGateDirectPlannerReader', 'Invoke-EpicMergeGateDirectPlannerCase', 'Get-EpicMergeGateDirectPlannerRowObservation', 'Get-EpicMergeGateDirectPlannerGhCallFinding',
+        'Assert-EpicMergeGateDirectPlannerCase') {
         if ($PSCmdlet.ShouldProcess($name, 'Remove function')) { Remove-Item -LiteralPath "Function:\$name" -ErrorAction SilentlyContinue }
     }
 }
