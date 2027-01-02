@@ -43,7 +43,7 @@
 
 ### Phase 1 — Tests and Changes
 
-- [ ] [P1-T1] Pin and set the scheduling mode in `tests/scripts/dev_tools/test_quality_checks_workflow_contracts.py` and `.github/workflows/_quality-checks.yml`.
+- [x] [P1-T1] Pin and set the scheduling mode in `tests/scripts/dev_tools/test_quality_checks_workflow_contracts.py` and `.github/workflows/_quality-checks.yml`.
   - First add the test `test_shard_pytest_step_distributes_with_worksteal`. In job `python-coverage-shard`, step `Run tests with Pytest and coverage`, the token `--dist` occurs once and the next token is `worksteal`. The compatibility step `Run tests with Pytest (compatibility, no coverage)` has no token that starts with `--dist`.
   - Record two failing runs of this test in `<FEATURE>/evidence/regression-testing/worksteal-flag-fail-before.<timestamp>.md`: one with the unchanged workflow (flag missing), and one with the flag temporarily set to `load` (value wrong).
   - Then add `--dist worksteal` to the pytest command of the shard step, and a short YAML comment above the step with the reason: the default mode leaves one worker alone with the slow tests at the end. Put the comment outside the `run` text.
