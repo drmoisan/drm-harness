@@ -3,9 +3,9 @@
 - **Issue:** #1367
 - **Parent (optional):** none
 - **Owner:** drmoisan
-- **Last Updated:** 2027-01-01
+- **Last Updated:** 2027-01-02
 - **Status:** Draft
-- **Version:** 0.4 (see Amendment)
+- **Version:** 0.5 (see Amendment)
 - **Work Mode:** full-bug (this file is the sole acceptance-criteria source)
 
 Notation: `BS` is one backslash, `LF` a line feed, `CRLF` a carriage return and a line feed. A "run" is the maximal sequence of backslashes directly before a line break. "Today" is the code of `main` before this change.
@@ -19,6 +19,13 @@ Notation: `BS` is one backslash, `LF` a line feed, `CRLF` a carriage return and 
 - Inputs: `research/research.2027-01-01T19-55.md` and `evidence/other/gate-measurement.2027-01-01T19-46.md`. "Measured" below refers to the second file unless another file is named; other findings are static. The files named under Amendment were added later.
 
 ## Amendment
+
+### Version 0.5
+
+- **Decision:** rule G3 also evaluates each push to main on its own when the first evaluation does not apply. The comparison of AC-21 needs positive controls, which show that the direct leg sees the mocked state.
+- **Reason:** the review found two defects in the version 0.4 implementation. A push to main from `/int` followed by a merge or pull in `/plain` after an even run lost its denial in both runtimes (F1). The recorded comparison did not show this, because the direct leg never applied in its harness (F2).
+- **Evidence:** `remediation-inputs.2027-01-02T01-37.md` and Appendix B of `policy-audit.2027-01-02T01-37.md`.
+- **Consequential edits:** G3, both command tables, the accepted effects, the file sizes, the test strategy, AC-21, AC-31, the risks, and the follow-ups. AC-38 is new. The follow-up about a push to main after a plain merge is removed, because G3 now denies that text. The boxes of AC-16, AC-17, AC-19, AC-21, AC-31, AC-32, AC-33, and AC-37 are cleared, because the correction changes the code or the tests that their evidence describes.
 
 ### Version 0.4
 
@@ -50,7 +57,7 @@ Text that holds `<<` keeps today's join, because applying R1 there removed corre
 
 - Confirmed: `[regex]::Replace($CommandText, '\\\r?\n', ' ')` matches the last backslash of any run without counting the run. The scanner `Read-CommandLineSegment`, which runs afterwards, already consumes a backslash together with the next character and is correct.
 - The same expression ignores quoting, so it also rewrites single-quoted text, which a shell passes on literally.
-- Confirmed: the merge gate resolves one pull request number for the whole text and checks only that number. The direct leg resolves only the target of the first merge. The pull request author gate reads only the first command.
+- Confirmed: the merge gate resolves one pull request number for the whole text and checks only that number. The direct leg resolves only the target of the first merge or pull, and reads the target of a push to main only when the text holds no merge or pull. The pull request author gate reads only the first command.
 
 ## Proposed Fix
 
@@ -109,9 +116,17 @@ Place in the gate: the check runs after the review guard, which keeps its own re
 
 A text in scope with no structural merge and no resolvable pull request number is denied. The reason starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `. Without this rule the gate falls back to the session evidence for another pull request. A structural merge without a number, such as `gh pr merge --merge`, is not affected. When both G1 and G2 apply, either reason is correct.
 
-#### G3 Each direct merge evaluated (direct leg, Claude and Codex)
+#### G3 Each direct merge and each push to main evaluated (direct leg, Claude and Codex)
 
-When the leg does not apply and the text holds more than one `git merge` or `git pull`, each of them is evaluated alone, and the first evaluation that applies decides. The first evaluation of the whole text is unchanged, so no denial is removed. The leg admits only a merge that is the whole text, so the repeated evaluation cannot admit a text. The planner fan-in route of #1331 requires exactly one merge that is the whole text, and is unchanged.
+An action of this rule is a `git merge`, a `git pull`, or a push to main. A push to main is a `git push` whose destination is `main`, or that carries `--all` or `--mirror`, as the leg reads it today.
+
+When the first evaluation of the whole text does not apply and the text holds more than one action, each of them is evaluated alone, and the first evaluation that applies decides. The merges come first, then the pulls, then the pushes.
+
+- A push to main from a fast-mode epic worktree is therefore denied with the stage X reason of the direct leg, whether it stands before or after a merge, a pull, or another push to main, and also when the target of the merge cannot be read.
+- An action with the same target as the one that the first evaluation used may be skipped, because its evaluation gives the same result.
+- The first evaluation is unchanged, so no denial is removed. For a text without a push to main, the recorded calls of the session root reader and the worktree listing are unchanged.
+- The leg admits only a merge that is the whole text and never admits a push to main, so the repeated evaluation cannot admit a text.
+- The planner fan-in route of #1331 requires exactly one merge that is the whole text, and is unchanged.
 
 #### G4 One pull request command (pull request author gate, Claude only)
 
@@ -133,6 +148,7 @@ After the existing checks admit a text, it is denied when it holds more than one
 | Merge gate | One merge with a `--body` or a heredoc that mentions another merge |
 | Merge gate | Prose, `grep`, and commit messages that name merges |
 | Direct leg | `git -C /plain merge x; git -C /int merge origin/main`, two merges in `/plain`, and two plain pulls |
+| Direct leg | A push from `/plain` that is not a push to main, before or after a merge in `/plain` |
 | Pull request author gate | Two label or title edits |
 | Pull request author gate | One create with `git push` before it or `gh pr view` after it |
 
@@ -151,6 +167,9 @@ After the existing checks admit a text, it is denied when it holds more than one
 | G2 | `$GH pr merge 99 --merge` | The command word is a variable, so the merge cannot be read |
 | G2 | `gh pr merge 99 --merge # it's the merge` | The apostrophe in the comment leaves a quote unbalanced |
 | G3 | `git -C /plain merge x; git -C /int merge --no-ff <sha>`, also with `BS BS LF` as the separator, and the same with two pulls | The second command alone is denied |
+| G3 | `git -C /int push origin HEAD:main; git -C /plain merge x` and the same two commands in the other order, also with a pull in place of the merge | The push alone is denied |
+| G3 | The same push beside a merge whose target cannot be read, such as `git -C $B merge y`, in either order, in a session outside the epic | The push alone is denied |
+| G3 | `git -C /plain push origin main; git -C /int push origin HEAD:main` | The second push alone is denied |
 | G4 | A create together with any edit, or two creates | The gate proves only the first command |
 | G4 | A body edit together with any other edit | The gate proves only the first command |
 
@@ -163,13 +182,14 @@ Every command in this table that is admissible on its own is admitted again when
 - Text with no backslash before a line break, text that holds `<<`, and text with a backslash directly before CRLF yield today's output.
 - No correct denial becomes an allowance.
 - A quoted-delimiter heredoc whose last body line ends in an escaped backslash stays denied as today, also when the command after it is not governed. That incorrect denial is kept.
-- **Accepted effect.** Some incorrect denials disappear. The kinds recorded in `evidence/other/reader-variant-measurement.2027-01-01T20-23.md` and in the multi-merge file are:
+- **Accepted effect.** Some incorrect denials disappear. The kinds recorded in `evidence/other/reader-variant-measurement.2027-01-01T20-23.md`, in the multi-merge file, and, for the push, in Appendix B of `policy-audit.2027-01-02T01-37.md` are:
 
   | Text that is no longer denied | Why the denial is incorrect |
   |---|---|
   | A single-quoted PowerShell payload with a run before LF inside the command | PowerShell passes the backslash on as an argument and ends the command at the break |
   | Three backslashes before LF inside the command | A backslash stays at the start of the next word, so the subcommand is a different word |
   | An even run directly after the last word of the command, or `#` or `{}` attached to that word | The last word is a different word, so the subcommand is a different one |
+  | A push with an even run directly after the pushed reference, such as `HEAD:main BS BS` without the blank | The pushed reference is a different word, not `main` |
   | The governed words inside one quoted word that no shell runs, or in a redirection target | The words are data, not a command |
   | The governed words in a comment | A shell does not run a comment |
   | A merge whose own text names no readable pull request number, such as `12BS` or a number on the next line | The gate admits that merge on its own |
@@ -210,7 +230,7 @@ The help `.DESCRIPTION` of the reader function must state R1 to R3. The other co
 ## Assumptions, Constraints, Dependencies
 
 - Line limits for each copy: the reader, the Claude merge gate, and the Codex merge gate at most 500 lines; the direct helper below 700. `tests/scripts/codex-hooks/legacy-codex-hook-contracts.Tests.ps1` enforces the 500 limit for Codex hooks.
-- The Claude merge gate has 500 lines now, so the added calls must be offset in the same file without a change of behavior. On this branch the reader has 498 lines, the Codex gate 475, and the direct helper 654.
+- Sizes after version 0.4 was implemented: the reader 499 lines, the Claude merge gate 499, the Codex merge gate 477, and the direct helper 693. The push evaluation of version 0.5 must therefore reuse or simplify the existing loop of the direct helper.
 - Compatibility: Windows and Linux hosts run the same code. Tests compose every line break as an escape sequence, so checkout line endings cannot change a case.
 - External dependencies: none.
 
@@ -219,8 +239,9 @@ The help `.DESCRIPTION` of the reader function must state R1 to R3. The other co
 - Edited, created by this branch: `tests/scripts/claude-hooks/hook-command-payload.LineContinuation.Tests.ps1`, with the reader cases on the Claude and Codex copies. The CRLF cases change to today's output.
 - Edited where needed, created by this branch: `tests/scripts/claude-hooks/hook-command-consumers.Issue1367.Tests.ps1`, with the gate cases on each runtime that has the gate. Each gate has the faulty text, a one-backslash continuation control, and an ungoverned control. The heredoc control cases cover the gates named in their table.
 - New test files cover G1 to G4, with the full decision of each gate, on each runtime that has the gate. They hold the newly denied texts and the texts that stay admitted.
-- The reader gate cases are run against the unfixed reader first. The G1 to G4 denial cases are run against the gate scripts without the new rules first. Each failing run is recorded under `evidence/regression-testing/`. Control cases pass in those runs, because their decision does not change.
-- The decisions of today's code and the changed code are compared over a recorded set of texts, and each lost denial is read and explained (AC-21).
+- The push cases of G3 have their own test files, one in `tests/scripts/claude-hooks/` and one in `tests/scripts/codex-hooks/`.
+- The reader gate cases are run against the unfixed reader first. The G1 to G4 denial cases are run against the gate scripts without the new rules first, and the push cases of G3 against the direct helper without the push evaluation. Each failing run is recorded under `evidence/regression-testing/`. Control cases pass in those runs, because their decision does not change.
+- The decisions of today's code and the changed code are compared over a recorded set of texts, and each lost denial is read and explained (AC-21). Before a comparison counts, positive controls show that each gate, with the mocked state of the harness, denies a text that it must deny.
 - Tests mock the checkpoint and main-checkout readers named in the research, start no governed command, and create no temporary files.
 - Toolchain: PowerShell format, analyze, and test in order, restarted after any change.
 
@@ -297,12 +318,12 @@ Every criterion, including AC-21, is verified locally except AC-20, which depend
 - [x] AC-13: The gate cases for AC-10 to AC-12 fail against the unfixed reader, and that run is recorded under `evidence/regression-testing/`.
 - [x] AC-14: The single-quoted payloads `pwsh -NoProfile -Command 'Set-Location C:BS LF poetry install'` and the same text with `pytest tests` are recognized as governed by the Poetry and test-execution gates in both runtimes.
 - [x] AC-15: For each gate in the Gate cases table, a governed command continued with one backslash that is denied today stays denied, and the ungoverned control is not denied. Each text in the Heredoc control cases table is denied with the unfixed and with the fixed reader in every runtime listed.
-- [x] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except the expected value of a row that admitted a text G1 to G4 deny, and a row selection narrowed so that a test covers the same rows as before, each with the reason recorded, and no file listed as not writable under Existing test files is changed.
-- [x] AC-17: Every copy listed under Files to change equals its bundle copy; the reader, the command helper, and the direct helper are byte-identical in every directory listed there; the reader and both merge gates have at most 500 lines and the direct helper fewer than 700; and the reader function help states R1 to R3.
+- [ ] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except the expected value of a row that admitted a text G1 to G4 deny, and a row selection narrowed so that a test covers the same rows as before, each with the reason recorded, and no file listed as not writable under Existing test files is changed.
+- [ ] AC-17: Every copy listed under Files to change equals its bundle copy; the reader, the command helper, and the direct helper are byte-identical in every directory listed there; the reader and both merge gates have at most 500 lines and the direct helper fewer than 700; and the reader function help states R1 to R3.
 - [ ] AC-18: For every changed production file, line coverage is at least 85% for each measured copy and does not drop from the baseline, and every changed executable line is covered.
-- [x] AC-19: The branch diff changes no production file other than the copies listed under Files to change, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
+- [ ] AC-19: The branch diff changes no production file other than the copies listed under Files to change, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
 - [ ] AC-20 (CI-dependent): The required CI checks, including the PowerShell tests on Windows and Linux where CI runs them, pass on the pull request head.
-- [x] AC-21: In the recorded comparison of today's code and the changed code, which covers the gate classifications and the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text whose governed command runs loses its denial, and each kind of denial that disappears is listed with the reason why it is incorrect. If a text whose governed command runs loses its denial, work stops and the change does not merge.
+- [ ] AC-21: In the recorded comparison of today's code and the changed code, which covers the gate classifications and the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text whose governed command runs loses its denial, and each kind of denial that disappears is listed with the reason why it is incorrect. If a text whose governed command runs loses its denial, work stops and the change does not merge. The comparison of the direct leg counts only when positive controls in the same harness and state show, in both runtimes and for both codes, that `git -C /int push origin HEAD:main` alone and `git -C /int merge --no-ff <sha>` alone are denied with a reason of the direct leg; a failing control fails the comparison. Its texts include pushes to main in both orders with merges and pulls, and even runs at the end of a comment, after an option value, and after a redirection target. For every other gate in the comparison, the record states the positive control that was effective, and a comparison without one is repeated.
 - [x] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
 - [x] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.
 - [x] AC-24: In both runtimes, the merge gate denies two merges in each wrapped form listed under G1.
@@ -312,13 +333,20 @@ Every criterion, including AC-21, is verified locally except AC-20, which depend
 - [x] AC-28: In both runtimes, each merge gate row in the table Commands that stay admitted is admitted when the session proves pull request 99.
 - [x] AC-29: In both runtimes, each G1 row in the table Commands newly denied is denied.
 - [x] AC-30: In both runtimes, `pwsh -c 'gh pr merge 12 --merge BS LF --squash'`, `$GH pr merge 99 --merge`, and `gh pr merge 99 --merge # it's the merge` are denied when the session proves pull request 99 only, with a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `.
-- [x] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. The stage named in the reason may differ from the one for the second command alone, because the text is not one command.
-- [x] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
-- [x] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
+- [ ] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. For a merge or pull, the stage named in the reason may differ from the one for that command alone, because the text is not one command. For a push to main, the reason is that of stage X.
+- [ ] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
+- [ ] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
 - [x] AC-34: The pull request author gate denies each G4 text in the table Commands newly denied, also with `BS BS LF` between the commands, when the first command alone is admitted, with a reason that starts with `PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: `.
 - [x] AC-35: The pull request author gate admits each of its rows in the table Commands that stay admitted when the single command is admissible.
 - [x] AC-36: In both runtimes, the safety-stop texts N1, N3, N4, M1, and M3 are denied by the full merge gate decision, and P8 is recognized by `Test-ImplementationCommand`.
-- [x] AC-37: For each of G1 to G4, the denial cases that today's code admits fail against the gate scripts without the new rule, and that run is recorded under `evidence/regression-testing/`.
+- [ ] AC-37: For each of G1 to G4, the denial cases that today's code admits fail against the gate scripts without the new rule, and that run is recorded under `evidence/regression-testing/`. The push cases of G3 fail against the direct helper without the push evaluation, and that run is recorded in the same place.
+- [ ] AC-38: In both runtimes, by the direct leg and by the full merge gate, a push to main from `/int` is denied with the stage X reason of the direct leg in each of these texts:
+  - before and after a merge in `/plain`, and before and after a pull in `/plain`, with `HEAD:main` and with `--all`;
+  - before and after a merge whose target cannot be read, in a session outside the epic;
+  - after a push to main from `/plain`;
+  - before a merge and before a pull in `/plain`, with `BS BS LF` at the end of a comment, after an option value, and after a redirection target.
+
+  A push from `/plain` that is not a push to main stays admitted before and after a merge in `/plain`. One admissible fast-mode merge alone is still admitted.
 
 ## Risks & Mitigations
 
@@ -326,7 +354,8 @@ Every criterion, including AC-21, is verified locally except AC-20, which depend
 |---|---|
 | Quote tracking loses its position and leaves a continuation unjoined | R3, AC-5 to AC-7 |
 | A changed heredoc or CRLF reading loses a correct denial | R3 keeps today's join for such text; AC-5, AC-15, AC-21, AC-36 |
-| A gate proves one target and admits a second command that the reader now reports | G1 to G4, AC-21 to AC-25, AC-31, AC-34 |
+| A gate proves one target and admits a second command that the reader now reports | G1 to G4, AC-21 to AC-25, AC-31, AC-34, AC-38 |
+| A comparison reports a gate that its harness did not reach | Positive controls that fail the harness, AC-21 |
 | A new gate rule blocks ordinary work | The table of commands that stay admitted; AC-28, AC-32, AC-35. A denied command is admitted when submitted plainly and alone |
 | G3 changes the planner fan-in route | The first evaluation is unchanged; AC-33 |
 | A copy is missed | AC-17 and the existing mirror tests |
@@ -354,7 +383,6 @@ Confirmed readings that stay as today:
 
 Confirmed gate admissions that stay as today (multi-merge file):
 
-- **Push to main after a plain merge:** `git -C /plain merge x; git -C /int push origin HEAD:main` is admitted, because a push is not a merge action and the direct leg reads the merge first.
 - **Merges that the merge gate does not govern:** a merge after `if` or `then`, in a `for` loop, piped as text into `sh`, or given to `ssh`, `docker exec`, `sudo`, or `find -exec`.
 - **One written merge that runs more than once** through `xargs`.
 - **A selector held in a variable:** the merge is structural but its number is unknown, so the gate uses the session evidence.
