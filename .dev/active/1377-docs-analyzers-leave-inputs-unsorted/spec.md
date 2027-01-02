@@ -139,13 +139,13 @@ Each site gets a test that passes unsorted inputs and checks that each item stay
 
 ## Acceptance Criteria
 
-- [ ] AC1: For each site in the scope table, a named test passes unsorted inputs and checks on raw output that the order is ordinal and each item stays with its key. `evidence/regression-testing/` shows each test failing before the fix and passing after it.
-- [ ] AC2: Each docs site in the scope table calls `Get-DocsOrdinalSortedItem`. The UX site uses the `[array]` and `IComparer` casts with a comment that gives the reason. A search of `.claude/lib` finds no uncast two-array sort.
-- [ ] AC3: Named tests in `DocsSurface.Tests.ps1` pass for ordinal case order, duplicate keys in input order, empty input, one-item input, an empty key, and unequal counts.
-- [ ] AC4: The UX golden fixture test passes, and the branch diff changes no golden file, fixture, or pack manifest.
-- [ ] AC5: The docs manifest, UX parity, and push-down resource tests pass, which shows that the mirror and bundle copies are byte-identical.
-- [ ] AC6: The branch diff removes, skips, or weakens no existing test, and adds none to the `DocsLedgerCommands*` or `DocsPythonTokens*` test files.
-- [ ] AC7: The final QA evidence shows one clean pass of formatting, linting, and tests, with line coverage of at least 85% and no coverage loss on changed lines.
+- [x] AC1: For each site in the scope table, a named test passes unsorted inputs and checks on raw output that the order is ordinal and each item stays with its key. `evidence/regression-testing/` shows each test failing before the fix and passing after it.
+- [x] AC2: Each docs site in the scope table calls `Get-DocsOrdinalSortedItem`. The UX site uses the `[array]` and `IComparer` casts with a comment that gives the reason. A search of `.claude/lib` finds no uncast two-array sort.
+- [x] AC3: Named tests in `DocsSurface.Tests.ps1` pass for ordinal case order, duplicate keys in input order, empty input, one-item input, an empty key, and unequal counts.
+- [x] AC4: The UX golden fixture test passes, and the branch diff changes no golden file, fixture, or pack manifest.
+- [x] AC5: The docs manifest, UX parity, and push-down resource tests pass, which shows that the mirror and bundle copies are byte-identical.
+- [x] AC6: The branch diff removes, skips, or weakens no existing test, and adds none to the `DocsLedgerCommands*` or `DocsPythonTokens*` test files.
+- [x] AC7: The final QA evidence shows one clean pass of formatting, linting, and tests, with line coverage of at least 85% and no coverage loss on changed lines.
 - [ ] AC8: Every changed test file has at most 500 lines and takes less than 60 seconds in the CI shard results for the pull request head.
 - [ ] AC9: The full CI run on the pull request head succeeds and takes at most 15 minutes.
 
