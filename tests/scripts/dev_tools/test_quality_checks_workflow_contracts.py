@@ -313,21 +313,24 @@ def test_shard_pytest_step_distributes_with_worksteal() -> None:
 
     Scenario: the coverage pytest step of the shard job and the compatibility
     pytest step are shell-split (issue #1378). Expected outcome: in the shard
-    step ``--dist`` occurs exactly once and the token after it is
-    ``worksteal``; the compatibility step carries no distribution flag.
+    step ``--dist`` is the only distribution flag, also in the form
+    ``--dist=<mode>``, and the token after it is ``worksteal``; the
+    compatibility step carries no distribution flag.
     """
     # Arrange
     shard_tokens = run_tokens(job_step_named(SHARD_JOB_ID, PYTEST_STEP_NAME))
     compat_tokens = run_tokens(job_step_named(COMPAT_JOB_ID, PYTEST_COMPAT_STEP_NAME))
 
     # Act
-    flag_count = shard_tokens.count(XDIST_DISTRIBUTION_FLAG)
+    shard_flags = [
+        token for token in shard_tokens if token.startswith(XDIST_DISTRIBUTION_FLAG)
+    ]
     compat_flags = [
         token for token in compat_tokens if token.startswith(XDIST_DISTRIBUTION_FLAG)
     ]
 
     # Assert
-    assert flag_count == 1, f"expected one --dist token, found {flag_count}"
+    assert shard_flags == [XDIST_DISTRIBUTION_FLAG], f"found {shard_flags}"
     mode = shard_tokens[shard_tokens.index(XDIST_DISTRIBUTION_FLAG) + 1]
     assert mode == SHARD_DISTRIBUTION_MODE, f"unexpected mode {mode!r}"
     assert compat_flags == []
