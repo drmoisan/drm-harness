@@ -30,10 +30,10 @@
 
 ### Phase 0 — Baseline
 
-- [ ] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`.
+- [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/powershell-static.<timestamp>.md`.
   - Run the format check and the analyzer over the repository PowerShell scan set, plus the leak scan. Python has no changed file, so it has no static baseline.
   - Acceptance: the artifact records each command, its exit code, and its finding count; the format step also records the `git status --porcelain` output before and after, which is equal when no file was rewritten.
-- [ ] [P0-T2] Record the `Phase 0 baseline` of `pester` and `pytest` from the CI merge-base evidence in `<FEATURE>/evidence/baseline/ci-baseline.<timestamp>.md`.
+- [x] [P0-T2] Record the `Phase 0 baseline` of `pester` and `pytest` from the CI merge-base evidence in `<FEATURE>/evidence/baseline/ci-baseline.<timestamp>.md`.
   - Source: `.claude/skills/test-execution-policy/scripts/Invoke-TestCadence.ps1` with the command `baseline` for both suites and the evidence format.
   - For a suite that reports `local-fallback`, run that suite once locally through the launcher and record the reason code; otherwise no local suite run occurs in this phase.
   - Acceptance: the artifact records, for each suite, the run, the pass and fail counts, the repository coverage, the duration, and, for `pester`, the line coverage of `scripts/dev-tools/Invoke-FullRelease.ps1` and `scripts/dev-tools/Invoke-FullReleaseFlow.ps1`.
