@@ -94,7 +94,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `New-UxHandoffCitationList`
     - Test: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `sorts boards and a shared foundation with their own hash and approval`
     - Test: `tests/scripts/ux-workflow/acceptance/UxAcceptance.Handoff.Tests.ps1` | `UX-14 handoff output equals the golden fixture entry`
-- [ ] [P2-T5] Copy the eight formatted canonical modules to their nine copies: the eight bundle copies and `extensions/drm-harness/resources/lib/ux-workflow/UxHandoffDocument.psm1`. Acceptance: the SHA-256 of each copy equals that of its source, and `Docs.Manifest.Tests.ps1`, `UxImplementationHandoff.Parity.Tests.ps1`, and the mirror contract set pass.
+- [x] [P2-T5] Copy the eight formatted canonical modules to their nine copies: the eight bundle copies and `extensions/drm-harness/resources/lib/ux-workflow/UxHandoffDocument.psm1`. Acceptance: the SHA-256 of each copy equals that of its source, and `Docs.Manifest.Tests.ps1`, `UxImplementationHandoff.Parity.Tests.ps1`, and the mirror contract set pass.
   - Context:
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsSurface.psm1` | `Get-DocsOrdinalSortedItem`
     - Edit: `extensions/drm-harness/resources/claude-customizations/.claude/lib/docs/DocsAnalyzerRegistry.psm1` | `Get-DocsOrdinalSortedRecord`

@@ -198,7 +198,8 @@ function New-UxHandoffCitationList {
     }
     $sorted = $row.ToArray()
     $key = [string[]]@($sorted | ForEach-Object { "$($_.gate)`n$($_.target)`n$($_.kind)`n$(if ($_.Contains('export_path')) { $_.export_path })" })
-    [array]::Sort($key, $sorted, [System.StringComparer]::Ordinal)
+    # The casts are necessary: without them PowerShell sorts the keys and leaves the items unsorted.
+    [array]::Sort([array] $key, [array] $sorted, [System.Collections.IComparer] [System.StringComparer]::Ordinal)
     $document = [ordered]@{ schema_version = 1; workflow_slug = $WorkflowSlug; citations = $sorted }
     $text = ((ConvertTo-Json -InputObject $document -Depth 6 -EscapeHandling EscapeNonAscii) -replace "`r`n", "`n") + "`n"
     return [pscustomobject]@{ Row = $sorted; Text = $text; Sha256 = (Get-UxByteSha256 -Byte ([System.Text.UTF8Encoding]::new($false).GetBytes($text))) }

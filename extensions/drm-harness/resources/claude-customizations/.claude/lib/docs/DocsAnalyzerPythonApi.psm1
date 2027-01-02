@@ -210,7 +210,7 @@ function Invoke-DocsAnalyzerPythonApi {
     $aggregate = New-DocsDiagnosticAggregate
     [object[]] $inputs = @($CapturedInput | Where-Object { $null -ne $_ -and $null -ne $_['text'] -and ([string] $_['path']).EndsWith('.py', [System.StringComparison]::Ordinal) })
     [string[]] $inputKeys = @($inputs | ForEach-Object { [string] $_['path'] })
-    [Array]::Sort($inputKeys, $inputs, [System.StringComparer]::Ordinal)
+    $inputs = Get-DocsOrdinalSortedItem -Item $inputs -Key $inputKeys
     $candidates = [System.Collections.Generic.List[object]]::new()
     foreach ($captured in $inputs) {
         $path = [string] $captured['path']
