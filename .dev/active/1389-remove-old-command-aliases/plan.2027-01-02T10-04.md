@@ -56,7 +56,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
   - `EXT/test/extension.test.ts`: delete the two `activates with the legacy extension` tests, which P1-T1 replaces, and the imports this leaves unused. `appendLineMock` stays in use.
   - Unaffected: `settings-migration.test.ts`, `settings-migration-plan.test.ts`, `guard-marker.test.ts`, `legacy-identity-coverage.test.ts`, and the other tests that import the doubles or the harness.
   - Acceptance: both tests of P1-T1 pass, and so do the unaffected tests outside the integration lane. The type check, including `typecheck:test`, passes. A search of `EXT/src` and `EXT/test` finds none of the three deleted export names and no `command-aliases`. A case-insensitive search for "alias" in `EXT/src/legacy-identity/` and `EXT/src/extension.ts` finds nothing.
-- [ ] [P1-T3] Add the test `reports an old command id with the new command prefix token` to the describe block `scanLegacyNames items` in `EXT/test/lib/push-down-integration/integration-legacy-names.test.ts`.
+- [x] [P1-T3] Add the test `reports an old command id with the new command prefix token` to the describe block `scanLegacyNames items` in `EXT/test/lib/push-down-integration/integration-legacy-names.test.ts`.
   - Context:
     - Edit: `extensions/drm-harness/test/lib/push-down-integration/integration-legacy-names.test.ts` | `scanLegacyNames items`
     - Match: `extensions/drm-harness/src/lib/push-down-integration/integration-legacy-names.ts` | `scanLegacyNames`

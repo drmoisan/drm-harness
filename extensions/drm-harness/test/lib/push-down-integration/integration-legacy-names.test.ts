@@ -249,6 +249,24 @@ describe("scanLegacyNames items", () => {
     ]);
   });
 
+  it("reports an old command id with the new command prefix token", () => {
+    // Arrange
+    const oldCommandId = toLegacyName("drmHarnessExtension.runPoshQCSuite");
+
+    // Act
+    const items = scan({
+      ".claude/settings.local.json": JSON.stringify({ command: oldCommandId }),
+    });
+
+    // Assert
+    expect(items).toHaveLength(1);
+    expect(items[0]?.detail).toEqual({
+      new_token: "drmHarnessExtension",
+      occurrences: 1,
+      old_token: toLegacyName("drmHarnessExtension"),
+    });
+  });
+
   it("reports a present recorded legacy CI path as legacy-path only", () => {
     const items = scan(
       { [LEGACY_CALLER]: `name: CI\n# ${OLD_KEY}\n` },
