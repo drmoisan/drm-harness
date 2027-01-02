@@ -15,7 +15,7 @@ The records of a run are under `.dev/ux/<workflow-slug>/`. The run state is `art
 
 ## Mechanically Enforced
 
-- Write-boundary hook: `enforce-ux-write-boundary.ps1` judges Edit, Write, `apply_patch`, and Bash with a visible target. It denies a declared preview path before G3 is approved and a declared production path before G4 is approved. It acts only while a UX run is active.
+- Write-boundary hook: `enforce-ux-write-boundary.ps1` judges Edit, Write, `apply_patch`, and Bash with a visible target. It denies a declared preview path before G3 is approved and a declared production path before G4 is approved. It also refuses a hidden target, which is a write target that the command text does not show, while a run is active until all four gates are approved. This changes the scope of AC-36 of #1327 through #1386. It refuses a write to the receipt store in every state. Apart from the receipt store, it acts only while a UX run is active.
 - Receipt capture hooks: `record-ux-approval.ps1` writes a receipt from the message that the owner typed. It exists for Claude and for Codex.
 - Validator rejection of stale or unbound approvals: the library rejects an approval that is malformed, that belongs to another scope, gate, or option, that has no matching receipt, or whose evidence changed.
 - Writer refusals: the handoff writer stops with `UX_HANDOFF_REFUSED:` and a reason code, and writes no entry, when a gate, an approval, a citation, or the handoff input is not current and complete.
@@ -43,6 +43,8 @@ The write boundary does not judge the following:
 - Script files, interpreters with inline programs, `xargs`, `find -exec`, `git checkout` and `git apply`, package scripts, and formatters with a write option.
 - Tools outside the hook surface: MCP tools that write files, subprocesses of allowed commands, a human edit outside the agent, and Copilot, which has no PreToolUse twin.
 
+The store rule has an accepted cost and limits. A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder, as in `rm -rf ~/.drm-harness`.
+
 The coordinator reports an uncovered event in the status of the run.
 
 ## Limits
@@ -55,6 +57,16 @@ The coordinator reports an uncovered event in the status of the run.
 - Approved option: the option of an approval record is checked against the receipt only, because the run state holds no selected option.
 - Handoff input: without a ready orchestration checkpoint, the preimplementation gate denies a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json`.
 - Python publisher: the Python command line of the Codex publisher with `--packs core` does not publish the `.codex/lib/` libraries. A publication of the full tree and the TypeScript publisher do publish them.
+
+## Setup in a Destination
+
+Add this rule to the `.gitattributes` file of a destination repository:
+
+```text
+.dev/ux/** -text
+```
+
+An approval is bound to the bytes of the reviewed files. Line-ending conversion, for example with `core.autocrlf=true`, changes these bytes and can make an approval stale. The effect was not tested.
 
 ## Traceability
 

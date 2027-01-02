@@ -99,3 +99,40 @@ Describe 'UX review corrections: input-file form of the Penpot adapter' {
         }
     }
 }
+
+Describe 'UX review corrections: coordinator skill and user guide' {
+    BeforeDiscovery {
+        $skill = '.agents/skills', '.claude/skills', "$script:ClaudeBundle/.claude/skills", "$script:CodexBundle/.agents/skills" | ForEach-Object { @{ Path = "$_/ux-orchestrate/SKILL.md" } }
+        $script:SkillRow = @($skill)
+    }
+
+    It 'AC-7 states the Codex profile rule in <Path>' -ForEach $script:SkillRow {
+        $text = Get-FixturePlainText -Path $Path -Heading '## Model Routing'
+
+        $text.Contains('Only the generated profiles of the UX agents may be started on Codex, because the matchers and the routing checks do not cover the base names.', [System.StringComparison]::Ordinal) | Should -BeTrue
+    }
+
+    It 'AC-5 states the end of the refusal in the library use of <Path>' -ForEach $script:SkillRow {
+        $text = Get-FixturePlainText -Path $Path -Heading '## Library Use'
+
+        $text.Contains('This refusal holds until all four gates are approved.', [System.StringComparison]::Ordinal) | Should -BeTrue
+    }
+
+    It 'AC-5 states <Item> in the user guide' -ForEach @(
+        @{ Item = 'the scope of the refusal'; Heading = '## Mechanically Enforced'; Text = 'while a run is active until all four gates are approved.' }
+        @{ Item = 'the source of the scope change'; Heading = '## Mechanically Enforced'; Text = 'This changes the scope of AC-36 of #1327 through #1386.' }
+        @{ Item = 'the store rule'; Heading = '## Mechanically Enforced'; Text = 'It refuses a write to the receipt store in every state. Apart from the receipt store, it acts only while a UX run is active.' }
+        @{ Item = 'the accepted cost beside the limits'; Heading = '## Uncovered Write Paths'; Text = 'A command text that only reads the receipt store and also holds a hidden target is refused in every state, with no run too. The rule does not recognize a path held wholly in a variable set elsewhere, a glob in the folder name, a script file, or the literal parent folder,' }
+    ) {
+        (Get-FixturePlainText -Path 'docs/ux-gated-workflow.md' -Heading $Heading).Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+    }
+
+    It 'AC-8 states <Item> in the user guide' -ForEach @(
+        @{ Item = 'the rule'; Text = '.dev/ux/** -text' }
+        @{ Item = 'the file of the rule'; Text = 'the .gitattributes file of a destination repository' }
+        @{ Item = 'the reason'; Text = 'An approval is bound to the bytes of the reviewed files. Line-ending conversion, for example with core.autocrlf=true, changes these bytes' }
+        @{ Item = 'that the effect was not tested'; Text = 'The effect was not tested.' }
+    ) {
+        (Get-FixturePlainText -Path 'docs/ux-gated-workflow.md' -Heading '## Setup in a Destination').Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+    }
+}

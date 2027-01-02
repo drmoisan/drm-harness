@@ -211,7 +211,7 @@ On Claude, apply `## Model Selection` of `.claude/skills/orchestrate/SKILL.md` t
 
 On Codex, resolve the profile through `.agents/skills/codex-model-routing/SKILL.md`:
 
-- Codex profile: delegate to the resolved `<agent>-c<n>` profile, or to `<agent>-c3-elevated` when the resolver returns it.
+- Codex profile: delegate to the resolved `<agent>-c<n>` profile, or to `<agent>-c3-elevated` when the resolver returns it. Only the generated profiles of the UX agents may be started on Codex, because the matchers and the routing checks do not cover the base names.
 
 Both lists are top-level keys of `artifacts/orchestration/ux-state.json`, in the shape of the orchestrator checkpoint.
 
@@ -250,7 +250,7 @@ $opened = [datetimeoffset]::Parse($state["gate_opened_at"][$gate]).UtcDateTime
 Find-UxApprovalReceipt -Gate $gate -Option $option -RepositoryRoot $root -Workflow $slug -Now (& $clock) -NotBefore $opened -UsedReceiptSha256 $used -ByteReader $reader -DirectoryLister $lister | ConvertTo-Json -Depth 4
 ```
 
-- Bash form: pass the whole text as one single-quoted argument of `pwsh -NoProfile -Command`, with no output redirection. The text therefore holds no single quote. Take results from the standard output and write files with a file tool, because the write boundary denies a command text that it cannot resolve when that text also holds an output operator.
+- Bash form: pass the whole text as one single-quoted argument of `pwsh -NoProfile -Command`, with no output redirection. The text therefore holds no single quote. Take results from the standard output and write files with a file tool, because the write boundary denies a command text that it cannot resolve when that text also holds an output operator. This refusal holds until all four gates are approved.
 - Claude libraries: `.claude/lib/ux-workflow/` and `.claude/lib/ux-approval/`.
 - Codex libraries: `.codex/lib/ux-workflow/` and `.codex/lib/ux-approval/`. On Codex, use these folders in the call form.
 - No command-line entry: no script runs these functions directly. Import the modules, as the call form shows.
