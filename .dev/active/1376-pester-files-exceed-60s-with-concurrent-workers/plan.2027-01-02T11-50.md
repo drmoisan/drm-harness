@@ -124,7 +124,7 @@
   - hook-dependency-failure: 20800; `LaterGates` 22900; `Validators` 20800. codex-pretooluse-transport: 10800; `SafePayload` 21200; `PayloadShape` 22700. Resolve-CodexRouting.Parity: 31000; `Deployment` 23900.
   - These values are projections, not measured medians, so they differ from the rule in `scripts/powershell/PoshQC/README.md`. They are replaced as `## Hand-Off After the Pull Request Opens` states.
   - Acceptance: all 50 paths have the stated value, every key names an existing file, the keys stay sorted, and the values of all other files equal the merge-base values. Selection: the named weights suite.
-- [ ] [P2-T4] [phase-gate] Run the phase gate (stages 1 to 6 across the repository, unit stage over the union of the selections of [P2-T1] to [P2-T3]) as `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states. Record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` with a clean pass of every stage.
+- [x] [P2-T4] [phase-gate] Run the phase gate (stages 1 to 6 across the repository, unit stage over the union of the selections of [P2-T1] to [P2-T3]) as `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill states. Record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md` with a clean pass of every stage.
 
 ### Phase 3 — Proofs and Final QA
 
