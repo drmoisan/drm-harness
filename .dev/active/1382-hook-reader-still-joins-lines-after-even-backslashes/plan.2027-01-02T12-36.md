@@ -136,7 +136,7 @@ Each dispatcher gets one new function that contains the whole second-reading ste
     - Test: `tests/scripts/codex-hooks/invoke-pretooluse-dispatch.ShellReading.Tests.ps1` | `Codex dispatcher shell reading`
   - Behavior, tests, and dispositions of existing tests are those of [P2-T1]. The tests also show a second run for `shell_command` and none for `apply_patch`. The standard-input readers of both dispatchers stay equal.
   - Acceptance: all cases pass, the existing Codex dispatcher and dependency-guard tests pass unchanged, and the bundle copy is byte-identical.
-- [ ] [P2-T3] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
+- [x] [P2-T3] [phase-gate] Run stages 1 to 6 across the repository and the unit stage over the union of the test selections of this phase, and record `<FEATURE>/evidence/qa-gates/phase-gate.P2.<timestamp>.md`.
   - Acceptance: one clean pass with zero failing tests; the evidence names the union and the rule that produced it.
 
 ### Phase 3 — Handoff Input Write (#1391) and Shared Statements
