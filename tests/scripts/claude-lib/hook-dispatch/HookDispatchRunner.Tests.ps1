@@ -5,10 +5,11 @@
 
 .DESCRIPTION
     The runner is driven through its script-invoker, stdin-replayer and process-starter seams with
-    in-memory registries. Two cases run the committed fixture hook
-    tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1 through the default '&' call and
-    the default child-process seam; no test writes a file. Every console writer, stdin and the
-    location are captured before each case and compared after it.
+    in-memory registries. One case runs the committed fixture hook
+    tests/fixtures/dev-tools/hook-process-cost/stdin-exit-hook.ps1 through the default '&' call; no
+    test starts a process or writes a file. The case of the default child-process seam is in
+    HookDispatchRunner.Integration.Tests.ps1. Every console writer, stdin and the location are
+    captured before each case and compared after it.
 #>
 
 BeforeAll {
@@ -161,11 +162,5 @@ Describe 'Invoke-HookDispatchRunner (per-process)' {
         @($started | ForEach-Object Payload) | Should -Be @($script:Payload, $script:Payload)
         @($results | ForEach-Object Reason) | Should -Be @('CHILD_BLOCKED: hooks/a.ps1', 'CHILD_BLOCKED: hooks/b.ps1')
         @($results | ForEach-Object Isolation) | Should -Be @('per-process', 'per-process')
-    }
-
-    It 'starts pwsh -NoProfile -File with the payload on stdin through the default process seam' -Tag 'Integration' {
-        $result = Invoke-HookDispatchChildProcess -Path $script:FixtureHook -PayloadText '{"note":"deny"}'
-        $result.ExitCode | Should -Be 2
-        $result.Stdout.Trim() | Should -Be '15'
     }
 }

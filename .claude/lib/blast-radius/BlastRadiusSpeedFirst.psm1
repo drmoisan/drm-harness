@@ -199,6 +199,7 @@ function Get-SpeedFirstPathPairClass {
 }
 
 # Report whether the item has paths inside a module and only reads them.
+# No path is resolved without a read_paths entry, and none after the first inside path that is not read (issue #1307).
 function Test-SpeedFirstModuleReadOnly {
     [CmdletBinding()]
     [OutputType([bool])]
@@ -209,12 +210,21 @@ function Test-SpeedFirstModuleReadOnly {
         [Parameter(Mandatory = $true)][AllowNull()][object] $Config
     )
 
-    $inside = @(@($Radius['paths']) | Where-Object { @(Resolve-BlastRadiusModule -PathEntry ([string[]]@($_)) -Config $Config) -ccontains $Module })
-    if ($inside.Count -eq 0) { return $false }
-    foreach ($path in $inside) {
+    # An item without paths answers before the configuration is read.
+    $paths = @($Radius['paths'])
+    if ($paths.Count -eq 0) { return $false }
+
+    # The module map is validated before the access list, so an invalid one is an error with and without a list.
+    $null = @(Get-ConfigModuleEntry -Config $Config)
+    if ($null -eq $Access -or -not $Access.Contains('read_paths') -or $null -eq $Access['read_paths'] -or @($Access['read_paths']).Count -eq 0) { return $false }
+
+    $found = $false
+    foreach ($path in $paths) {
+        if (@(Resolve-BlastRadiusModule -PathEntry ([string[]]@($path)) -Config $Config) -cnotcontains $Module) { continue }
         if (-not (Test-SpeedFirstAccessMatch -Entry $path -Access $Access -Name 'read_paths')) { return $false }
+        $found = $true
     }
-    return $true
+    return $found
 }
 
 # Return the classes present among a pair's overlap elements, in class order.

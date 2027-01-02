@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1368",
+  "branch": "bug/ci-tool-install-fails-without-psgallery-1368",
+  "research_path": ".dev/active/1368-ci-tool-install-fails-without-psgallery/research/2027-01-01T19-35-psgallery-install-research.md",
+  "spec_path": ".dev/active/1368-ci-tool-install-fails-without-psgallery/spec.md",
+  "plan_path": ".dev/active/1368-ci-tool-install-fails-without-psgallery/plan.2027-01-01T14-28.md",
+  "plan_hash": "b718919807d35f1530ecb97b6f1c3fa608bf1520",
+  "plan_hash_algorithm": "git blob object id",
+  "base_commit": "5435fdaaa661a1fcdec4ca673a41a649bc59a252",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 1,
+  "preflight_fix_records": [
+    ".dev/active/1368-ci-tool-install-fails-without-psgallery/evidence/other/preflight-fixes.2027-01-01T19-45.md"
+  ],
+  "recorded_at": "2027-01-02T01:40:53Z",
+  "refresh": {
+    "merge_commit": "1d9442bb9773692e6bf275566eef770aec9adac6",
+    "checked_against_unmerged_1307_head": "e5f524bec8c8c994fa8be3ff38353a0d4cd4d403",
+    "preflight_defects": 0,
+    "preflight_fixes": 0
+  }
+}

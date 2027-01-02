@@ -15,28 +15,23 @@
     root). Process-spawning suites are reported and never fail the guard. Fixture rows prove each
     rule over in-memory text.
 
-    Suite discovery and the probe-seam scan run once in BeforeDiscovery and reach the run phase
-    through the Describe -ForEach data; the AC-5b and F-3 non-vacuity rows read one report built
-    in the Describe BeforeAll (issue #935, PERF).
+    BeforeDiscovery only enumerates the suites; the enumeration reaches the run phase through the
+    Describe -ForEach data. Every suite has one AC-4 row and one AC-6 row. The AC-6 row computes the
+    probe seams of its suite in the run phase, from the suite state and the block context that the
+    AC-4 row of the same suite already computed (issue #1307). The AC-5b and F-3 non-vacuity rows read
+    one report built in the Describe BeforeAll (issue #935, PERF).
 
     This file loads no hook, creates no file, reads no gitignored state, and runs no git command.
     It reads only committed files located from $PSScriptRoot.
 #>
 
 BeforeDiscovery {
+    # Enumeration only: no suite is read or parsed in the discovery phase (issue #1307).
     . (Join-Path $PSScriptRoot 'EpicStateIsolation.Discovery.Helpers.ps1')
-    . (Join-Path $PSScriptRoot 'EpicStateIsolation.Helpers.ps1')
-    . (Join-Path $PSScriptRoot 'EpicStateIsolation.Compliance.Helpers.ps1')
     $discoveryRoot = (Resolve-Path "$PSScriptRoot/../../..").Path
     $script:SurfaceRow = @(foreach ($surface in 'claude-hooks', 'codex-hooks') { @{ Surface = $surface } })
     $script:SuiteRow = @(foreach ($row in $script:SurfaceRow) {
             foreach ($suite in @(Get-EpicStateDiscoveredSuite -RepoRoot $discoveryRoot -Surface $row.Surface)) { @{ Path = $suite; Surface = $row.Surface } }
-        })
-    # Probe rows exist only for suites that comply by form F1 or the helper form for a named seam (PI-2);
-    # each row carries its probe seams, so the AC-6 row does not repeat the scan (issue #935, PERF).
-    $script:ProbeRow = @(foreach ($row in $script:SuiteRow) {
-            $probeSeam = @(Get-EpicStateProbeSeam -RepoRoot $discoveryRoot -RelativePath $row.Path)
-            if ($probeSeam.Count -gt 0) { @{ Path = $row.Path; Seam = $probeSeam } }
         })
     $script:DiscoveredSuiteBySurface = @{}
     foreach ($row in $script:SurfaceRow) { $script:DiscoveredSuiteBySurface[$row.Surface] = @($script:SuiteRow | Where-Object { $_.Surface -eq $row.Surface } | ForEach-Object { $_.Path }) }
@@ -136,9 +131,10 @@ Describe 'discovery guard (both hook surfaces)' -ForEach @(@{ DiscoveredSuiteByS
         $findings.Count | Should -Be 0 -Because ($findings -join '; ')
     }
 
-    It 'AC-6 <Path> calls the interception probe from inside an It' -ForEach $script:ProbeRow {
-        # Arrange and act: parse the suite and look for a probe call inside an It.
-        $findings = @(Get-EpicStateProbeFinding -RepoRoot $script:RepoRoot -RelativePath $Path -Seam $Seam)
+    It 'AC-6 <Path> calls the interception probe from inside an It' -ForEach $script:SuiteRow {
+        # Arrange and act: compute the named seams (PI-2) for which the suite complies by form F1 or the
+        # helper form, and look for a probe call inside an It; a suite with no such seam has no finding.
+        $findings = @(Get-EpicStateProbeFinding -RepoRoot $script:RepoRoot -RelativePath $Path)
 
         # Assert
         $findings.Count | Should -Be 0 -Because ($findings -join '; ')

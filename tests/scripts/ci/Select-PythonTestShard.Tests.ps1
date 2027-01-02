@@ -177,6 +177,69 @@ Describe 'Select-PythonTestShard.ps1' {
         }
     }
 
+    Context 'repeated test ids' {
+        BeforeAll {
+            # Two complete shards, so only the JUnit reports decide the result of these cases.
+            $script:CompleteManifest = @(
+                '{"shardIndex":1,"shardCount":2,"all":["tests/a.py","tests/b.py"],"selected":["tests/a.py"]}',
+                '{"shardIndex":2,"shardCount":2,"all":["tests/a.py","tests/b.py"],"selected":["tests/b.py"]}'
+            )
+
+            # Builds one JUnit report from 'classname::name' ids; its tests attribute equals the number of ids.
+            function Get-TestJUnitText {
+                param([string[]] $Id)
+                $cases = foreach ($value in $Id) {
+                    $class, $name = $value -split '::', 2
+                    "<testcase classname=`"$class`" name=`"$name`" time=`"0.1`" />"
+                }
+                "<testsuites><testsuite name=`"pytest`" tests=`"$($Id.Count)`">$($cases -join '')</testsuite></testsuites>"
+            }
+        }
+
+        It 'SH13-DUPLICATE-ID-ONE-REPORT throws and names the test when one report holds an id twice' {
+            $junit = @((Get-TestJUnitText -Id 'tests.a::test_one', 'tests.a::test_one'), (Get-TestJUnitText -Id 'tests.b::test_two'))
+
+            { Test-PythonTestShardResult -ManifestJson $script:CompleteManifest -JUnitXml $junit -CollectCountText '3 tests collected in 1s' } | Should -Throw '*tests.a::test_one*'
+        }
+
+        It 'SH13-DUPLICATE-ID-TWO-REPORTS throws and names the test when two reports hold the same id' {
+            $junit = @((Get-TestJUnitText -Id 'tests.a::test_one', 'tests.a::test_shared'), (Get-TestJUnitText -Id 'tests.a::test_shared'))
+
+            { Test-PythonTestShardResult -ManifestJson $script:CompleteManifest -JUnitXml $junit -CollectCountText '3 tests collected in 1s' } | Should -Throw '*tests.a::test_shared*'
+        }
+
+        It 'SH13-DUPLICATE-ID-BEFORE-COUNT names the repeated test when the collected count is also wrong' {
+            $junit = @((Get-TestJUnitText -Id 'tests.a::test_one', 'tests.a::test_one'), (Get-TestJUnitText -Id 'tests.b::test_two'))
+
+            { Test-PythonTestShardResult -ManifestJson $script:CompleteManifest -JUnitXml $junit -CollectCountText '2 tests collected in 1s' } | Should -Throw '*tests.a::test_one*'
+        }
+
+        It 'SH13-CASE-DIFFERENCE-PASSES returns true for ids that differ only in case' {
+            $junit = @((Get-TestJUnitText -Id 'tests.a::test_case[a]', 'tests.a::test_case[A]'), (Get-TestJUnitText -Id 'tests.A::test_case[a]'))
+
+            Test-PythonTestShardResult -ManifestJson $script:CompleteManifest -JUnitXml $junit -CollectCountText '3 tests collected in 1s' | Should -BeTrue
+        }
+
+        It 'SH13-UNIQUE-IDS-PASS returns true for unique ids, with one test name in two classes' {
+            $junit = @((Get-TestJUnitText -Id 'tests.a::test_one', 'tests.a::test_two'), (Get-TestJUnitText -Id 'tests.b::test_one'))
+
+            Test-PythonTestShardResult -ManifestJson $script:CompleteManifest -JUnitXml $junit -CollectCountText '3 tests collected in 1s' | Should -BeTrue
+        }
+
+        It 'SH13-ENTRY-DUPLICATE-EXIT-ONE returns 1 in Verify mode for a repeated id' {
+            $files = @{
+                'm1' = $script:CompleteManifest[0]
+                'm2' = $script:CompleteManifest[1]
+                'j1' = Get-TestJUnitText -Id 'tests.a::test_shared'
+                'j2' = Get-TestJUnitText -Id 'tests.a::test_shared'
+            }
+            $find = { if ($args[1] -ceq 'shard-files.json') { 'm1', 'm2' } else { 'j1', 'j2' } }
+            $read = { param([string] $Path) $files[$Path] }.GetNewClosure()
+
+            Invoke-PythonTestShardEntry -Mode Verify -RootPath $script:RepoRoot -CollectCountText '2 tests collected in 1s' -FindFile $find -ReadText $read -ErrorAction SilentlyContinue | Should -Be 1
+        }
+    }
+
     Context 'entry function and default boundaries' {
         It 'SH10-ENTRY-SELECT-EXIT-ZERO returns 0 and reports the selected count in Select mode' {
             Mock Get-PythonTestShardSelection { [string[]] @('tests/a.py', 'tests/b.py') }

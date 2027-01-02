@@ -18,10 +18,10 @@
     calling any of them (issue #935, CR-R4, CR-F5).
 
     Every function is pure over text and AST, apart from the memo writes described below, except
-    the two readers at the file boundary, Get-EpicStateDiscoveredSuite and Get-EpicStateSourceReader,
-    which read the committed tree
-    from a supplied repository root. Callers inject a reader script block, so fixtures run over
-    in-memory text. No function creates a file, runs a process, or reads gitignored state.
+    the readers at the file boundary, Get-EpicStateDiscoveredSuite, Get-EpicStateSourceReader, and
+    Get-EpicStateLibraryDirectory, which read the committed tree from a supplied repository root.
+    Callers inject a reader script block, so fixtures run over in-memory text. No function creates a
+    file, runs a process, or reads gitignored state.
 
     The closure is seeded only from hooks/<name>.ps1 string literals. Variable-built hook loads
     (root-variable, segment and dynamic forms, for example Join-Path $script:HookRoot '<name>.ps1')
@@ -31,14 +31,19 @@
     $script:EpicStateParseCache is a deliberate memo exception to the no-mutable-state rule: it
     is deterministic, keyed by source text, and lives for one test session only (#737 F-6).
 
-    The census, closure-node and reader memos follow the same exception (issue #935, PERF):
-    $script:EpicStateCensusCache is keyed by file path and text, $script:EpicStateClosureNodeCache
-    by reader instance and path, and $script:EpicStateReaderCache by repository root. Dot-sourcing
-    this file replaces every memo with an empty one, and each suite dot-sources it before calling
-    these functions, so no suite reads another suite's memo entries.
+    The census, closure-node, reader and library memos follow the same exception (issue #935, PERF;
+    issue #1307): $script:EpicStateCensusCache is keyed by file path and holds one entry per text,
+    $script:EpicStateClosureNodeCache by reader instance, and by reader instance and library
+    directories for the node records that every closure of that reader shares,
+    $script:EpicStateReaderCache and $script:EpicStateLibraryDirectoryCache by repository root. The hook
+    literals and the variable-built loads of a text are kept in the syntax-index entry of its tree.
+    Callers do not modify a record. Dot-sourcing this file replaces every memo with an empty one, and
+    each suite dot-sources it before calling these functions, so no suite reads another suite's memo
+    entries.
 
     This file is not mirrored under extensions/drm-harness/resources/.
 #>
+. (Join-Path $PSScriptRoot 'EpicStateIsolation.SyntaxIndex.Helpers.ps1')
 
 $script:EpicStateNamedSeam = @(
     'Get-EpicScopeCheckpointText'
@@ -50,6 +55,7 @@ $script:EpicStateParseCache = [System.Collections.Generic.Dictionary[string, obj
 $script:EpicStateCensusCache = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
 $script:EpicStateClosureNodeCache = [System.Collections.Generic.Dictionary[object, object]]::new()
 $script:EpicStateReaderCache = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+$script:EpicStateLibraryDirectoryCache = [System.Collections.Generic.Dictionary[string, string[]]]::new([System.StringComparer]::Ordinal)
 
 function Get-EpicStateDiscoveredSuite {
     <#
@@ -75,7 +81,8 @@ function Get-EpicStateDiscoveredSuite {
 function Get-EpicStateSourceReader {
     <#
         Reader: a script block that takes a repository-relative path and returns the file text,
-        or $null when the file does not exist.
+        or $null when the file does not exist or is empty, as Get-Content -Raw gives it. The file is read
+        through System.IO.File, because every closure reads through this block (issue #1307).
         The same script block is returned for a repository root on every call (issue #935, PERF).
     #>
     [CmdletBinding()]
@@ -85,8 +92,10 @@ function Get-EpicStateSourceReader {
     $root = $RepoRoot
     $reader = {
         param([string] $RelativePath)
-        $full = Join-Path $root $RelativePath
-        if (Test-Path -LiteralPath $full -PathType Leaf) { return (Get-Content -Raw -LiteralPath $full) }
+        $full = "$root/$RelativePath"
+        if (-not [System.IO.File]::Exists($full)) { return $null }
+        $text = [System.IO.File]::ReadAllText($full)
+        if ($text.Length -gt 0) { return $text }
         return $null
     }.GetNewClosure()
     $script:EpicStateReaderCache[$RepoRoot] = $reader
@@ -94,34 +103,31 @@ function Get-EpicStateSourceReader {
 }
 
 function Get-EpicStateLibraryDirectory {
-    # Reader: the repository-relative library directories beneath .claude/lib and .codex/lib.
+    # Reader: the repository-relative library directories beneath .claude/lib and .codex/lib, enumerated once
+    # per repository root (issue #1307).
     [OutputType([string])]
     param([Parameter(Mandatory)] [string] $RepoRoot)
-    foreach ($base in '.claude/lib', '.codex/lib') {
-        $full = Join-Path $RepoRoot $base
-        if (-not (Test-Path -LiteralPath $full -PathType Container)) { continue }
-        foreach ($directory in (Get-ChildItem -LiteralPath $full -Directory | Sort-Object Name)) { "$base/$($directory.Name)" }
+    if (-not $script:EpicStateLibraryDirectoryCache.ContainsKey($RepoRoot)) {
+        $script:EpicStateLibraryDirectoryCache[$RepoRoot] = [string[]]@(foreach ($base in '.claude/lib', '.codex/lib') {
+                $full = Join-Path $RepoRoot $base
+                if (-not (Test-Path -LiteralPath $full -PathType Container)) { continue }
+                foreach ($directory in (Get-ChildItem -LiteralPath $full -Directory | Sort-Object Name)) { "$base/$($directory.Name)" }
+            })
     }
+    $script:EpicStateLibraryDirectoryCache[$RepoRoot]
 }
 
 function Get-EpicStateParsedSource {
     # Pure: the parsed AST and the non-bareword string-literal values of one source text, cached by text.
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
-    if ($script:EpicStateParseCache.ContainsKey($Text)) { return $script:EpicStateParseCache[$Text] }
+    $parsed = $null
+    if ($script:EpicStateParseCache.TryGetValue($Text, [ref] $parsed)) { return $parsed }
     $tokens = $null
     $errors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseInput($Text, [ref] $tokens, [ref] $errors)
-    $literals = [System.Collections.Generic.List[string]]::new()
-    $isLiteral = {
-        param($node)
-        ($node -is [System.Management.Automation.Language.StringConstantExpressionAst] -and
-        $node.StringConstantType -ne [System.Management.Automation.Language.StringConstantType]::BareWord) -or
-        $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst]
-    }
-    foreach ($node in $ast.FindAll($isLiteral, $true)) { $literals.Add([string]$node.Value) }
     $firstError = if (@($errors).Count -gt 0) { [string]$errors[0].Message } else { $null }
-    $parsed = [pscustomobject]@{ Ast = $ast; Literal = [string[]]$literals.ToArray(); ErrorCount = @($errors).Count; FirstError = $firstError }
+    $parsed = [pscustomobject]@{ Ast = $ast; Literal = [string[]](Get-EpicStateSyntaxValue -Node $ast -Kind Literal); ErrorCount = @($errors).Count; FirstError = $firstError }
     $script:EpicStateParseCache[$Text] = $parsed
     return $parsed
 }
@@ -147,21 +153,18 @@ function Resolve-EpicStateRelativePath {
 }
 
 function Get-EpicStateHookLiteral {
-    # Pure: the distinct hook script names named by hooks/<name>.ps1 string literals, excluding EpicStateIsolation helper files and test files.
+    # Deterministic: the distinct hook script names named by hooks/<name>.ps1 string literals, excluding EpicStateIsolation
+    # helper files and test files. Computed once per parsed text (issue #1307).
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $SuiteText)
-    $names = [System.Collections.Generic.List[string]]::new()
-    $hookLiteralPattern = Get-EpicStateIsolationPattern -Name HookLiteral
-    foreach ($literal in (Get-EpicStateParsedSource -Text $SuiteText).Literal) {
-        # The lookbehind keeps a test path such as tests/scripts/claude-hooks/X.Tests.ps1 from reading as a hook.
-        foreach ($match in [regex]::Matches($literal, $hookLiteralPattern)) {
-            $name = $match.Groups['name'].Value
-            if (Test-EpicStateIsolationExcludedHookName -Name $name) { continue }
-            if (-not $names.Contains($name)) { $names.Add($name) }
-        }
+    $parsed = Get-EpicStateParsedSource -Text $SuiteText
+    $entry = $script:EpicStateSyntaxIndex.GetOrCreateValue($parsed.Ast)
+    if (-not $entry.ContainsKey('HookLiteral')) {
+        # The lookbehind of the pattern keeps a test path such as tests/scripts/claude-hooks/X.Tests.ps1 from reading as a hook.
+        $entry['HookLiteral'] = [System.Linq.Enumerable]::ToArray([System.Linq.Enumerable]::Distinct([string[]]@(Get-EpicStateIsolationHookLiteralName -Text $parsed.Literal), [System.StringComparer]::Ordinal))
     }
-    foreach ($name in $names) { $name }
+    $entry['HookLiteral']
 }
 
 function Get-EpicStateMemoSourceText {
@@ -176,86 +179,154 @@ function Get-EpicStateMemoSourceText {
         [Parameter(Mandatory)] [string] $Path,
         [Parameter(Mandatory)] [scriptblock] $ReadSource
     )
-    $key = [System.Tuple[object, string]]::new($ReadSource, 'text' + [char]0 + $Path)
-    if (-not $script:EpicStateClosureNodeCache.ContainsKey($key)) { $script:EpicStateClosureNodeCache[$key] = & $ReadSource $Path }
-    return $script:EpicStateClosureNodeCache[$key]
+    $texts = $null
+    if (-not $script:EpicStateClosureNodeCache.TryGetValue($ReadSource, [ref] $texts)) {
+        $texts = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
+        $script:EpicStateClosureNodeCache[$ReadSource] = $texts
+    }
+    $text = $null
+    if (-not $texts.TryGetValue($Path, [ref] $text)) { $texts[$Path] = $text = & $ReadSource $Path }
+    return $text
 }
 
-function Get-EpicStateClosureSuccessor {
+function Get-EpicStateClosureNodeTable {
+    # Deterministic: the record shared by every closure of one reader instance and library directory list
+    # (issue #1307). Node holds the node record of each path, Literal the path that a folder and a literal
+    # resolve to, and Leaf the library path of a leaf; a path that no candidate matches is $null. Requirement
+    # holds the seam requirements of each list of hook literals, filled by New-EpicStateSuiteState.
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [scriptblock] $ReadSource,
+        [string[]] $LibraryDirectory = @()
+    )
+    $key = [System.Tuple[object, string]]::new($ReadSource, ($LibraryDirectory -join [char]0))
+    $table = $null
+    if ($script:EpicStateClosureNodeCache.TryGetValue($key, [ref] $table)) { return $table }
+    $ordinal = [System.StringComparer]::Ordinal
+    $table = [pscustomobject]@{
+        ReadSource       = $ReadSource
+        LibraryDirectory = $LibraryDirectory
+        Node             = [System.Collections.Generic.Dictionary[string, object]]::new($ordinal)
+        Literal          = [System.Collections.Generic.Dictionary[string, object]]::new($ordinal)
+        Leaf             = [System.Collections.Generic.Dictionary[string, object]]::new($ordinal)
+        Requirement      = [System.Collections.Generic.Dictionary[string, object]]::new($ordinal)
+    }
+    $script:EpicStateClosureNodeCache[$key] = $table
+    return $table
+}
+
+function Get-EpicStateClosureNode {
+    # Deterministic over the reader of the table: the one node record of a path (Path, Text, and the node
+    # records Next of its successors, $null until they are resolved), or $null when the reader returns no text.
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)] [string] $Path,
+        [Parameter(Mandatory)] [pscustomobject] $Table
+    )
+    $node = $null
+    if (-not $Table.Node.TryGetValue($Path, [ref] $node)) {
+        $text = Get-EpicStateMemoSourceText -Path $Path -ReadSource $Table.ReadSource
+        if ($null -ne $text) { $node = [pscustomobject]@{ Path = $Path; Text = $text; Next = $null } }
+        $Table.Node[$Path] = $node
+    }
+    return $node
+}
+
+function Resolve-EpicStateClosureLiteral {
     <#
-        Deterministic over the injected reader; records the result in $script:EpicStateClosureNodeCache:
-        the paths that the .ps1 and .psm1 string literals of one
-        closure file resolve to, in literal order; each is the first candidate (resolved beside the
-        file, beside the file by leaf, then in each library directory) for which the reader returns
-        text. Memoized per reader instance, path and library directories (issue #935, PERF).
+        Deterministic over the reader of the table: the path that one .ps1 or .psm1 literal of a file in
+        Folder resolves to, or $null. It is the first candidate for which the reader returns text: resolved
+        beside the file, beside the file by leaf, then in each library directory. Candidates are built one
+        at a time, so a literal that resolves beside its file reads no library candidate. The result is kept
+        per folder and literal, and the library search per leaf (issue #1307).
     #>
     [CmdletBinding()]
     [OutputType([string])]
     param(
-        [Parameter(Mandatory)] [string] $Path,
-        [Parameter(Mandatory)] [scriptblock] $ReadSource,
-        [string[]] $LibraryDirectory = @()
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $Folder,
+        [Parameter(Mandatory)] [string] $Literal,
+        [Parameter(Mandatory)] [pscustomobject] $Table
     )
-    $key = [System.Tuple[object, string]]::new($ReadSource, 'next' + [char]0 + $Path + [char]0 + ($LibraryDirectory -join [char]0))
-    if (-not $script:EpicStateClosureNodeCache.ContainsKey($key)) {
-        $text = Get-EpicStateMemoSourceText -Path $Path -ReadSource $ReadSource
-        $folder = if ($Path.Contains('/')) { $Path.Substring(0, $Path.LastIndexOf('/')) } else { '' }
-        $next = [System.Collections.Generic.List[string]]::new()
-        $literals = if ($null -eq $text) { @() } else { (Get-EpicStateParsedSource -Text $text).Literal }
-        foreach ($literal in $literals) {
-            if ($literal -notmatch '\.psm?1$' -or $literal.Contains('*')) { continue }
-            $leaf = $literal.Replace([string][char]92, '/').Split('/')[-1]
-            $candidates = @(Resolve-EpicStateRelativePath -Directory $folder -Literal $literal) + @("$folder/$leaf") + @($LibraryDirectory | ForEach-Object { "$_/$leaf" })
-            foreach ($candidate in $candidates) {
-                if ($null -ne (Get-EpicStateMemoSourceText -Path $candidate -ReadSource $ReadSource)) {
-                    $next.Add($candidate)
-                    break
-                }
-            }
+    $key = $Folder + [char]0 + $Literal
+    $found = $null
+    if ($Table.Literal.TryGetValue($key, [ref] $found)) { return $found }
+    $leaf = $Literal.Replace([string][char]92, '/').Split('/')[-1]
+    $beside = Resolve-EpicStateRelativePath -Directory $Folder -Literal $Literal
+    if ($null -ne (Get-EpicStateMemoSourceText -Path $beside -ReadSource $Table.ReadSource)) { $found = $beside }
+    elseif ($null -ne (Get-EpicStateMemoSourceText -Path "$Folder/$leaf" -ReadSource $Table.ReadSource)) { $found = "$Folder/$leaf" }
+    elseif (-not $Table.Leaf.TryGetValue($leaf, [ref] $found)) {
+        foreach ($directory in $Table.LibraryDirectory) {
+            if ($null -ne (Get-EpicStateMemoSourceText -Path "$directory/$leaf" -ReadSource $Table.ReadSource)) { $found = "$directory/$leaf"; break }
         }
-        $script:EpicStateClosureNodeCache[$key] = [string[]]$next.ToArray()
+        $Table.Leaf[$leaf] = $found
     }
-    foreach ($candidate in $script:EpicStateClosureNodeCache[$key]) { $candidate }
+    $Table.Literal[$key] = $found
+    return $found
+}
+
+function Get-EpicStateClosureSuccessor {
+    <#
+        Deterministic over the reader of the table: the node records that the distinct .ps1 and .psm1
+        string literals of one closure file resolve to, in literal order, as one array object. Resolved once
+        per node record, and recorded in its Next (issue #935, PERF; issue #1307).
+    #>
+    [CmdletBinding()]
+    [OutputType([object[]])]
+    param(
+        [Parameter(Mandatory)] [pscustomobject] $Node,
+        [Parameter(Mandatory)] [pscustomobject] $Table
+    )
+    if ($null -eq $Node.Next) {
+        $folder = if ($Node.Path.Contains('/')) { $Node.Path.Substring(0, $Node.Path.LastIndexOf('/')) } else { '' }
+        $literals = [string[]]@((Get-EpicStateParsedSource -Text $Node.Text).Literal -match '\.psm?1$' -notmatch '\*')
+        $Node.Next = [object[]]@(foreach ($literal in [System.Linq.Enumerable]::Distinct($literals, [System.StringComparer]::Ordinal)) {
+                $path = Resolve-EpicStateClosureLiteral -Folder $folder -Literal $literal -Table $Table
+                if (-not [string]::IsNullOrEmpty($path)) { Get-EpicStateClosureNode -Path $path -Table $Table }
+            })
+    }
+    return , $Node.Next
 }
 
 function Get-EpicStateLoadedSourceClosure {
     <#
-        Pure over the injected reader: the files a suite loads. Starts from every hooks/<name>.ps1
+        Deterministic over the injected reader: the files a suite loads. Starts from every hooks/<name>.ps1
         string literal of the suite, resolved against .claude/hooks and .codex/hooks, then expands
-        transitively through string literals ending .ps1 or .psm1 in each loaded file, resolved
-        beside the file or in a library directory. Literal scanning (not statement scanning) is
+        transitively, breadth first, through string literals ending .ps1 or .psm1 in each loaded file,
+        resolved beside the file or in a library directory. Literal scanning (not statement scanning) is
         required because the closure includes variable-driven loads.
-        Reads and resolutions go through the per-reader memo (Get-EpicStateMemoSourceText,
-        Get-EpicStateClosureSuccessor), so each file is read and resolved once (issue #935, PERF).
+        The walk reads the node records that every closure of the reader shares, so each file is read and
+        resolved once, and it returns those records (issue #935, PERF; issue #1307). A path is marked when
+        it is first queued, letter case ignored; a path without text has no record and is not marked.
     #>
     [CmdletBinding()]
-    [OutputType([pscustomobject])]
+    [OutputType([pscustomobject], [System.Collections.Generic.List[object]])]
     param(
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $SuiteText,
         [Parameter(Mandatory)] [scriptblock] $ReadSource,
         [string[]] $LibraryDirectory = @()
     )
-    $loaded = [ordered]@{}
-    $queue = [System.Collections.Generic.Queue[string]]::new()
-    foreach ($name in (Get-EpicStateHookLiteral -SuiteText $SuiteText)) {
-        foreach ($directory in '.claude/hooks', '.codex/hooks') { $queue.Enqueue("$directory/$name") }
-    }
-    while ($queue.Count -gt 0) {
-        $path = $queue.Dequeue()
-        if ($loaded.Contains($path)) { continue }
-        $text = Get-EpicStateMemoSourceText -Path $path -ReadSource $ReadSource
-        if ($null -eq $text) { continue }
-        $loaded[$path] = $text
-        foreach ($candidate in @(Get-EpicStateClosureSuccessor -Path $path -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory)) {
-            if (-not $loaded.Contains($candidate)) { $queue.Enqueue($candidate) }
+    $table = Get-EpicStateClosureNodeTable -ReadSource $ReadSource -LibraryDirectory $LibraryDirectory
+    $marked = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::CurrentCultureIgnoreCase)
+    $loaded = [System.Collections.Generic.List[object]]::new()
+    foreach ($name in @(Get-EpicStateHookLiteral -SuiteText $SuiteText)) {
+        foreach ($directory in '.claude/hooks', '.codex/hooks') {
+            $node = Get-EpicStateClosureNode -Path "$directory/$name" -Table $table
+            if ($null -ne $node -and $marked.Add($node.Path)) { $loaded.Add($node) }
         }
     }
-    foreach ($key in $loaded.Keys) { [pscustomobject]@{ Path = $key; Text = $loaded[$key] } }
+    for ($position = 0; $position -lt $loaded.Count; $position++) {
+        $next = $loaded[$position].Next
+        if ($null -eq $next) { $next = Get-EpicStateClosureSuccessor -Node $loaded[$position] -Table $table }
+        foreach ($node in $next) { if ($marked.Add($node.Path)) { $loaded.Add($node) } }
+    }
+    $loaded
 }
 
 function Get-EpicStateSeamCensus {
     <#
-        Pure: the read seams in a closure. A seam is a function whose body contains a read
+        Deterministic: the read seams in a closure. A seam is a function whose body contains a read
         primitive (Get-Content, ReadAllText, ReadAllLines) and either whose name matches
         Checkpoint or whose body or defining file holds an artifacts/ string literal (Decision 3),
         plus the four named seams of Decision 1 whenever defined in the closure. Each file's
@@ -271,7 +342,31 @@ function Get-EpicStateFileSeamCensus {
     <#
         Deterministic: the census records of one closure file, recorded in $script:EpicStateCensusCache by
         path and text, because a file's census does not depend on the suite that loaded it. A
-        repeated path and text returns the cached record objects; callers do not modify them.
+        repeated path and text returns the cached record objects; callers do not modify them. The text is
+        compared ordinally with the entries of its path (issue #1307).
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject], [object[]])]
+    param(
+        [Parameter(Mandatory)] [string] $Path,
+        [Parameter(Mandatory)] [AllowEmptyString()] [string] $Text
+    )
+    $entries = $null
+    if (-not $script:EpicStateCensusCache.TryGetValue($Path, [ref] $entries)) {
+        $script:EpicStateCensusCache[$Path] = $entries = [System.Collections.Generic.List[object]]::new()
+    }
+    foreach ($entry in $entries) { if ([string]::Equals($entry.Text, $Text, [System.StringComparison]::Ordinal)) { return $entry.Record } }
+    $record = [object[]]@(Get-EpicStateSeamRecord -Path $Path -Text $Text)
+    $entries.Add([pscustomobject]@{ Text = $Text; Record = $record })
+    return $record
+}
+
+function Get-EpicStateSeamRecord {
+    <#
+        Deterministic: compute the census records of one file without the memo of Get-EpicStateFileSeamCensus.
+        A seam needs a read primitive in its body or a named seam as its name, so a text that holds neither
+        gives no record without a function walk. Backticks are removed for that test, because the name of a
+        function carries none. The strings of a body are read only when they can change the result (issue #1307).
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -279,33 +374,26 @@ function Get-EpicStateFileSeamCensus {
         [Parameter(Mandatory)] [string] $Path,
         [Parameter(Mandatory)] [AllowEmptyString()] [string] $Text
     )
-    $key = $Path + [char]0 + $Text
-    if (-not $script:EpicStateCensusCache.ContainsKey($key)) {
-        $isFunction = { param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] }
-        $isLiteral = {
-            param($node)
-            $node -is [System.Management.Automation.Language.StringConstantExpressionAst] -or
-            $node -is [System.Management.Automation.Language.ExpandableStringExpressionAst]
+    $readPattern = 'Get-Content|ReadAllText|ReadAllLines'
+    if ($Text.Replace([string][char]96, '') -notmatch ($readPattern + '|' + ($script:EpicStateNamedSeam -join '|'))) { return }
+    $parsed = Get-EpicStateParsedSource -Text $Text
+    $fileHoldsArtifacts = [string]::Join([char]0, $parsed.Literal).Contains('artifacts/')
+    foreach ($function in (Get-EpicStateSyntaxNode -Node $parsed.Ast -Kind Function)) {
+        $body = $function.Body.Extent.Text
+        $named = $script:EpicStateNamedSeam -contains $function.Name
+        if (-not $named) {
+            if ($body -notmatch $readPattern) { continue }
+            $qualified = $fileHoldsArtifacts -or $function.Name -match 'Checkpoint' -or [string]::Join([char]0, (Get-EpicStateSyntaxValue -Node $function.Body)).Contains('artifacts/')
+            if (-not $qualified) { continue }
         }
-        $parsed = Get-EpicStateParsedSource -Text $Text
-        $fileHoldsArtifacts = @($parsed.Literal | Where-Object { $_.Contains('artifacts/') }).Count -gt 0
-        $records = foreach ($function in $parsed.Ast.FindAll($isFunction, $true)) {
-            $body = $function.Body.Extent.Text
-            $reads = $body -match 'Get-Content|ReadAllText|ReadAllLines'
-            $named = $script:EpicStateNamedSeam -contains $function.Name
-            $bodyHoldsArtifacts = @($function.Body.FindAll($isLiteral, $true) | Where-Object { ([string]$_.Value).Contains('artifacts/') }).Count -gt 0
-            if (-not ($named -or ($reads -and ($function.Name -match 'Checkpoint' -or $bodyHoldsArtifacts -or $fileHoldsArtifacts)))) { continue }
-            $paramBlock = $function.Body.ParamBlock
-            $parameterDefaultReads = $null -ne $paramBlock -and @($paramBlock.Parameters | Where-Object { $null -ne $_.DefaultValue -and $_.DefaultValue.Extent.Text -match 'Get-Content|ReadAllText|ReadAllLines' }).Count -gt 0
-            $class = if ($body -match '\(Get-Location\)\.Path') { 'CwdDerivedResolver' }
-            elseif ($parameterDefaultReads -and -not $named) { 'DefaultParameterSeam' }
-            elseif ($Path -match '(^|/)lib/.+\.psm1$') { 'ModuleTextSeam' }
-            else { 'HookLocalContentSeam' }
-            [pscustomobject]@{ Name = $function.Name; Class = $class; DefiningFile = $Path }
-        }
-        $script:EpicStateCensusCache[$key] = [object[]]@($records)
+        $paramBlock = $function.Body.ParamBlock
+        $parameterDefaultReads = $null -ne $paramBlock -and @($paramBlock.Parameters | Where-Object { $null -ne $_.DefaultValue -and $_.DefaultValue.Extent.Text -match $readPattern }).Count -gt 0
+        $class = if ($body -match '\(Get-Location\)\.Path') { 'CwdDerivedResolver' }
+        elseif ($parameterDefaultReads -and -not $named) { 'DefaultParameterSeam' }
+        elseif ($Path -match '(^|/)lib/.+\.psm1$') { 'ModuleTextSeam' }
+        else { 'HookLocalContentSeam' }
+        [pscustomobject]@{ Name = $function.Name; Class = $class; DefiningFile = $Path }
     }
-    foreach ($record in $script:EpicStateCensusCache[$key]) { $record }
 }
 
 function Get-EpicStateProcessSpawningHook {
@@ -330,23 +418,28 @@ function Get-EpicStateProcessSpawningHook {
 
 function Get-EpicStateVariableHookLoad {
     <#
-        Pure (issue #935, #737 F-3): the variable-built hook loads of a suite whose names are not
+        Deterministic (issue #935, #737 F-3): the variable-built hook loads of a suite whose names are not
         already named by a hooks/<name>.ps1 literal, distinct and in source order. A dynamic leaf is
         rendered as *(<root>), or * when its root names neither hook surface. Parses through the
-        Get-EpicStateParsedSource memo, so no additional parse is made.
+        Get-EpicStateParsedSource memo, so no additional parse is made, and is computed once per parsed
+        text (issue #1307).
     #>
     [CmdletBinding()]
     [OutputType([string])]
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $SuiteText)
-    $literal = @(Get-EpicStateHookLiteral -SuiteText $SuiteText)
-    $names = [System.Collections.Generic.List[string]]::new()
-    foreach ($reference in @(Get-EpicStateIsolationHookReference -Ast (Get-EpicStateParsedSource -Text $SuiteText).Ast)) {
-        if ($reference.Form -eq 'Literal') { continue }
-        $name = if ($reference.Form -ne 'Dynamic') { $reference.Name } elseif ($null -ne $reference.Root) { "*($($reference.Root))" } else { '*' }
-        if ($literal -contains $name -or $names.Contains($name)) { continue }
-        $names.Add($name)
+    $ast = (Get-EpicStateParsedSource -Text $SuiteText).Ast
+    $entry = $script:EpicStateSyntaxIndex.GetOrCreateValue($ast)
+    if (-not $entry.ContainsKey('VariableLoad')) {
+        $names = [System.Collections.Generic.List[string]]::new()
+        foreach ($reference in @(Get-EpicStateIsolationHookReference -Ast $ast)) {
+            if ($reference.Form -eq 'Literal') { continue }
+            $name = if ($reference.Form -ne 'Dynamic') { $reference.Name } elseif ($null -ne $reference.Root) { "*($($reference.Root))" } else { '*' }
+            if (@(Get-EpicStateHookLiteral -SuiteText $SuiteText) -contains $name -or $names.Contains($name)) { continue }
+            $names.Add($name)
+        }
+        $entry['VariableLoad'] = [string[]]$names.ToArray()
     }
-    foreach ($loadName in $names) { $loadName }
+    $entry['VariableLoad']
 }
 
 function Get-EpicStateSuiteCensusRow {

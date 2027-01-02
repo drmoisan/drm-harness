@@ -48,6 +48,9 @@ function Get-DiscoveryBytesSha256Hex {
     return [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($Bytes)).ToLowerInvariant()
 }
 
+# Matches one character that a JSON string escapes: the quote, the backslash, or a C0 control (issue #1307).
+$script:JsonStringEscapePattern = [regex]::new('["\\\x00-\x1F]')
+
 function ConvertTo-DiscoveryJsonString {
     <#
     .SYNOPSIS
@@ -60,12 +63,16 @@ function ConvertTo-DiscoveryJsonString {
     [OutputType([string])]
     param([Parameter(Mandatory = $true)][AllowEmptyString()][string]$Value)
 
+    $match = $script:JsonStringEscapePattern.Match($Value)
+    if (-not $match.Success) { return '"' + $Value + '"' }
+    # Append each literal run between two matches as one piece, then the escape of the match: the
+    # short forms first, then \u00XX for other controls. The switch is on the integer value, because
+    # culture-aware string comparison treats control characters as ignorable.
     $builder = [System.Text.StringBuilder]::new('"')
-    # Escape per code point (culture-aware string comparison treats control
-    # characters as ignorable, so the switch is on the integer value): the short
-    # forms first, then \u00XX for other controls.
-    foreach ($character in $Value.ToCharArray()) {
-        $code = [int]$character
+    $runStart = 0
+    while ($match.Success) {
+        [void]$builder.Append($Value, $runStart, $match.Index - $runStart)
+        $code = [int]$Value[$match.Index]
         switch ($code) {
             34 { [void]$builder.Append('\"') }
             92 { [void]$builder.Append('\\') }
@@ -74,15 +81,12 @@ function ConvertTo-DiscoveryJsonString {
             10 { [void]$builder.Append('\n') }
             13 { [void]$builder.Append('\r') }
             9 { [void]$builder.Append('\t') }
-            default {
-                if ($code -lt 0x20) {
-                    [void]$builder.Append('\u' + $code.ToString('x4'))
-                } else {
-                    [void]$builder.Append($character)
-                }
-            }
+            default { [void]$builder.Append('\u' + $code.ToString('x4')) }
         }
+        $runStart = $match.Index + 1
+        $match = $match.NextMatch()
     }
+    [void]$builder.Append($Value, $runStart, $Value.Length - $runStart)
     return $builder.Append('"').ToString()
 }
 
@@ -128,18 +132,20 @@ function ConvertTo-DiscoveryCanonicalFragment {
         return ([int64][double]$Value).ToString([System.Globalization.CultureInfo]::InvariantCulture)
     }
     if ($Value -is [System.Collections.IDictionary]) {
-        $members = @()
+        $members = [System.Collections.Generic.List[string]]::new()
         # Ordinal key order is what both reference runtimes emit.
         [string[]]$sortedKeys = @($Value.Keys | ForEach-Object { [string]$_ })
         [Array]::Sort($sortedKeys, [System.StringComparer]::Ordinal)
         foreach ($key in $sortedKeys) {
-            $members += (ConvertTo-DiscoveryJsonString -Value ([string]$key)) + ':' + (ConvertTo-DiscoveryCanonicalFragment -Value $Value[$key])
+            # A string without an escaped character is its quoted text; the test here saves one call (issue #1307).
+            $name = if ($script:JsonStringEscapePattern.IsMatch($key)) { ConvertTo-DiscoveryJsonString -Value $key } else { '"' + $key + '"' }
+            $members.Add($name + ':' + (ConvertTo-DiscoveryCanonicalFragment -Value $Value[$key]))
         }
         return '{' + ($members -join ',') + '}'
     }
     if ($Value -is [System.Collections.IEnumerable]) {
-        $items = @()
-        foreach ($item in $Value) { $items += ConvertTo-DiscoveryCanonicalFragment -Value $item }
+        $items = [System.Collections.Generic.List[string]]::new()
+        foreach ($item in $Value) { $items.Add((ConvertTo-DiscoveryCanonicalFragment -Value $item)) }
         return '[' + ($items -join ',') + ']'
     }
     if ($Value -is [System.Management.Automation.PSCustomObject]) {
