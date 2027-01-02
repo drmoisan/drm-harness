@@ -94,7 +94,7 @@
   - Exception sentence in both files: when `Invoke-ReleaseTagPush.ps1` reports `VERSION_CONSUMED_ELSEWHERE`, a new bump is needed, normally at `patch`.
   - Existing tests: `test_readme_claude_row_lists_config_payload` in `tests/scripts/dev_tools/test_push_down_claude_config_carriage.py` reads another README table, and the product-rename gate scans both files for former names only; both stay unchanged.
   - Acceptance: every test of `ReleaseBumpLevel.Contract.Tests.ps1` passes.
-- [ ] [P1-T7] Run `scripts/dev-tools/Invoke-FullRelease.ps1` and `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` with a refused level and record each process exit code.
+- [x] [P1-T7] Run `scripts/dev-tools/Invoke-FullRelease.ps1` and `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` with a refused level and record each process exit code.
   - Run each script once through `pwsh -File` with `-ConfirmToken no -BumpLevel Major`. This is the only time this plan starts either script as a separate process.
   - Evidence: `<FEATURE>/evidence/other/binding-exit-code.full-release.<timestamp>.md` and `<FEATURE>/evidence/other/binding-exit-code.full-release-flow.<timestamp>.md`, each with `ExpectedExitCode: 1`.
   - Acceptance: in each artifact the exit code is non-zero and is not 2, the recorded error names `BumpLevel` and the accepted values, and the `git status --porcelain` output and the current branch are equal before and after the run.
