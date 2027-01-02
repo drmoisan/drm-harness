@@ -66,7 +66,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `Context 'New-UxHandoffCitationList'`
     - Match: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `New-UxHandoffCitationList`
     - Test: `tests/scripts/claude-lib/ux-workflow/UxHandoffDocument.Tests.ps1` | `sorts boards and a shared foundation with their own hash and approval`
-- [ ] [P1-T6] [phase-gate] Run the phase gate (stages 1 to 6, unit stage over the union of the phase's test selections). The only accepted failures are the cases added in P1-T1 to P1-T5, each confirmed failing for the reason its task states. Acceptance: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` lists those failures by name, and `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` records the same run with its non-zero exit code, `ExpectedExitCode:`, and one failing test name and failure message per site of the spec scope table.
+- [x] [P1-T6] [phase-gate] Run the phase gate (stages 1 to 6, unit stage over the union of the phase's test selections). The only accepted failures are the cases added in P1-T1 to P1-T5, each confirmed failing for the reason its task states. Acceptance: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md` lists those failures by name, and `<FEATURE>/evidence/regression-testing/fail-before.<timestamp>.md` records the same run with its non-zero exit code, `ExpectedExitCode:`, and one failing test name and failure message per site of the spec scope table.
 
 ### Phase 2 — Fix and Mirror
 
