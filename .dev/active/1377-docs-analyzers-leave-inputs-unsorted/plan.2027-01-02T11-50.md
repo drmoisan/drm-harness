@@ -76,7 +76,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Edit: `.claude/lib/docs/DocsSurface.psm1` | `Export-ModuleMember`
     - Match: `.claude/lib/docs/DocsScannerCommon.psm1` | `Get-DocsScannerSortedItem`
     - Test: `tests/scripts/claude-lib/docs/DocsSurface.Tests.ps1` | `Describe 'Get-DocsOrdinalSortedItem'`
-- [ ] [P2-T2] Replace the two-array sort of the captured inputs with a call of `Get-DocsOrdinalSortedItem`, keyed by `path`, in `.claude/lib/docs/DocsAnalyzerArchitecture.psm1`, `.claude/lib/docs/DocsAnalyzerConfigFiles.psm1`, `.claude/lib/docs/DocsAnalyzerPythonApi.psm1`, `.claude/lib/docs/DocsAnalyzerPythonCli.psm1`, and `.claude/lib/docs/DocsAnalyzerPythonHttp.psm1`. Acceptance: the P1-T2 and P1-T3 cases and every existing case of the five test files pass.
+- [x] [P2-T2] Replace the two-array sort of the captured inputs with a call of `Get-DocsOrdinalSortedItem`, keyed by `path`, in `.claude/lib/docs/DocsAnalyzerArchitecture.psm1`, `.claude/lib/docs/DocsAnalyzerConfigFiles.psm1`, `.claude/lib/docs/DocsAnalyzerPythonApi.psm1`, `.claude/lib/docs/DocsAnalyzerPythonCli.psm1`, and `.claude/lib/docs/DocsAnalyzerPythonHttp.psm1`. Acceptance: the P1-T2 and P1-T3 cases and every existing case of the five test files pass.
   - Context:
     - Edit: `.claude/lib/docs/DocsAnalyzerArchitecture.psm1` | `Invoke-DocsAnalyzerPythonArchitecture`
     - Edit: `.claude/lib/docs/DocsAnalyzerConfigFiles.psm1` | `Invoke-DocsAnalyzerConfigFiles`
