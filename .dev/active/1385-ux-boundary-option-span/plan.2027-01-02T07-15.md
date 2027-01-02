@@ -153,7 +153,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Acceptance: every exit code is 0 with zero errors; tree state and file hashes before and after each formatter are equal. PowerShell has no type check. A failure or a rewrite restarts the loop at this task.
 - [x] [P2-T3] Run the full Pester suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pester.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and repo-wide line coverage are stated. A correction restarts the loop at `[P2-T2]`.
-- [ ] [P2-T4] Run the full pytest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pytest.<timestamp>.md`.
+- [x] [P2-T4] Run the full pytest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-pytest.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
 - [ ] [P2-T5] Run the full extension Jest suite once with coverage and record `<FEATURE>/evidence/qa-gates/final-qc-jest-extension.<timestamp>.md`.
   - Acceptance: exit code 0, zero failures, and the counts and line and branch coverage are stated. A correction restarts the loop at `[P2-T2]`.
