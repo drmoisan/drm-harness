@@ -1,0 +1,95 @@
+{
+  "issue-num": "1381",
+  "stage_timing": [
+    {
+      "stage": "research",
+      "attempt": 1,
+      "started_at": "2027-01-02T06:49:34Z",
+      "ended_at": "2027-01-02T06:56:05Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 1,
+      "started_at": "2027-01-02T06:56:05Z",
+      "ended_at": "2027-01-02T07:01:21Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2027-01-02T07:01:21Z",
+      "ended_at": "2027-01-02T07:06:34Z"
+    },
+    {
+      "stage": "planning",
+      "attempt": 2,
+      "started_at": "2027-01-02T07:09:23Z",
+      "ended_at": "2027-01-02T07:10:57Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 2,
+      "started_at": "2027-01-02T07:10:57Z",
+      "ended_at": "2027-01-02T07:12:17Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-02T07:12:17Z",
+      "ended_at": "2027-01-02T07:55:41Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "started_at": "2027-01-02T07:55:41Z",
+      "ended_at": "2027-01-02T08:02:43Z"
+    },
+    {
+      "stage": "remediation_planning",
+      "attempt": 1,
+      "started_at": "2027-01-02T08:02:43Z",
+      "ended_at": "2027-01-02T08:06:08Z"
+    },
+    {
+      "stage": "remediation_execution",
+      "attempt": 1,
+      "started_at": "2027-01-02T08:06:08Z",
+      "ended_at": "2027-01-02T08:41:12Z"
+    },
+    {
+      "stage": "integration_sync",
+      "attempt": 1,
+      "started_at": "2027-01-02T08:41:12Z",
+      "ended_at": "2027-01-02T08:56:56Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 2,
+      "started_at": "2027-01-02T08:56:56Z",
+      "ended_at": "2027-01-02T09:05:59Z"
+    },
+    {
+      "stage": "remediation_planning",
+      "attempt": 2,
+      "started_at": "2027-01-02T09:05:59Z",
+      "ended_at": "2027-01-02T09:11:38Z"
+    },
+    {
+      "stage": "remediation_execution",
+      "attempt": 2,
+      "started_at": "2027-01-02T09:11:38Z",
+      "ended_at": "2027-01-02T09:47:27Z"
+    },
+    {
+      "stage": "review",
+      "attempt": 3,
+      "started_at": "2027-01-02T09:47:27Z",
+      "ended_at": "2027-01-02T09:53:08Z"
+    },
+    {
+      "stage": "local_qc",
+      "attempt": 1,
+      "started_at": "2027-01-02T09:53:08Z",
+      "ended_at": "2027-01-02T09:53:36Z"
+    }
+  ]
+}
