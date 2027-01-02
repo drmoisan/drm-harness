@@ -282,7 +282,7 @@ The script emits pipe-delimited, `LC_ALL=C`-ordered records, one per line:
    is re-verified in the same process immediately before the destructive action and is
    then removed without force. A locked one is skipped with the result token
    `ACTION|worktree-remove|<path>|BLOCKED-LOCKED`; the locked test reads the porcelain
-   flags already in hand and precedes every git invocation, so no `git worktree remove`
+   flags already in hand and precedes every git invocation, so no worktree removal
    command is issued for it. A prunable one is report-only: it produces its registration
    record and no further line, with no removal and no prune. A dirty one reaches the same
    non-forced removal path as a branch-backed worktree and is reported `BLOCKED-DIRTY`
@@ -387,10 +387,10 @@ specific files or commit SHAs, before step 9 acts on any finding.
    still required for it.
 
 7. **Recognize orphaned non-worktree directories.** A path can still exist on disk
-   under a worktree-tracking folder after `git worktree remove` partially ran or
+   under a worktree-tracking folder after a worktree removal partially ran or
    failed, with no `.git` file inside and no entry in `git worktree list`. These are no
-   longer worktrees — flag them for plain filesystem removal, not `git worktree
-   remove`, which will misfire or no-op on them. Filesystem removal of an orphaned
+   longer worktrees — flag them for plain filesystem removal, not a git worktree
+   removal, which will misfire or no-op on them. Filesystem removal of an orphaned
    directory is a destructive action outside this skill's pre-approved tool surface; it
    requires explicit user confirmation each time, the same as any other irreversible
    delete.
@@ -412,8 +412,9 @@ specific files or commit SHAs, before step 9 acts on any finding.
    clear the dirty working tree, delete a disposable `NOT_MERGED`/`HAS_UNIQUE_RESIDUALS`
    branch directly, or remove the worktree itself through a
    manifest-authorized removal. A manifest-authorized removal is a single
-   `git worktree remove <path>` covering one worktree, issued as its own Bash tool call,
-   one call per worktree, and it is authorized only when the Sanctioned Removal Manifest
+   `git -c core.longpaths=true worktree remove <path>` covering one worktree, issued as its own
+   Bash tool call, one call per worktree, with a path that is not a plain word quoted,
+   and it is authorized only when the Sanctioned Removal Manifest
    below carries a record for that exact path whose `removal_disposition` is
    `SAFE_TO_DELETE` and whose `branch_state` is `NOT_MERGED` or `HAS_UNIQUE_RESIDUALS`.
    Never pass a force flag to that command: a dirty worktree blocks deletion and is
@@ -432,8 +433,8 @@ specific files or commit SHAs, before step 9 acts on any finding.
    That path never touches a `UNIQUE` verdict: one `UNIQUE` entry refuses the clear for
    the whole worktree, and a classification read that errors produces a fail-closed
    `UNIQUE` with the same effect. It is also not force-removal — it clears the working
-   tree and retries the same unforced `git worktree remove` after a fresh in-process
-   re-verification. The classification ladder and the apply-mode allowlist remain
+   tree and retries the same unforced
+   `git -c core.longpaths=true worktree remove <path>` after a fresh in-process re-verification. The classification ladder and the apply-mode allowlist remain
    unchanged by it.
 
 10. **After local branch deletion, check origin too.** This skill is local-only by
@@ -453,7 +454,8 @@ specific files or commit SHAs, before step 9 acts on any finding.
 `artifacts/orchestration/cleanup-worktrees-manifest.json`. The two PreToolUse gates
 `.claude/hooks/enforce-epic-worktree-removal-gate.ps1` and
 `.claude/hooks/enforce-parallel-worktree-removal-gate.ps1` read that document and admit a
-`git worktree remove <path>` command only when a record in it covers that exact path. A removal
+`git -c core.longpaths=true worktree remove <path>` command only when a record in it
+covers that exact path. A removal
 issued with no covering record is denied with each gate's existing, unchanged reason code.
 
 The manifest lives at the session root: the main checkout where this skill runs. Both removal
@@ -638,10 +640,11 @@ and is prohibited by this skill, which is the term the residual rests on.
 - Never invoke `gh pr create` or `gh pr edit --body*` from this skill or the scripts. PR
   authoring is `Agent(pr-author)`'s exclusive responsibility and is enforced by the
   `enforce-pr-author-skill.ps1` PreToolUse hook.
-- Never pass a force flag to `git worktree remove`. A dirty worktree blocks deletion and
+- Never pass a force flag to `git -c core.longpaths=true worktree remove <path>`. A dirty
+  worktree blocks deletion and
   is reported for manual handling; it is never force-removed. The `--clear-disposable`
   flag is not an exception to this rule and is not force-removal: it clears the working
-  tree first and then retries the same unforced `git worktree remove`, so the removal it
+  tree first and then retries the same unforced removal command, so the removal it
   retries is the identical unforced call that was blocked. It runs only when every
   per-file verdict for that worktree is non-`UNIQUE`, only in apply mode, only when the
   operator explicitly requests it, and only after a fresh in-process re-verification that

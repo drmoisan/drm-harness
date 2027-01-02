@@ -1,6 +1,9 @@
 # Preflight Clearance Record: #1330
 
-- Timestamp: 2026-12-31T20:25:00Z
+- Timestamp: 2026-12-31T17:32:06Z
+- Correction (2027-01-01): this record first stated 2026-12-31T20:25:00Z, in the text and in the file
+  name. That time was not read from a clock and is later than the commit that added the record. The
+  time above is the time of that commit (4d886564a). The preflight result is unchanged.
 - Recorded by: epic-planner (ux-gated-workflow), at fan-in
 - Plan: `.dev/active/1330-ux-engineering-handoff-and-distribution/plan.2026-12-30T20-19.md`
 - Plan git blob at integration commit e2623c2d8: `f2fa837b3c1a1cea4c686fe085ed635784fb2be3`

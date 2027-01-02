@@ -6,9 +6,9 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 - Integration branch: epic/ux-gated-workflow-integration
 - Current wave: 1
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: wave_1_await_1327
+- Next step: await_1327
 - Blocked reason: none
-- Last updated: 2027-01-01T15:33:23Z
+- Last updated: 2027-01-02T01:31:58Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
@@ -17,5 +17,6 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 | .dev/active/1329-ux-visual-evidence-and-design-tools | 1329 | 1 | worktree_removed | none (fast mode direct merge) | 2ed6b4b5b28199ddd35bba0bca72db674158af4b | 2027-01-01T09:03:47Z | - | 2027-01-01T15:33:00Z | 2027-01-01T15:33:23Z |
 | .dev/active/1328-ux-skills-and-agents | 1328 | 2 | not_started | - | - | - | - | - | - |
 | .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | not_started | - | - | - | - | - | - |
+| .dev/active/1369-ux-penpot-live-check-corrections | 1369 | 2 | worktree_removed | none (fast mode direct merge) | 76cdf21578dd5a87df7969be4fd7a1fe04ecb845 | 2027-01-01T19:25:43Z | - | 2027-01-01T21:16:24Z | 2027-01-01T21:16:44Z |
 
 - Integration PR into main: - (merge commit: -)

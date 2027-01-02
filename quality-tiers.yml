@@ -121,6 +121,9 @@ projects:
   - path: ".claude/lib/ux-evidence"
     tier: T3
     rationale: "Runtime library shipped in the `.claude` bundle: headless Chrome capture of UX evidence and its viewport and browser resolution (issue #1329)"
+  - path: ".claude/lib/worktree-lock"
+    tier: T3
+    rationale: "Runtime library shipped in the `.claude` bundle"
   - path: "scripts/ci"
     tier: T4
     rationale: "CI change-scope decision script and its pure helper module (CI scaffolding)"

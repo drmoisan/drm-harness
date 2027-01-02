@@ -58,6 +58,9 @@ After each Penpot tool call, the agent writes one JSON observation file. This on
 - Write `source: live` only for the response of a real call in this check, and never together with
   `fixture`.
 - Copy an error text unchanged into `error_text` and set `ok` to `false`.
+- `session_id` is the Penpot session id, read with `execute_code` from `penpot.currentUser.sessionId`. It is not
+  the `<session>` name that is passed as `-SessionId`.
+  An empty value is reported as `PENPOT_DISCONNECTED`.
 
 The adapter is `.claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1`. In the steps below, `<adapter>` is
 `pwsh -File .claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1 -WorkflowSlug penpot-live-check`, `<target>`
@@ -131,6 +134,8 @@ for `failed`, because a `failed` record releases the next dispatch without a pro
 | I1: a PNG export arrives as an image block that the agent cannot store | Call `export_shape` with `format: "png"` once and record the kind of the result | Keep the SVG route; report the difference |
 | I2: the SVG text can be stored unchanged | Compare the stored hash with the plugin digest | The adapter reports `PENPOT_EXPORT_DIGEST_MISMATCH`; export again |
 | I3: plugin data and a digest inside the plugin are available | Set and read `ux-op-id` in step 5, and compute a digest in step 7 | Use the fallback below |
+
+Observed on 2027-01-01 in Claude Code: I1 does not hold. The PNG export is saved as a file, so the agent can store it. This check keeps the SVG route of section 7. Codex was not observed.
 
 ### Fallback for I3
 

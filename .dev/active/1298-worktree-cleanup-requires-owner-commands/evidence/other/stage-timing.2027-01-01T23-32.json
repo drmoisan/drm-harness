@@ -1,0 +1,72 @@
+{
+  "issue": 1298,
+  "note": "Wall-clock time, including queueing. The merge stage and the final records-only CI run are not captured.",
+  "stage_timing": [
+    {
+      "stage": "spec",
+      "attempt": 2,
+      "started_at": "2027-01-01T08:41:57Z",
+      "ended_at": "2027-01-01T08:52:15Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 5,
+      "started_at": "2027-01-01T08:52:15Z",
+      "ended_at": "2027-01-01T09:08:52Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 5,
+      "started_at": "2027-01-01T09:08:52Z",
+      "ended_at": "2027-01-01T09:15:23Z"
+    },
+    {
+      "stage": "plan",
+      "attempt": 6,
+      "started_at": "2027-01-01T09:15:23Z",
+      "ended_at": "2027-01-01T09:18:39Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 6,
+      "started_at": "2027-01-01T09:18:39Z",
+      "ended_at": "2027-01-01T09:23:30Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 7,
+      "started_at": "2027-01-01T19:28:40Z",
+      "ended_at": "2027-01-01T19:32:31Z"
+    },
+    {
+      "stage": "execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:35:54Z",
+      "ended_at": "2027-01-01T22:12:24Z"
+    },
+    {
+      "stage": "create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-01T22:12:24Z",
+      "ended_at": "2027-01-01T22:13:41Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 1,
+      "started_at": "2027-01-01T22:13:41Z",
+      "ended_at": "2027-01-01T22:21:37Z"
+    },
+    {
+      "stage": "remediation",
+      "attempt": 1,
+      "started_at": "2027-01-01T22:21:37Z",
+      "ended_at": "2027-01-01T23:04:44Z"
+    },
+    {
+      "stage": "review_and_ci",
+      "attempt": 2,
+      "started_at": "2027-01-01T23:04:44Z",
+      "ended_at": "2027-01-01T23:32:55Z"
+    }
+  ]
+}
