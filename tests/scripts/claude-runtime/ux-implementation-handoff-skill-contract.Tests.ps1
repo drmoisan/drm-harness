@@ -9,6 +9,7 @@
     Covers the source, the Claude copy, and both bundle copies of the skill. A section is taken by its
     heading, and its whitespace is collapsed, so that a reflow breaks no assertion and a token under
     another heading fails. The uncovered write paths are compared with the list of ux-orchestrate.
+    The last group covers the two items of this issue in the four copies of the execution-environment brief.
     No test creates a file.
 #>
 
@@ -138,5 +139,23 @@ Describe 'ux-implementation-handoff in the parity matrix' {
         $feature[$position]['consumers'].Count | Should -Be 3
         $feature[$position - 1]['id'] | Should -BeExactly $Previous
         $feature[$position + 1]['id'] | Should -BeExactly $Next
+    }
+}
+
+Describe 'execution-environment brief' {
+    It 'brief copy <Case> names both pinning tests' -ForEach @($script:AgentsCopy + $script:ClaudeCopy) {
+        $section = Get-SectionText -Path "$Root/execution-environment/SKILL.md" -Heading '## Contract Tests That Pin Mirrored Files'
+
+        foreach ($path in 'tests/scripts/claude-lib/ux-workflow/UxImplementationHandoff.Parity.Tests.ps1', 'extensions/drm-harness/test/lib/push-down/codex-only-ux-install.test.ts') {
+            $section.Contains("``$path``", [System.StringComparison]::Ordinal) | Should -BeTrue -Because "the brief names $path"
+            Test-Path -LiteralPath (Join-Path $script:RepoRoot $path) -PathType Leaf | Should -BeTrue
+        }
+    }
+
+    It 'brief copy <Case> states the relative-name rule of the agent write scope' -ForEach @($script:AgentsCopy + $script:ClaudeCopy) {
+        $item = @(Get-SectionLine -Path "$Root/execution-environment/SKILL.md" -Heading '## Hook Execution Context' | Where-Object { $_.StartsWith('- UX agent write scope (#1328):', [System.StringComparison]::Ordinal) })
+
+        $item.Count | Should -Be 1
+        $item[0].Contains('also as a relative name', [System.StringComparison]::Ordinal) | Should -BeTrue
     }
 }
