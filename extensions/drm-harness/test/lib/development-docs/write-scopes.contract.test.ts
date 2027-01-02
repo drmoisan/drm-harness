@@ -81,6 +81,8 @@ const AREA_SAMPLES: Readonly<
   ],
   "one-off-research": ["docs/research/r.md", ".dev/research/r.md"],
   "docs-broad": ["docs/features/active/x/plan.md", ".dev/active/x/plan.md"],
+  // The UX records exist only under .dev, so both roots share one sample.
+  "ux-review": [".dev/ux/w/review/f.md", ".dev/ux/w/review/f.md"],
 };
 
 /** Return the frontmatter lines of an agent Markdown file. */
