@@ -215,4 +215,13 @@ Describe 'enforce-epic-merge-gate one merge for each text (issue #1367)' {
         $result.Decision | Should -Be 'deny'
         $result.Reason | Should -BeLike 'EPIC_MERGE_GATE_BLOCKED: REVIEW_GATE_*'
     }
+
+    It 'the parallel checkpoint binds <Number> past a null item and an item without a number (coverage of AC-18)' -ForEach @(
+        @{ Number = 501; Expected = $true }
+        @{ Number = 502; Expected = $false }
+    ) {
+        $checkpoint = '{"route_id":"parallel","items":[null,{"merge_status":"ci_green"},{"pr_number":501,"merge_status":"ci_green"}]}' | ConvertFrom-Json
+
+        Test-ParallelCheckpointAllowsMerge -Checkpoint $checkpoint -CommandPrNumber $Number | Should -Be $Expected
+    }
 }
