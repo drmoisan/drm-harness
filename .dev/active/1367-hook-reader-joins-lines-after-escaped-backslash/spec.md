@@ -182,9 +182,9 @@ AC-1 to AC-15 and AC-39 are withdrawn, because they describe the corrected reade
 
 - [x] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except under the exception stated under Existing test files, with the reason recorded, and no file listed there as not writable is changed.
 - [x] AC-17: Each of the 14 copies under Files to Change equals its bundle copy, the command helper and the direct helper are byte-identical in the four directories, and the limits stated there hold.
-- [ ] AC-18: For every changed production file, line coverage is at least 85% for each measured copy and does not drop from the baseline, and every changed executable line is covered. The comparison with the baseline is CI to CI.
+- [x] AC-18: For every changed production file, line coverage is at least 85% for each measured copy and does not drop from the baseline, and every changed executable line is covered. The comparison with the baseline is CI to CI.
 - [x] AC-19: The branch diff changes no production file other than the 14 copies, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
-- [ ] AC-20 (CI-dependent): The required CI checks, including the PowerShell tests on Windows and Linux where CI runs them, pass on the pull request head.
+- [x] AC-20 (CI-dependent): The required CI checks, including the PowerShell tests on Windows and Linux where CI runs them, pass on the pull request head.
 - [x] AC-21: In the recorded comparison of `main` and the changed code, for the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text changes from denied to allowed. Positive controls for each gate are effective in the same state on both sides. Every newly denied kind is listed with its rule. One text that changes from denied to allowed stops the work.
 - [x] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
 - [x] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.

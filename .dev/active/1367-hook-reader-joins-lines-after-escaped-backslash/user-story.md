@@ -1,10 +1,12 @@
 # hook-reader-joins-lines-after-escaped-backslash (User Story)
 
 - **Issue:** #1367
-- **Last Updated:** 2027-01-01
+- **Last Updated:** 2027-01-02
 - **Work Mode:** full-bug
 
 `spec.md` governs this change and is the only source of acceptance criteria. This file gives context and adds no criteria.
+
+> **Note of 2027-01-02.** This story is not delivered. The shared reader is unchanged, and the defect stays open. The change delivers only the stricter gate rules G1 to G4 of `spec.md`. The scenario below describes the wanted behavior, not the present one.
 
 ## Story
 

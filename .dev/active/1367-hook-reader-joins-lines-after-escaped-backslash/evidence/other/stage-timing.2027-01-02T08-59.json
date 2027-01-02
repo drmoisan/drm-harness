@@ -1,0 +1,102 @@
+{
+  "issue": 1367,
+  "note": "wall-clock time, includes queueing; the last stage is open when this file is written",
+  "stage_timing": [
+    {
+      "stage": "preparation",
+      "attempt": 1,
+      "started_at": "2027-01-01T19:33:38Z",
+      "ended_at": "2027-01-01T20:02:44Z"
+    },
+    {
+      "stage": "atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-01T20:05:28Z",
+      "ended_at": "2027-01-01T20:16:14Z"
+    },
+    {
+      "stage": "spec_and_plan_amendment",
+      "attempt": 1,
+      "started_at": "2027-01-01T20:16:14Z",
+      "ended_at": "2027-01-01T20:29:58Z"
+    },
+    {
+      "stage": "preflight",
+      "attempt": 1,
+      "started_at": "2027-01-01T20:29:58Z",
+      "ended_at": "2027-01-01T20:35:04Z"
+    },
+    {
+      "stage": "atomic_execution",
+      "attempt": 2,
+      "started_at": "2027-01-01T20:35:04Z",
+      "ended_at": "2027-01-01T21:19:19Z"
+    },
+    {
+      "stage": "preparation",
+      "attempt": 2,
+      "started_at": "2027-01-01T21:32:00Z",
+      "ended_at": "2027-01-01T22:20:15Z"
+    },
+    {
+      "stage": "atomic_execution",
+      "attempt": 3,
+      "started_at": "2027-01-01T22:24:12Z",
+      "ended_at": "2027-01-02T00:57:29Z"
+    },
+    {
+      "stage": "main_sync",
+      "attempt": 1,
+      "started_at": "2027-01-02T00:57:29Z",
+      "ended_at": "2027-01-02T01:24:04Z"
+    },
+    {
+      "stage": "pr_creation",
+      "attempt": 1,
+      "started_at": "2027-01-02T01:24:04Z",
+      "ended_at": "2027-01-02T01:25:27Z"
+    },
+    {
+      "stage": "feature_review_and_ci",
+      "attempt": 1,
+      "started_at": "2027-01-02T01:25:27Z",
+      "ended_at": "2027-01-02T01:39:09Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 1,
+      "started_at": "2027-01-02T01:39:09Z",
+      "ended_at": "2027-01-02T03:11:02Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 2,
+      "started_at": "2027-01-02T03:11:02Z",
+      "ended_at": "2027-01-02T06:35:25Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 3,
+      "started_at": "2027-01-02T06:46:22Z",
+      "ended_at": "2027-01-02T06:58:42Z"
+    },
+    {
+      "stage": "remediation_cycle_1",
+      "attempt": 4,
+      "started_at": "2027-01-02T06:58:42Z",
+      "ended_at": "2027-01-02T08:37:08Z"
+    },
+    {
+      "stage": "feature_review_and_ci",
+      "attempt": 2,
+      "started_at": "2027-01-02T08:37:08Z",
+      "ended_at": "2027-01-02T08:59:48Z"
+    },
+    {
+      "stage": "ci_final_head",
+      "attempt": 1,
+      "started_at": "2027-01-02T08:59:48Z",
+      "ended_at": null
+    }
+  ]
+}
