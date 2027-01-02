@@ -8,11 +8,13 @@
 .DESCRIPTION
     Covers every token class (raw strings with an escaped quote, triple-quoted strings across
     lines, nested f-string fields, keywords), every lexer diagnostic with its code, severity and
-    blocking flag, the token limit (built in test code: 262,145 NAME tokens below 1,048,576
-    bytes) and the span-reconstruction property. Inputs are in-memory strings. The structural
+    blocking flag and the span-reconstruction property. Inputs are in-memory strings. The structural
     scaling guard reads the module syntax tree to pin the bounded lexing window, its Match
     argument and the window size ceiling of 65,536, and the window-boundary cases cover tokens
     and diagnostics across window ends.
+
+    The token limit is in two files, because each lexes one text of more than 262,000 tokens (issue #1376):
+    DocsPythonTokens.LimitAccepted.Tests.ps1 and DocsPythonTokens.LimitExceeded.Tests.ps1.
 #>
 
 BeforeAll {
@@ -187,25 +189,6 @@ Describe 'Get-DocsPythonToken diagnostics' {
     It 'ignores a coding cookie on line 3 and a hash inside a string' {
         (Get-DocsPythonToken -Text "a = 1`nb = 2`n# coding: latin-1").Diagnostics.Count | Should -Be 0
         (Get-DocsPythonToken -Text "s = '# coding: latin-1'").Diagnostics.Count | Should -Be 0
-    }
-
-    It 'reports PYTHON_TOKEN_LIMIT above 262,144 tokens and accepts exactly 262,144 (built in test code, below 1,048,576 bytes)' {
-        # Arrange: NAME tokens separated by one space; whitespace is not counted.
-        $accepted = [string]::Join(' ', [System.Linq.Enumerable]::Repeat('a', 262144))
-        $exceeded = $accepted + ' a'
-        $exceeded.Length | Should -BeLessThan 1048576
-
-        # Act
-        $ok = Get-DocsPythonToken -Text $accepted
-        $limit = Get-DocsPythonToken -Text $exceeded
-
-        # Assert
-        $ok.Diagnostics.Count | Should -Be 0
-        @($ok.Tokens | Where-Object { $_['Type'] -ceq 'NAME' }).Count | Should -Be 262144
-        $limit.Diagnostics.Count | Should -Be 1
-        $limit.Diagnostics[0]['Code'] | Should -BeExactly 'PYTHON_TOKEN_LIMIT'
-        $limit.Diagnostics[0]['Severity'] | Should -BeExactly 'error'
-        $limit.Diagnostics[0]['Blocking'] | Should -BeTrue
     }
 }
 

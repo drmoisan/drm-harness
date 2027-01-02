@@ -61,7 +61,7 @@
   - DocsValidation: `MatrixAndComplete` gets the complete second `Describe`. Helper: `DocsValidation.Helpers.ps1`.
   - DocsScannerContract: `OversizeInput` gets the oversize case for the three `typescript-*` rows and the `extension-import` oversize case; the source keeps the three `dotnet-*` rows and all other cases. Helper: `DocsScannerContract.Helpers.ps1`.
   - Acceptance: the 3 sources and 5 new files pass, and the number of passed cases equals the number of these 3 sources in the "before" inventory. Selection: these 8 files.
-- [ ] [P1-T3] Divide `tests/scripts/claude-lib/docs/DocsPythonTokens.Tests.ps1` and `tests/scripts/claude-lib/docs/DocsInventoryProperties.Tests.ps1` (research 3.5 and 3.6).
+- [x] [P1-T3] Divide `tests/scripts/claude-lib/docs/DocsPythonTokens.Tests.ps1` and `tests/scripts/claude-lib/docs/DocsInventoryProperties.Tests.ps1` (research 3.5 and 3.6).
   - Context:
     - Edit: `tests/scripts/claude-lib/docs/DocsPythonTokens.Tests.ps1` | `reports PYTHON_TOKEN_LIMIT above 262,144 tokens and accepts exactly 262,144 (built in test code, below 1,048,576 bytes)`
     - Edit: `tests/scripts/claude-lib/docs/DocsInventoryProperties.Tests.ps1` | `Inventory snapshot properties over both corpora`
