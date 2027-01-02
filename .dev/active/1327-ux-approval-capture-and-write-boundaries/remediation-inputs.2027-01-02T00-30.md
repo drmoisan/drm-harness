@@ -2,6 +2,7 @@
 
 Review-Verdict: REMEDIATION_REQUIRED
 Remediation-Path: full
+Remediation-Mode: design
 
 - Reviewed head: `4aebeeedf756353c4119506ebc44b82103353459`
 - Base: `epic/ux-gated-workflow-integration`, merge base `1c48c57cfc8e101fca5e691191dcd9f12c937a2f`
