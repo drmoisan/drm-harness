@@ -107,6 +107,22 @@ Describe 'Get-PoshQCParallelBatchCount (issue #1364)' {
             Get-PoshQCParallelBatchCount -FileCount $Files -WorkerCount $Workers
         } | Should -Be $Expected
     }
+
+    It 'SB02-FILES-PER-BATCH gives <Expected> batches for <Files> files, <Workers> workers, and <PerBatch> files per batch (issue #1370)' -ForEach @(
+        @{ Files = 452; Workers = 2; PerBatch = 500; Expected = 2 }
+        @{ Files = 452; Workers = 3; PerBatch = 500; Expected = 3 }
+        @{ Files = 501; Workers = 1; PerBatch = 500; Expected = 2 }
+        @{ Files = 3; Workers = 2; PerBatch = 1; Expected = 3 }
+    ) {
+        InModuleScope PoshQC -Parameters @{ Files = $Files; Workers = $Workers; PerBatch = $PerBatch } {
+            param($Files, $Workers, $PerBatch)
+            Get-PoshQCParallelBatchCount -FileCount $Files -WorkerCount $Workers -FilesPerBatch $PerBatch
+        } | Should -Be $Expected
+    }
+
+    It 'SB03-FILES-PER-BATCH-RANGE rejects a batch size below 1 (issue #1370)' {
+        { InModuleScope PoshQC { Get-PoshQCParallelBatchCount -FileCount 1 -WorkerCount 1 -FilesPerBatch 0 } } | Should -Throw -ExpectedMessage '*FilesPerBatch*'
+    }
 }
 
 Describe 'Get-PoshQCAvailableMemory (issue #1364)' {

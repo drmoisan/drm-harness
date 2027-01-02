@@ -24,6 +24,7 @@ jobs:
   npm-audit:
     name: npm audit (${{ matrix.manifest }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
