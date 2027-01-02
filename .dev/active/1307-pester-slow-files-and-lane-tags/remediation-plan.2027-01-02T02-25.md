@@ -106,7 +106,7 @@
   - Files whose merged content differs from both parents are listed. Apart from clean merges, they are the `## Write Set` files.
   - Assertion identity: each `Should` line of `PoshQcWorkflow.Tests.ps1` in either parent is present in the merged file or listed with the DD-4 entry that replaces it. No other test file loses a `Should` line, row, or case against the parent that changed it.
   - Acceptance: every check passes, and `git status --porcelain` is empty after the commit.
-- [ ] [P2-T6] [phase-gate] Run the gate on the merge commit over the union of the [P2-T1] to [P2-T5] selections and record `<FEATURE>/evidence/qa-gates/remediation2-phase-gate.P2.<timestamp>.md`.
+- [x] [P2-T6] [phase-gate] Run the gate on the merge commit over the union of the [P2-T1] to [P2-T5] selections and record `<FEATURE>/evidence/qa-gates/remediation2-phase-gate.P2.<timestamp>.md`.
   - Pester selection: all suites in `tests/scripts/workflows/`; the `PoshQC.Parallel*`, `PoshQC.Lane`, `PoshQC.TestingLane*`, `PoshQC.Shard*`, and `PoshQC.CoverageMerge` suites in `tests/scripts/powershell/PoshQC/`; the suites named in [P2-T4]; the guard suites of [P1-T5]; `test-name-uniqueness.Tests.ps1`; and the suites of the files that changed on both sides.
   - Pytest selection in `tests/scripts/dev_tools/`: the brief contract test, both push-down resource contract tests, both pack-manifest completeness tests, `test_poshqc_bundled_parity.py`, and the dependency-closure test.
   - Acceptance: one clean pass of format, analyze, leak scan, and both selections with zero failures. A correction gets its own commit.
