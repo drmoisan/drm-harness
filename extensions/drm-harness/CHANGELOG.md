@@ -49,6 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   progress reports, and the script keeps its baseline and samples in
   `.claude/state/epic-progress-<epic-folder>.json`. A destination repository receives the skill
   through the push-down only after the extension is rebuilt and reinstalled.
+- Outer shards for concurrent Pester runs (issue #1370): `Invoke-PoshQCParallelTest` accepts
+  `-ShardIndex`, `-ShardCount`, and `-ShardFileListPath`, which run the files of one shard, for
+  example of one CI job, and write its manifest. `-FilesPerBatch` (50) sets the batch size. An
+  outer shard or a scoped run (`-TestPath`) now passes its files to the child processes through
+  `artifacts/pester/parallel/test-files.txt` and not in the command text.
 
 ### Changed
 
