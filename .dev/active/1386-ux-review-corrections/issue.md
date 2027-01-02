@@ -60,7 +60,7 @@ The corrections stated in the acceptance criteria.
 
 ## Suspected Cause / Notes
 
-Each finding lies between two children of epic #1325, so no child review found it. The change for finding 2 is an exception to AC-36 of #1327, which says that such targets are refused while a run is active. The main session decided the exception (MS-12), and it is on the list for the repository owner. The store path rule is not changed.
+Each finding lies between two children of epic #1325, so no child review found it. The change for finding 2 is an exception to AC-36 of #1327, which said that such targets are refused while a run is active. The main session decided the exception (MS-12), and the repository owner confirmed it on 2027-01-02. AC-36 now states it. The store path rule is not changed.
 
 Corrections from the research:
 

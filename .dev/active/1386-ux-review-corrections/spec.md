@@ -83,7 +83,7 @@ Non-goals:
 - No change of adapter behavior and no new input-file extension.
 - No new derivation of variables, globs, or substitutions by the command reader.
 - No recomputation of approval hashes in the write-boundary hook.
-- No edit of the text of AC-36 of #1327 or of the spec of #1330.
+- No edit of the spec of #1330. In the spec of #1327, only AC-36 and the statements that depend on it change.
 - No live Codex agent start, no live Penpot check, and no test of the `.gitattributes` effect.
 
 ## Interfaces
@@ -96,7 +96,7 @@ Non-goals:
 
 | Decision | Basis |
 |---|---|
-| With four gates approved and current, a hidden target is not refused. This is an exception to AC-36 of #1327 and changes its scope through #1386. | Main-session decision MS-12, which is on the list for the repository owner |
+| With four gates approved and current, a hidden target is not refused. This is an exception to AC-36 of #1327 and changes its scope through #1386. | Main-session decision MS-12, confirmed by the repository owner on 2027-01-02 |
 | A text with a hidden target that names `.drm-harness` is refused as a store write in every state. Without this rule, the exception above would permit texts such as `rm -rf ~/.drm-harness/ux-approval/*`. | D1, D2 |
 | Accepted cost: a text that reads the store and also holds a hidden target is refused, with no run too. | D2 |
 | The naming function stands in the entry files, because the policy file is near the limit of its size test. | D3 |
@@ -135,7 +135,7 @@ The wording "all four gates" in AC-2 rests on `## Numeric Derivation Evidence` i
 - [x] AC-2: When all four gates are approved and current, a target that cannot be derived is not refused with UX_BOUNDARY_TARGET_NOT_DERIVABLE, on both runtimes. Tests cover `mkdir -p "$OUT/x"`, `npm test > "$LOG" 2>&1`, `rm -rf build/*.tmp`, and a heredoc written to `"$TMPDIR/a.txt"`.
 - [x] AC-3: With any gate not approved, stale, or revoked, or with a run state or profile that cannot be read, the refusal of AC-2 is unchanged. Tests cover each gate and each of these states.
 - [x] AC-4: The approval receipt store is refused in every state, all gates approved included, also for a text that cannot be read but names the store.
-- [x] AC-5: The change to the scope of AC-36 of #1327 is stated in the help block, the user guide, and this issue. The text of AC-36 is not edited.
+- [x] AC-5: The change to the scope of AC-36 of #1327 is stated in the help block, the user guide, and this issue. The text of AC-36 states the exception, the date, #1386, and the confirmation of the repository owner.
 - [x] AC-6: The `ux-design` skill and the Penpot runbook keep the `.json` form in the temporary folder of the system, outside every worktree, which the unchanged Claude preimplementation gate admits through its scratch rule (#1026). They name the cases in which a gate refuses it (epic scope, a registered worktree under the temporary folder, and Codex) and say that the step then needs a ready checkpoint. A test runs the gate decision and the adapter's file reading on that form and on each refused case that can be tested in memory. No other file extension is offered as a way to avoid the check. The gate is not changed.
 - [x] AC-7: The Codex skill text states that only the generated profiles of the UX agents may be started, and why. No configuration is changed.
 - [x] AC-8: The user guide documents the rule `.dev/ux/** -text` for the `.gitattributes` file of a destination, with its reason, and says that the effect was not tested.
