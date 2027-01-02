@@ -4,11 +4,11 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 
 - Epic issue: #1325
 - Integration branch: epic/ux-gated-workflow-integration
-- Current wave: 2
+- Current wave: 3
 - Fast mode: true (manifest); child CI: integration_only
-- Next step: decide_1328_F1_F2_then_launch_1330; await_1381
+- Next step: await_1381_and_1330
 - Blocked reason: none
-- Last updated: 2027-01-02T08:35:24Z
+- Last updated: 2027-01-02T08:44:11Z
 
 | feature_folder | issue_num | wave | merge_status | PR | merge_commit_sha | worktree_created_at | pr_opened_at | merge_confirmed_at | worktree_removed_at |
 |---|---|---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Generated from the epic checkpoint by epic-orchestrator. Do not edit by hand.
 | .dev/active/1327-ux-approval-capture-and-write-boundaries | 1327 | 1 | worktree_removed | none (fast mode direct merge) | 1b263dc855fb9b010723b7a89232aed64078dafe | 2027-01-01T09:03:47Z | - | 2027-01-02T06:41:36Z | 2027-01-02T06:41:52Z |
 | .dev/active/1329-ux-visual-evidence-and-design-tools | 1329 | 1 | worktree_removed | none (fast mode direct merge) | 2ed6b4b5b28199ddd35bba0bca72db674158af4b | 2027-01-01T09:03:47Z | - | 2027-01-01T15:33:00Z | 2027-01-01T15:33:23Z |
 | .dev/active/1328-ux-skills-and-agents | 1328 | 2 | worktree_removed | none (fast mode direct merge) | 4e067b323f3284ad7cd7f720ebba74cb9d900e29 | 2027-01-02T06:42:00Z | - | 2027-01-02T08:35:10Z | 2027-01-02T08:35:24Z |
-| .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | not_started | - | - | - | - | - | - |
+| .dev/active/1330-ux-engineering-handoff-and-distribution | 1330 | 3 | worktree_created | - | - | 2027-01-02T08:44:11Z | - | - | - |
 | .dev/active/1369-ux-penpot-live-check-corrections | 1369 | 2 | worktree_removed | none (fast mode direct merge) | 76cdf21578dd5a87df7969be4fd7a1fe04ecb845 | 2027-01-01T19:25:43Z | - | 2027-01-01T21:16:24Z | 2027-01-01T21:16:44Z |
 | .dev/active/1381-ux-boundary-heredoc-operand | 1381 | 2 | worktree_created | - | - | 2027-01-02T07:07:55Z | - | - | - |
 
