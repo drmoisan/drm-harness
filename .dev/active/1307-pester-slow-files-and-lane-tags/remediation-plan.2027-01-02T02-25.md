@@ -82,24 +82,24 @@
   - Acceptance: one clean pass of format, analyze, leak scan, and the unit stage with zero failures, and a clean `git status --porcelain` after the commit.
 
 ### Phase 2 — Merge of main (CR-7)
-- [ ] [P2-T1] Run `git fetch origin main` and `git merge --no-commit --no-ff origin/main`, and record the merge inputs in `<FEATURE>/evidence/other/remediation2-merge-inputs.<timestamp>.md`.
+- [x] [P2-T1] Run `git fetch origin main` and `git merge --no-commit --no-ff origin/main`, and record the merge inputs in `<FEATURE>/evidence/other/remediation2-merge-inputs.<timestamp>.md`.
   - The artifact lists both parents, the unmerged paths, and the paths that changed on both sides and merged without a conflict.
   - The code of `origin/main` is read with `git show origin/main:<path>`. Each statement of DD-4 and DD-5 about it is confirmed. A statement that is not true is recorded, and the merged result follows the code of `origin/main` within the limits of `## Inputs, Conventions, and Scope`.
   - A conflict outside the eight known files is resolved so that both changes stay, and it is listed.
   - Acceptance: every unmerged path is listed with the resolution rule that applies to it. The merge stays open until [P2-T5].
-- [ ] [P2-T2] Resolve `.github/workflows/_poshqc.yml` and `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` as DD-4 states.
+- [x] [P2-T2] Resolve `.github/workflows/_poshqc.yml` and `tests/scripts/workflows/PoshQcWorkflow.Tests.ps1` as DD-4 states.
   - Acceptance: the launcher selection of `PoshQcWorkflow.Tests.ps1`, `CiJobTimeLimit.Tests.ps1`, `CiChangeScopeWorkflow.Tests.ps1`, and `CiRequiredGateWorkflow.Tests.ps1` in `tests/scripts/workflows/` passes, and a search of the tree outside `.dev/` finds no use of a renumbered case name with its old number.
 - [ ] [P2-T3] Add two cases and confirm DD-5 on the merged tree in `<FEATURE>/evidence/regression-testing/remediation2-lane-manifest-check.<timestamp>.md`.
   - `TLI05-SHARDS-AND-LANE-COMPLETE` in `tests/scripts/powershell/PoshQC/PoshQC.TestingLaneInclusion.Tests.ps1`: with an in-memory file list, `Invoke-PoshQCTest` with the parameters that `Initialize-PoshQCParallelCoverage` gives it, for each of two shards and for the lane, writes manifests for which no shard `all` or `selected` holds a lane file, and `Test-PoshQCLaneCompleteness` returns true. A second assertion runs the shards without the suffixes and expects that function to throw.
   - `CM-MIXED-RUNNER-AND-PESTER` in `tests/scripts/powershell/PoshQC/PoshQC.CoverageMerge.Tests.ps1`: a report of `New-PoshQCParallelCoverageReport` and a report of Pester's `Get-JaCoCoReportXml` over the same commands, with different hits and with a file at the root, merge to the union of hits. The Pester report is built in memory, as `CR02-EQUALS-PESTER-COUNTS` does.
   - Tree check, without running a test: a SCRATCH script imports the merged module and builds the six shard manifests and the lane manifest from the real tree and the policy suffixes, with capturing `WriteShardFileList` and empty `InvokePester` seams. It then calls `Test-PoshQCLaneCompleteness`.
   - Acceptance: both cases pass, the tree check returns true, no shard `all` holds a lane file, and the lane `selected` list equals the files with a lane suffix in the tree.
-- [ ] [P2-T4] Resolve `config/poshqc-shard-weights.json`, the four copies of `.agents/skills/execution-environment/SKILL.md`, and `.dev/engineering/process-reductions/0016-runtime-tiered-test-cadence.md` as DD-6 and DD-7 state, and read the three files that merged without a conflict.
+- [x] [P2-T4] Resolve `config/poshqc-shard-weights.json`, the four copies of `.agents/skills/execution-environment/SKILL.md`, and `.dev/engineering/process-reductions/0016-runtime-tiered-test-cadence.md` as DD-6 and DD-7 state, and read the three files that merged without a conflict.
   - Brief: edit `.agents/skills/execution-environment/SKILL.md`, run `scripts/harness-generation/Invoke-HarnessGeneration.ps1`, and update the bundle copies. Ledger: `.dev/engineering/process-reductions/0016-runtime-tiered-test-cadence.md`.
   - `.github/workflows/README.md` and both `PoshQC/README.md` copies must state that the shards run the concurrent runner and exclude the lane files, and that the lane job runs `Invoke-PoshQCTest`. Wrong text is corrected, in both copies of a pair.
   - Acceptance for the weights: parsed, the file equals that of `origin/main` without the four keys; no key names a file that this branch moved or removed; and any other key without a file is listed as present on `origin/main` and left.
   - Acceptance for the text: the generator with `-Check` reports no drift, the four brief copies have one SHA-256 value, and these pass: `runtime-tier-ledger.Tests.ps1`, `runtime-tier-wording.Tests.ps1`, and `test-cadence-wording.Tests.ps1` in `tests/scripts/claude-runtime/`, `HarnessGeneration.RepoGate.Tests.ps1`, and `test_execution_environment_brief_contracts.py`.
-- [ ] [P2-T5] Verify the merge, commit it as a merge commit with two parents, and record `<FEATURE>/evidence/qa-gates/remediation2-merge-check.<timestamp>.md`.
+- [x] [P2-T5] Verify the merge, commit it as a merge commit with two parents, and record `<FEATURE>/evidence/qa-gates/remediation2-merge-check.<timestamp>.md`.
   - No conflict marker is left in a tracked file that the merge changed.
   - `PoshQC.Parallel.psm1`, `PoshQC.ParallelSchedule.psm1`, `PoshQC.ParallelCoverage.psm1`, their bundle copies, and the definition of `Install-PoshQCTools` equal `origin/main`.
   - The artifact holds the weights comparison and the brief SHA-256 values of [P2-T4].

@@ -20,6 +20,7 @@ jobs:
   build-check:
     name: Build Package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Check out repository

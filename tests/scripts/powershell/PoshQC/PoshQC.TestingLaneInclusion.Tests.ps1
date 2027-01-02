@@ -114,4 +114,36 @@ Describe 'Invoke-PoshQCTest lane inclusion (issue #1307)' {
         { Invoke-PoshQCTest @seams -LaneFileListPath 'lane-files.json' } | Should -Throw 'LaneFileListPath requires IncludeTestFileSuffix.'
         $capture.Count | Should -Be 0
     }
+
+    It 'TLI05-SHARDS-AND-LANE-COMPLETE divides the files between the shards and the lane, and detects shards that run the lane files' {
+        # Arrange: the parameters that Initialize-PoshQCParallelCoverage gives for one outer shard.
+        $files = @($script:TestPaths | ForEach-Object { [pscustomobject]@{ FullName = $_ } })
+        $getShard = {
+            param([string[]] $Suffix)
+            foreach ($index in 1, 2) {
+                $capture = @{}
+                $seams = Get-LaneRunSeam -Capture $capture -Enumerated $files
+                Invoke-PoshQCTest @seams -ShardIndex $index -ShardCount 2 -ShardFileListPath 'coverage-points.tsv' -CoverageOutputPath 'artifacts/pester/powershell-coverage.xml' -DisableKoverageCopy -ExcludeTestFileSuffix $Suffix
+                $capture['ListJson'] | ConvertFrom-Json
+            }
+        }
+        $laneCapture = @{}
+        $laneSeams = Get-LaneRunSeam -Capture $laneCapture -Enumerated $files
+
+        # Act
+        $shard = @(& $getShard $script:Suffixes)
+        $shardWithLaneFile = @(& $getShard @())
+        Invoke-PoshQCTest @laneSeams -IncludeTestFileSuffix $script:Suffixes -LaneFileListPath 'lane-files.json'
+        $lane = $laneCapture['ListJson'] | ConvertFrom-Json
+
+        # Assert
+        $shard.Count | Should -Be 2
+        foreach ($manifest in $shard) {
+            (@($manifest.all) -join ',') | Should -BeExactly 'tests/a.Tests.ps1,tests/c.Tests.ps1'
+            @($manifest.selected).Count | Should -Be 1
+            @($lane.selected) | Should -Not -Contain @($manifest.selected)[0]
+        }
+        Test-PoshQCLaneCompleteness -ShardManifest $shard -LaneManifest $lane | Should -BeTrue
+        { Test-PoshQCLaneCompleteness -ShardManifest $shardWithLaneFile -LaneManifest $lane } | Should -Throw '*is selected more than once across the unit shards and the integration lane.'
+    }
 }

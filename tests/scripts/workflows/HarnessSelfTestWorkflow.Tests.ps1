@@ -34,7 +34,7 @@ BeforeDiscovery {
         @{ Id = 'W04'; File = '_harness-self-test.yml'; Lines = @('on:', '  schedule:'); Expected = @('- cron: "17 5 * * 1"') }
         @{ Id = 'W05'; File = '_harness-self-test.yml'; Checks = @((& $c @('permissions:') 2 ([ordered]@{ contents = 'read' })), (& $c @('on:') 2 ([ordered]@{ workflow_call = ''; workflow_dispatch = ''; schedule = '' }))) }
         @{ Id = 'W06'; File = '_harness-self-test.yml'; Checks = @(
-                (& $c @('jobs:', '  select:') 4 ([ordered]@{ 'runs-on' = 'ubuntu-latest'; outputs = ''; steps = '' }))
+                (& $c @('jobs:', '  select:') 4 ([ordered]@{ 'runs-on' = 'ubuntu-latest'; 'timeout-minutes' = '15'; outputs = ''; steps = '' }))
                 (& $c @('jobs:', '  select:', '    outputs:') 6 ([ordered]@{ dotnet = '${{ steps.select.outputs.dotnet }}'; powershell = '${{ steps.select.outputs.powershell }}'; python = '${{ steps.select.outputs.python }}'; typescript = '${{ steps.select.outputs.typescript }}' }))
             ) }
         @{ Id = 'W07'; File = '_harness-self-test.yml'; Checks = @(
@@ -51,7 +51,7 @@ BeforeDiscovery {
         (& $jobRow 'W12' 'typescript' 'typescript' ([ordered]@{ working_directory = 'tests/fixtures/harness-ci/typescript' }))
         (& $jobRow 'W13' 'powershell-reference' 'powershell' ([ordered]@{ poshqc = 'true'; harness_repository = '${{ github.repository }}'; harness_ref = '${{ github.sha }}'; working_directory = 'tests/fixtures/harness-ci/powershell'; artifact_name = 'powershell-coverage' }))
         (& $jobRow 'W14' 'powershell-copy' 'powershell' ([ordered]@{ poshqc = 'false'; working_directory = 'tests/fixtures/harness-ci/powershell'; artifact_name = 'powershell-coverage-copy' }))
-        @{ Id = 'W15'; File = '_harness-self-test.yml'; Checks = @((& $c @('jobs:', '  verify:') 4 ([ordered]@{ needs = '[select, dotnet-modern, dotnet-legacy, python, typescript, powershell-reference, powershell-copy]'; if = '${{ always() }}'; 'runs-on' = 'ubuntu-latest'; steps = '' }))) }
+        @{ Id = 'W15'; File = '_harness-self-test.yml'; Checks = @((& $c @('jobs:', '  verify:') 4 ([ordered]@{ needs = '[select, dotnet-modern, dotnet-legacy, python, typescript, powershell-reference, powershell-copy]'; if = '${{ always() }}'; 'runs-on' = 'ubuntu-latest'; 'timeout-minutes' = '15'; steps = '' }))) }
         @{ Id = 'W16'; File = '_harness-self-test.yml'; Checks = @(
                 (& $c @('jobs:', '  verify:') 8 ([ordered]@{ name = 'Check out repository'; uses = 'actions/checkout@v7'; with = '' }) 'Check out repository')
                 (& $c @('jobs:', '  verify:') 10 ([ordered]@{ 'persist-credentials' = 'false' }) 'Check out repository' '        with:')

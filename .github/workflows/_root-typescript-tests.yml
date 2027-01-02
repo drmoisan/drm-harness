@@ -8,6 +8,7 @@ jobs:
   root-typescript-tests:
     name: Root TypeScript Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]

@@ -2,24 +2,26 @@
 .SYNOPSIS
 Returns the number of batches of a concurrent Pester run (issue #1364).
 .DESCRIPTION
-A process keeps the compiled code of every test file until it ends, so a batch holds about 50 files. The count is a
+A process keeps the compiled code of every test file until it ends, so a batch holds about FilesPerBatch files. The count is a
 multiple of the worker count, so that no worker is idle in the last round, and never exceeds the file count.
 .PARAMETER FileCount
 Number of test files in the run.
 .PARAMETER WorkerCount
 Number of concurrent workers.
+.PARAMETER FilesPerBatch
+Approximate number of files in one batch (issue #1370). A larger batch has fewer cold starts and needs more memory.
 #>
 function Get-PoshQCParallelBatchCount {
     [CmdletBinding()]
     [OutputType([int])]
     param(
         [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int] $FileCount,
-        [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int] $WorkerCount
+        [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int] $WorkerCount,
+        [ValidateRange(1, [int]::MaxValue)][int] $FilesPerBatch = 50
     )
 
-    $filesPerBatch = 50
     $workers = [math]::Min($WorkerCount, $FileCount)
-    $rounds = [math]::Ceiling([math]::Ceiling($FileCount / $filesPerBatch) / $workers)
+    $rounds = [math]::Ceiling([math]::Ceiling($FileCount / $FilesPerBatch) / $workers)
     [int] [math]::Min($rounds * $workers, $FileCount)
 }
 

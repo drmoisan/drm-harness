@@ -95,6 +95,20 @@ Describe '_poshqc.yml workflow invariants' {
             $violations
         }
 
+        # Issue #1370: returns the non-blank, trimmed lines of the runner step of a job; exactly one step calls the runner.
+        $script:GetRunnerStep = {
+            param([string] $JobText)
+            $steps = @(($JobText -split '(?m)^ {6}- name:') | Where-Object { $_ -match 'Invoke-PoshQCParallelTest' })
+            $steps.Count | Should -Be 1 -Because 'exactly one step runs the tests'
+            @($steps[0] -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        }
+        $script:GetRunnerCall = {
+            param([string] $JobText)
+            $calls = @(& $script:GetRunnerStep $JobText | Where-Object { $_ -match 'Invoke-PoshQCParallelTest' })
+            $calls.Count | Should -Be 1 -Because 'the step calls the runner once'
+            $calls[0]
+        }
+
         # Issue #1307: the three lines that read the suffixes of every excluded lane from the repository policy.
         # Both the shard job and the integration lane job must hold them, so neither names a suffix itself.
         $script:LanePolicyLine = @(
@@ -129,25 +143,30 @@ Describe '_poshqc.yml workflow invariants' {
         $job | Should -Match '(?m)^ {4}permissions:[ \t]*\n {6}contents:[ \t]*read[ \t]*$'
     }
 
-    It 'limits the poshqc-linux-hooks Run.Path to the two hook-suite folders' {
-        $job = $script:JobText['poshqc-linux-hooks']
-        $pathLines = @($job -split "`n" | Where-Object { $_ -match 'Run\.Path\s*=' })
-        $pathLines.Count | Should -Be 1
-        $folders = @([regex]::Matches($pathLines[0], "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+    It 'limits the poshqc-linux-hooks TestPath to the two hook-suite folders' {
+        $call = & $script:GetRunnerCall $script:JobText['poshqc-linux-hooks']
+        $list = [regex]::Match($call, '-TestPath @\(([^)]*)\)')
+        $list.Success | Should -BeTrue
+        $folders = @([regex]::Matches($list.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
         ($folders -join ',') | Should -BeExactly 'tests/scripts/claude-hooks,tests/scripts/codex-hooks'
     }
 
     It 'fails the poshqc-linux-hooks job on a failed test and collects no coverage' {
         $job = $script:JobText['poshqc-linux-hooks']
-        $job | Should -Match 'Run\.Exit\s*=\s*\$true'
-        $job | Should -Match 'CodeCoverage\.Enabled\s*=\s*\$false'
-        $job | Should -Match 'Invoke-Pester -Configuration'
+        $call = & $script:GetRunnerCall $job
+        $call | Should -Match ' -WorkerCount 3( |$)'
+        $call | Should -Match ' -FilesPerBatch 500( |$)'
+        $call | Should -Not -Match '-Coverage'
+        (& $script:GetRunnerStep $job)[-1] | Should -BeExactly 'exit $result.ExitCode'
         $job | Should -Not -Match 'Invoke-PoshQCTest'
     }
 
     It 'uploads the poshqc-linux-hooks JUnit result under a distinct artifact name' {
         $job = $script:JobText['poshqc-linux-hooks']
-        $job | Should -Match "TestResult\.OutputPath\s*=\s*'artifacts/pester/pester-junit-linux-hooks\.xml'"
+        $step = (& $script:GetRunnerStep $job) -join "`n"
+        $step | Should -Match "if \(Test-Path -LiteralPath 'artifacts/pester/pester-junit\.xml'\) \{\nCopy-Item -LiteralPath 'artifacts/pester/pester-junit\.xml' -Destination 'artifacts/pester/pester-junit-linux-hooks\.xml'\n\}" -Because 'a missing merged file must not hide the failure'
+        @([regex]::Matches($step, 'Copy-Item')).Count | Should -Be 1
+        $job | Should -Match '(?m)^ +path:[ \t]*artifacts/pester/pester-junit-linux-hooks\.xml[ \t]*$'
         $job | Should -Match '(?m)^ +name:[ \t]*poshqc-linux-hook-test-results[ \t]*$'
         $job | Should -Not -Match '(?m)^ +name:[ \t]*poshqc-test-results[ \t]*$'
     }
@@ -159,10 +178,15 @@ Describe '_poshqc.yml workflow invariants' {
         $job | Should -Match '(?m)^ {4}runs-on:[ \t]*windows-latest[ \t]*$'
     }
 
-    It 'runs Invoke-PoshQCTest with the shard parameters and uploads the shard results even on failure (issue #953)' {
+    It 'runs the concurrent runner with the shard parameters and uploads the shard results even on failure (issues #953 and #1370)' {
         $job = $script:JobText['poshqc-shard']
-        $job | Should -Match 'Invoke-PoshQCTest -Root'
-        $job | Should -Match '-ShardIndex \$\{\{ matrix\.shard \}\}'
+        $call = & $script:GetRunnerCall $job
+        $call | Should -Match ' -ShardIndex \$\{\{ matrix\.shard \}\} '
+        $call | Should -Match ' -ShardFileListPath artifacts/pester/shard-files\.json( |$)'
+        $call | Should -Match ' -WorkerCount 4( |$)'
+        $call | Should -Not -Match '-FilesPerBatch'
+        $call | Should -Not -Match '-TestPath'
+        $job | Should -Not -Match 'Invoke-PoshQCTest'
         $job | Should -Match '(?m)^ +- name:[ \t]*Test PowerShell[ \t]*$'
         $job | Should -Match '(?m)^ {8}if:[ \t]*always\(\)[ \t]*\n {8}uses:[ \t]*actions/upload-artifact@'
         $job | Should -Match '(?m)^ +name:[ \t]*poshqc-test-results-shard-\$\{\{ matrix\.shard \}\}[ \t]*$'
@@ -249,43 +273,46 @@ Describe '_poshqc.yml workflow invariants' {
         $body | Should -Not -Match '(?m)^ {8}if:'
     }
 
-    It 'WF07-SHARD-EXCLUDES-LANE-FROM-POLICY excludes the suffixes of every excluded lane, read from the policy, and no tag (issue #1307)' {
-        $job = $script:JobText['poshqc-shard']
-        foreach ($line in $script:LanePolicyLine) { $job.Contains($line) | Should -BeTrue -Because "the shard job must hold: $line" }
-        $job | Should -Match '(?m)^ +Invoke-PoshQCTest -Root .+ -ExcludeTestFileSuffix \$laneSuffixes[ \t]*$'
-        $job | Should -Not -Match '(?i)(?:integration|golden)\.tests\.ps1' -Because 'a literal suffix would differ from the policy after a policy edit'
-        $job | Should -Not -Match '-ExcludeTag'
+    It 'WF07-DURATION-BELOW-JOB-LIMIT ends the runner of <_> before the job limit (issue #1370)' -ForEach @('poshqc-shard', 'poshqc-linux-hooks') {
+        $job = $script:JobText[$_]
+        $limits = @([regex]::Matches($job, '(?m)^ {4}timeout-minutes:[ \t]*(\d+)[ \t]*$'))
+        $limits.Count | Should -Be 1
+        $duration = [regex]::Match((& $script:GetRunnerCall $job), ' -DurationLimitMinutes (\d+)( |$)')
+        $duration.Success | Should -BeTrue
+        [int] $duration.Groups[1].Value | Should -BeGreaterThan 0
+        [int] $duration.Groups[1].Value | Should -BeLessThan ([int] $limits[0].Groups[1].Value) -Because 'the step must print the child logs before the job is cancelled'
     }
 
-    It 'WF08-LANE-JOB-SHAPE runs the lane job with coverage on windows-latest and uploads its own artifact (issue #1307)' {
-        # Arrange: the cadence configuration names the unit shard jobs and the unit JUnit artifacts.
-        $job = $script:JobText['poshqc-integration-lane']
-        $job | Should -Not -BeNullOrEmpty -Because 'the workflow declares the poshqc-integration-lane job'
-        $cadence = Get-Content -Raw -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '../../../config/test-cadence.json') | ConvertFrom-Json
-
-        # Assert
-        $job | Should -Match '(?m)^ {4}name:[ \t]*PowerShell QC integration lane[ \t]*$'
-        $job | Should -Match '(?m)^ {4}runs-on:[ \t]*windows-latest[ \t]*$'
-        $job | Should -Match '(?m)^ {4}if:[ \t]*\$\{\{ inputs\.run-heavy \}\}[ \t]*$'
-        $job | Should -Not -Match '-DisableCoverage'
-        $job | Should -Match '(?m)^ {8}if:[ \t]*always\(\)[ \t]*\n {8}uses:[ \t]*actions/upload-artifact@'
-        $job | Should -Match '(?m)^ {10}name:[ \t]*poshqc-test-results-integration-lane[ \t]*$'
-        foreach ($file in 'pester-junit.xml', 'powershell-coverage.xml', 'lane-files.json') {
-            $job.Contains("            artifacts/pester/$file") | Should -BeTrue -Because "the lane artifact must hold $file"
-        }
-        @($cadence.suites.pester.junitArtifacts) | Should -Not -BeNullOrEmpty
-        @($cadence.suites.pester.junitArtifacts) | Should -Not -Contain 'poshqc-test-results-integration-lane'
-        foreach ($prefix in @($cadence.suites.pester.jobNamePrefixes)) {
-            'poshqc / PowerShell QC integration lane'.StartsWith($prefix, [System.StringComparison]::Ordinal) | Should -BeFalse -Because "the diagnostic reads the jobs that start with '$prefix' as unit shards"
-        }
+    It 'WF08-FAILURE-LOGS-AND-EXIT prints both logs of each child of <_> that did not exit 0 and ends with the runner exit code (issue #1370)' -ForEach @('poshqc-shard', 'poshqc-linux-hooks') {
+        $lines = & $script:GetRunnerStep $script:JobText[$_]
+        $call = [array]::FindIndex([string[]] $lines, [Predicate[string]] { param($line) $line.StartsWith('$result = Invoke-PoshQCParallelTest ') })
+        $call | Should -BeGreaterThan -1
+        ($lines[$call..($lines.Count - 1)] -join "`n").Contains((@(
+                    'foreach ($child in @($result.Shards | Where-Object { $_.ExitCode -ne 0 })) {'
+                    'foreach ($log in $child.LogPath, "$($child.LogPath).err") {'
+                    'Write-Output "--- $log"'
+                    'if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -ErrorAction Continue }'
+                    '}'
+                    '}'
+                ) -join "`n")) | Should -BeTrue
+        $lines[-1] | Should -BeExactly 'exit $result.ExitCode'
+        @($lines | Where-Object { $_ -match '^exit\b' }).Count | Should -Be 1
     }
 
-    It 'WF09-LANE-SELECTS-FROM-POLICY runs only the files with a suffix of an excluded lane, read from the same policy (issue #1307)' {
-        $job = $script:JobText['poshqc-integration-lane']
-        foreach ($line in $script:LanePolicyLine) { "$job".Contains($line) | Should -BeTrue -Because "the lane job must hold: $line" }
-        $job | Should -Match '(?m)^ +Invoke-PoshQCTest -Root .+ -IncludeTestFileSuffix \$laneSuffixes -LaneFileListPath artifacts/pester/lane-files\.json '
-        $job | Should -Not -Match '(?i)(?:integration|golden)\.tests\.ps1'
-        $job | Should -Not -Match 'continue-on-error'
+    It 'WF09-LOG-ARTIFACTS uploads the child logs of <Job> as <Name> only when the job did not succeed (issue #1370)' -ForEach @(
+        @{ Job = 'poshqc-shard'; Name = 'poshqc-shard-logs-${{ matrix.shard }}' }
+        @{ Job = 'poshqc-linux-hooks'; Name = 'poshqc-linux-hook-logs' }
+    ) {
+        $steps = @(($script:JobText[$Job] -split '(?m)^ {6}- name:') | Where-Object { $_.Contains("name: $Name`n") })
+        $steps.Count | Should -Be 1
+        $steps[0] | Should -Match '(?m)^ {8}if:[ \t]*\$\{\{ !success\(\) \}\}[ \t]*$'
+        $steps[0] | Should -Match 'uses:[ \t]*actions/upload-artifact@'
+        $steps[0] | Should -Match '(?m)^ +artifacts/pester/parallel/shard-\*/shard\.log$'
+        $steps[0] | Should -Match '(?m)^ +artifacts/pester/parallel/shard-\*/shard\.log\.err$'
+
+        $pattern = [regex]::Match($script:JobText['poshqc'], '(?m)^ +pattern:[ \t]*(\S+)[ \t]*$').Groups[1].Value
+        $pattern | Should -Not -BeNullOrEmpty
+        $Name | Should -Not -BeLike $pattern -Because 'the merge job must not read the logs as shard results'
     }
 
     It 'WF10-AGGREGATOR-REQUIRES-LANE fails the poshqc check in its result gate step unless the lane job succeeded (issue #1307)' {
@@ -311,5 +338,45 @@ Describe '_poshqc.yml workflow invariants' {
         $job | Should -Match '(?m)^ +\$discovery\.Run\.Path = \[string\[\]\] @\(\$laneManifest\.all\)[ \t]*$'
         $job | Should -Match '(?m)^ +\$shardTestCounts = @\(Get-ChildItem -LiteralPath artifacts/shards, artifacts/lane -Recurse -Filter pester-junit\.xml '
         $job | Should -Match 'Test-PoshQCShardTestCount'
+    }
+
+    It 'WF13-SHARD-EXCLUDES-LANE-FROM-POLICY excludes the suffixes of every excluded lane, read from the policy, and no tag (issue #1307)' {
+        $job = $script:JobText['poshqc-shard']
+        foreach ($line in $script:LanePolicyLine) { $job.Contains($line) | Should -BeTrue -Because "the shard job must hold: $line" }
+        $job | Should -Match '(?m)^ +\$result = Invoke-PoshQCParallelTest -Root .+ -ExcludeTestFileSuffix \$laneSuffixes[ \t]*$'
+        $job | Should -Not -Match '(?i)(?:integration|golden)\.tests\.ps1' -Because 'a literal suffix would differ from the policy after a policy edit'
+        $job | Should -Not -Match '-ExcludeTag'
+    }
+
+    It 'WF14-LANE-JOB-SHAPE runs the lane job with coverage on windows-latest and uploads its own artifact (issue #1307)' {
+        # Arrange: the cadence configuration names the unit shard jobs and the unit JUnit artifacts.
+        $job = $script:JobText['poshqc-integration-lane']
+        $job | Should -Not -BeNullOrEmpty -Because 'the workflow declares the poshqc-integration-lane job'
+        $cadence = Get-Content -Raw -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '../../../config/test-cadence.json') | ConvertFrom-Json
+
+        # Assert
+        $job | Should -Match '(?m)^ {4}name:[ \t]*PowerShell QC integration lane[ \t]*$'
+        $job | Should -Match '(?m)^ {4}runs-on:[ \t]*windows-latest[ \t]*$'
+        $job | Should -Match '(?m)^ {4}timeout-minutes:[ \t]*15[ \t]*$'
+        $job | Should -Match '(?m)^ {4}if:[ \t]*\$\{\{ inputs\.run-heavy \}\}[ \t]*$'
+        $job | Should -Not -Match '-DisableCoverage'
+        $job | Should -Match '(?m)^ {8}if:[ \t]*always\(\)[ \t]*\n {8}uses:[ \t]*actions/upload-artifact@'
+        $job | Should -Match '(?m)^ {10}name:[ \t]*poshqc-test-results-integration-lane[ \t]*$'
+        foreach ($file in 'pester-junit.xml', 'powershell-coverage.xml', 'lane-files.json') {
+            $job.Contains("            artifacts/pester/$file") | Should -BeTrue -Because "the lane artifact must hold $file"
+        }
+        @($cadence.suites.pester.junitArtifacts) | Should -Not -BeNullOrEmpty
+        @($cadence.suites.pester.junitArtifacts) | Should -Not -Contain 'poshqc-test-results-integration-lane'
+        foreach ($prefix in @($cadence.suites.pester.jobNamePrefixes)) {
+            'poshqc / PowerShell QC integration lane'.StartsWith($prefix, [System.StringComparison]::Ordinal) | Should -BeFalse -Because "the diagnostic reads the jobs that start with '$prefix' as unit shards"
+        }
+    }
+
+    It 'WF15-LANE-SELECTS-FROM-POLICY runs only the files with a suffix of an excluded lane, read from the same policy (issue #1307)' {
+        $job = $script:JobText['poshqc-integration-lane']
+        foreach ($line in $script:LanePolicyLine) { "$job".Contains($line) | Should -BeTrue -Because "the lane job must hold: $line" }
+        $job | Should -Match '(?m)^ +Invoke-PoshQCTest -Root .+ -IncludeTestFileSuffix \$laneSuffixes -LaneFileListPath artifacts/pester/lane-files\.json '
+        $job | Should -Not -Match '(?i)(?:integration|golden)\.tests\.ps1'
+        $job | Should -Not -Match 'continue-on-error'
     }
 }

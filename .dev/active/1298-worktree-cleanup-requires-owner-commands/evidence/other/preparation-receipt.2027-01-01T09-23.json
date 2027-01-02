@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "issue_num": "1298",
+  "parallel_slug": "open-bugs-20261230",
+  "branch_name": "bug/worktree-cleanup-requires-owner-commands-1298",
+  "research_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/research/2026-12-31T01-24-worktree-lifecycle-cleanup-research.md",
+  "spec_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/spec.md",
+  "plan_path": ".dev/active/1298-worktree-cleanup-requires-owner-commands/plan.2027-01-01T03-52.md",
+  "plan_hash": "25073e88d833bd46ecc0973b9ab6e76d83e3b188",
+  "plan_hash_algorithm": "git-blob-sha1",
+  "plan_sha256": "ed095b3afc361f1afa7d7bdab706889d8f5eda628fcf6bff6a3f4245ff925013",
+  "base_commit": "7f04459d66987d1e48fb9f80eb36f66c4259aced",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "preflight_rounds": 2,
+  "runtime_tiers": "pester=CURRENT pytest=CURRENT bats=CURRENT",
+  "recorded_at": "2027-01-01T09:23:50Z"
+}
