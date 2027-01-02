@@ -65,7 +65,7 @@ No test or configuration was found that enumerates individual `scripts/dev_tools
 
 ### Phase 0 — Baseline Capture
 
-- [ ] [P0-T1] Prepare the worktree Poetry environment once, as `## Worktree Python Environment` of the `execution-environment` skill states, and record the Black, Ruff, and Pyright baselines with command, exit code, and finding count in `<FEATURE>/evidence/baseline/python-static.<timestamp>.md`. Acceptance: the artifact holds all three results.
+- [x] [P0-T1] Prepare the worktree Poetry environment once, as `## Worktree Python Environment` of the `execution-environment` skill states, and record the Black, Ruff, and Pyright baselines with command, exit code, and finding count in `<FEATURE>/evidence/baseline/python-static.<timestamp>.md`. Acceptance: the artifact holds all three results.
 - [ ] [P0-T2] Record the `Phase 0 baseline` of the `pytest` suite: the CI merge-base evidence when `Invoke-TestCadence` `baseline` reports it as usable, otherwise one local parallel run with coverage and the fallback reason code. Acceptance: the `ci-baseline.pytest` file or `<FEATURE>/evidence/baseline/pytest.<timestamp>.md` records pass and fail counts, repo-wide coverage, line and branch coverage of the main module, and `Duration seconds:`.
 
 ### Phase 1 — Regression Tests (fail before the fix)
