@@ -58,7 +58,6 @@ The coordinator reports an uncovered event in the status of the run.
 - Approval command: the live `/ux-approve` check is unverified until the owner runs it in a session. The tests use fixture envelopes.
 - Approved option: the option of an approval record is checked against the receipt only, because the run state holds no selected option.
 - Handoff input: without a ready orchestration checkpoint, the preimplementation gate denies a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json`.
-- Python publisher: the Python command line of the Codex publisher with `--packs core` does not publish the `.codex/lib/` libraries. A publication of the full tree and the TypeScript publisher do publish them.
 
 ## Setup in a Destination
 

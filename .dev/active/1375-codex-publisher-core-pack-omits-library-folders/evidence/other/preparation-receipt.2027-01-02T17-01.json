@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "research_path": ".dev/active/1375-codex-publisher-core-pack-omits-library-folders/research/research.2027-01-02T16-52.md",
+  "spec_path": ".dev/active/1375-codex-publisher-core-pack-omits-library-folders/spec.md",
+  "plan_path": ".dev/active/1375-codex-publisher-core-pack-omits-library-folders/plan.2027-01-02T11-50.md",
+  "plan_hash": "77a47ef49d8f32bea6fbfb0e96bf26335b2d838bc09930a4a69539cb6b50b6bd",
+  "base_commit": "5dcb9339ef5d012be12b24990b7e1d0db2a1c44c",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2027-01-02T17:01:38Z"
+}

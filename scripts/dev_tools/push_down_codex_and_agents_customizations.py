@@ -24,6 +24,14 @@ try:
         load_pack_manifests,
         resolve_manifest_pack_names,
     )
+    from scripts.dev_tools.push_down_codex_virtual_resources import (
+        ROUTING_CONFIG_RELATIVE_PATH,
+        VIRTUAL_RESOURCE_DIRECTORIES,
+        VIRTUAL_RESOURCE_PAIRS,
+        VIRTUAL_ROOT_FOLDERS,
+        VirtualResourceFileSystem,
+        assert_listed_paths_published,
+    )
     from scripts.dev_tools.push_down_copilot_customizations import (
         PushDownFileSystem,
         PushDownSummary,
@@ -47,6 +55,14 @@ except ModuleNotFoundError as error:  # pragma: no cover - bundled import fallba
         load_pack_manifests,
         resolve_manifest_pack_names,
     )
+    from dev_tools.push_down_codex_virtual_resources import (
+        ROUTING_CONFIG_RELATIVE_PATH,
+        VIRTUAL_RESOURCE_DIRECTORIES,
+        VIRTUAL_RESOURCE_PAIRS,
+        VIRTUAL_ROOT_FOLDERS,
+        VirtualResourceFileSystem,
+        assert_listed_paths_published,
+    )
     from dev_tools.push_down_copilot_customizations import (
         PushDownFileSystem,
         PushDownSummary,
@@ -64,59 +80,6 @@ BUNDLE_ROOT_RELATIVE_DIR = Path(
 PACK_MANIFEST_SUBDIR = "pack-manifests"
 MODULE_ENTRY_POINT = "scripts.dev_tools.push_down_codex_and_agents_customizations"
 ROOT_FOLDERS: tuple[Path, ...] = (Path(".codex"), Path(".agents"))
-ROUTING_CONFIG_RELATIVE_PATH = Path("config/orchestration-routing.json")
-CODEX_ROUTING_LIB_RELATIVE_DIR = Path(".codex/lib/codex-routing")
-# Each pair maps a destination-relative path to the resource path read from the
-# bundle parent directory. The two paths differ for the codex-routing modules,
-# which are published under `.codex/lib` but stored once under `resources/lib`.
-VIRTUAL_RESOURCE_PAIRS: tuple[tuple[Path, Path], ...] = (
-    (ROUTING_CONFIG_RELATIVE_PATH, ROUTING_CONFIG_RELATIVE_PATH),
-    (
-        Path("config/orchestration-handoff-registry.json"),
-        Path("config/orchestration-handoff-registry.json"),
-    ),
-    (
-        Path("config/orchestration-handoff.schema.json"),
-        Path("config/orchestration-handoff.schema.json"),
-    ),
-    (
-        CODEX_ROUTING_LIB_RELATIVE_DIR / "CodexTopology.psm1",
-        Path("lib/codex-routing/CodexTopology.psm1"),
-    ),
-    (
-        CODEX_ROUTING_LIB_RELATIVE_DIR / "CodexDeployment.psm1",
-        Path("lib/codex-routing/CodexDeployment.psm1"),
-    ),
-    (
-        CODEX_ROUTING_LIB_RELATIVE_DIR / "CodexDiscoveryRouting.psm1",
-        Path("lib/codex-routing/CodexDiscoveryRouting.psm1"),
-    ),
-)
-# Each pair maps a destination-relative helper directory to the resource
-# directory read from the bundle parent. Every file stored under the resource
-# directory publishes under the destination directory with the same name, so a
-# helper library added by a later task needs no per-file entry here.
-DISCOVERY_VALIDATION_LIB_RELATIVE_DIR = Path(".codex/lib/discovery-validation")
-EPIC_WAVE_LIB_RELATIVE_DIR = Path(".codex/lib/epic-wave")
-DEVELOPMENT_DOCS_LIB_RELATIVE_DIR = Path(".codex/lib/development-docs")
-UX_EVIDENCE_LIB_RELATIVE_DIR = Path(".codex/lib/ux-evidence")
-UX_APPROVAL_LIB_RELATIVE_DIR = Path(".codex/lib/ux-approval")
-UX_WORKFLOW_LIB_RELATIVE_DIR = Path(".codex/lib/ux-workflow")
-VIRTUAL_RESOURCE_DIRECTORIES: tuple[tuple[Path, Path], ...] = (
-    (DISCOVERY_VALIDATION_LIB_RELATIVE_DIR, Path("lib/discovery-validation")),
-    (EPIC_WAVE_LIB_RELATIVE_DIR, Path("lib/epic-wave")),
-    (DEVELOPMENT_DOCS_LIB_RELATIVE_DIR, Path("lib/development-docs")),
-    (UX_EVIDENCE_LIB_RELATIVE_DIR, Path("lib/ux-evidence")),
-    (UX_EVIDENCE_LIB_RELATIVE_DIR / "templates", Path("lib/ux-evidence/templates")),
-    (UX_APPROVAL_LIB_RELATIVE_DIR, Path("lib/ux-approval")),
-    (UX_WORKFLOW_LIB_RELATIVE_DIR, Path("lib/ux-workflow")),
-    (UX_WORKFLOW_LIB_RELATIVE_DIR / "profiles", Path("lib/ux-workflow/profiles")),
-)
-VIRTUAL_ROOT_FOLDERS: tuple[Path, ...] = (
-    ROUTING_CONFIG_RELATIVE_PATH.parent,
-    CODEX_ROUTING_LIB_RELATIVE_DIR,
-    *(destination for destination, _resource in VIRTUAL_RESOURCE_DIRECTORIES),
-)
 SHARED_CONFIG_RELATIVE_PATHS: tuple[Path, ...] = tuple(
     destination
     for destination, _resource in VIRTUAL_RESOURCE_PAIRS
@@ -132,6 +95,9 @@ __all__ = [
     "CSHARP_VARIANT_CHOICES",
     "MEMORY_MODE_CHOICES",
     "PACK_MANIFEST_SUBDIR",
+    "PUBLISHED_ROOT_FOLDERS",
+    "VIRTUAL_RESOURCE_DIRECTORIES",
+    "VIRTUAL_RESOURCE_PAIRS",
     "ManifestError",
     "PushDownSummary",
     "main",
@@ -146,122 +112,6 @@ def _passthrough_rewrite(
     """Return unmodified text for payloads that do not need command rewrites."""
 
     return text, 0, 0, []
-
-
-class _RoutingConfigFileSystem:
-    """Expose shared bundle resources at their destination-relative paths.
-
-    Purpose:
-        Publish resources that are stored once under the extension resources
-        directory (the parent of the Codex bundle root) as if they lived in the
-        source tree, including resources whose destination path differs from
-        their stored path.
-
-    Responsibilities:
-        Redirects `is_file` and `read_text` for every mapped destination path
-        to its resource path, and answers `list_files` for a virtual root from
-        the pair map only. It does not rewrite content and delegates every
-        other operation unchanged.
-
-    Key invariants:
-        A virtual root never lists physical files, so an unmapped file under a
-        source `config/` directory is not published. Only pairs whose
-        resource file exists are listed.
-
-    Attributes:
-        _inner: Wrapped file system that performs all real I/O.
-        _virtual_paths: Map from source-rooted destination path to the
-            resource path under the bundle parent.
-        _virtual_roots: Source-rooted directories answered from the map.
-    """
-
-    def __init__(
-        self,
-        inner: PushDownFileSystem,
-        *,
-        source_root: Path,
-        bundle_root: Path,
-    ) -> None:
-        """Build the destination-to-resource map for one publish run.
-
-        Args:
-            inner: File system that performs the underlying I/O.
-            source_root: Source tree root the publisher walks.
-            bundle_root: Codex bundle root; its parent holds the resources.
-
-        Returns:
-            None.
-        """
-        self._inner = inner
-        self._virtual_paths = {
-            source_root / destination: bundle_root.parent / resource
-            for destination, resource in VIRTUAL_RESOURCE_PAIRS
-        }
-        # A mapped helper directory contributes one pair per stored resource
-        # file so the whole library publishes under its destination directory.
-        for destination_dir, resource_dir in VIRTUAL_RESOURCE_DIRECTORIES:
-            resource_root = bundle_root.parent / resource_dir
-            for resource_path in inner.list_files(resource_root):
-                relative_path = resource_path.relative_to(resource_root)
-                self._virtual_paths[source_root / destination_dir / relative_path] = (
-                    resource_path
-                )
-        self._virtual_roots = frozenset(
-            source_root / root for root in VIRTUAL_ROOT_FOLDERS
-        )
-
-    def list_files(self, root: Path) -> list[Path]:
-        """List a virtual root from the pair map, or delegate a physical root.
-
-        Args:
-            root: Source-rooted directory the publisher enumerates.
-
-        Returns:
-            list[Path]: Sorted mapped destination paths directly under a
-            virtual root whose resource exists, or the inner listing for any
-            other root.
-        """
-        # A virtual root is answered from the map alone so physical files that
-        # sit beside the mapped paths (for example `config/unrelated.json`)
-        # are never published.
-        if root in self._virtual_roots:
-            return sorted(
-                virtual_path
-                for virtual_path, resource_path in self._virtual_paths.items()
-                if virtual_path.parent == root and self._inner.is_file(resource_path)
-            )
-        return self._inner.list_files(root)
-
-    def is_dir(self, path: Path) -> bool:
-        """Delegate directory checks."""
-
-        return self._inner.is_dir(path)
-
-    def is_file(self, path: Path) -> bool:
-        """Resolve virtual routing-config file checks to the shared resource."""
-
-        resource_path = self._virtual_paths.get(path)
-        if resource_path is not None:
-            return self._inner.is_file(resource_path)
-        return self._inner.is_file(path)
-
-    def read_text(self, path: Path) -> str:
-        """Read the virtual routing config from the shared resource."""
-
-        resource_path = self._virtual_paths.get(path)
-        if resource_path is not None:
-            return self._inner.read_text(resource_path)
-        return self._inner.read_text(path)
-
-    def write_text(self, path: Path, content: str) -> None:
-        """Delegate writes."""
-
-        self._inner.write_text(path, content)
-
-    def ensure_dir(self, path: Path) -> None:
-        """Delegate directory creation."""
-
-        self._inner.ensure_dir(path)
 
 
 def _resolve_published_paths(
@@ -349,11 +199,24 @@ def push_down_customizations(
         csharp_variant=csharp_variant,
         variant_root=effective_bundle,
     )
-    publishing_fs = _RoutingConfigFileSystem(
+    publishing_fs = VirtualResourceFileSystem(
         excluding_fs,
+        unfiltered=fs,
         source_root=effective_source,
         bundle_root=effective_bundle,
+        published_paths=published_paths,
     )
+    # Pack mode must publish every listed path. The check runs before the
+    # copy engine so a failure writes nothing. Full-tree mode has no list.
+    if published_paths is not None:
+        assert_listed_paths_published(
+            published_paths,
+            fs=publishing_fs,
+            source_root=effective_source,
+            root_folders=PUBLISHED_ROOT_FOLDERS,
+            csharp_variant=csharp_variant,
+            variant_root=effective_bundle,
+        )
     summary = push_down_scoped_customizations(
         repo_root=repo_root,
         destination_root=destination_root,

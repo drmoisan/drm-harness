@@ -206,7 +206,6 @@ Describe 'UX acceptance: documentation' {
             @{ Case = 'the live ux-approve check'; Text = 'live /ux-approve check is unverified' }
             @{ Case = 'the option source'; Text = 'is checked against the receipt only, because the run state holds no selected option' }
             @{ Case = 'the handoff input gate'; Text = 'handoff-input.json' }
-            @{ Case = 'the Python core packs'; Text = 'does not publish the .codex/lib/ libraries' }
         ) {
             (Get-SectionText -Heading '## Limits').Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
         }

@@ -1,0 +1,35 @@
+{
+  "issue-num": "1375",
+  "stage_timing": [
+    {
+      "stage": "S5_atomic_execution",
+      "attempt": 1,
+      "started_at": "2027-01-02T17:53:44Z",
+      "ended_at": "2027-01-02T18:08:18Z"
+    },
+    {
+      "stage": "S5_correction",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:08:18Z",
+      "ended_at": "2027-01-02T18:39:11Z"
+    },
+    {
+      "stage": "S8_create_pr",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:40:04Z",
+      "ended_at": "2027-01-02T18:41:40Z"
+    },
+    {
+      "stage": "S7_feature_review",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:41:40Z",
+      "ended_at": "2027-01-02T18:57:06Z"
+    },
+    {
+      "stage": "S9_ci_green",
+      "attempt": 1,
+      "started_at": "2027-01-02T18:57:06Z",
+      "ended_at": null
+    }
+  ]
+}
