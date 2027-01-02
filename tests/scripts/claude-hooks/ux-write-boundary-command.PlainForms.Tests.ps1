@@ -118,6 +118,7 @@ BeforeDiscovery {
     $governed = & $span $path
     $stored = & $span "$store/fixture.json"
     $remove = & $span "rm $path"
+    $literal = & $span 'docs/a.md'
     $message = & $span 'fixture note{N}{N}Co-Authored-By: Fixture Name <fixture@example.com>'
     $namingMessage = & $span "fixture note on $path and $store/fixture.json{N}{N}Co-Authored-By: Fixture Name <fixture@example.com>"
     $script:HiddenRow = @(
@@ -174,12 +175,48 @@ BeforeDiscovery {
         @{ Form = 'a span after &>'; Text = "echo fixture &> $stored" }
         @{ Form = 'a span after &>>'; Text = "echo fixture &>> $stored" }
         @{ Form = 'a span after 3<>'; Text = "cat 3<> $stored" }
+        # Finding F6: a literal store path beside a counted span or a live substitution, attached to an option and in the forms that hold it apart.
+        @{ Form = 'a store path attached to cp -t after a span'; Text = "cp $literal -t$store/fixture.json" }
+        @{ Form = 'a store path in cp --target-directory= after a span'; Text = "cp $literal --target-directory=$store/fixture.json" }
+        @{ Form = 'a store path in the abbreviated cp --target= after a span'; Text = "cp docs/b.md $literal --target=$store/fixture.json" }
+        @{ Form = 'a store path in a quoted cp --target-directory= after a span'; Text = "cp $literal `"--target-directory=$store/fixture.json`"" }
+        @{ Form = 'a store path in mv --target-directory= after a span'; Text = "mv $literal --target-directory=$store/fixture.json" }
+        @{ Form = 'a store path in the cluster mv -ft after a span'; Text = "mv $literal -ft$store/fixture.json" }
+        @{ Form = 'a store path attached to cp -t after a redirection to a span'; Text = "cp > $(& $span 'docs/o') -t$store/fixture.json" }
+        @{ Form = 'a store path in cp --target-directory= after a live substitution'; Text = "cp `$(echo docs/a.md) --target-directory=$store/fixture.json" }
+        @{ Form = 'a store path attached to cp -t after a span behind env -C'; Text = "env -C docs/out cp $literal -t$store/fixture.json" }
+        @{ Form = 'a store path as the next word of cp -t after a span'; Text = "cp $literal -t $store/fixture.json" }
+        @{ Form = 'a quoted store path attached to cp -t after a span'; Text = "cp $literal -t`"$store/fixture.json`"" }
+        @{ Form = 'a store path attached to 2> after a span'; Text = "rm $literal 2>$store/fixture.json" }
+        @{ Form = 'a store path as an operand of rm after a span behind sudo -D'; Text = "sudo -D docs/out rm $literal $store/fixture.json" }
+        @{ Form = 'a store path in a later command after a span'; Text = "rm $literal; touch $store/fixture.json" }
+    )
+    # A store path that no blind text holds as one word: the word is the operand as the exact read returns it.
+    $folder = '/synthetic-profiles/fixture-user/.drm-harness/ux-approval/'
+    $far = "${folder}fixture.json"
+    $blank = "/synthetic dir/..$far"
+    $placeholder = 'x' * 15
+    $script:ExactOperandRow = @(
+        @{ Form = 'a double-quoted path with a blank'; Text = "rm $literal `"$blank`""; Expected = $blank }
+        @{ Form = 'a single-quoted path with a semicolon'; Text = "rm $literal '/synthetic;dir/..$far'"; Expected = "/synthetic;dir/..$far" }
+        @{ Form = 'a single-quoted path with parentheses'; Text = "rm $literal '/synthetic(dir)/..$far'"; Expected = "/synthetic(dir)/..$far" }
+        @{ Form = 'a single-quoted path written with backslashes'; Text = "rm $literal '$($far.Replace('/', '\'))'"; Expected = $far.Replace('/', '\') }
+        @{ Form = 'a path with a backslash-blank pair'; Text = "rm $literal /synthetic\ dir/..$far"; Expected = $blank }
+        @{ Form = 'a quoted path with a blank after 2>>'; Text = "rm $literal 2>> `"$blank`""; Expected = $blank }
+        @{ Form = 'a quoted relative path with a blank and dot segments'; Text = "rm $literal `"docs/fixture dir/../../../..$far`""; Expected = "docs/fixture dir/../../../..$far" }
+        @{ Form = 'a quoted tilde path with a blank and a dot segment'; Text = "rm $literal `"~/a b/../.drm-harness/ux-approval/fixture.json`""; Expected = '~/a b/../.drm-harness/ux-approval/fixture.json' }
+        @{ Form = 'a quoted path with a blank in a later command'; Text = "rm $literal; touch `"$blank`""; Expected = $blank }
+        @{ Form = 'a quoted path with a blank in cp --target-directory='; Text = "cp $literal --target-directory=`"$blank`""; Expected = $blank }
+        @{ Form = 'a store path after a cluster of cp whose letter stands in a span'; Text = "cp $literal -$(& $span 'r')t$store/fixture.json"; Expected = "$store/fixture.json" }
+        @{ Form = 'a quoted store folder with a blank before a span'; Text = "rm `"/synthetic dir/..$folder`"$(& $span 'fixture.json')"; Expected = "/synthetic dir/..$folder$placeholder" }
+        @{ Form = 'a quoted store folder with a blank before an attached substitution'; Text = "echo fixture > `"/synthetic dir/..$folder`"`$(echo fixture.json)"; Expected = "/synthetic dir/..$folder" }
     )
     $script:AdmittedRow = @(
         @{ Form = 'a commit message with a trailer'; Text = "git commit -m $message"; Uncovered = @() }
         @{ Form = 'a commit message that names a governed path and a store path'; Text = "git commit -m $namingMessage"; Uncovered = @() }
         @{ Form = 'a pull-request body'; Text = "gh pr create --body $message"; Uncovered = @() }
         @{ Form = 'a grep pattern'; Text = "grep $(& $span 'rm src') fixture-notes.txt"; Uncovered = @() }
+        @{ Form = 'a grep pattern beside a store path in --file='; Text = "grep $(& $span 'rm src') --file=$store/fixture.json"; Uncovered = @() }
         @{ Form = 'the script of sed without an in-place option'; Text = "sed -n $(& $span 's/a/b/p') $path"; Uncovered = @() }
         # Stated limit of rule M: a text that a shell runs is not read.
         @{ Form = 'the limit sh -c'; Text = "sh -c $remove"; Uncovered = @('inline-program') }
@@ -383,6 +420,14 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
             @($result.Unresolvable).Count | Should -BeGreaterThan 0
             $word = if ($result.PSObject.Properties['Word']) { @($result.Word) } else { @() }
             $word | Should -Contain '~/.drm-harness/ux-approval/fixture.json' -Because 'the entry file resolves each word against the receipt store, with and without a run'
+        }
+
+        It 'returns the exact operand as a word for <Form>' -ForEach $script:ExactOperandRow {
+            $result = Get-FixtureFormResult -Text $Text
+
+            @($result.Unresolvable).Count | Should -BeGreaterThan 0
+            $word = if ($result.PSObject.Properties['Word']) { @($result.Word) } else { @() }
+            $word | Should -Contain $Expected -Because 'the operand of the exact read names the store path, and the blind texts split it or change it'
         }
 
         It 'adds one record that names the message heredoc when the blind texts give none' {

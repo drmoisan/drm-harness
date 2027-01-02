@@ -58,7 +58,7 @@ Runtime tier: `pester=CURRENT`. This fast-mode child starts no CI run, so the lo
 
 ### Phase 1 — Correction of F6
 
-- [ ] [P1-T1] [expect-fail] Add the reader rows to `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1`, `Context 'message heredoc and live substitution operands'`, before the hook edit. Each row has a unique `Form` label, and no existing row changes.
+- [x] [P1-T1] [expect-fail] Add the reader rows to `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1`, `Context 'message heredoc and live substitution operands'`, before the hook edit. Each row has a unique `Form` label, and no existing row changes.
   - Context:
     - Edit: `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1` | `Context 'message heredoc and live substitution operands'`
     - Match: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandBlindTarget`
