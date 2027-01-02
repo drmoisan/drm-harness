@@ -1,4 +1,6 @@
-# Text for the follow-up issue (not filed)
+# Text for the follow-up issue (filed as #1382)
+
+> **Note of 2027-01-02.** This text was filed as issue #1382 by a main-session decision. The filing line below is the state before that decision.
 
 Timestamp: 2027-01-02T07-15
 Filing: the main session decides. Issue #1367 can stay open and carry this text instead of a new issue.

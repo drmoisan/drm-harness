@@ -6,7 +6,7 @@
 
 `spec.md` governs this change and is the only source of acceptance criteria. This file gives context and adds no criteria.
 
-> **Note of 2027-01-02.** This story is not delivered. The shared reader is unchanged, and the defect stays open. The change delivers only the stricter gate rules G1 to G4 of `spec.md`. The scenario below describes the wanted behavior, not the present one.
+> **Note of 2027-01-02.** This story is not delivered. The shared reader is unchanged, and the reader defect is not fixed by this change. By a main-session decision of 2027-01-02 it continues in issue #1382, and #1367 closes with the stricter gate rules G1 to G4 of `spec.md` only. The scenario below describes the wanted behavior, not the present one.
 
 ## Story
 

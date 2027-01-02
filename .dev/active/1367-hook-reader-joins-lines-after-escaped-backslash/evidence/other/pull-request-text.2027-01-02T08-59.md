@@ -1,10 +1,12 @@
-# Ready pull request text for #1374 (not applied)
+# Pull request text for #1374
 
-The update was refused on 2027-01-02. The model-routing gate requires an autoclose line in the delegation to the pull request author, and this pull request must not close issue #1367. Exact text of the refusal:
+> **Note of 2027-01-02 (main-session decision).** The reader defect is not fixed by this change and continues in issue #1382. The pull request closes #1367 with the stricter gate rules only. This replaces the earlier decision to leave #1367 open. The text below is corrected for this decision.
+
+The first update was refused on 2027-01-02, before that decision. The model-routing gate requires an autoclose line in the delegation to the pull request author, and the decision in force at that time was to leave issue #1367 open. Exact text of the refusal:
 
 > MODEL_ROUTING_RECEIPT_BLOCKED: AUTHOR_ASSERTED_AUTOCLOSE_MISSING: the checkpoint records issue-num 1367, so the Agent(pr-author) delegation prompt must carry the line 'Author-asserted autoclose issues: #1367' so the PR body emits '- Closes #1367'. Add that line on its own line, or omit it only for an epic child (epic_mode true).
 
-Until the text below is applied, the published body is wrong: it describes a corrected reader, it says that no denial was lost, and it closes the issue on merge.
+Until the text below is applied, the published body is wrong: it describes a corrected reader and it says that no denial was lost.
 
 **Title:** `fix(hooks): admit one merge per command text (#1367)`
 
@@ -14,7 +16,7 @@ Until the text below is applied, the published body is wrong: it describes a cor
 
 ## Summary
 
-- **The reader defect named by issue #1367 stays open.** The shared command reader equals `main`. This pull request does not close the issue. Refs: #1367
+- **The reader defect is not fixed by this pull request.** The shared command reader equals `main`. The work on the reader continues in #1382. An earlier reader change on this branch was abandoned and is not in the diff.
 - It delivers only the stricter gate rules G1 to G4. They add denials and remove none.
 - Agents must now submit each merge, and each pull request create or body edit, as its own command. One plain merge of one pull request in its own command, such as `gh pr merge 99 --merge`, stays admitted under the existing evidence conditions.
 - Production changes are in 14 copies of four gate files (Claude, Codex, and both bundles). No production file is added, and no settings permission, hook registration, manifest, dependency, skill, or rule changes.
@@ -59,16 +61,16 @@ With BS a backslash and LF a line feed: `git -C /int push origin topic BS BS LF 
 ## Verification
 
 - **Comparison of `main` and this code:** zero texts change from denied to allowed. It covers the full decisions of the merge gate and the direct leg in both runtimes and of the author gate on Claude, with fixed, paired, and seeded texts. Every control passed on both sides first, for the direct leg with three session roots. Record: `evidence/other/decision-comparison.2027-01-02T08-09.md`.
-- **Full Pester run:** 39614 passed, 0 failed, 13 skipped. Five pytest contract files: 45 passed.
+- **Full local Pester run:** 39614 passed, 0 failed, 13 skipped. Five pytest contract files: 45 passed.
 - **Failing run without the rules:** 230 rows fail as planned.
 - **Coverage of the measured gate copies:** 93.15 to 100 percent; every changed executable line is covered.
 - **Static checks:** format, analyzer, and leak scan without findings.
-- **Pending CI:** AC-18 (coverage comparison, CI to CI) and AC-20 (required checks).
+- **CI:** the full run [53273203759](https://github.com/drmoisan/drm-harness/actions/runs/53273203759) on `b6cb41d20` passed, including `CI Required Gate` and the PowerShell tests on Windows and Linux: 39627 PowerShell tests, 0 failed, 13 skipped (AC-20). Later commits change only documents of the feature folder, so their CI runs skip the heavy suites.
+- **Coverage, CI to CI:** repository line coverage is 97.33 percent against a baseline of 97.32 percent, and no changed file is below its baseline (AC-18).
 
 ## Open items
 
-- A governed command on the line after an escaped backslash, after a comment that ends in a backslash, or after a backslash before CRLF is still read as part of the command before it, and can be admitted as today. G1 denies two merges joined in this way; G3 and G4 do not cover it.
-- The text for the follow-up work is `evidence/other/follow-up-issue-text.2027-01-02T07-15.md` in the feature folder. It is not filed.
+- A governed command on the line after an escaped backslash, after a comment that ends in a backslash, or after a backslash before CRLF is still read as part of the command before it, and can be admitted as today. G1 denies two merges joined in this way; G3 and G4 do not cover it. This work continues in #1382.
 
 ## Review guide
 
@@ -78,6 +80,10 @@ With BS a backslash and LF a line feed: `git -C /int push origin topic BS BS LF 
 4. The test files. The other copies repeat the reviewed sources.
 
 Rollback: revert the gate files in every copy.
+
+## GitHub Auto-close
+
+- Closes #1367
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

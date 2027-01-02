@@ -1,6 +1,6 @@
 # hook-reader-joins-lines-after-escaped-backslash (Spec)
 
-- **Issue:** #1367 (stays open after this change)
+- **Issue:** #1367 (closes with the stricter gate rules only; the reader defect continues in #1382)
 - **Owner:** drmoisan
 - **Last Updated:** 2027-01-02
 - **Status:** Draft
@@ -11,9 +11,11 @@ Notation: `BS` is one backslash, `LF` a line feed, `CRLF` a carriage return and 
 
 ## Decision
 
-- The shared command reader (`hook-command-payload.ps1`) is **not changed**. It equals `main`. The defect of the issue title stays open, and this change does not close issue #1367.
+- The shared command reader (`hook-command-payload.ps1`) is **not changed**. It equals `main`. The defect of the issue title is **not fixed** by this change. It continues in issue #1382.
 - This change delivers only the stricter gate rules G1 to G4. They add denials and remove none.
 - The main session chose this outcome on 2027-01-02, after every measured form of a corrected reader lost at least one correct denial. No other reading of line breaks is designed here.
+
+> **Note of 2027-01-02 (main-session decision).** The reader defect continues in the new issue #1382, and the pull request of this change closes #1367 with the stricter gate rules only. This replaces the earlier decision to leave #1367 open. Records written before this note, including the reviews and the remediation inputs, still state the earlier decision.
 
 ### History
 
@@ -208,13 +210,13 @@ AC-1 to AC-15 and AC-39 are withdrawn, because they describe the corrected reade
 
 ## Risks, Rollout, and Open Items
 
-Main risks: a denial is lost in spite of the unchanged reader (AC-21 stops the work); a comparison reports a gate that it did not reach (the controls of AC-21); a new rule blocks ordinary work (AC-28, AC-32, AC-35, AC-41); a copy is missed (AC-17, AC-40). The pull request body also states that the defect stays open.
+Main risks: a denial is lost in spite of the unchanged reader (AC-21 stops the work); a comparison reports a gate that it did not reach (the controls of AC-21); a new rule blocks ordinary work (AC-28, AC-32, AC-35, AC-41); a copy is missed (AC-17, AC-40). The pull request body also states that the reader defect is not fixed and continues in #1382.
 
 The rules take effect when the branch merges; destination repositories receive them with the next push-down. Agents must then submit each merge, and each pull request create or body edit, as its own command.
 
 Open items, all unchanged by this work:
 
-- **The reader defect.** A command after an even run, after a comment that ends in a backslash, or after a backslash before CRLF is read as part of the command before it. Direction that the measurements support: evaluate each text in today's reading and in a corrected reading, and deny when one of them is denied. Details are in `evidence/other/follow-up-issue-text.2027-01-02T07-15.md`.
+- **The reader defect (issue #1382).** A command after an even run, after a comment that ends in a backslash, or after a backslash before CRLF is read as part of the command before it. Direction that the measurements support: evaluate each text in today's reading and in a corrected reading, and deny when one of them is denied. Details are in `evidence/other/follow-up-issue-text.2027-01-02T07-15.md`.
 - **G3 and G4 across `BS BS LF`.** The admitted rows of the table Texts with a run, a comment, or CRLF.
 - **Other wrong readings.** A heredoc terminator that is joined; a heredoc delimiter word with a backslash; a balanced heredoc attached to the last word; a word split by a continuation; a single-quoted PowerShell payload, which is joined although PowerShell does not join it; and a parameter-binding error for an empty wrapper word list.
 - **Merges that the merge gate does not govern.** A merge after `if` or `then`, in a `for` loop, piped as text into `sh`, or given to `ssh`, `docker exec`, `sudo`, or `find -exec`; one written merge that runs more than once through `xargs`; and a selector held in a variable.
