@@ -10,13 +10,18 @@
       1. Verifies a clean working tree, current branch main, and local main at
          origin/main.
       2. Invokes scripts/dev-tools/Invoke-FullRelease.ps1 to open the release
-         version-bump PR.
+         version-bump PR at the level of -BumpLevel.
       3. Resolves the release branch and pull request number.
       4. Waits through gh for every GitHub check on the pull request head,
          merges only after every reported check passed or was skipped, and
          waits until the merge is confirmed (issue #952).
       5. Checks out main, pulls origin main, and invokes
          scripts/dev-tools/Invoke-ReleaseTagPush.ps1.
+
+    Recovery: each run bumps the version again, so a second major run after
+    3.0.0 gives 4.0.0. After the release PR has merged, recover with
+    Invoke-ReleaseTagPush.ps1 and never repeat the flow. If the run stopped
+    before the merge, close the open release PR before starting the flow again.
 
     The existing release scripts remain authoritative for version bumping and
     release tag creation. External calls are isolated behind wrapper-function
@@ -29,8 +34,17 @@
 .PARAMETER RepoRoot
     Repository root. Defaults to the parent of the scripts directory.
 
+.PARAMETER BumpLevel
+    The version level for both packages: patch, minor, or major, in lower case.
+    The default is patch. Any other value is a parameter binding error, raised
+    before any git, gh, or child-script call. The level is passed unchanged to
+    Invoke-FullRelease.ps1 only.
+
 .EXAMPLE
     pwsh ./scripts/dev-tools/Invoke-FullReleaseFlow.ps1 -ConfirmToken yes
+
+.EXAMPLE
+    pwsh ./scripts/dev-tools/Invoke-FullReleaseFlow.ps1 -ConfirmToken yes -BumpLevel major
 #>
 
 [CmdletBinding()]
@@ -39,7 +53,11 @@ param(
     [string]$ConfirmToken,
 
     [Parameter()]
-    [string]$RepoRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
+    [string]$RepoRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
+
+    [Parameter()]
+    [ValidateSet('patch', 'minor', 'major', IgnoreCase = $false)]
+    [string]$BumpLevel = 'patch'
 )
 
 # The pure check-poll helpers live in a sibling file so this script stays under
@@ -312,7 +330,11 @@ function Invoke-FullReleaseFlowGuarded {
         [string]$ConfirmToken,
 
         [Parameter(Mandatory = $true)]
-        [string]$RepoRoot
+        [string]$RepoRoot,
+
+        [Parameter()]
+        [ValidateSet('patch', 'minor', 'major', IgnoreCase = $false)]
+        [string]$BumpLevel = 'patch'
     )
 
     if ($ConfirmToken -cne 'yes') {
@@ -370,7 +392,7 @@ function Invoke-FullReleaseFlowGuarded {
     }
 
     $fullReleaseScript = Join-Path -Path $RepoRoot -ChildPath 'scripts/dev-tools/Invoke-FullRelease.ps1'
-    $fullReleaseExit = Invoke-ChildPowerShellScript -ScriptPath $fullReleaseScript -ScriptArguments @('-ConfirmToken', $ConfirmToken)
+    $fullReleaseExit = Invoke-ChildPowerShellScript -ScriptPath $fullReleaseScript -ScriptArguments @('-ConfirmToken', $ConfirmToken, '-BumpLevel', $BumpLevel)
     if ($fullReleaseExit -ne 0) {
         Write-StderrLine -Message "Full release PR script failed (exit code $fullReleaseExit)."
         return 1
@@ -441,6 +463,6 @@ function Invoke-FullReleaseFlowGuarded {
 
 # Entry point: skipped when the script is dot-sourced for testing.
 if ($MyInvocation.InvocationName -ne '.') {
-    $exitCode = Invoke-FullReleaseFlowGuarded -ConfirmToken $ConfirmToken -RepoRoot $RepoRoot
+    $exitCode = Invoke-FullReleaseFlowGuarded -ConfirmToken $ConfirmToken -RepoRoot $RepoRoot -BumpLevel $BumpLevel
     exit $exitCode
 }

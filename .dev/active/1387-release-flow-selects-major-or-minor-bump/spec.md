@@ -78,8 +78,8 @@ None. No new file format, stored state, or migration. The scripts still write th
 ## Acceptance Criteria
 
 - [x] `-BumpLevel major` and `-BumpLevel minor` pass that level to `npm version` for the extension and for the MCP server package; without the parameter, `patch` is passed.
-- [ ] A value other than `patch`, `minor`, or `major`, including `Major` and an empty string, is refused before any git, gh, or npm call.
-- [ ] `Invoke-FullReleaseFlow.ps1` passes the level unchanged to `Invoke-FullRelease.ps1`.
+- [x] A value other than `patch`, `minor`, or `major`, including `Major` and an empty string, is refused before any git, gh, or npm call.
+- [x] `Invoke-FullReleaseFlow.ps1` passes the level unchanged to `Invoke-FullRelease.ps1`.
 - [ ] The confirmation token, clean-tree, branch, check-wait, and merge rules are unchanged.
 - [ ] The research step table records a verdict for every later step (version pins, release branch name, pull request title, tag push, publish workflows, verification, release hooks) on whether it assumes that only the patch number changes; any assumption found in code is corrected with a test, and a test with mocks proves the version pin, commit message, and pull request text for 2.0.6 -> 3.0.0.
 - [ ] The tasks "Release: Open Full Version-Bump PR" and "Release: Automate Full Release Flow" offer the level with `patch` as the default, and the task details, script help, root `README.md`, and `extensions/drm-harness/PUBLISHING.md` describe the level.

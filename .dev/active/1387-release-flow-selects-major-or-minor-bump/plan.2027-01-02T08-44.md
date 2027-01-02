@@ -72,7 +72,7 @@
   - Update the comment-based help and the patch-bump comments: the level, its default, an example with `major`, and the recovery rule.
   - Existing tests: every test in `tests/scripts/dev-tools/Invoke-FullRelease.Tests.ps1` stays unchanged, because the default is `patch` and no existing test asserts the level.
   - Acceptance: both `Invoke-FullRelease` suites pass with zero failures.
-- [ ] [P1-T4] Add `-BumpLevel` to `scripts/dev-tools/Invoke-FullReleaseFlow.ps1`.
+- [x] [P1-T4] Add `-BumpLevel` to `scripts/dev-tools/Invoke-FullReleaseFlow.ps1`.
   - Context:
     - Edit: `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` | `Invoke-FullReleaseFlowGuarded`
     - Edit: `scripts/dev-tools/Invoke-FullReleaseFlow.ps1` | `BumpLevel`
