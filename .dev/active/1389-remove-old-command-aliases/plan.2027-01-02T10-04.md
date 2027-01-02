@@ -17,7 +17,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
 
 ### Phase 0 — Baseline
 
-- [ ] [P0-T1] Record the static baseline of `extensions/drm-harness`: Prettier in check mode over the globs of the `format` script, the `lint` script, and the `typecheck` script, which also runs `typecheck:test`.
+- [x] [P0-T1] Record the static baseline of `extensions/drm-harness`: Prettier in check mode over the globs of the `format` script, the `lint` script, and the `typecheck` script, which also runs `typecheck:test`.
   - Acceptance: `<FEATURE>/evidence/baseline/static-typescript.<timestamp>.md` holds each command with its exit code and finding count.
 - [ ] [P0-T2] Run the `jest-extension` suite of `extensions/drm-harness` once locally with coverage, before any source change. A local run is required because `Invoke-TestCadence.ps1 baseline` reported `local-fallback` with reasons `CI_BASELINE_UNAVAILABLE` and `BASELINE_ARTIFACT_MISSING`.
   - Acceptance: `<FEATURE>/evidence/baseline/jest-extension.<timestamp>.md` holds the reason codes, pass and fail counts, `Duration seconds:`, and the line and branch coverage for the whole suite and for `EXT/src/extension.ts`, `EXT/src/legacy-identity/legacy-identity-map.ts`, and `EXT/src/legacy-identity/legacy-identity-activation.ts`. It also holds the uncovered line and branch counts of the suite and of these files.
