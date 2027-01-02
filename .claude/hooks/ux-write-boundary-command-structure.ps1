@@ -49,8 +49,9 @@
         [, and no backslash directly before a line feed.
       - message-heredoc: a double-quoted span whose whole content is $(cat <<'WORD', a line feed,
         body lines of which none equals WORD, a line equal to WORD, a line feed, and ). Each
-        character between the two quote characters is written as the letter x, so the parser
-        reads one quoted word. It assumes the recursive parse of Bash 4.4 or later.
+        character between the two quote characters is written as a $, so the parser reads one
+        quoted word of the same length, and a run of 15 or more $ marks the span. It assumes the
+        recursive parse of Bash 4.4 or later.
 
     Rule Q (quote-blind read): the records of an unresolvable text come only from three blind
     texts that hold no quote character, no heredoc operator, no backtick, and no bracket
@@ -63,6 +64,30 @@
     Rule S (receipt-store operand): the entry file resolves the operand of each unresolvable
     record, and each word of the blind texts, against the envelope cwd and the profile path. A
     path under the receipt store root is denied with and without a run.
+
+    Rule M (message-heredoc operand): the span of a message-heredoc hides its body from the exact
+    read. A text of plain forms that holds a span in a counted position is therefore unresolvable
+    as a whole and goes through rules Q and S (Test-UxWriteBoundaryCommandSpanOperand).
+      - Counted: an operand, or a part of one, of a modelled write command, with the source of cp
+        and the target directory of cp and mv in every spelling; the operand of an output
+        redirection; a command word that is or holds a span, which always gives a record; and
+        each argument after a prefix word with an option that is not modelled.
+      - Not counted: the script of sed, sed without an in-place option, other option values (-d
+        and -r of touch, -m of mkdir, -S of cp), the word of an input redirection, and every
+        argument of a command that is not modelled. A commit message and a pull-request body
+        therefore stay admitted.
+      - Accepted consequence: one call that holds both a commit message and a counted span is
+        refused as a whole while a run is active.
+      - Limit: an option name of a modelled command that is hidden in a span (the in-place option
+        of sed, the target directory option of cp and mv) is not read.
+      - Limit: where no command word is read (a text outside the plain forms, and a word after a
+        prefix word with an option that is not modelled), a command name split by a span, and a
+        body that names no modelled command, give no record.
+      - Limit: a receipt-store path split between literal text and a span gives a record, but it
+        is not recognized as a path under the receipt store.
+      - Limit: a text that a shell runs as an argument, literal or in a span, is not read. This
+        holds for sh -c, bash -c, and eval, of which the first two are reported as an uncovered
+        form.
 
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
@@ -156,7 +181,7 @@ function Read-UxWriteBoundaryCommandStructure {
         PSCustomObject with Resolved, Shape (outside-plain-forms, or empty), Reason (a diagnostic
         label of the first character that no plain form accounts for: character, operator, hash,
         quote, dollar, backslash, continuation, parenthesis, brace, backtick, or heredoc; or
-        empty), Text (the command text with each message-heredoc span written as the letter x),
+        empty), Text (the command text with each character of a message-heredoc span written as $),
         and Blind (the three texts of rule Q for a text that is not resolved, or none).
     #>
     [CmdletBinding()]
@@ -234,7 +259,7 @@ function Read-UxWriteBoundaryCommandStructure {
         if ($character -ceq '"') {
             $message = $script:UxWriteBoundaryStructureMessage.Match($source, $index)
             if ($message.Success -and $null -eq $heredoc -and ($message.Groups['body'].Value -split "`n") -cnotcontains $message.Groups['word'].Value -and $message.Value -cnotmatch '[\x00-\x08\x0B-\x1F\x7F]') {
-                for ($position = $index + 1; $position -lt $index + $message.Length - 1; $position++) { $text[$position] = 'x' }
+                for ($position = $index + 1; $position -lt $index + $message.Length - 1; $position++) { $text[$position] = '$' }
                 $index += $message.Length; continue
             }
             $position = $index + 1
@@ -336,4 +361,72 @@ function Read-UxWriteBoundaryCommandStructure {
         return [pscustomobject]@{ Resolved = $false; Shape = 'outside-plain-forms'; Reason = $reason; Text = $source; Blind = @(ConvertTo-UxWriteBoundaryCommandBlindText -CommandText $source) }
     }
     return [pscustomobject]@{ Resolved = $true; Shape = ''; Reason = ''; Text = $text.ToString(); Blind = @() }
+}
+
+function Test-UxWriteBoundaryCommandSpanOperand {
+    <#
+    .SYNOPSIS
+        Decide whether a message-heredoc span stands in a counted position of one command (rule M).
+    .DESCRIPTION
+        The one place that holds the choice of the counted positions, which the help block of this
+        file lists. Options, operands, the target directory of cp and mv, and the script and the
+        in-place option of sed are read as Get-UxWriteBoundaryCommandTarget reads them.
+    .PARAMETER Word
+        The command word as its file name part, or empty when no command word was read.
+    .PARAMETER Argument
+        The tokens after the command word, or after the option that is not modelled.
+    .PARAMETER Redirect
+        The operands of the output redirections.
+    .PARAMETER PrefixWord
+        The prefix word with an option that is not modelled, or null.
+    .PARAMETER ValueOption
+        The modelled commands, each with its options that take the next token as their value.
+    .OUTPUTS
+        System.Boolean
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $Word,
+        [AllowNull()] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Argument = @(),
+        [AllowNull()] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Redirect = @(),
+        [AllowNull()] [AllowEmptyString()] [string] $PrefixWord,
+        [hashtable] $ValueOption = @{}
+    )
+
+    $span = '\${15}'
+    # A comparison with an array on its left side returns the elements that match.
+    if ($Word -cmatch $span -or @(@($Redirect) -cmatch $span).Count -gt 0) { return $true }
+    if (@(@($Argument) -cmatch $span).Count -eq 0) { return $false }
+    if (-not [string]::IsNullOrEmpty($PrefixWord)) { return $true }
+    if (-not $ValueOption.ContainsKey($Word)) { return $false }
+
+    # The first operand of sed is its script when no option holds one.
+    $skip = 0
+    if ($Word -ceq 'sed') {
+        if (@($Argument -cmatch '^(?:-i|--i)|^-[A-Za-z]*i[A-Za-z]*$|^-[A-Za-dg-km-z]*i').Count -eq 0) { return $false }
+        if (@($Argument -cmatch '^(?:-e|-f|--expression|--file)\z|^--(?:e|fi)[a-z-]*=|^-[A-Za-dghjkm-z]*[ef].+$').Count -eq 0) { $skip = 1 }
+    }
+    if ($Word -ceq 'cp' -or $Word -ceq 'mv') {
+        for ($index = 0; $index -lt $Argument.Length -and $Argument[$index] -cne '--'; $index++) {
+            $folder = $null
+            if ($Argument[$index] -cmatch '^-[A-RT-Za-su-z]*t(?<rest>.*)$') { $folder = $Matches['rest'] }
+            elseif ($Argument[$index] -cmatch '^--(?<name>[a-z-]+)(?:=(?<rest>.*))?$' -and 'target-directory'.StartsWith($Matches['name'], [System.StringComparison]::Ordinal)) { $folder = [string] $Matches['rest'] }
+            if ($null -eq $folder) { continue }
+            if ($folder.Length -eq 0 -and $index + 1 -lt $Argument.Length) { $folder = $Argument[$index + 1] }
+            if ($folder -cmatch $span) { return $true }
+        }
+    }
+    $optionsEnded = $false
+    for ($index = 0; $index -lt $Argument.Length; $index++) {
+        $token = $Argument[$index]
+        if (-not $optionsEnded -and $token -ceq '--') { $optionsEnded = $true; continue }
+        if (-not $optionsEnded -and $token.Length -gt 1 -and $token.StartsWith('-', [System.StringComparison]::Ordinal)) {
+            if ($ValueOption[$Word] -ccontains $token) { $index++ }
+            continue
+        }
+        if ($skip -gt 0) { $skip--; continue }
+        if ($token -cmatch $span) { return $true }
+    }
+    return $false
 }
