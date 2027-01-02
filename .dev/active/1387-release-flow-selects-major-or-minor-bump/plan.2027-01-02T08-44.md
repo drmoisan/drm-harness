@@ -83,7 +83,7 @@
   - Update the help: the level, its default, an example with `major`, and the recovery rule. The file contains neither `--required` nor "required check".
   - Existing tests: `Invoke-FullReleaseFlow.Tests.ps1` changes only as P1-T1 states. The `AdditionalFailurePaths`, `CheckHelpers`, `ChecksWait`, and `MergeWait` suites stay unchanged, because they do not assert the child arguments. `test_release_flow_waits_on_every_check_without_required_wording` in `tests/scripts/dev_tools/test_ci_gate_all_checks_contracts.py` stays unchanged and must pass.
   - Acceptance: all six `Invoke-FullReleaseFlow` Pester suites and that pytest test pass.
-- [ ] [P1-T5] Add the level to the two full-release tasks in `.vscode/tasks.json`.
+- [x] [P1-T5] Add the level to the two full-release tasks in `.vscode/tasks.json`.
   - Add the `pickString` input `ReleaseBumpLevel` with the options `patch`, `minor`, and `major` and the default `patch`. "Release: Open Full Version-Bump PR" and "Release: Automate Full Release Flow" pass it as `-BumpLevel`, and their details describe the selected level instead of a fixed patch bump.
   - Existing tests: `VsCodeQualityTasks.Tests.ps1` asserts quality tasks only, and `policy-toolchain-naming.Tests.ps1` and `copilot-layer-retirement.Tests.ps1` in `tests/scripts/claude-runtime/` scan for unrelated names; all stay unchanged.
   - Acceptance: the task tests of `ReleaseBumpLevel.Contract.Tests.ps1` and the three suites above pass.

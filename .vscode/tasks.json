@@ -186,6 +186,17 @@
 			"yes"
 		],
 		"type": "pickString"
+		},
+		{
+		"default": "patch",
+		"description": "Version level for both packages. Select minor or major only when this release needs it.",
+		"id": "ReleaseBumpLevel",
+		"options": [
+			"patch",
+			"minor",
+			"major"
+		],
+		"type": "pickString"
 		}
 	],
 	"tasks": [
@@ -252,10 +263,12 @@
 				"-File",
 				"${workspaceFolder}/scripts/dev-tools/Invoke-FullRelease.ps1",
 				"-ConfirmToken",
-				"${input:FullReleaseConfirm}"
+				"${input:FullReleaseConfirm}",
+				"-BumpLevel",
+				"${input:ReleaseBumpLevel}"
 			],
 			"command": "pwsh",
-			"detail": "Patch-bumps both package manifests on a release branch, commits, and opens a PR against main via gh. Does not publish and does not push a release tag; CI publishes after the PR merges and the post-merge tag-push task runs.",
+			"detail": "Bumps both package manifests by the selected level (patch, minor, or major) on a release branch, commits, and opens a PR against main via gh. Does not publish and does not push a release tag; CI publishes after the PR merges and the post-merge tag-push task runs.",
 			"label": "Release: Open Full Version-Bump PR",
 			"options": {
 				"cwd": "${workspaceFolder}"
@@ -292,10 +305,12 @@
 				"-File",
 				"${workspaceFolder}/scripts/dev-tools/Invoke-FullReleaseFlow.ps1",
 				"-ConfirmToken",
-				"${input:AutomatedFullReleaseFlowConfirm}"
+				"${input:AutomatedFullReleaseFlowConfirm}",
+				"-BumpLevel",
+				"${input:ReleaseBumpLevel}"
 			],
 			"command": "pwsh",
-			"detail": "Automates the guarded full release flow: verifies clean up-to-date main, opens the release PR, waits for gh checks, merges through gh, updates main, and invokes the post-merge release tag-push script.",
+			"detail": "Automates the guarded full release flow: verifies clean up-to-date main, opens the release PR with both packages bumped by the selected level (patch, minor, or major), waits for gh checks, merges through gh, updates main, and invokes the post-merge release tag-push script.",
 			"label": "Release: Automate Full Release Flow",
 			"options": {
 				"cwd": "${workspaceFolder}"
