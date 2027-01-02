@@ -50,7 +50,7 @@ The coordinator reports an uncovered event in the status of the run.
 - Receipts: a receipt prevents agent fabrication of an approval by assertion. It is not cryptographic authentication. A process that writes the receipt store directly is not prevented.
 - Hashes: the writer recomputes the manifest hashes of the approved gates. This is a policy-level integrity check, not a cryptographic control.
 - Previews: preview evidence is not validation of native Electron behavior. Focus, shortcuts, native dialogs, window sizing, and the sidecar lifecycle need a check in the shell.
-- Penpot: the live check of UX-12 is unverified pending owner sign-in. The scoped read, create, property change, and SVG export were verified live on 2027-01-01. The interrupted write was not exercised live. The steps are in `.claude/lib/ux-evidence/penpot-live-check-runbook.md`.
+- Penpot: the scoped read, create, property change, and SVG export were verified live on 2027-01-01. One part of the live check of UX-12 is open: the interrupted write was not exercised live and is unverified pending owner sign-in. The steps are in `.claude/lib/ux-evidence/penpot-live-check-runbook.md`.
 - Approval command: the live `/ux-approve` check is unverified until the owner runs it in a session. The tests use fixture envelopes.
 - Approved option: the option of an approval record is checked against the receipt only, because the run state holds no selected option.
 - Handoff input: without a ready orchestration checkpoint, the preimplementation gate denies a file-tool write of `.dev/ux/<workflow-slug>/handoff/handoff-input.json`.

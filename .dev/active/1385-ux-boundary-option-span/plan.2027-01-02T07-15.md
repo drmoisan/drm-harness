@@ -124,7 +124,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Copies: `.claude/lib/ux-workflow/`, its Claude bundle copy, and `extensions/drm-harness/resources/lib/ux-workflow/`. The check is one private recursive predicate.
   - Rows: a list that holds an empty list, a list that holds an empty object, and one nested case, each in an object beside a filled member, because a list that stands directly as the member is refused already. The row `accepts a mapping object with one filled member and an empty list (fixture)` stays unchanged.
   - Acceptance: the new rows fail before the edit, recorded in `<FEATURE>/evidence/regression-testing/fail-before-handoff.<timestamp>.md`; afterwards the command gives exit code 1, a line that starts with `UX_HANDOFF_REFUSED: HANDOFF_INPUT_INCOMPLETE: `, no exception, and zero write calls; the `ux-workflow` handoff suites pass.
-- [ ] [P1-T7] Correct the present-state text in `docs/ux-gated-workflow.md` and in the spec of #1330.
+- [x] [P1-T7] Correct the present-state text in `docs/ux-gated-workflow.md` and in the spec of #1330.
   - Document: the Penpot item of `## Limits`, in the order of design item 7. The traceability table does not change.
   - Spec `.dev/active/1330-ux-engineering-handoff-and-distribution/spec.md`: the sentences in `## API / CLI Surface`, `## Upstream Contract Dependencies` (rows V-3, V-7, and V-9 included), and `## Constraints & Risks` that say #1327 or #1328 is not merged or is to be confirmed now state that both are merged. `## Acceptance Criteria` does not change.
   - Task check: `UxAcceptance.Traceability.Tests.ps1`.
