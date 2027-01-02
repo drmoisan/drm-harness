@@ -129,7 +129,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - Spec `.dev/active/1330-ux-engineering-handoff-and-distribution/spec.md`: the sentences in `## API / CLI Surface`, `## Upstream Contract Dependencies` (rows V-3, V-7, and V-9 included), and `## Constraints & Risks` that say #1327 or #1328 is not merged or is to be confirmed now state that both are merged. `## Acceptance Criteria` does not change.
   - Task check: `UxAcceptance.Traceability.Tests.ps1`.
   - Acceptance: the suite passes, with `limits state <Case>` and `limits state the present behavior of <Case>`; a reading of both files finds no remaining sentence that calls #1327 or #1328 unmerged; the diff of the spec holds no line of its acceptance criteria.
-- [ ] [P1-T8] [phase-gate] Run the Phase 1 gate and commit Stage A. Record: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T8] [phase-gate] Run the Phase 1 gate and commit Stage A. Record: `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
   - Static stages: format, lint, and type check for the changed PowerShell, Python, and TypeScript files.
   - Unit stage: the union of the selections of `[P1-T1]` to `[P1-T7]`, plus:
     - Pester: `ux-hooks.Registration`, `hook-dependency-failure.Claude`, `hook-dependency-failure.Codex`, `PreToolUseDispatch.Parity`, `enforcement-hooks-no-python-invocation`, `test-name-uniqueness`, `ux-implementation-handoff-skill-contract`, `ux-skills-and-agents-contract`, the `UxAcceptance.*` suites, and `HarnessGeneration.RepoGate`;
