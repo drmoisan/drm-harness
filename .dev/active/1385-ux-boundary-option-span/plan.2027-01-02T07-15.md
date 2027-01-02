@@ -45,13 +45,13 @@ Out of scope: F2, F5, and every command that the model does not hold.
 
 ### Phase 0 — Baseline
 
-- [ ] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`.
+- [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`.
   - Scope: formatter and analyzer over the existing PowerShell files of the Write Set.
   - Acceptance: the record holds both exit codes, the diagnostic count, and equal tree-state readings (`git status --porcelain` and file hashes) before and after the formatter, or the list of files it would rewrite.
-- [ ] [P0-T2] Record the Python and TypeScript static baselines in `<FEATURE>/evidence/baseline/static-python.<timestamp>.md` and `<FEATURE>/evidence/baseline/static-typescript.<timestamp>.md`.
+- [x] [P0-T2] Record the Python and TypeScript static baselines in `<FEATURE>/evidence/baseline/static-python.<timestamp>.md` and `<FEATURE>/evidence/baseline/static-typescript.<timestamp>.md`.
   - Scope: format check, lint, and type check of each language.
   - Acceptance: each record holds three exit codes and the error counts.
-- [ ] [P0-T3] Record the `Phase 0 baseline` of the three suites in `<FEATURE>/evidence/baseline/suite-pester.<timestamp>.md`, `suite-pytest.<timestamp>.md`, and `suite-jest-extension.<timestamp>.md` of the same folder.
+- [x] [P0-T3] Record the `Phase 0 baseline` of the three suites in `<FEATURE>/evidence/baseline/suite-pester.<timestamp>.md`, `suite-pytest.<timestamp>.md`, and `suite-jest-extension.<timestamp>.md` of the same folder.
   - Cited source per suite: `final-qc-pester`, `final-qc-pytest`, or `final-qc-jest-extension`, each with the stamp `2027-01-02T11-54`, in `.dev/active/1330-ux-engineering-handoff-and-distribution/evidence/qa-gates/`.
   - A record is cited only when all three conditions hold: (a) it states exit code 0, zero failures with counts, and repo-wide coverage; (b) the difference between the commit it names as its head and `HEAD` lists no path outside `.dev/`; (c) it, or the coverage-comparison record of the same stamp, states the line coverage of every existing in-scope production file of that suite.
   - Files for (c), pester: COMMAND, STRUCTURE, and ENTRY in `.claude/hooks` and `.codex/hooks`, `.claude/hooks/enforce-ux-agent-write-scope.ps1`, and `.claude/lib/ux-workflow/UxHandoffDocument.psm1`. For pytest and jest-extension: none, because only test lists change.
