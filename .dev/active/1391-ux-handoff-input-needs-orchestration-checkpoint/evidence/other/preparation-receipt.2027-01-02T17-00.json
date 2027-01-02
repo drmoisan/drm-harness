@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "stage": "cleared",
+  "research_path": ".dev/active/1391-ux-handoff-input-needs-orchestration-checkpoint/research/2027-01-02T16-55-handoff-input-gate-exemption-research.md",
+  "spec_path": ".dev/active/1391-ux-handoff-input-needs-orchestration-checkpoint/spec.md",
+  "plan_path": ".dev/active/1391-ux-handoff-input-needs-orchestration-checkpoint/plan.2027-01-02T11-51.md",
+  "plan_hash": "3d8f882f3c3e6a21562eb4c3b4856d6d938d30700fc58f86daecd00fe935b3c0",
+  "base_commit": "5dcb9339ef5d012be12b24990b7e1d0db2a1c44c",
+  "preflight_status": "PREFLIGHT: ALL CLEAR",
+  "recorded_at": "2027-01-02T17:00:17Z"
+}
