@@ -121,3 +121,114 @@ Describe 'UX acceptance: fixture rules' {
         }
     }
 }
+
+Describe 'UX acceptance: documentation' {
+    BeforeAll {
+        $script:DocumentPath = 'docs/ux-gated-workflow.md'
+
+        function Get-MarkdownSection {
+            # Returns the lines below one heading, up to the next heading of the same or a higher level.
+            param([string] $Path, [string] $Heading)
+            $level = $Heading.Split(' ')[0].Length
+            $inside = $false
+            foreach ($line in [System.IO.File]::ReadAllLines((Join-Path $script:RepoRoot $Path))) {
+                if ($line -cmatch '^(#+) ' -and $Matches[1].Length -le $level) { $inside = $line -ceq $Heading; continue }
+                if ($inside) { $line }
+            }
+        }
+        function Get-SectionText {
+            # Returns a section as one line: white space collapsed and backticks removed.
+            param([string] $Heading, [string] $Path = $script:DocumentPath)
+            $text = ((Get-MarkdownSection -Path $Path -Heading $Heading) -join ' ').Replace('`', '') -replace '\s+', ' '
+            $text | Should -Not -BeNullOrEmpty -Because "$Path has the section $Heading"
+            return $text
+        }
+    }
+
+    Context 'Documentation' {
+        It 'mechanically enforced names <Case>' -ForEach @(
+            @{ Case = 'the write boundary'; Text = 'judges Edit, Write, apply_patch, and Bash with a visible target' }
+            @{ Case = 'the capture hooks'; Text = 'Receipt capture hooks' }
+            @{ Case = 'the validator'; Text = 'Validator rejection of stale or unbound approvals' }
+            @{ Case = 'the writer'; Text = 'Writer refusals' }
+        ) {
+            (Get-SectionText -Heading '## Mechanically Enforced').Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+        }
+
+        It 'agent policy names <Case>' -ForEach @(
+            @{ Case = 'gate presentation'; Text = 'Gate presentation:' }
+            @{ Case = 'reviewer materiality'; Text = 'Reviewer materiality:' }
+            @{ Case = 'an invisible target'; Text = 'Bash with an invisible target:' }
+            @{ Case = 'external tools'; Text = 'External tools:' }
+            @{ Case = 'canvas edits'; Text = 'Penpot canvas edits:' }
+            @{ Case = 'edits outside sessions'; Text = 'Edits outside agent sessions:' }
+        ) {
+            (Get-SectionText -Heading '## Agent Policy').Contains("- $Text", [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+        }
+
+        It 'agent policy states that UX agents write no memory' {
+            $text = Get-SectionText -Heading '## Agent Policy'
+
+            $text.Contains('UX agents write no memory', [System.StringComparison]::Ordinal) | Should -BeTrue
+            $text.Contains('policy only', [System.StringComparison]::Ordinal) | Should -BeTrue
+        }
+
+        It 'uncovered write paths match ux-orchestrate' {
+            # Arrange: the nested items below Uncovered paths of the coordinator skill.
+            $inside = $false
+            $expected = foreach ($line in Get-MarkdownSection -Path '.agents/skills/ux-orchestrate/SKILL.md' -Heading '## Enforcement Boundaries') {
+                if ($line.StartsWith('- ', [System.StringComparison]::Ordinal)) { $inside = $line.StartsWith('- Uncovered paths:', [System.StringComparison]::Ordinal) } elseif ($inside -and $line.StartsWith('  - ', [System.StringComparison]::Ordinal)) { $line.Trim() }
+            }
+
+            # Act
+            $actual = @(Get-MarkdownSection -Path $script:DocumentPath -Heading '## Uncovered Write Paths' | Where-Object { $_.StartsWith('- ', [System.StringComparison]::Ordinal) })
+
+            # Assert
+            @($expected).Count | Should -Be 3
+            $actual | Should -BeExactly @($expected)
+        }
+
+        It 'limits state <Case>' -ForEach @(
+            @{ Case = 'the purpose of a receipt'; Text = 'prevents agent fabrication' }
+            @{ Case = 'the absence of cryptographic authentication'; Text = 'not cryptographic authentication' }
+            @{ Case = 'the absence of native validation'; Text = 'not validation of native Electron behavior' }
+            @{ Case = 'the open UX-12 live check'; Text = 'unverified pending owner sign-in' }
+        ) {
+            (Get-SectionText -Heading '## Limits').Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+        }
+
+        It 'limits state the manifest recompute is a policy-level integrity check' {
+            (Get-SectionText -Heading '## Limits').Contains('policy-level integrity check, not a cryptographic control', [System.StringComparison]::Ordinal) | Should -BeTrue
+        }
+
+        It 'limits state the present behavior of <Case>' -ForEach @(
+            @{ Case = 'the interrupted write'; Text = 'interrupted write was not exercised live' }
+            @{ Case = 'the live ux-approve check'; Text = 'live /ux-approve check is unverified' }
+            @{ Case = 'the option source'; Text = 'is checked against the receipt only, because the run state holds no selected option' }
+            @{ Case = 'the handoff input gate'; Text = 'handoff-input.json' }
+            @{ Case = 'the Python core packs'; Text = 'does not publish the .codex/lib/ libraries' }
+        ) {
+            (Get-SectionText -Heading '## Limits').Contains($Text, [System.StringComparison]::Ordinal) | Should -BeTrue -Because $Text
+        }
+
+        It 'traceability table equals the data' {
+            # Arrange
+            $expected = foreach ($row in $script:Row) {
+                $test = @($row.tests | ForEach-Object { '`{0}` (`{1}`)' -f $_.name, $_.path }) -join '<br>'
+                "| $($row.id) | $($row.primary_owner) | $test | $($row.status) |"
+            }
+
+            # Act
+            $actual = @(Get-MarkdownSection -Path $script:DocumentPath -Heading '## Traceability' | Where-Object { $_.StartsWith('|', [System.StringComparison]::Ordinal) })
+
+            # Assert
+            $actual[0] | Should -BeExactly '| Scenario | Owner child | Tests | Status |'
+            @($actual | Select-Object -Skip 2) | Should -BeExactly @($expected)
+        }
+
+        It 'README links the document' {
+            (Get-SectionText -Path 'README.md' -Heading '### Other ecosystem surfaces').Contains('](docs/ux-gated-workflow.md)', [System.StringComparison]::Ordinal) | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $script:RepoRoot $script:DocumentPath) -PathType Leaf | Should -BeTrue
+        }
+    }
+}
