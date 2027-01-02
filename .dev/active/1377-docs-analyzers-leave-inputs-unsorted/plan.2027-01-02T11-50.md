@@ -55,7 +55,7 @@ Existing tests and their disposition: no existing test changes. The five `proper
     - Match: `.claude/lib/docs/DocsAnalyzerPythonHttp.psm1` | `Resolve-DocsHttpChild`
     - Test: `tests/scripts/claude-lib/docs/DocsAnalyzerPythonCli.Tests.ps1` | `binds the first handoff in path order for inputs in reverse path order`
     - Test: `tests/scripts/claude-lib/docs/DocsAnalyzerPythonHttp.Tests.ps1` | `mounts the first path of a shared dotted module for inputs in reverse path order`
-- [ ] [P1-T4] [expect-fail] Add the case `returns elements by element_id and diagnostics by id, each with its own fields` to `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1`. Its `-AnalyzerFunction` returns two valid elements and two diagnostics in descending ordinal identifier order, and the case compares the raw `Elements` and `Diagnostics` arrays. Acceptance: the case reports no finding for the analyzer output and fails on the order.
+- [x] [P1-T4] [expect-fail] Add the case `returns elements by element_id and diagnostics by id, each with its own fields` to `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1`. Its `-AnalyzerFunction` returns two valid elements and two diagnostics in descending ordinal identifier order, and the case compares the raw `Elements` and `Diagnostics` arrays. Acceptance: the case reports no finding for the analyzer output and fails on the order.
   - Context:
     - Edit: `tests/scripts/claude-lib/docs/DocsAnalyzerRegistry.Tests.ps1` | `Describe 'Invoke-DocsAnalyzer'`
     - Match: `.claude/lib/docs/DocsSurface.psm1` | `New-DocsSurfaceElement`
