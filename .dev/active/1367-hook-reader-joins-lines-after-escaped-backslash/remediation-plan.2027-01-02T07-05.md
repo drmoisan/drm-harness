@@ -107,20 +107,20 @@ If an observed decision differs from this table, record it and use this rule: a 
 
 ### Phase 2 — Final QA and Handoff
 
-- [ ] [P2-T1] Run the final format and analyze steps and record `FEATURE/evidence/qa-gates/powershell-static.<timestamp>.md`
+- [x] [P2-T1] Run the final format and analyze steps and record `FEATURE/evidence/qa-gates/powershell-static.<timestamp>.md`
   - Run both tools repository-wide, and directly on the 14 gate copies, the four reader copies, and the six branch test files.
   - Acceptance: every hash is equal before and after formatting, and the analyzer reports zero findings. A rewrite or a finding restarts Phase 2 here.
-- [ ] [P2-T2] Run the full Pester suite once with coverage and record `FEATURE/evidence/qa-gates/pester-full.<timestamp>.md` and `FEATURE/evidence/qa-gates/coverage-delta.<timestamp>.md`
+- [x] [P2-T2] Run the full Pester suite once with coverage and record `FEATURE/evidence/qa-gates/pester-full.<timestamp>.md` and `FEATURE/evidence/qa-gates/coverage-delta.<timestamp>.md`
   - Read the per-file figures from `artifacts/pester/powershell-coverage.xml` of this run. For each of the 7 measured gate copies, state the baseline, the new figure, and the changed-line coverage against the merge base. Record the `### Runtime Tiers` evidence fields.
   - Acceptance: zero failures; each copy has at least 85% line coverage; every changed executable line is covered. The CI to CI comparison of AC-18 is recorded as pending. A failure is fixed and Phase 2 restarts at P2-T1; a fix in a hook file first repeats P1-T4, P1-T5, and P1-T7.
-- [ ] [P2-T3] Run the pytest selection and record `FEATURE/evidence/qa-gates/pytest-contracts.<timestamp>.md`
+- [x] [P2-T3] Run the pytest selection and record `FEATURE/evidence/qa-gates/pytest-contracts.<timestamp>.md`
   - Acceptance: zero failures in the five files. No Python file changes, so no Python coverage is due.
-- [ ] [P2-T4] Verify the copies and the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
+- [x] [P2-T4] Verify the copies and the change scope and record `FEATURE/evidence/qa-gates/change-scope.<timestamp>.md`
   - Repeat the comparisons of P1-T4 and check the line limits of AC-17. List the changes since the merge base with `git diff --name-status`, and the uncommitted and untracked files with `git status --porcelain`.
   - Acceptance: outside `FEATURE/` and `.claude/agent-memory/` the list is exactly the 14 gate copies, the six branch test files, `EpicMergeGateReview.Cases.Helpers.ps1`, and `enforce-epic-merge-gate.ReviewGuard.Tests.ps1`. Every comparison is equal, and every limit holds.
-- [ ] [P2-T5] Check off the proven criteria in `FEATURE/spec.md`
+- [x] [P2-T5] Check off the proven criteria in `FEATURE/spec.md`
   - Acceptance: every criterion except AC-18 and AC-20 is checked only with passing evidence of this cycle on disk. AC-18 and AC-20 stay open and are reported as pending CI.
-- [ ] [P2-T6] Complete the self-review and record `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`
+- [x] [P2-T6] Complete the self-review and record `FEATURE/evidence/qa-gates/self-review.<timestamp>.md`
   - Walk the templates `template`, `code-review-template`, and `feature-audit-template`, resolved through `resolve_policy_audit_template_asset`, against the branch diff from the merge base. Record selector names only. Include the `Superseded statements` and `Multi-runtime edge values` rows.
   - State how each required result of the inputs file is met. Tell the orchestrator what the pull request body must say: the reader defect stays open, the pull request does not close the issue, the earlier direct-leg result has no basis, and the `if` block text stays denied.
   - Acceptance: every item has a PASS or N/A row. A FAIL is fixed, the QA loop runs again from P2-T1, and the self-review is rewritten.

@@ -179,31 +179,31 @@ The exception does not cover the following files, because other items change the
 
 AC-1 to AC-15 and AC-39 are withdrawn, because they describe the corrected reader, which this change does not deliver; their numbers are not used again. Every criterion below is verified locally except AC-20 and the CI to CI comparison of AC-18.
 
-- [ ] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except under the exception stated under Existing test files, with the reason recorded, and no file listed there as not writable is changed.
-- [ ] AC-17: Each of the 14 copies under Files to Change equals its bundle copy, the command helper and the direct helper are byte-identical in the four directories, and the limits stated there hold.
+- [x] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except under the exception stated under Existing test files, with the reason recorded, and no file listed there as not writable is changed.
+- [x] AC-17: Each of the 14 copies under Files to Change equals its bundle copy, the command helper and the direct helper are byte-identical in the four directories, and the limits stated there hold.
 - [ ] AC-18: For every changed production file, line coverage is at least 85% for each measured copy and does not drop from the baseline, and every changed executable line is covered. The comparison with the baseline is CI to CI.
-- [ ] AC-19: The branch diff changes no production file other than the 14 copies, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
+- [x] AC-19: The branch diff changes no production file other than the 14 copies, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
 - [ ] AC-20 (CI-dependent): The required CI checks, including the PowerShell tests on Windows and Linux where CI runs them, pass on the pull request head.
-- [ ] AC-21: In the recorded comparison of `main` and the changed code, for the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text changes from denied to allowed. Positive controls for each gate are effective in the same state on both sides. Every newly denied kind is listed with its rule. One text that changes from denied to allowed stops the work.
-- [ ] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
-- [ ] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.
-- [ ] AC-24: In both runtimes, the merge gate denies two merges in each wrapped form listed under G1.
-- [ ] AC-25: In both runtimes, the merge gate denies a merge together with a `--disable-auto` command in both orders.
-- [ ] AC-26: In both runtimes, a denial under G1 has a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_MULTIPLE_ACTIONS: ` and says that each merge must be its own command.
-- [ ] AC-27: In both runtimes, a text that the review guard denies keeps the reason of the review guard when it also holds more than one merge.
-- [ ] AC-28: In both runtimes, each merge gate row in the table Commands that stay admitted is admitted when the session proves pull request 99.
-- [ ] AC-29: In both runtimes, each G1 row in the table Commands newly denied is denied.
-- [ ] AC-30: In both runtimes, `$GH pr merge 99 --merge` and `gh pr merge 99 --merge # it's the merge` are denied with a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `.
-- [ ] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. For a merge or pull the stage may differ from the one for that command alone. For a push to `main` the reason is that of stage X.
-- [ ] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
-- [ ] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
-- [ ] AC-34: The pull request author gate denies each G4 text in the table Commands newly denied, when the first command alone is admitted, with a reason that starts with `PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: `.
-- [ ] AC-35: The pull request author gate admits each of its rows in the table Commands that stay admitted when the single command is admissible.
-- [ ] AC-36: In both runtimes, the texts N1, N3, N4, M1, and M3 are denied by the full merge gate decision.
-- [ ] AC-37: For each of G1 to G4, including the push cases of G3, the denial cases that `main` admits fail against the gate files of `main` with the unchanged reader, and that run is recorded under `evidence/regression-testing/`.
-- [ ] AC-38: In both runtimes, by the direct leg and by the full merge gate, a push to `main` from `/int` is denied with the stage X reason in each of these texts: (a) before and after a merge in `/plain`, and before and after a pull in `/plain`, with `HEAD:main` and with `--all`; (b) before and after a merge whose target cannot be read, in a session outside the epic; (c) after a push to `main` from `/plain`; (d) before a merge and before a pull in `/plain`, with `BS BS LF` at the end of a comment, after an option value, and after a redirection target, which are denied today already. A push from `/plain` that is not a push to `main` stays admitted before and after a merge in `/plain`. One admissible fast-mode merge alone is still admitted.
-- [ ] AC-40: In every directory that holds them, `hook-command-payload.ps1`, `enforce-orchestration-preimplementation-gate-classify.ps1`, `test-execution-command-form.ps1`, `validate-bash.ps1`, and `enforce-orchestration-preimplementation-gate-targets.ps1` equal `main`.
-- [ ] AC-41: In both runtimes, `gh pr merge 99 --merge`, alone in its command, stays admitted under the existing evidence conditions, and the same merge of 12 stays denied.
+- [x] AC-21: In the recorded comparison of `main` and the changed code, for the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text changes from denied to allowed. Positive controls for each gate are effective in the same state on both sides. Every newly denied kind is listed with its rule. One text that changes from denied to allowed stops the work.
+- [x] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
+- [x] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.
+- [x] AC-24: In both runtimes, the merge gate denies two merges in each wrapped form listed under G1.
+- [x] AC-25: In both runtimes, the merge gate denies a merge together with a `--disable-auto` command in both orders.
+- [x] AC-26: In both runtimes, a denial under G1 has a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_MULTIPLE_ACTIONS: ` and says that each merge must be its own command.
+- [x] AC-27: In both runtimes, a text that the review guard denies keeps the reason of the review guard when it also holds more than one merge.
+- [x] AC-28: In both runtimes, each merge gate row in the table Commands that stay admitted is admitted when the session proves pull request 99.
+- [x] AC-29: In both runtimes, each G1 row in the table Commands newly denied is denied.
+- [x] AC-30: In both runtimes, `$GH pr merge 99 --merge` and `gh pr merge 99 --merge # it's the merge` are denied with a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `.
+- [x] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. For a merge or pull the stage may differ from the one for that command alone. For a push to `main` the reason is that of stage X.
+- [x] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
+- [x] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
+- [x] AC-34: The pull request author gate denies each G4 text in the table Commands newly denied, when the first command alone is admitted, with a reason that starts with `PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: `.
+- [x] AC-35: The pull request author gate admits each of its rows in the table Commands that stay admitted when the single command is admissible.
+- [x] AC-36: In both runtimes, the texts N1, N3, N4, M1, and M3 are denied by the full merge gate decision.
+- [x] AC-37: For each of G1 to G4, including the push cases of G3, the denial cases that `main` admits fail against the gate files of `main` with the unchanged reader, and that run is recorded under `evidence/regression-testing/`.
+- [x] AC-38: In both runtimes, by the direct leg and by the full merge gate, a push to `main` from `/int` is denied with the stage X reason in each of these texts: (a) before and after a merge in `/plain`, and before and after a pull in `/plain`, with `HEAD:main` and with `--all`; (b) before and after a merge whose target cannot be read, in a session outside the epic; (c) after a push to `main` from `/plain`; (d) before a merge and before a pull in `/plain`, with `BS BS LF` at the end of a comment, after an option value, and after a redirection target, which are denied today already. A push from `/plain` that is not a push to `main` stays admitted before and after a merge in `/plain`. One admissible fast-mode merge alone is still admitted.
+- [x] AC-40: In every directory that holds them, `hook-command-payload.ps1`, `enforce-orchestration-preimplementation-gate-classify.ps1`, `test-execution-command-form.ps1`, `validate-bash.ps1`, and `enforce-orchestration-preimplementation-gate-targets.ps1` equal `main`.
+- [x] AC-41: In both runtimes, `gh pr merge 99 --merge`, alone in its command, stays admitted under the existing evidence conditions, and the same merge of 12 stays denied.
 
 ## Risks, Rollout, and Open Items
 
