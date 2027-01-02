@@ -61,11 +61,11 @@
 - CI: measure full runs of the pull request and store the results under `evidence/qa-gates/`.
 
 ## Acceptance Criteria
-- [ ] The step `Run tests with Pytest and coverage` of job `python-coverage-shard` runs pytest with `--dist worksteal`, and a comment gives the reason. The matrix, names, artifacts, thresholds, limits, and the other pytest command are unchanged.
-- [ ] A contract test in `tests/scripts/dev_tools/test_quality_checks_workflow_contracts.py` fails when the flag or its value is missing from the shard step, and passes with the change.
-- [ ] `Test-PythonTestShardResult` throws and names the test when one test id occurs more than once in the JUnit reports of all shards. The comparison is case-sensitive. Reports without `testcase` elements stay valid.
-- [ ] Pester tests cover a repeated id inside one report, a repeated id across reports, ids that differ only in case, and unique ids, and they pass.
-- [ ] The local toolchain passes for the changed Python, PowerShell, and workflow files. Line coverage of `scripts/ci/Select-PythonTestShard.ps1` is at least 85% and not below its baseline of 89.86%.
+- [x] The step `Run tests with Pytest and coverage` of job `python-coverage-shard` runs pytest with `--dist worksteal`, and a comment gives the reason. The matrix, names, artifacts, thresholds, limits, and the other pytest command are unchanged.
+- [x] A contract test in `tests/scripts/dev_tools/test_quality_checks_workflow_contracts.py` fails when the flag or its value is missing from the shard step, and passes with the change.
+- [x] `Test-PythonTestShardResult` throws and names the test when one test id occurs more than once in the JUnit reports of all shards. The comparison is case-sensitive. Reports without `testcase` elements stay valid.
+- [x] Pester tests cover a repeated id inside one report, a repeated id across reports, ids that differ only in case, and unique ids, and they pass.
+- [x] The local toolchain passes for the changed Python, PowerShell, and workflow files. Line coverage of `scripts/ci/Select-PythonTestShard.ps1` is at least 85% and not below its baseline of 89.86%.
 - [ ] CI-dependent: the pull request's run has the same jobs, job names, and artifact names as an earlier run of the same event type.
 - [ ] CI-dependent: the set of Python test ids equals that of the merge-base run 53244560893 (8ae47115e), apart from tests that this change adds.
 - [ ] CI-dependent: combined Python line and branch coverage are not below run 53244560893 (98.02% and 95.56%), and the thresholds stay at 85 and 75.

@@ -72,15 +72,15 @@
 
 Run the tasks in order. After a failure or an automatic fix, correct the cause and start again from P2-T1. Jest is out of scope.
 
-- [ ] [P2-T1] Run the final static checks and record `<FEATURE>/evidence/qa-gates/static-powershell.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/static-python.<timestamp>.md`.
+- [x] [P2-T1] Run the final static checks and record `<FEATURE>/evidence/qa-gates/static-powershell.<timestamp>.md` and `<FEATURE>/evidence/qa-gates/static-python.<timestamp>.md`.
   - PowerShell: PoshQC format, then PSScriptAnalyzer. Python and workflow: Black, Ruff, Pyright, actionlint.
   - Acceptance: every step exits 0 with zero findings, and a tree status before and after shows that the formatters changed no file.
-- [ ] [P2-T2] Run the full Pester suite with coverage through the launcher and record `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md`.
+- [x] [P2-T2] Run the full Pester suite with coverage through the launcher and record `<FEATURE>/evidence/qa-gates/pester-full.<timestamp>.md`.
   - Acceptance: zero failures. Line coverage of `scripts/ci/Select-PythonTestShard.ps1`, read from `artifacts/pester/powershell-coverage.xml`, is at least 85% and not below 89.86%. Repository line coverage is at least 85%. The artifact compares both with the CI baseline, names the platform of each figure, and has the evidence fields of `### Runtime Tiers`.
-- [ ] [P2-T3] After P2-T2 has ended, run the full pytest suite with coverage through the launcher and record `<FEATURE>/evidence/qa-gates/pytest-full.<timestamp>.md`.
+- [x] [P2-T3] After P2-T2 has ended, run the full pytest suite with coverage through the launcher and record `<FEATURE>/evidence/qa-gates/pytest-full.<timestamp>.md`.
   - Extra launcher arguments: `--dist worksteal --cov --cov-branch --cov-report=term-missing --cov-report=json:artifacts/python/coverage.json`. The launcher policy has no rule against `--dist`; its worker rule covers only `-n`, `--numprocesses`, and `-p no:xdist`.
   - Acceptance: zero failures, line coverage at least 85%, and branch coverage at least 75%, both read from the JSON report. The artifact states the test count and coverage next to the CI baseline, explains any difference, and has the evidence fields of `### Runtime Tiers`.
-- [ ] [P2-T4] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` against the branch diff from the merge base.
+- [x] [P2-T4] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md` against the branch diff from the merge base.
   - Resolve the templates only through `resolve_policy_audit_template_asset` with the selectors `template`, `code-review-template`, and `feature-audit-template`.
   - Include the rows `Superseded statements` (search again for the shard command and the Verify checks) and `Multi-runtime edge values` (N/A: one runtime).
   - Check off the first five acceptance criteria in `spec.md` with their evidence. Leave the CI-dependent criteria open.
