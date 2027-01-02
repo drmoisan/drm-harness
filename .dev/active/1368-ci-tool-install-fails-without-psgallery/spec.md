@@ -164,11 +164,11 @@ General:
 
 - [x] AC-15: Existing tests are unchanged and pass.
 - [x] AC-16: `PoshQC.psm1` line coverage is at or above 85 percent and does not drop from the baseline.
-- [ ] AC-17: The toolchain (format, analyze, test) completes clean in a single pass.
+- [x] AC-17: The toolchain (format, analyze, test) completes clean in a single pass.
 
 CI-dependent (verifiable only after the pull request exists):
 
-- [ ] AC-18 (CI-dependent): On the pull request head, all Windows jobs of the `poshqc` group and the `harness-self-test` PowerShell jobs `powershell-reference` and `powershell-copy` succeed.
+- [x] AC-18 (CI-dependent): On the pull request head, all Windows jobs of the `poshqc` group and the `harness-self-test` PowerShell jobs `powershell-reference` and `powershell-copy` succeed.
 
 ## Risks & Mitigations
 - Risk: a new warning path hides a real install failure. Mitigation: success requires the post-install version check (AC-5, AC-11 to AC-13).
