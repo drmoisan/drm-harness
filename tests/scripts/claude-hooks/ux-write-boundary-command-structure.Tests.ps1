@@ -190,7 +190,7 @@ Describe 'ux-write-boundary-command-structure.ps1 in <Copy>' -ForEach @(
 
             $structure.Resolved | Should -BeTrue
             $structure.Text.Length | Should -Be $text.Length
-            $structure.Text | Should -BeExactly ('git commit -m "' + ('x' * $span.Length) + '" && echo fixture')
+            $structure.Text | Should -BeExactly ('git commit -m "' + ('$' * $span.Length) + '" && echo fixture')
         }
 
         It 'imports nothing and performs no I/O' {

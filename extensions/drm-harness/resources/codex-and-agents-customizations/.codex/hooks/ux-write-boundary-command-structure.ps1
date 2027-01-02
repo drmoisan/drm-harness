@@ -49,8 +49,9 @@
         [, and no backslash directly before a line feed.
       - message-heredoc: a double-quoted span whose whole content is $(cat <<'WORD', a line feed,
         body lines of which none equals WORD, a line equal to WORD, a line feed, and ). Each
-        character between the two quote characters is written as the letter x, so the parser
-        reads one quoted word. It assumes the recursive parse of Bash 4.4 or later.
+        character between the two quote characters is written as a $, so the parser reads one
+        quoted word of the same length, and a run of 15 or more $ marks the span. It assumes the
+        recursive parse of Bash 4.4 or later.
 
     Rule Q (quote-blind read): the records of an unresolvable text come only from three blind
     texts that hold no quote character, no heredoc operator, no backtick, and no bracket
@@ -156,7 +157,7 @@ function Read-UxWriteBoundaryCommandStructure {
         PSCustomObject with Resolved, Shape (outside-plain-forms, or empty), Reason (a diagnostic
         label of the first character that no plain form accounts for: character, operator, hash,
         quote, dollar, backslash, continuation, parenthesis, brace, backtick, or heredoc; or
-        empty), Text (the command text with each message-heredoc span written as the letter x),
+        empty), Text (the command text with each character of a message-heredoc span written as $),
         and Blind (the three texts of rule Q for a text that is not resolved, or none).
     #>
     [CmdletBinding()]
@@ -234,7 +235,7 @@ function Read-UxWriteBoundaryCommandStructure {
         if ($character -ceq '"') {
             $message = $script:UxWriteBoundaryStructureMessage.Match($source, $index)
             if ($message.Success -and $null -eq $heredoc -and ($message.Groups['body'].Value -split "`n") -cnotcontains $message.Groups['word'].Value -and $message.Value -cnotmatch '[\x00-\x08\x0B-\x1F\x7F]') {
-                for ($position = $index + 1; $position -lt $index + $message.Length - 1; $position++) { $text[$position] = 'x' }
+                for ($position = $index + 1; $position -lt $index + $message.Length - 1; $position++) { $text[$position] = '$' }
                 $index += $message.Length; continue
             }
             $position = $index + 1
