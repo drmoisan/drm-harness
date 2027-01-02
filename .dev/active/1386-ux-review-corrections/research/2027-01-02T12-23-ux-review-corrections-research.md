@@ -291,3 +291,22 @@ This section takes precedence over the text above it. A scratch probe ran `Invok
 - Decision D5: the parameter is the switch `EveryGateApproved`, as proposed above, for exactly G1 to G4, each with the recorded status `approved`. "Current" means that no recorded status is `stale` or `reopened`. `reopened` is the status that the issue calls revoked; the text `revoked` is an unknown status and gives the state `invalid`. Both are tested.
 - Decision D6, baseline. `## Phase 0 Requirements` of the `atomic-plan-contract` skill keeps the local baseline run for a child with `child_ci: integration_only`, and the contract admits a citation in place of the run only for a remediation plan. The recorded final runs of #1330 also hold no per-file figure for the files that this item changes. Pester therefore gets one local baseline run. No Python or TypeScript production file changes, so those two languages need no coverage baseline; the plan cites the final runs of #1330 as the reference for their counts.
 - The issue text is corrected in its notes: finding 3 holds only when the scratch rule of the gate does not apply.
+- Decision D7, AC-6. It replaces `### Accepted form`, item 4 of `## Recommended Approach`, and the rejection of `.json` above. The documented form stays a `.json` file that holds one JSON object, in a folder under the temporary folder of the operating system, outside every registered worktree. The unchanged Claude gate admits it through its scratch rule (#1026). No other extension is offered: the files are JSON, and another name would serve only to avoid the check. The texts name the refused cases (an epic scope, a registered worktree under the temporary folder, and Codex) and say that the step then needs a ready checkpoint. The joint test covers the admitted form and each refused case that can be tested in memory. The gate is not changed.
+- Decision D8, AC-3. The entry passes an explicit value for the four gates to the policy. The tests cover the recorded statuses and an invalid state.
+- Decision D9, work mode. The item is `full-bug`. `spec.md` holds AC-1 to AC-8 and is their only source.
+
+## Numeric Derivation Evidence
+
+This record supports the words "all four gates" in AC-2. Both searches ran with `git grep` over the tracked files of the worktree at the prepared head.
+
+- Complete Family: G1, G2, G3, G4
+- Exhaustive Search Scope: the whole repository worktree, every tracked PowerShell, TypeScript, and Python file outside tests and bundle copies
+- Inclusion Rules: an identifier that the run state accepts as a key of the `gates` object
+- Exclusion Rules: test files, feature records under `.dev`, bundle copies, and loops over a subset of the keys, which define no key
+- Primary Search Strategy or Query Expression: read every quoted list that defines gate keys; `GATE_KEYS` in `_ux_state_gates.py` and in `ux-state-core.ts` and `$script:GateName` in `UxCommon.psm1` each hold G1, G2, G3, G4
+- Primary Member Set: G1, G2, G3, G4
+- Primary Count: 4
+- Cross-check Search Strategy or Query Expression: count each distinct whole word of the letter G and one digit in every tracked file with `ux` in its path, test files and `.dev` records excluded; the distinct words are G1, G2, G3, G4 and no other digit occurs
+- Cross-check Member Set: G1, G2, G3, G4
+- Cross-check Count: 4
+- Member-set Comparison: the two member sets are equal
