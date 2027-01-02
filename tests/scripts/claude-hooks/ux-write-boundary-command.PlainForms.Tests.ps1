@@ -15,10 +15,17 @@
     Every command text, path, and name is a synthetic fixture. {N} in a text is a line feed and
     {U} is the character U+0001. The function under test is pure: no command is run and no file
     is created.
+
+    The loop cases over the generated rows are divided by copy, set, and path over this file and the
+    files ux-write-boundary-command.PlainForms.*.Tests.ps1 (issue #1376). The part table is in
+    ux-write-boundary-command.LoopPartition.Helpers.ps1, and the completeness case of this file
+    proves that each row is in exactly one part.
 #>
 
 BeforeDiscovery {
     . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
+    . (Join-Path $PSScriptRoot 'ux-write-boundary-command.LoopPartition.Helpers.ps1')
+    $script:LoopPart = @(Select-UxBoundaryLoopPart -File (Split-Path -Leaf $PSCommandPath))
     $kept = @(Get-UxBoundaryProbeWrapper | ForEach-Object { $_.Label })
     $script:PlainNamedRow = @(foreach ($wrapper in Get-UxBoundaryProbePlainWrapper | Where-Object { $kept -cnotcontains $_.Label }) {
             @{ Id = "plain:$($wrapper.Label).rm.governed" }
@@ -261,34 +268,39 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
         . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
+        . (Join-Path $PSScriptRoot 'ux-write-boundary-command.LoopPartition.Helpers.ps1')
 
         $script:FormRow = @(Get-UxBoundaryProbeFormRow)
         $script:FormRowById = @{}
         foreach ($row in $script:FormRow) { $script:FormRowById[$row.Id] = $row }
-
-        function Get-FixtureFormResult {
-            <# .SYNOPSIS Return the result of the function under test for a fixture text, with {N} as a line feed and {U} as U+0001. #>
-            param([string] $Text)
-            return Get-UxWriteBoundaryCommandTarget -CommandText $Text.Replace('{N}', "`n").Replace('{U}', [string] [char] 1) -Cwd '/synthetic-worktrees/fixture-app' -ProfilePath '/synthetic-profiles/fixture-user'
-        }
-
-        function Get-FixtureDifferingRow {
-            <# .SYNOPSIS Return the id of each form row of one set whose result is not its derived result. #>
-            param([string] $Set)
-            return @(foreach ($row in $script:FormRow | Where-Object { $_.Set -ceq $Set }) {
-                    $observed = Get-UxBoundaryProbeObserved -Result (Get-FixtureFormResult -Text $row.Text)
-                    if (-not (Test-UxBoundaryProbeRow -Row $row -Observed $observed)) { $row.Id }
-                })
-        }
     }
 
     Context 'generated form rows' {
-        It 'has no differing row among the plain rows' {
-            $differing = Get-FixtureDifferingRow -Set 'plain'
+        It 'has no differing row among the plain rows with the path <Path>' -ForEach @($script:LoopPart | Where-Object { $_.Copy -ceq $Copy -and $_.Set -ceq 'plain' }) -AllowNullOrEmptyForEach {
+            $part = @(Select-UxBoundaryLoopRow -Row $script:FormRow -Part $_)
+
+            $differing = Get-FixtureDifferingRow -Row $part -Table 'form'
 
             @($script:FormRow | Where-Object { $_.Set -ceq 'plain' }).Count | Should -Be 2592 -Because 'the plain rows hold 48 wrappers, 18 commands, and 3 paths'
             @($script:FormRow.Id | Select-Object -Unique).Count | Should -Be $script:FormRow.Count
+            $part.Count | Should -Be $Count -Because 'the part holds the rows of one path'
             ($differing -join ', ') | Should -BeExactly '' -Because 'a text of plain forms gives the exact result of its wrapper'
+        }
+
+        It 'evaluates every generated form row in exactly one loop part' {
+            $part = @(Get-UxBoundaryLoopPart | Where-Object { $_.Table -ceq 'form' -and $_.Copy -ceq $Copy })
+            [string[]] $generated = @($script:FormRow.Id)
+            [string[]] $joined = @(foreach ($entry in $part) { (Select-UxBoundaryLoopRow -Row $script:FormRow -Part $entry).Id })
+            $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+            $repeated = @($joined | Where-Object { -not $seen.Add($_) })
+            $missing = @($generated | Where-Object { -not $seen.Contains($_) })
+
+            ($repeated | Select-Object -First 5) -join ', ' | Should -BeExactly '' -Because 'no row is in two parts'
+            ($missing | Select-Object -First 5) -join ', ' | Should -BeExactly '' -Because 'every row is in a part'
+            [Array]::Sort($generated, [System.StringComparer]::Ordinal)
+            [Array]::Sort($joined, [System.StringComparer]::Ordinal)
+            ($joined -join "`n") -ceq ($generated -join "`n") | Should -BeTrue -Because "the $($joined.Count) ids of the parts are the $($generated.Count) generated ids"
+            @(Get-UxBoundaryLoopFileFault -Part $part) -join ', ' | Should -BeExactly '' -Because 'each file of the table exists and evaluates its own parts'
         }
 
         It 'gives the exact result for plain row <Id>' -ForEach $script:PlainNamedRow {
@@ -298,13 +310,6 @@ Describe 'ux-write-boundary-command.ps1 plain forms in <Copy>' -ForEach @(
             $observed = Get-UxBoundaryProbeObserved -Result (Get-FixtureFormResult -Text $row.Text)
 
             Test-UxBoundaryProbeRow -Row $row -Observed $observed | Should -BeTrue -Because "'$($row.Text)' gives $(Format-UxBoundaryProbeResult -Part $row), and the parser gave $(Format-UxBoundaryProbeResult -Part $observed) with $($observed.Uncovered) uncovered"
-        }
-
-        It 'has no differing row among the excluded rows' {
-            $differing = Get-FixtureDifferingRow -Set 'excluded'
-
-            @($script:FormRow | Where-Object { $_.Set -ceq 'excluded' }).Count | Should -Be 2721 -Because '25 fragments stand before and around 18 commands and beside a redirection with 3 paths, and the unterminated span has no around row'
-            ($differing -join ', ') | Should -BeExactly '' -Because 'a write command beside an excluded form gives a record with its path, and a read-only command gives none'
         }
 
         It 'refuses excluded row <Id>' -ForEach $script:ExcludedNamedRow {

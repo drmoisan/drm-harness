@@ -10,9 +10,14 @@
     ux-write-boundary-command.ProbeTable.Cases.ps1: each modelled write command and each
     read-only command stands in each command position (a wrapper) with a governed and an
     ungoverned path, and the expected result of a row is derived from the mode of its wrapper.
-    One case runs every row; a representative set of rows and the rows with a stated result are
+    Loop cases run every row; a representative set of rows and the rows with a stated result are
     named cases. Every command text, path, and name is a synthetic fixture. The function under
     test is pure: no command is run and no file is created.
+
+    The loop cases are divided by copy and path over the files
+    ux-write-boundary-command.ProbeTable.*.Tests.ps1 (issue #1376). The part table is in
+    ux-write-boundary-command.LoopPartition.Helpers.ps1, and the completeness case of this file
+    proves that each row is in exactly one part.
 #>
 
 BeforeDiscovery {
@@ -64,16 +69,11 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command-words.ps1")
         . (Join-Path $script:RepoRoot "$Copy/ux-write-boundary-command.ps1")
         . (Join-Path $PSScriptRoot 'ux-write-boundary-command.ProbeTable.Cases.ps1')
+        . (Join-Path $PSScriptRoot 'ux-write-boundary-command.LoopPartition.Helpers.ps1')
 
         $script:ProbeRow = @(Get-UxBoundaryProbeRow)
         $script:ProbeRowById = @{}
         foreach ($row in $script:ProbeRow) { $script:ProbeRowById[$row.Id] = $row }
-
-        function Get-FixtureProbeResult {
-            <# .SYNOPSIS Return the result of the function under test for a fixture command text. #>
-            param([string] $Text)
-            return Get-UxWriteBoundaryCommandTarget -CommandText $Text -Cwd '/synthetic-worktrees/fixture-app' -ProfilePath '/synthetic-profiles/fixture-user'
-        }
     }
 
     It 'covers every modelled command of the parser' {
@@ -83,15 +83,20 @@ Describe 'ux-write-boundary-command.ps1 probe table in <Copy>' -ForEach @(
         @(Get-UxBoundaryProbeWriteCommand | Where-Object { $_.Kind -ceq 'operator' }).Count | Should -Be 2
     }
 
-    It 'has no differing row in the generated probe table' {
-        $differing = @(foreach ($row in $script:ProbeRow) {
-                $observed = Get-UxBoundaryProbeObserved -Result (Get-FixtureProbeResult -Text $row.Text)
-                if (-not (Test-UxBoundaryProbeRow -Row $row -Observed $observed)) { $row.Id }
-            })
+    It 'evaluates every generated probe row in exactly one loop part' {
+        $part = @(Get-UxBoundaryLoopPart | Where-Object { $_.Table -ceq 'probe' -and $_.Copy -ceq $Copy })
+        [string[]] $generated = @($script:ProbeRow.Id)
+        [string[]] $joined = @(foreach ($entry in $part) { (Select-UxBoundaryLoopRow -Row $script:ProbeRow -Part $entry).Id })
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        $repeated = @($joined | Where-Object { -not $seen.Add($_) })
+        $missing = @($generated | Where-Object { -not $seen.Contains($_) })
 
-        $script:ProbeRow.Count | Should -Be 2448 -Because 'the table holds 72 wrappers, 17 commands, and 2 paths'
-        @($script:ProbeRow.Id | Select-Object -Unique).Count | Should -Be 2448
-        ($differing -join ', ') | Should -BeExactly '' -Because 'every row of the table gives its derived result'
+        ($repeated | Select-Object -First 5) -join ', ' | Should -BeExactly '' -Because 'no row is in two parts'
+        ($missing | Select-Object -First 5) -join ', ' | Should -BeExactly '' -Because 'every row is in a part'
+        [Array]::Sort($generated, [System.StringComparer]::Ordinal)
+        [Array]::Sort($joined, [System.StringComparer]::Ordinal)
+        ($joined -join "`n") -ceq ($generated -join "`n") | Should -BeTrue -Because "the $($joined.Count) ids of the parts are the $($generated.Count) generated ids"
+        @(Get-UxBoundaryLoopFileFault -Part $part) -join ', ' | Should -BeExactly '' -Because 'each file of the table exists and evaluates its own parts'
     }
 
     It 'gives the derived result for probe row <Id>' -ForEach $script:NamedRow {

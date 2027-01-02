@@ -36,7 +36,7 @@
 
 ### Phase 1 — UX Boundary, Docs, and Blast-Radius Files
 
-- [ ] [P1-T1] Divide `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1` into the source and seven new files, and `tests/scripts/claude-hooks/ux-write-boundary-command.ProbeTable.Tests.ps1` into the source and four new files (research 3.1 to 3.3).
+- [x] [P1-T1] Divide `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1` into the source and seven new files, and `tests/scripts/claude-hooks/ux-write-boundary-command.ProbeTable.Tests.ps1` into the source and four new files (research 3.1 to 3.3).
   - Context:
     - Edit: `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1` | `has no differing row among the plain rows`
     - Edit: `tests/scripts/claude-hooks/ux-write-boundary-command.ProbeTable.Tests.ps1` | `has no differing row in the generated probe table`
