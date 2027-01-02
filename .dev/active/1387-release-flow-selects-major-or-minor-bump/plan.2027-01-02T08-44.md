@@ -105,12 +105,12 @@
 
 ### Phase 2 — Final QA and Self-Review
 
-- [ ] [P2-T1] Run the final PowerShell static checks and record `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md`.
+- [x] [P2-T1] Run the final PowerShell static checks and record `<FEATURE>/evidence/qa-gates/powershell-static.<timestamp>.md`.
   - Acceptance: format, analyzer, and leak scan each exit 0 with zero findings, and the `git status --porcelain` output is equal before and after the format step. A rewrite or a finding restarts Phase 2 from this task.
-- [ ] [P2-T2] Run the full `pester` suite once through the launcher, with coverage, and record `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`.
+- [x] [P2-T2] Run the full `pester` suite once through the launcher, with coverage, and record `<FEATURE>/evidence/qa-gates/pester.<timestamp>.md`.
   - Acceptance: zero failures; repository line coverage is at least 85%; line coverage of `Invoke-FullRelease.ps1` and of `Invoke-FullReleaseFlow.ps1` is at least 85% each; the changed lines are covered. The artifact states baseline, post-change, and changed-line coverage and the CURRENT-tier evidence fields.
   - With a local `pester` baseline, neither file nor the repository shows a drop. With a CI baseline, the drop comparison is CI against CI at S9, and the artifact states this.
-- [ ] [P2-T3] Run the full `pytest` suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`.
+- [x] [P2-T3] Run the full `pytest` suite once through the launcher and record `<FEATURE>/evidence/qa-gates/pytest.<timestamp>.md`.
   - The run is in scope because contract tests read the edited files. No Python file changes, so no Python static step or per-file coverage threshold applies; the artifact states this with the changed-file list.
   - Acceptance: zero failures.
 - [ ] [P2-T4] Write the self-review `<FEATURE>/evidence/qa-gates/self-review.<timestamp>.md`.
