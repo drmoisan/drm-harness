@@ -306,8 +306,8 @@ function Get-UxHandoffManifestRefusal {
         if ($sha256 -cne $reference.Sha256) { $cause[$reference.ManifestPath] = "${gate}: the state and the approval record hold different hashes" }
         $Run.Manifest[$gate] = $result.Manifest
     }
-    if ($cause.Count -eq 0) { return $null }
-    $path = [string[]]@($cause.Keys)
+    if ($cause.PSBase.Count -eq 0) { return $null }
+    $path = [string[]]@($cause.PSBase.Keys)
     [array]::Sort($path, [System.StringComparer]::Ordinal)
     return ConvertTo-UxHandoffRefusal 'MANIFEST_HASH_MISMATCH' "$($path[0]) differs from the approval ($($cause[$path[0]]))"
 }

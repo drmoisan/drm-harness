@@ -44,9 +44,17 @@ Describe 'UxHandoffDocument' {
             @{ Case = 'a number in the invariant culture'; Value = 1.5; Expected = @('1.5') }
             @{ Case = 'a boolean'; Value = $true; Expected = @('true') }
             @{ Case = 'a text without its outer line ends'; Value = "`na`n`nb`n"; Expected = @('a', '', 'b') }
-            @{ Case = 'a multi-line list item with an indent'; Value = @("a`n## b", 'c'); Expected = @('- a', '   ## b', '- c') }
+            @{ Case = 'a multi-line list item with an indent'; Value = @("a`n## b", 'c'); Expected = @('- a', '  \## b', '- c') }
             @{ Case = 'object members in ordinal order'; Value = 'replaced below'; Expected = $null }
             @{ Case = 'an object in a list'; Value = @(, @{ k = @{ n = 2 } }); Expected = @('- - k:', '    - n: 2') }
+            @{ Case = 'an object with a member named Keys'; Value = @{ Screen = 'Editor'; Keys = 'Ctrl+S saves' }; Expected = @('- Keys: Ctrl+S saves', '- Screen: Editor') }
+            @{ Case = 'an object with members named Values and Count'; Value = @{ Values = @('a', 'b'); Count = 3 }; Expected = @('- Count: 3', '- Values:', '  - a', '  - b') }
+            @{ Case = 'a heading marker with a tab'; Value = "a`n##`tb"; Expected = @('a', "\##`tb") }
+            @{ Case = 'a heading marker alone on a line'; Value = "a`n##`nb"; Expected = @('a', '\##', 'b') }
+            @{ Case = 'a heading marker after a blank or a tab'; Value = " ## a`n`t## b"; Expected = @(' \## a', "`t\## b") }
+            @{ Case = 'a heading marker in a nested object value'; Value = @{ outer = @(, @{ inner = "x`n## y`n ## z" }) }; Expected = @('- outer:', '  - - inner: x', '      \## y', '       \## z') }
+            @{ Case = 'a heading marker as the first line of a list item'; Value = @('## b', 'c'); Expected = @('- \## b', '- c') }
+            @{ Case = 'a level-three heading, a marker without white space, and a marker after a list marker as written'; Value = "### c`n##c`n- ## d"; Expected = @('### c', '##c', '- ## d') }
         ) {
             if ($null -eq $Expected) {
                 # A case-sensitive table, as the JSON reader of the library returns it.
@@ -57,6 +65,19 @@ Describe 'UxHandoffDocument' {
             $line = & (Get-Module UxHandoffDocument) { param($Item) ConvertTo-UxHandoffBlock -Value $Item } $Value
 
             @($line) | Should -BeExactly $Expected
+        }
+    }
+
+    Context 'Test-UxHandoffContent' {
+        It 'reads <Case> as <Expected>' -ForEach @(
+            @{ Case = 'an object of blank members'; Value = @{ screen = ' '; states = @() }; Expected = $false }
+            @{ Case = 'an object with one filled member beside an empty list'; Value = @{ screen = 'Editor'; transitions = @() }; Expected = $true }
+            @{ Case = 'a nested object of blank members'; Value = @{ a = @{ b = ''; c = $null } }; Expected = $false }
+            @{ Case = 'an object with a blank member named Values'; Value = @{ Values = '' }; Expected = $false }
+            @{ Case = 'an object with a filled member named Values'; Value = @{ Values = 'x' }; Expected = $true }
+            @{ Case = 'an object whose only member is the boolean false'; Value = @{ enabled = $false }; Expected = $true }
+        ) {
+            & (Get-Module UxHandoffDocument) { param($Item) Test-UxHandoffContent -Value $Item } $Value | Should -Be $Expected
         }
     }
 

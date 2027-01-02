@@ -10,6 +10,27 @@
     the clock is fixed at 2026-12-31.
 #>
 
+BeforeDiscovery {
+    # Each place of the input whose text reaches the entry, for the section patterns of the promotion and of the folder creation.
+    $place = [ordered]@{
+        'the mapping text'         = { param($Fixture, $Text) $Fixture.HandoffInput.screen_state_transition_mapping = $Text }
+        'the component text'       = { param($Fixture, $Text) $Fixture.HandoffInput.components_styles_tokens_assets = $Text }
+        'a platform boundary text' = { param($Fixture, $Text) $Fixture.HandoffInput.platform_boundaries.react = $Text }
+        'the first slice'          = { param($Fixture, $Text) $Fixture.HandoffInput.first_slice = $Text }
+        'an exclusion item'        = { param($Fixture, $Text) $Fixture.HandoffInput.exclusions = @($Text) }
+        'an object key'            = { param($Fixture, $Text) $Fixture.HandoffInput.screen_state_transition_mapping = @{ $Text = 'value' } }
+        'an object value'          = { param($Fixture, $Text) $Fixture.HandoffInput.screen_state_transition_mapping = @{ outer = @{ inner = $Text } } }
+        'a criterion'              = { param($Fixture, $Text) $Fixture.HandoffInput.acceptance_criteria[0].criterion = $Text }
+        'an evidence text'         = { param($Fixture, $Text) $Fixture.HandoffInput.acceptance_criteria[0].evidence = $Text }
+        'an accepted uncertainty'  = { param($Fixture, $Text) $Fixture.Record.G3.accepted_uncertainties = @($Text) }
+        'a gate option'            = { param($Fixture, $Text) $Fixture.Record.G4.option = $Text; $Fixture.Receipt.G4.option = $Text }
+        'an input tag'             = { param($Fixture, $Text) $Fixture.Record.G2.depends_on = @($Fixture.Record.G2.depends_on) + "input:$Text" }
+        'the path of a cited file' = { param($Fixture, $Text) $Fixture.File[$Text] = 'fixture evidence'; Set-UxHandoffFixtureManifest -Fixture $Fixture -Gate 'G1' -EvidencePath $Text }
+    }
+    $reader = [ordered]@{ promotion = '^##\s+'; folder = '^\s*##\s+' }
+    $script:PlaceRow = @(foreach ($name in $place.Keys) { foreach ($kind in $reader.Keys) { @{ Place = $name; Reader = $kind; Edit = $place[$name]; Pattern = $reader[$kind] } } })
+}
+
 BeforeAll {
     $script:LibraryRoot = (Resolve-Path "$PSScriptRoot/../../../../.claude/lib/ux-workflow").Path
     Import-Module (Join-Path $script:LibraryRoot 'UxWorkflow.psm1') -Force -ErrorAction Stop
@@ -269,9 +290,11 @@ Describe 'Invoke-UxImplementationHandoff' {
     }
 
     Context 'heading guard' {
-        It 'heading guard indents <Name> (fixture)' -ForEach @(
-            @{ Name = 'an unfenced heading'; Value = "Before`n## Injected`nAfter"; Expected = @('Before', ' ## Injected', 'After') }
-            @{ Name = 'a fenced heading'; Value = "``````text`n## Fenced`n``````"; Expected = @('```text', ' ## Fenced', '```') }
+        It 'heading guard escapes <Name> (fixture)' -ForEach @(
+            @{ Name = 'an unfenced heading'; Value = "Before`n## Injected`nAfter"; Expected = @('Before', '\## Injected', 'After') }
+            @{ Name = 'a fenced heading'; Value = "``````text`n## Fenced`n``````"; Expected = @('```text', '\## Fenced', '```') }
+            @{ Name = 'a heading marker with a tab'; Value = "Before`n##`tInjected"; Expected = @('Before', "\##`tInjected") }
+            @{ Name = 'a heading marker alone on a line'; Value = "Before`n##`nAfter"; Expected = @('Before', '\##', 'After') }
         ) {
             $fixture = Get-UxHandoffFixture
             $fixture.HandoffInput.first_slice = $Value
@@ -280,6 +303,21 @@ Describe 'Invoke-UxImplementationHandoff' {
 
             Get-EntrySection -Entry $result.Entry -Heading '### First Bounded Slice' | Should -BeExactly $Expected
             @($result.Entry -split "`n" | Where-Object { $_.StartsWith('## ') }).Count | Should -Be 6
+        }
+
+        It 'input text in <Place> starts no section for the <Reader> reader (fixture)' -ForEach $script:PlaceRow {
+            $fixture = Get-UxHandoffFixture
+            $null = & $Edit $fixture "Before`n##`tInjected`n##`n## Injected`n  ## Injected"
+
+            $entry = (Invoke-HandoffWriter -Fixture $fixture).Entry
+
+            $entry.Contains('Injected') | Should -BeTrue -Because "the text of $Place is in the entry"
+            [regex]::Matches($entry, "(?m)$Pattern").Count | Should -Be 6
+            $section = [regex]::Match($entry, "(?ms)${Pattern}Proposed Behavior\s*\r?\n(.*?)(?=$Pattern|\z)").Groups[1].Value
+            @($section -split "`n" | Where-Object { $_ -cmatch '^### ' }) | Should -BeExactly @(
+                '### Approved Scope and Revisions', '### Approved Artifacts (SHA-256)', '### Screen, State, and Transition Mapping', '### Components, Styles, Tokens, and Assets'
+                '### Platform Boundaries to Preserve', '### First Bounded Slice', '### Exclusions'
+            )
         }
     }
 
@@ -362,7 +400,7 @@ Describe 'Invoke-UxImplementationHandoff' {
 
             $result = Invoke-HandoffWriter -Fixture $fixture
 
-            Get-EntrySection -Entry $result.Entry -Heading '### First Bounded Slice' | Should -BeExactly @('line 1', ' ## line 2', 'line 3')
+            Get-EntrySection -Entry $result.Entry -Heading '### First Bounded Slice' | Should -BeExactly @('line 1', '\## line 2', 'line 3')
             Get-EntrySection -Entry $result.Entry -Heading '### Exclusions' | Should -BeExactly @('- a', '  b')
             foreach ($text in $result.Entry, $result.Citation) {
                 $text.Contains("`r") | Should -BeFalse

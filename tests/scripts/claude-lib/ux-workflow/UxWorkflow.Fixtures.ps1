@@ -38,7 +38,7 @@ function Get-UxFixtureReader {
 
     $table = @{}
     $visited = $Log
-    foreach ($path in $File.Keys) {
+    foreach ($path in $File.PSBase.Keys) {
         $table[$path] = if ($File[$path] -is [byte[]]) { , $File[$path] } else { ConvertTo-UxFixtureByte -Content $File[$path] }
     }
     return {

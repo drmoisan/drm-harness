@@ -9,14 +9,25 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
+import pytest
+
+from scripts.dev_tools.new_active_feature_folder_markdown import (
+    get_section as folder_section,
+)
 from scripts.dev_tools.potential_to_issue import GhResult, promote_potential
+from scripts.dev_tools.potential_to_issue_content import (
+    get_section as promotion_section,
+)
 from scripts.dev_tools.validate_ux_state import validate_ux_state_text
 from tests.scripts.dev_tools.potential_to_issue_test_support import (
     FakeFileSystem,
     FakeGhClient,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 FIXTURE_ROOT = (
     Path(__file__).resolve().parents[3]
@@ -116,6 +127,86 @@ def test_golden_entry_promotes_with_every_subsection_and_citation() -> None:
     status = re.search(r"^- Status: (.+)$", promoted, flags=re.MULTILINE)
     assert status is not None
     assert "/4242-ux-sample-slice-1/ (Issue #4242)" in status.group(1)
+
+
+def _entry_with_marker_lines(prefix: str) -> str:
+    """Return the golden entry with marker lines in two input places.
+
+    Args:
+        prefix (str): The text that the writer puts before each ``##`` marker.
+
+    Returns:
+        str: The entry whose first slice and first exclusion hold the lines.
+    """
+    entry = (FIXTURE_ROOT / "expected" / "ux-sample-slice-1.md").read_text(
+        encoding="utf-8"
+    )
+    first_slice = "Read-only list of imports with progress."
+    exclusion = "- Removal of an import"
+    assert entry.count(first_slice) == 1
+    assert entry.count(exclusion) == 1
+    slice_lines = [
+        first_slice,
+        f"{prefix}## Injected",
+        f"{prefix}##\tInjected",
+        f"{prefix}##",
+        "```text",
+        f"{prefix}## Fenced",
+        "```",
+    ]
+    return entry.replace(first_slice, "\n".join(slice_lines)).replace(
+        exclusion, f"{exclusion}\n  {prefix}## Injected"
+    )
+
+
+@pytest.mark.parametrize(
+    "get_section",
+    [
+        pytest.param(promotion_section, id="promotion"),
+        pytest.param(folder_section, id="folder"),
+    ],
+)
+def test_escaped_markers_start_no_section(
+    get_section: Callable[[str, str], str],
+) -> None:
+    """Both steps of the procedure keep the section around escaped markers."""
+    # Arrange
+    golden = (FIXTURE_ROOT / "expected" / "ux-sample-slice-1.md").read_text(
+        encoding="utf-8"
+    )
+    entry = _entry_with_marker_lines("\\")
+
+    # Act
+    behavior = get_section(entry, "Proposed Behavior")
+    criteria = get_section(entry, "Acceptance Criteria (early draft)")
+
+    # Assert: the seven subsections and each marker line stay in the section.
+    headings = re.findall(r"^### (.+)$", behavior, flags=re.MULTILINE)
+    assert tuple(headings) == SUBSECTIONS[:7]
+    lines = behavior.split("\n")
+    for line in (
+        "\\## Injected",
+        "\\##\tInjected",
+        "\\##",
+        "\\## Fenced",
+        "  \\## Injected",
+    ):
+        assert lines.count(line) == 1, line
+    assert criteria
+    assert criteria == get_section(golden, "Acceptance Criteria (early draft)")
+
+
+def test_blank_before_a_marker_ends_a_section_for_the_folder_reader() -> None:
+    """A leading blank does not protect a marker from the folder reader."""
+    # Arrange
+    entry = _entry_with_marker_lines(" ")
+
+    # Act
+    behavior = folder_section(entry, "Proposed Behavior")
+
+    # Assert: the section ends at the first marker line of the first slice.
+    assert "### First Bounded Slice" in behavior
+    assert "### Exclusions" not in behavior
 
 
 def test_fixture_ux_state_validates() -> None:

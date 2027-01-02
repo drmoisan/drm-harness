@@ -236,6 +236,16 @@ Describe 'Get-UxHandoffRefusal' {
             $result.Refusal.Contains('evidence/b.png') | Should -BeFalse
         }
 
+        It 'MANIFEST_HASH_MISMATCH names an evidence file called Keys (fixture)' {
+            $fixture = Get-UxHandoffFixture
+            $fixture.File['Keys'] = 'fixture evidence'
+            Set-UxHandoffFixtureManifest -Fixture $fixture -Gate 'G1' -EvidencePath 'Keys'
+            (Invoke-HandoffDecision -Fixture $fixture).Refusal | Should -BeNullOrEmpty
+            $fixture.File['Keys'] = 'changed after the approval'
+
+            Assert-HandoffRefusal -Result (Invoke-HandoffDecision -Fixture $fixture) -Code 'MANIFEST_HASH_MISMATCH' -Detail 'Keys differs from the approval', 'G1: ENTRY_HASH_MISMATCH'
+        }
+
         It 'MANIFEST_HASH_MISMATCH hashes CRLF bytes unnormalized (fixture)' {
             $fixture = Get-UxHandoffFixture
             $fixture.File['evidence/crlf.md'] = "line 1`r`nline 2`r`n"
@@ -311,11 +321,26 @@ Describe 'Get-UxHandoffRefusal' {
             @{ Member = 'exclusions'; Case = 'a list with a blank item'; Value = @('a', '') }
             @{ Member = 'platform_boundaries'; Case = 'an empty object'; Value = @{} }
             @{ Member = 'acceptance_criteria'; Case = 'not a list'; Value = @{ evidence = 'fixture' } }
+            @{ Member = 'screen_state_transition_mapping'; Case = 'a list with an object of blank members'; Value = @(, @{ screen = ''; states = @() }) }
         ) {
             $fixture = Get-UxHandoffFixture
             $fixture.HandoffInput[$Member] = $Value
 
             Assert-HandoffRefusal -Result (Invoke-HandoffDecision -Fixture $fixture) -Code 'HANDOFF_INPUT_INCOMPLETE' -Detail $Member
+        }
+
+        It 'refuses evidence that is an object of blank members (fixture)' {
+            $fixture = Get-UxHandoffFixture
+            $fixture.HandoffInput.acceptance_criteria[0].evidence = @{ b = '' }
+
+            Assert-HandoffRefusal -Result (Invoke-HandoffDecision -Fixture $fixture) -Code 'HANDOFF_INPUT_INCOMPLETE' -Detail 'acceptance_criteria', 'evidence'
+        }
+
+        It 'accepts a mapping object with one filled member and an empty list (fixture)' {
+            $fixture = Get-UxHandoffFixture
+            $fixture.HandoffInput.screen_state_transition_mapping = @{ screen = 'Editor'; transitions = @() }
+
+            (Invoke-HandoffDecision -Fixture $fixture).Refusal | Should -BeNullOrEmpty
         }
     }
 

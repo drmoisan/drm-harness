@@ -6,8 +6,10 @@
     Pure functions: they read no file and no clock. The same inputs give the same bytes. Every text
     uses LF line ends and ends with one LF. The Markdown text is ASCII only: a control character
     other than LF and tab, and a code point above U+007E, is rendered as U+ and its hexadecimal value.
-    An input line that begins with '## ' gets one leading space, so only the six section headings
-    begin with it.
+    An input line whose first characters after optional white space are '##', followed by white space
+    or the line end, gets a backslash directly before them, also inside a code fence. Its white space
+    stays. So only the six section headings start a section for the readers of the promotion and of
+    the folder creation. The second reader accepts white space before '##', so a blank is not enough.
 
 .NOTES
     CONVENTION: this module fails fast at module scope and imports its siblings with -ErrorAction Stop.
@@ -25,7 +27,8 @@ $script:InputMember = [string[]]@(
 $script:PlatformMember = [string[]]@('electron_main', 'electron_preload', 'electron_renderer', 'react', 'sidecar_http_ipc')
 
 function Test-UxHandoffContent {
-    # True for a value that states something: not null, blank, an empty list, a list with an empty item, or an empty object.
+    # True for a value that states something: not null, blank, an empty list, a list with an item that
+    # states nothing, or an object without a member value that states something.
     [CmdletBinding()]
     [OutputType([bool])]
     param([AllowNull()] [object] $Value)
@@ -33,7 +36,7 @@ function Test-UxHandoffContent {
     if ($null -eq $Value) { return $false }
     if ($Value -is [string]) { return Test-UxNonEmptyString -Value $Value }
     if (Test-UxList -Value $Value) { return $Value.Count -gt 0 -and @($Value | Where-Object { -not (Test-UxHandoffContent -Value $_) }).Count -eq 0 }
-    if ($Value -is [hashtable]) { return $Value.PSBase.Count -gt 0 }
+    if ($Value -is [hashtable]) { return @($Value.PSBase.Values | Where-Object { Test-UxHandoffContent -Value $_ }).Count -gt 0 }
     return $true
 }
 
@@ -97,12 +100,13 @@ function ConvertTo-UxHandoffBlock {
     param([AllowNull()] [object] $Value)
 
     if ($null -eq $Value) { return 'none' }
-    if ($Value -is [string]) { return @((ConvertTo-UxHandoffAscii -Text $Value).Trim("`n") -split "`n" | ForEach-Object { $_ -creplace '^## ', ' ## ' }) }
+    if ($Value -is [string]) { return @((ConvertTo-UxHandoffAscii -Text $Value).Trim("`n") -split "`n" | ForEach-Object { $_ -creplace '^(\s*)(?=##(?:\s|$))', '$1\' }) }
     $isObject = $Value -is [System.Collections.IDictionary]
     if (-not $isObject -and -not (Test-UxList -Value $Value)) { return [System.Convert]::ToString($Value, [cultureinfo]::InvariantCulture).ToLowerInvariant() }
 
     $item = if ($isObject) {
-        $name = [string[]]@($Value.Keys)
+        # A JSON member named Keys would hide the property of the table, so PSBase is read.
+        $name = [string[]]@($Value.PSBase.Keys)
         [array]::Sort($name, [System.StringComparer]::Ordinal)
         foreach ($key in $name) { @{ Lead = "$(ConvertTo-UxHandoffAscii -Text $key -Inline):"; Value = $Value[$key] } }
     } else {

@@ -30,7 +30,7 @@ All three writer files were read for this plan.
 
 ### Phase 1 — Corrections
 
-- [ ] [P1-T1] Correct F1, F2, and F4 in `.claude/lib/ux-workflow/UxHandoffDocument.psm1` and the same F1 class in `.claude/lib/ux-workflow/UxImplementationHandoff.psm1`, tests first. Copy both files byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-workflow/` and `extensions/drm-harness/resources/lib/ux-workflow/`.
+- [x] [P1-T1] Correct F1, F2, and F4 in `.claude/lib/ux-workflow/UxHandoffDocument.psm1` and the same F1 class in `.claude/lib/ux-workflow/UxImplementationHandoff.psm1`, tests first. Copy both files byte-identically to `extensions/drm-harness/resources/claude-customizations/.claude/lib/ux-workflow/` and `extensions/drm-harness/resources/lib/ux-workflow/`.
   - Context:
     - Edit: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `ConvertTo-UxHandoffBlock`
     - Edit: `.claude/lib/ux-workflow/UxHandoffDocument.psm1` | `Test-UxHandoffContent`
