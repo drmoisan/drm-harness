@@ -52,12 +52,15 @@
     is read exactly: the lexical pass (ConvertTo-UxWriteBoundaryCommandText) writes its comments as
     spaces and Read-CommandLineSegment reads the result. Every other text, and a plain text on which
     the readings disagree (the pass returns a body, a record is not balanced, a command word holds a
-    $, or rule M counts a message-heredoc span), is unresolvable: it returns no target, its records
-    come from the three blind texts of rule Q, each read through -Segment with -FailClosed. Word
-    holds the words of those texts, the value of each attached -t or --name= option among them, and,
-    for a text of plain forms, the operands of the exact read. A store path that is only read in one
-    of these places is refused as well. One record is added when rule M counts a span of a command
-    whose word was read and those texts give none. Under -FailClosed every unit is opaque, every
+    $, or rule M counts a message-heredoc span), is unresolvable: its records come from the three
+    blind texts of rule Q, each read through -Segment with -FailClosed. When a $ in a command word
+    or a counted span is the reason, the targets of the exact read stand beside the records, so a
+    literal operand is judged by the state of its own worktree; each span is read there as fifteen
+    letters x. For every other reason there is no target. Word holds the words of the blind texts,
+    the value of each attached -t or --name= option among them, also when a span holds that name,
+    and, with an exact read, its operands. A store path that is only read in one of these places is
+    refused as well. One record is added when rule M counts a span of a command whose word was read
+    and the blind texts give none (Get-UxWriteBoundaryCommandHiddenResult). Under -FailClosed every unit is opaque, every
     record is a substitution, and rule Q (a) to (c) apply. With -Segment alone no structure is read.
 
     The command word is read after the redirections of the segment are removed, so a redirection
@@ -76,7 +79,7 @@
 function Get-UxWriteBoundaryCommandBlindTarget {
     <#
     .SYNOPSIS
-        Return the records of the quote-blind read of rule Q and its words; ExactText adds the exact operands to the words, and SpanWord a record when that read gives none.
+        Return the records of the quote-blind read of rule Q and its words; ExactText adds the targets of the exact read and its operands to the words, and SpanWord a record when the blind read gives none.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -86,6 +89,7 @@ function Get-UxWriteBoundaryCommandBlindTarget {
     $uncovered = [System.Collections.Generic.List[object]]::new()
     $word = [System.Collections.Generic.List[string]]::new()
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $exact = @()
     foreach ($text in @(ConvertTo-UxWriteBoundaryCommandBlindText -CommandText $CommandText)) {
         $read = Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText $text) -Cwd $Cwd -ProfilePath $ProfilePath -FailClosed
         # A record of a later text that equals one of an earlier text is dropped.
@@ -95,11 +99,57 @@ function Get-UxWriteBoundaryCommandBlindTarget {
         foreach ($item in $key) { [void] $seen.Add($item) }
         foreach ($item in ($text -split '[ \t\n;&|<>]+')) { if ($item.Length -gt 0 -and $seen.Add("`n`n`n$item")) { $word.Add($item) } }
     }
-    $further = @($word.ToArray() -creplace '^(?:-[A-RT-Za-su-z]*t|--[a-z-]+=)(?=.)', '')
-    if ($ExactText) { $read = Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText ($ExactText -creplace '"\${15,}"', ('x' * 15))) -Cwd $Cwd -ProfilePath $ProfilePath; $further += @(@(@($read.Target) + @($read.Unresolvable)).Operand) -creplace '\$\(\z', '' }
+    # A span that holds the name of a long option leaves the word =value in a blind text.
+    $further = @($word.ToArray() -creplace '^(?:-[A-RT-Za-su-z]*t|(?:--[a-z-]+)?=)(?=.)', '')
+    if ($ExactText) {
+        $read = Get-UxWriteBoundaryCommandTarget -Segment @(Read-CommandLineSegment -CommandText ($ExactText -creplace '"\${15,}"', ('x' * 15))) -Cwd $Cwd -ProfilePath $ProfilePath
+        $exact = @($read.Target)
+        $further += @(@($exact + @($read.Unresolvable)).Operand) -creplace '\$\(\z', ''
+    }
     foreach ($item in $further) { if ($item.Length -gt 0 -and $seen.Add("`n`n`n$item")) { $word.Add($item) } }
     if ($SpanWord -and $unresolvable.Count -eq 0) { $unresolvable.Add([pscustomobject]@{ Operand = ''; Command = 'message-heredoc'; Kind = 'substitution' }) }
-    return [pscustomobject]@{ Target = @(); Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray(); Word = $word.ToArray() }
+    return [pscustomobject]@{ Target = $exact; Unresolvable = $unresolvable.ToArray(); Uncovered = $uncovered.ToArray(); Word = $word.ToArray() }
+}
+
+function Get-UxWriteBoundaryCommandHiddenResult {
+    <#
+    .SYNOPSIS
+        Return the result for a plain text whose command hides a word or an operand, or null when this command hides neither.
+    .DESCRIPTION
+        A command word with a $ runs what the variable or the span holds, and rule M counts a span
+        that hides an operand or an option name. The records come from the quote-blind read and the
+        targets from the exact read. After a prefix word with an option that is not modelled, a read
+        without a record gives null, and the caller reads the command on.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $CommandText,
+        [AllowNull()] [AllowEmptyString()] [string] $Cwd,
+        [AllowNull()] [AllowEmptyString()] [string] $ProfilePath,
+        [AllowNull()] [AllowEmptyString()] [string] $ExactText,
+        [AllowNull()] [AllowEmptyString()] [string] $RawWord,
+        [AllowNull()] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Argument = @(),
+        [AllowNull()] [AllowEmptyCollection()] [AllowEmptyString()] [string[]] $Redirect = @(),
+        [AllowNull()] [AllowEmptyString()] [string] $PrefixWord
+    )
+
+    $variableWord = $RawWord.Contains('$')
+    if (-not $variableWord) {
+        $position = @{
+            Word        = Get-UxWriteBoundaryCommandLeaf -Word $RawWord
+            Argument    = $Argument
+            Redirect    = $Redirect
+            PrefixWord  = $PrefixWord
+            ValueOption = $script:UxWriteBoundaryCommandValueOption
+        }
+        if (-not (Test-UxWriteBoundaryCommandSpanOperand @position)) { return $null }
+    }
+    $wordRead = [string]::IsNullOrEmpty($PrefixWord)
+    $spanWord = $wordRead -and ($RawWord -cmatch '\${15}' -or -not $variableWord)
+    $hidden = Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -ExactText $ExactText -SpanWord:$spanWord
+    if ($wordRead -or $hidden.Unresolvable.Count -gt 0) { return $hidden }
+    return $null
 }
 
 function Get-UxWriteBoundaryCommandTarget {
@@ -119,7 +169,8 @@ function Get-UxWriteBoundaryCommandTarget {
     .OUTPUTS
         PSCustomObject with Target (objects with Operand, Path, Command, DirectoryCandidate),
         Unresolvable (objects with Operand, Command, Kind), and Uncovered (objects with Form,
-        Command, Text), each in call order, and, for an unresolvable text or a substitution record, Word:
+        Command, Text), each in call order. A text with a counted span or a $ in a command word
+        has records and the targets of its exact read. For an unresolvable text or a substitution record there is also Word:
         the words of the blind texts, the value of each attached -t or --name= option, and the operands of
         the exact read. A receipt-store path that the text only reads in one of them is denied as well.
     #>
@@ -207,8 +258,10 @@ function Get-UxWriteBoundaryCommandTarget {
         $rawWord = if ($null -eq $prefix.Word -and $start -lt $plain.Count) { $plain[$start].Replace('\', '') } else { '' }
         $word = Get-UxWriteBoundaryCommandLeaf -Word $rawWord
         $argument = [string[]] @($plain | Select-Object -Skip ($start + 1))
-        # A $ in the command word of a plain text: Bash runs what the variable or the span holds. Rule M: a span hides an operand.
-        if ($lexical -and ($rawWord.Contains('$') -or (Test-UxWriteBoundaryCommandSpanOperand -Word $word -Argument $argument -Redirect $redirect.ToArray() -PrefixWord $prefix.Word -ValueOption $script:UxWriteBoundaryCommandValueOption))) { $hidden = Get-UxWriteBoundaryCommandBlindTarget -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -ExactText $converted.Text -SpanWord:($null -eq $prefix.Word -and ($rawWord -cmatch '\${15}' -or -not $rawWord.Contains('$'))); if ($null -eq $prefix.Word -or $hidden.Unresolvable.Count -gt 0) { return $hidden } }
+        if ($lexical) {
+            $hidden = Get-UxWriteBoundaryCommandHiddenResult -CommandText $CommandText -Cwd $Cwd -ProfilePath $ProfilePath -ExactText $converted.Text -RawWord $rawWord -Argument $argument -Redirect $redirect.ToArray() -PrefixWord $prefix.Word
+            if ($null -ne $hidden) { return $hidden }
+        }
         if ($null -ne $prefix.Word) {
             $later = @($argument | Where-Object { $script:UxWriteBoundaryCommandValueOption.ContainsKey((Get-UxWriteBoundaryCommandLeaf -Word $_)) })
             if ($prefix.Always -or $later.Count -gt 0) { $unresolvable.Add([pscustomobject]@{ Operand = $prefix.Option; Command = $prefix.Word; Kind = 'substitution' }) }

@@ -66,20 +66,27 @@
     path under the receipt store root is denied with and without a run.
 
     Rule M (message-heredoc operand): the span of a message-heredoc hides its body from the exact
-    read. A text of plain forms that holds a span in a counted position is therefore unresolvable
-    as a whole and goes through rules Q and S (Test-UxWriteBoundaryCommandSpanOperand).
+    read. A text of plain forms that holds a span in a counted position is therefore unresolvable:
+    its records come from rules Q and S (Test-UxWriteBoundaryCommandSpanOperand), and the targets
+    of its exact read stand beside them, with each span read as fifteen letters x.
       - Counted: an operand, or a part of one, of a modelled write command, with the source of cp
         and the target directory of cp and mv in every spelling; the operand of an output
-        redirection; a command word that is or holds a span, which always gives a record; and
-        each argument after a prefix word with an option that is not modelled.
-      - Not counted: the script of sed, sed without an in-place option, other option values (-d
-        and -r of touch, -m of mkdir, -S of cp), the word of an input redirection, and every
-        argument of a command that is not modelled. A commit message and a pull-request body
-        therefore stay admitted.
+        redirection; a command word that is or holds a span, which always gives a record; each
+        argument after a prefix word with an option that is not modelled; and an option name of
+        cp, mv, or sed, as the next two rules state.
+      - Name rule: each token of cp, mv, and sed before -- that starts with - counts when a span
+        stands in its name part. The name part of a long option ends at =, and that of a short
+        cluster at its first value letter: S or t for cp and mv; e, f, l, or i for sed. A token
+        that is the value of the option before it is judged as well.
+      - Old-form rule: with each span of sed read as fifteen letters x, also after --, the
+        command counts when more tokens then name an in-place option, or, for a sed with an
+        in-place option, a script option.
+      - Not counted: the script of sed, an operand of sed without an in-place option, other
+        option values (-d and -r of touch, -m of mkdir, -S of cp), the word of an input
+        redirection, and every argument of a command that is not modelled. A commit message and a
+        pull-request body therefore stay admitted.
       - Accepted consequence: one call that holds both a commit message and a counted span is
         refused as a whole while a run is active.
-      - Limit: an option name of a modelled command that is hidden in a span (the in-place option
-        of sed, the target directory option of cp and mv) is not read.
       - Limit: where no command word is read (a text outside the plain forms, and a word after a
         prefix word with an option that is not modelled), a command name split by a span, and a
         body that names no modelled command, give no record.
@@ -401,11 +408,26 @@ function Test-UxWriteBoundaryCommandSpanOperand {
     if (-not [string]::IsNullOrEmpty($PrefixWord)) { return $true }
     if (-not $ValueOption.ContainsKey($Word)) { return $false }
 
+    # Name rule: a span in the option letters of a short cluster, or in the name of a long option.
+    if (@('cp', 'mv', 'sed') -ccontains $Word) {
+        $namePart = if ($Word -ceq 'sed') { '^-(?:-[^=]*|(?!-)[^efil]*)\${15}' } else { '^-(?:-[^=]*|(?!-)[^St]*)\${15}' }
+        for ($index = 0; $index -lt $Argument.Length -and $Argument[$index] -cne '--'; $index++) {
+            if ($Argument[$index] -cmatch $namePart) { return $true }
+        }
+    }
     # The first operand of sed is its script when no option holds one.
     $skip = 0
     if ($Word -ceq 'sed') {
-        if (@($Argument -cmatch '^(?:-i|--i)|^-[A-Za-z]*i[A-Za-z]*$|^-[A-Za-dg-km-z]*i').Count -eq 0) { return $false }
-        if (@($Argument -cmatch '^(?:-e|-f|--expression|--file)\z|^--(?:e|fi)[a-z-]*=|^-[A-Za-dghjkm-z]*[ef].+$').Count -eq 0) { $skip = 1 }
+        # Old-form rule: the tokens with each span as fifteen letters x name more options than the tokens as written.
+        $oldForm = @($Argument -creplace '\${15,}', ('x' * 15))
+        $inPlace = '^(?:-i|--i)|^-[A-Za-z]*i[A-Za-z]*$|^-[A-Za-dg-km-z]*i'
+        $scriptOption = '^(?:-e|-f|--expression|--file)\z|^--(?:e|fi)[a-z-]*=|^-[A-Za-dghjkm-z]*[ef].+$'
+        $inPlaceCount = @($Argument -cmatch $inPlace).Count
+        if (@($oldForm -cmatch $inPlace).Count -gt $inPlaceCount) { return $true }
+        if ($inPlaceCount -eq 0) { return $false }
+        $scriptCount = @($Argument -cmatch $scriptOption).Count
+        if (@($oldForm -cmatch $scriptOption).Count -gt $scriptCount) { return $true }
+        if ($scriptCount -eq 0) { $skip = 1 }
     }
     if ($Word -ceq 'cp' -or $Word -ceq 'mv') {
         for ($index = 0; $index -lt $Argument.Length -and $Argument[$index] -cne '--'; $index++) {

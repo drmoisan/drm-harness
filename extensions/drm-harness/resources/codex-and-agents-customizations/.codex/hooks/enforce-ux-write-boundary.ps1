@@ -39,7 +39,9 @@
     Receipt-store operand of a command text outside the plain forms (rule S of
     ux-write-boundary-command-structure.ps1): the operand of each unresolvable record, and each
     word of the blind texts, is resolved against the envelope cwd and the profile path, and a path
-    under the receipt store root is denied with and without a run.
+    under the receipt store root is denied with and without a run. A text of plain forms in which a
+    message heredoc hides an operand or an option name gives such records as well, and its literal
+    operands stay exact targets, each judged by the gate state of its own worktree.
 
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.

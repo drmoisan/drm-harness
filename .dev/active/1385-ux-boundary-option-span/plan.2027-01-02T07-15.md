@@ -87,7 +87,7 @@ Out of scope: F2, F5, and every command that the model does not hold.
   - PlainForms: rows with a modelled command or redirection move to the new test `gives a record and the exact targets for <Form>` with their exact operands; rows for which the exact read gives no target stay (the command word is or holds a span, a prefix word with an unmodelled option stands before the span, or the redirection target is a live substitution). The reason (F8, AC-7) stands in the suite; no row is removed.
   - Admitted rows on both runtimes: `sed -n SPAN FILE` and `sed -eSPAN FILE`, beside the existing rows for a commit with heredoc message and `Co-Authored-By` trailer, a pull-request body, and grep.
   - Acceptance: the run fails for exactly the new F7 and F8 rows and the PlainForms rows moved for F8; every admitted row and every unchanged row passes. Record with the named expected failures: `<FEATURE>/evidence/regression-testing/fail-before-option-span.<timestamp>.md`.
-- [ ] [P1-T3] Implement the F7 rules in `.claude/hooks/ux-write-boundary-command-structure.ps1` and the F8 return with the named routing function in `.claude/hooks/ux-write-boundary-command.ps1`, and in their copies in the other three hook folders.
+- [x] [P1-T3] Implement the F7 rules in `.claude/hooks/ux-write-boundary-command-structure.ps1` and the F8 return with the named routing function in `.claude/hooks/ux-write-boundary-command.ps1`, and in their copies in the other three hook folders.
   - Context:
     - Edit: `.claude/hooks/ux-write-boundary-command-structure.ps1` | `Test-UxWriteBoundaryCommandSpanOperand`
     - Edit: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandBlindTarget`
