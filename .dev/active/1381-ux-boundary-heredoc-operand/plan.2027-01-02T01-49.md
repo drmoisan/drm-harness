@@ -65,7 +65,7 @@ No path of `## Write Set` below is in those lists, and this plan edits none of t
   - Method: the list is fixed by the 15 rows of that table, with each example text of a row run once and each row without an example run with one text of the form it names. Example texts use fixture names and stand in a file under `SCRATCH`. There is no second search round.
   - Disposition of a hidden operand: H1, H2, H3, and the SPAN rows are corrected in Phase 1. Another hidden operand that the rules of this plan already reject gets a case in [P1-T2]. One that needs a design beyond the existing rules is recorded, reported to the main session, and not corrected here.
   - Acceptance: the artifact carries the four required fields and one row per example text with the form label, the measured target, record, and `Word` result, hidden yes or no, and the disposition (corrected, with the name of the test that proves it; not hidden; stated limit; or reported).
-- [ ] [P1-T2] [expect-fail] Add to `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1`, before any hook edit, the reader cases for SPAN, H1, H2, and H3 and the cases that must stay admitted.
+- [x] [P1-T2] [expect-fail] Add to `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1`, before any hook edit, the reader cases for SPAN, H1, H2, and H3 and the cases that must stay admitted.
   - Context:
     - Edit: `tests/scripts/claude-hooks/ux-write-boundary-command.PlainForms.Tests.ps1` | `Context 'message heredoc and live substitution operands'`
     - Match: `.claude/hooks/ux-write-boundary-command.ps1` | `Get-UxWriteBoundaryCommandTarget`

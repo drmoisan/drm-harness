@@ -1,7 +1,7 @@
 # Hidden-operand search (issue #1381, AC-5)
 
 Timestamp: 2027-01-02T07-22
-Command: sh-launched PowerShell run of SCRATCH/issue-1381-search.ps1 over .claude/hooks (each fixture text read once with Get-UxWriteBoundaryCommandTarget; no command text was run)
+Command: pwsh -NoProfile -File SCRATCH/issue-1381-search.ps1 over .claude/hooks (each fixture text read once with Get-UxWriteBoundaryCommandTarget; no command text was run)
 EXIT_CODE: 0
 Output Summary: 48 fixture texts for the 15 rows of the research table were read once on the reader before any change. 14 hide an operand and are corrected in Phase 1, 14 are stated or existing limits, and 20 hide nothing. No hidden operand needs a design beyond the rules of the plan. There is no second search round.
 
