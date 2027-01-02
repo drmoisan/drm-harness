@@ -143,7 +143,7 @@ Describe 'Invoke-PoshQCTest Pester import ceiling (issue #953)' {
 }
 
 Describe 'PoshQC Linux hook job Pester import (issue #953)' {
-    It 'RS07-WORKFLOW-LINUX-PESTER-RANGE imports Pester at minimum 6.2.0 and maximum 6.99.99' {
+    It 'RS07-WORKFLOW-LINUX-PESTER-RANGE leaves the import and the call of Pester to the runner (issue #1370)' {
         # Arrange: collect the body lines of the poshqc-linux-hooks job only.
         $inJob = $false
         $jobLines = foreach ($line in Get-Content -LiteralPath $script:WorkflowPath) {
@@ -155,12 +155,12 @@ Describe 'PoshQC Linux hook job Pester import (issue #953)' {
         }
 
         # Act
-        $imports = @($jobLines | Where-Object { $_ -match '^\s*Import-Module Pester\b' })
+        $direct = @($jobLines | Where-Object { $_ -match '\bImport-Module\b.*\bPester\b|\bInvoke-Pester\b' })
 
-        # Assert
-        $imports.Count | Should -Be 1 -Because 'the Linux hook job imports Pester once'
-        $imports[0] | Should -Match '-MinimumVersion 6\.2\.0(\s|$)'
-        $imports[0] | Should -Match '-MaximumVersion 6\.99\.99(\s|$)'
+        # Assert: the children of the runner import Pester in the supported range, which RS06 and RS08 pin.
+        @($jobLines).Count | Should -BeGreaterThan 0
+        $direct.Count | Should -Be 0 -Because 'a direct import could load a Pester outside the supported range'
+        @($jobLines | Where-Object { $_ -match '\bInvoke-PoshQCParallelTest\b' }).Count | Should -Be 1
     }
 }
 

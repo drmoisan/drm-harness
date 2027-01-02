@@ -1,7 +1,8 @@
 Set-StrictMode -Version Latest
 
 # Unit tests for the scoped entry of scripts/powershell/PoshQC/PoshQC.Parallel.psm1 (issue #1158, C1): the TestPath
-# parameter of Get-PoshQCParallelShardArgument and Invoke-PoshQCParallelTest, and the default ResolveTestFile seam.
+# parameter of Invoke-PoshQCParallelTest, the TestListPath parameter of Get-PoshQCParallelShardArgument with the list
+# file of a run (issue #1370), and the default ResolveTestFile seam.
 # Process start, wait, file access, the coverage preparation, the clock, and the logger are injected seams; the
 # default seam's Test-Path and Get-ChildItem calls are mocked in module scope, so no process is started and no file
 # is read or written.
@@ -41,12 +42,26 @@ BeforeAll {
         }
     }
 
-    # Returns the string constants bound to ScanFolders in a shard argument list, in order.
-    $script:GetScanFolder = {
+    # Returns the path of the list file that a shard argument list reads for ScanFolders. The expression must be one
+    # call of [IO.File]::ReadAllLines with one constant text.
+    $script:GetListPath = {
         param([string[]] $ArgumentList)
         $binding = & $script:BindShardCommand $ArgumentList
-        $expression = $binding.Bound.BoundParameters['ScanFolders'].Value
-        @($expression.FindAll({ param($node) $node -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true) | ForEach-Object { $_.Value })
+        $call = @($binding.Bound.BoundParameters['ScanFolders'].Value.FindAll({ param($node) $node -is [System.Management.Automation.Language.InvokeMemberExpressionAst] }, $true))
+        $call.Count | Should -Be 1
+        $call[0].Static | Should -BeTrue
+        "$($call[0].Expression.TypeName.FullName)::$($call[0].Member.Value)" | Should -BeExactly 'IO.File::ReadAllLines'
+        $call[0].Arguments.Count | Should -Be 1
+        $call[0].Arguments[0] | Should -BeOfType ([System.Management.Automation.Language.StringConstantExpressionAst])
+        $call[0].Arguments[0].Value
+    }
+
+    # Returns the files that a started shard of a run reads from the list file, in order.
+    $script:GetScanFolder = {
+        param($State, [string[]] $ArgumentList)
+        $path = & $script:GetListPath $ArgumentList
+        $State.Written.Keys | Should -Contain $path
+        @($State.Written[$path] -split "`n")
     }
 
     # Returns a recording state and the Invoke-PoshQCParallelTest seam splat bound to it. Every shard succeeds and
@@ -58,15 +73,18 @@ BeforeAll {
             Resolved = New-Object 'System.Collections.Generic.List[object]'
             Log      = New-Object 'System.Collections.Generic.List[string]'
             Files    = $ResolvedFile
+            Written  = [ordered]@{}
+            Events   = New-Object 'System.Collections.Generic.List[string]'
         }
         $runState = $state
         $seams = @{
             Root                = $script:Root
             RemoveFile          = { param([string] $Path) $null = $Path }
             InitializeCoverage  = { param([hashtable] $Parameter) $null = $Parameter; [pscustomobject]@{ TestFile = [string[]] @(1..8); Command = @([pscustomobject]@{ File = 'a.ps1'; StartLine = 1; StartColumn = 1 }) } }
-            ResetShardDirectory = { param([string] $Path) $null = $Path }
+            ResetShardDirectory = { param([string] $Path) $runState.Events.Add("reset $(Split-Path -Leaf $Path)") }.GetNewClosure()
             StartShardProcess   = {
                 param([string[]] $ArgumentList, [string] $LogPath)
+                $runState.Events.Add('start')
                 $runState.Started.Add([pscustomobject]@{ Arguments = $ArgumentList; LogPath = $LogPath })
                 [pscustomobject]@{ Index = $runState.Started.Count }
             }.GetNewClosure()
@@ -78,7 +96,7 @@ BeforeAll {
             GetElapsedSeconds   = { 0 }
             Sleep               = { }
             ReadText            = { param([string] $Path) $null = $Path; $null }
-            WriteText           = { param([string] $Path, [string] $Text) $null = $Path, $Text }
+            WriteText           = { param([string] $Path, [string] $Text) $runState.Events.Add("write $(Split-Path -Leaf $Path)"); $runState.Written[$Path] = $Text }.GetNewClosure()
             Clock               = { [datetime]::new(2026, 11, 14, 12, 0, 0, [System.DateTimeKind]::Utc) }
             Logger              = { param([string] $Message) $runState.Log.Add($Message) }.GetNewClosure()
             ResolveTestFile     = {
@@ -92,27 +110,27 @@ BeforeAll {
 }
 
 Describe 'Get-PoshQCParallelShardArgument scoped entry (issue #1158)' {
-    It 'PS01-SHARD-TEXT-BINDS-SCANFOLDERS writes the test paths as an array constant in order' {
+    It 'PS01-SHARD-TEXT-BINDS-SCANFOLDERS reads the list file for ScanFolders and quotes an apostrophe in its path' {
         # Arrange
-        $paths = @('tests/a.Tests.ps1', "it's dir")
+        $path = "/r/it's dir/test-files.txt"
 
         # Act
-        $arguments = InModuleScope PoshQC -Parameters @{ Splat = $script:ShardArguments; Paths = $paths } {
-            param($Splat, $Paths)
-            Get-PoshQCParallelShardArgument @Splat -TestPath $Paths
+        $arguments = InModuleScope PoshQC -Parameters @{ Splat = $script:ShardArguments; Path = $path } {
+            param($Splat, $Path)
+            Get-PoshQCParallelShardArgument @Splat -TestListPath $Path
         }
         $binding = & $script:BindShardCommand $arguments
 
         # Assert
         $binding.Errors.Count | Should -Be 0
-        $binding.Bound.BoundParameters['ScanFolders'].Value | Should -BeOfType ([System.Management.Automation.Language.ArrayExpressionAst])
-        (& $script:GetScanFolder $arguments) -join '|' | Should -BeExactly "tests/a.Tests.ps1|it's dir"
+        $arguments[-1].EndsWith(" -ScanFolders ([IO.File]::ReadAllLines('/r/it''s dir/test-files.txt'))", [StringComparison]::Ordinal) | Should -BeTrue
+        (& $script:GetListPath $arguments) | Should -BeExactly $path
     }
 
-    It 'PS02-SHARD-TEXT-UNCHANGED-WITHOUT-TESTPATH leaves the command text unchanged when TestPath is empty' {
+    It 'PS02-SHARD-TEXT-UNCHANGED-WITHOUT-TESTPATH leaves the command text unchanged when TestListPath is empty' {
         # Act
         $default = InModuleScope PoshQC -Parameters @{ Splat = $script:ShardArguments } { param($Splat) Get-PoshQCParallelShardArgument @Splat }
-        $empty = InModuleScope PoshQC -Parameters @{ Splat = $script:ShardArguments } { param($Splat) Get-PoshQCParallelShardArgument @Splat -TestPath @() }
+        $empty = InModuleScope PoshQC -Parameters @{ Splat = $script:ShardArguments } { param($Splat) Get-PoshQCParallelShardArgument @Splat -TestListPath '' }
 
         # Assert
         ($empty -join "`n") | Should -BeExactly ($default -join "`n")
@@ -133,7 +151,7 @@ Describe 'Invoke-PoshQCParallelTest scoped entry (issue #1158)' {
         $result.WorkerCount | Should -Be 2
         $run.State.Started.Count | Should -Be 2
         foreach ($start in $run.State.Started) {
-            (& $script:GetScanFolder $start.Arguments) -join '|' | Should -BeExactly 'tests/x/a.Tests.ps1|tests/x/b.Tests.ps1' -Because 'every shard receives the resolved files, not the raw TestPath'
+            (& $script:GetScanFolder $run.State $start.Arguments) -join '|' | Should -BeExactly 'tests/x/a.Tests.ps1|tests/x/b.Tests.ps1' -Because 'every shard receives the resolved files, not the raw TestPath'
         }
     }
 
@@ -148,7 +166,7 @@ Describe 'Invoke-PoshQCParallelTest scoped entry (issue #1158)' {
         # Assert
         $result.WorkerCount | Should -Be 1
         $run.State.Started.Count | Should -Be 1
-        (& $script:GetScanFolder $run.State.Started[0].Arguments) -join '|' | Should -BeExactly 'tests/x/a.Tests.ps1|tests/x/b.Tests.ps1'
+        (& $script:GetScanFolder $run.State $run.State.Started[0].Arguments) -join '|' | Should -BeExactly 'tests/x/a.Tests.ps1|tests/x/b.Tests.ps1'
     }
 
     It 'PS05-SEAM-RECEIVES-ROOT-PATHS-SUFFIXES calls the seam once with the root, the paths, and the lane suffixes' {
@@ -195,6 +213,54 @@ Describe 'Invoke-PoshQCParallelTest scoped entry (issue #1158)' {
         $result.WorkerCount | Should -Be 3
         $run.State.Started.Count | Should -Be 3
         $run.State.Started[0].Arguments[-1] | Should -Not -Match 'ScanFolders'
+        $run.State.Written.Count | Should -Be 0
+    }
+
+    It 'PS14-LIST-FILE-BEFORE-START writes exactly the selected files once, before the first shard starts (issue #1370)' {
+        # Arrange
+        $run = & $script:NewRun @('tests/x/a.Tests.ps1', "tests/x/it's.Tests.ps1", 'tests/x/c d.Tests.ps1')
+        $seams = $run.Seams
+
+        # Act
+        $null = Invoke-PoshQCParallelTest @seams -WorkerCount 2 -TestPath @('tests/x')
+
+        # Assert
+        ($run.State.Events -join ',') | Should -BeExactly 'reset shard-1,write test-files.txt,start,reset shard-2,start' -Because 'the folder of batch 1 makes the folder of the list exist'
+        ($run.State.Written.Keys -join ',') | Should -BeExactly (Join-Path $script:Root 'artifacts/pester/parallel/test-files.txt')
+        $run.State.Written[0] | Should -BeExactly "tests/x/a.Tests.ps1`ntests/x/it's.Tests.ps1`ntests/x/c d.Tests.ps1"
+    }
+
+    It 'PS15-COMMAND-LENGTH-CONSTANT starts a shard with a command of equal length for 3 and for 400 files (issue #1370)' {
+        # Arrange and act
+        $commands = @(foreach ($count in 3, 400) {
+                $run = & $script:NewRun @(1..$count | ForEach-Object { "tests/x/listed-$_.Tests.ps1" })
+                $seams = $run.Seams
+                $null = Invoke-PoshQCParallelTest @seams -WorkerCount 1 -FilesPerBatch 500 -TestPath @('tests/x')
+                $run.State.Started.Count | Should -Be 1
+                @(& $script:GetScanFolder $run.State $run.State.Started[0].Arguments).Count | Should -Be $count
+                $run.State.Started[0].Arguments[-1]
+            })
+
+        # Assert
+        $commands[1].Length | Should -Be $commands[0].Length
+        foreach ($command in $commands) { $command | Should -Not -Match 'listed-|tests/x' }
+    }
+
+    It 'PS13-FILES-PER-BATCH-PASSED starts <Expected> shards for 120 files and 2 workers with <Case> (issue #1370)' -ForEach @(
+        @{ Case = 'the default batch size'; Batch = @{}; Expected = 4 }
+        @{ Case = '500 files per batch'; Batch = @{ FilesPerBatch = 500 }; Expected = 2 }
+    ) {
+        # Arrange
+        $run = & $script:NewRun @(1..120 | ForEach-Object { "tests/x/f$_.Tests.ps1" })
+        $seams = $run.Seams
+
+        # Act
+        $result = Invoke-PoshQCParallelTest @seams @Batch -WorkerCount 2 -TestPath @('tests/x')
+
+        # Assert
+        $result.WorkerCount | Should -Be 2
+        $run.State.Started.Count | Should -Be $Expected
+        $run.State.Started[0].Arguments[-1] | Should -Match "-ShardCount $Expected "
     }
 
     It 'PS08-DEFAULT-SEAM-DEDUPLICATES binds the unique file list when a folder and a file inside it are given' {
@@ -216,7 +282,7 @@ Describe 'Invoke-PoshQCParallelTest scoped entry (issue #1158)' {
         $result.WorkerCount | Should -Be 2
         $run.State.Started.Count | Should -Be 2
         foreach ($start in $run.State.Started) {
-            (& $script:GetScanFolder $start.Arguments) -join '|' | Should -BeExactly 'tests/dir/a.Tests.ps1|tests/dir/b.Tests.ps1'
+            (& $script:GetScanFolder $run.State $start.Arguments) -join '|' | Should -BeExactly 'tests/dir/a.Tests.ps1|tests/dir/b.Tests.ps1'
         }
     }
 }
