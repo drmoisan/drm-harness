@@ -8,7 +8,8 @@
 .DESCRIPTION
     Hashes and reads committed files only, located from $PSScriptRoot; no hook is loaded. The rows
     cover the hash identity and line bound of ux-write-boundary-policy.ps1,
-    ux-write-boundary-command.ps1, and ux-write-boundary-command-scan.ps1 across both hook trees and both bundle hook folders, the core.json
+    ux-write-boundary-command.ps1, ux-write-boundary-command-scan.ps1, and
+    ux-write-boundary-command-structure.ps1 across both hook trees and both bundle hook folders, the core.json
     listing of every new hook, library module, and skill path, and the capture, boundary, and
     typed-invocation statements of the four brief copies (AC-41, AC-47, AC-49). No row writes a file
     or starts a process.
@@ -19,14 +20,15 @@ BeforeDiscovery {
         @{ Twin = 'ux-write-boundary-policy.ps1' }
         @{ Twin = 'ux-write-boundary-command.ps1' }
         @{ Twin = 'ux-write-boundary-command-scan.ps1' }
+        @{ Twin = 'ux-write-boundary-command-structure.ps1' }
     )
     $claudeManifest = 'extensions/drm-harness/resources/claude-customizations/pack-manifests/core.json'
     $codexManifest = 'extensions/drm-harness/resources/codex-and-agents-customizations/pack-manifests/core.json'
     $script:ManifestRow = @(
-        foreach ($leaf in 'record-ux-approval.ps1', 'ux-write-boundary-policy.ps1', 'ux-write-boundary-command.ps1', 'ux-write-boundary-command-scan.ps1', 'enforce-ux-write-boundary.ps1', 'enforce-ux-approve-typed-invocation.ps1') { @{ Path = ".claude/hooks/$leaf"; Manifest = $claudeManifest } }
+        foreach ($leaf in 'record-ux-approval.ps1', 'ux-write-boundary-policy.ps1', 'ux-write-boundary-command.ps1', 'ux-write-boundary-command-scan.ps1', 'ux-write-boundary-command-structure.ps1', 'enforce-ux-write-boundary.ps1', 'enforce-ux-approve-typed-invocation.ps1') { @{ Path = ".claude/hooks/$leaf"; Manifest = $claudeManifest } }
         foreach ($leaf in 'UxApprovalReceipt.psm1', 'UxApprovalReceiptLookup.psm1') { @{ Path = ".claude/lib/ux-approval/$leaf"; Manifest = $claudeManifest } }
         @{ Path = '.claude/skills/ux-approve/SKILL.md'; Manifest = $claudeManifest }
-        foreach ($leaf in 'record-ux-approval.ps1', 'ux-write-boundary-policy.ps1', 'ux-write-boundary-command.ps1', 'ux-write-boundary-command-scan.ps1', 'enforce-ux-write-boundary.ps1') { @{ Path = ".codex/hooks/$leaf"; Manifest = $codexManifest } }
+        foreach ($leaf in 'record-ux-approval.ps1', 'ux-write-boundary-policy.ps1', 'ux-write-boundary-command.ps1', 'ux-write-boundary-command-scan.ps1', 'ux-write-boundary-command-structure.ps1', 'enforce-ux-write-boundary.ps1') { @{ Path = ".codex/hooks/$leaf"; Manifest = $codexManifest } }
         foreach ($leaf in 'UxApprovalReceipt.psm1', 'UxApprovalReceiptLookup.psm1') { @{ Path = ".codex/lib/ux-approval/$leaf"; Manifest = $codexManifest } }
         @{ Path = '.agents/skills/ux-approve/SKILL.md'; Manifest = $codexManifest }
     )
@@ -39,6 +41,7 @@ BeforeDiscovery {
         @{ Line = 'that the capture hooks never block'; Token = 'the capture hooks never block' }
         @{ Line = 'the boundary hook file name'; Token = 'enforce-ux-write-boundary.ps1' }
         @{ Line = 'the scan file name'; Token = 'ux-write-boundary-command-scan.ps1' }
+        @{ Line = 'the structure file name'; Token = 'ux-write-boundary-command-structure.ps1' }
         @{ Line = 'that the boundary hook is inert without ux-state.json'; Token = 'the boundary hook is inert without ux-state.json' }
         @{ Line = 'the boundary deny prefix'; Token = 'UX_WRITE_BOUNDARY_BLOCKED:' }
         @{ Line = 'the typed-invocation hook file name'; Token = 'enforce-ux-approve-typed-invocation.ps1' }

@@ -36,6 +36,7 @@ BeforeDiscovery {
         '.claude/hooks/ux-write-boundary-policy.ps1', '.codex/hooks/ux-write-boundary-policy.ps1'
         '.claude/hooks/ux-write-boundary-command.ps1', '.codex/hooks/ux-write-boundary-command.ps1'
         '.claude/hooks/ux-write-boundary-command-scan.ps1', '.codex/hooks/ux-write-boundary-command-scan.ps1'
+        '.claude/hooks/ux-write-boundary-command-structure.ps1', '.codex/hooks/ux-write-boundary-command-structure.ps1'
     ) | ForEach-Object { @{ Copy = "the help block of $_"; Path = $_ } }
     $otherHelp = @(
         '.claude/hooks/record-ux-approval.ps1', '.codex/hooks/record-ux-approval.ps1', '.claude/hooks/enforce-ux-approve-typed-invocation.ps1'
