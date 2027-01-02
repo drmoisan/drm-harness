@@ -61,7 +61,7 @@
     - Test: `tests/scripts/workflows/ReleaseBumpLevel.Contract.Tests.ps1` | `<Document> states both recovery cases`
   - Add the tests that rows R-014 to R-021 and PF-002 name for this file. Full-line comments are removed from `.vscode/tasks.json` before it is parsed, as `VsCodeQualityTasks.Tests.ps1` does. Documentation assertions run over whitespace-collapsed text of the `### Full release flow` section of each document, except the R-021 and PF-002 tests, which read the whole `PUBLISHING.md`. The R-021 test matches whole option tokens with exact case, because the retained text contains `re-publish`.
   - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before.contract.<timestamp>.md` records a run of the file and lists the failing tests by name; only the test that the other release tasks take no level may pass before the change.
-- [ ] [P1-T3] Add `-BumpLevel` to `scripts/dev-tools/Invoke-FullRelease.ps1`.
+- [x] [P1-T3] Add `-BumpLevel` to `scripts/dev-tools/Invoke-FullRelease.ps1`.
   - Context:
     - Edit: `scripts/dev-tools/Invoke-FullRelease.ps1` | `Invoke-FullReleaseGuarded`
     - Edit: `scripts/dev-tools/Invoke-FullRelease.ps1` | `BumpLevel`

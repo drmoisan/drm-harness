@@ -86,19 +86,20 @@ Describe 'Invoke-FullRelease.ps1 - BumpLevel' {
             @{ LevelLabel = 'major'; LevelArguments = @{ BumpLevel = 'major' }; Expected = 'major' }
             @{ LevelLabel = 'omitted (patch)'; LevelArguments = @{}; Expected = 'patch' }
         ) {
-            $script:receivedLevel = $null
+            # A shared object, because $script: in the mock is the scope of the invoked script file.
+            $received = @{ Level = $null }
             Mock -CommandName Invoke-FullReleaseGuarded -MockWith {
                 param([string]$ConfirmToken, [string]$RepoRoot, [string]$BumpLevel)
                 $null = $ConfirmToken
                 $null = $RepoRoot
-                $script:receivedLevel = $BumpLevel
+                $received.Level = $BumpLevel
                 return 0
             }
 
             & $script:scriptPath -ConfirmToken 'no' @LevelArguments
 
             $LASTEXITCODE | Should -Be 0 -Because 'the mock returns 0, and the real function returns 2 for the token no'
-            $script:receivedLevel | Should -BeExactly $Expected
+            $received.Level | Should -BeExactly $Expected
             Should -Invoke -CommandName Invoke-FullReleaseGuarded -Times 1 -Exactly
         }
     }

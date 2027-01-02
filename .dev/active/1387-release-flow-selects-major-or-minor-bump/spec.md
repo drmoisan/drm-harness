@@ -77,7 +77,7 @@ None. No new file format, stored state, or migration. The scripts still write th
 
 ## Acceptance Criteria
 
-- [ ] `-BumpLevel major` and `-BumpLevel minor` pass that level to `npm version` for the extension and for the MCP server package; without the parameter, `patch` is passed.
+- [x] `-BumpLevel major` and `-BumpLevel minor` pass that level to `npm version` for the extension and for the MCP server package; without the parameter, `patch` is passed.
 - [ ] A value other than `patch`, `minor`, or `major`, including `Major` and an empty string, is refused before any git, gh, or npm call.
 - [ ] `Invoke-FullReleaseFlow.ps1` passes the level unchanged to `Invoke-FullRelease.ps1`.
 - [ ] The confirmation token, clean-tree, branch, check-wait, and merge rules are unchanged.
