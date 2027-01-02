@@ -784,12 +784,16 @@ Run Closing runs once per run, after every non-withdrawn item has `merge_status`
 repeat: a substep whose outcome already holds is skipped. The five substeps run in order.
 
 1. **Item worktrees.** For each item whose `merge_status` is `merged`, take the absolute worktree
-   path from `git worktree list --porcelain`, never from the relative `items[].worktree_path`. When
-   that registration is locked, run `git worktree unlock <path>` only when the lock reason names
-   the item's own agent; leave any other lock in place. Run `git worktree remove <path>` with no
-   force flag. On success, set `merge_status: worktree_removed` and `worktree_removed_at`. On
-   refusal, leave `merge_status: merged`, append a `completed_steps` entry naming the path and the
-   refusal reason as a deferral, and continue with the next item.
+   path from `git worktree list --porcelain`, never from the relative `items[].worktree_path`. Run
+   the lock helper `.claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1` with
+   `-WorktreePath <path>` from the main checkout (issue #1298). It writes one result line, and it
+   releases a lock only when the lock reason is the runtime's own and its process no longer runs.
+   Proceed only on `AGENT_LOCK_UNLOCKED` or `AGENT_LOCK_NOT_LOCKED`; every other result is a deferral
+   that names the code, and the lock stays in place. Then run
+   `git -c core.longpaths=true worktree remove <path>` in its own Bash call, with no force flag. Quote
+   a path that is not a plain word. On success, set `merge_status: worktree_removed` and
+   `worktree_removed_at`. On refusal, leave `merge_status: merged`, append a `completed_steps` entry
+   naming the path and the refusal code or reason as a deferral, and continue with the next item.
 2. **Final status.** Regenerate `.dev/parallel/<slug>/parallel-status.md` so it shows the
    closing state.
 3. **Run documents.** Stage the run folder and the promoted lifecycle files created for this run by
@@ -819,14 +823,16 @@ repeat: a substep whose outcome already holds is skipped. The five substeps run 
    parallel target and skip its docs-only branch. Merge it with `gh pr merge <PR> --merge` naming
    the pull request number, and confirm the merge with the step 3 procedure of
    `## Per-Item Merge to Main (Merge-on-Green)`.
-4. **Scratch worktrees.** After the merge of the run-document pull request is confirmed, run the
-   `cleanup-merged-worktrees` report with
-   `bash .claude/skills/cleanup-merged-worktrees/scripts/cleanup-worktrees.sh`. Run the same script
-   with `--apply` only when every row the report marks delete-eligible is a worktree this run
-   created: an item worktree, or a planner scratch worktree named in the run's manifest, kickoff,
-   or checkpoint. Otherwise apply nothing and report each remaining scratch worktree as a deferral,
-   because apply mode is repository-wide and can classify a concurrent session's clean,
-   zero-commit worktree as merged. Add no hook allow for scratch worktrees.
+4. **Planning worktrees.** After the merge of the run-document pull request is confirmed, process each
+   `planner_worktrees[]` record of `artifacts/orchestration/parallel-planner-state.json` (issue #1298):
+   resolve the absolute path from `git worktree list --porcelain` (named record: the stanza that has
+   the record's `branch` checked out; detached record, whose `branch` is `null`: the stanza at the
+   main checkout root joined with `path`), and skip a record whose worktree is no longer registered.
+   Run the lock helper `.claude/lib/worktree-lock/Invoke-AgentWorktreeUnlock.ps1` with
+   `-WorktreePath <path>`. On `AGENT_LOCK_UNLOCKED` or `AGENT_LOCK_NOT_LOCKED`, run
+   `git -c core.longpaths=true worktree remove <path>` in its own Bash call, with no force flag. Quote
+   a path that is not a plain word. On any other helper result, or when the removal is refused, leave
+   the worktree in place and record a deferral naming the path and the code.
 5. **Report.** Report every deferral. The named deferral cases are LV1, an item worktree whose
    removal was refused after unlock because the item's harness process still holds it; LV2, a
    run-document pull request still open because the merge queue has not merged it or `origin/main`
@@ -834,7 +840,7 @@ repeat: a substep whose outcome already holds is skipped. The five substeps run 
    request whose `Agent(pr-author)` delegation, or whose receipt Write, is still denied after the
    receipt is recorded: report the `PARALLEL_RECORDS_*` sub-code that the deny text names (for
    example `PARALLEL_RECORDS_RUN_NOT_CLOSED` or `PARALLEL_RECORDS_RECEIPT_INVALID`) and author the
-   pull request manually. Each scratch worktree left in place is also a deferral.
+   pull request manually. Each planning worktree left in place is also a deferral.
 
 ## Documentation Maintenance Boundaries
 
@@ -1227,7 +1233,12 @@ matching parallel allow-branch keyed on the same checkpoint, so both gates must 
 to proceed. Both gates also carry a planner allow branch (issue #1161), evaluated before the
 manifest branch, that allows removing an epic-planner preparation worktree recorded by branch in
 `planner_worktrees` of `artifacts/orchestration/epic-planner-state.json` when it is eligible, not
-in use, clean, and pushed; it reads no parallel-planner checkpoint.
+in use, clean, and pushed. The same branch reads `planner_worktrees` of
+`artifacts/orchestration/parallel-planner-state.json` (issue #1298), including a detached-HEAD record
+matched by `path`. A standalone branch after it allows removing the worktree of a standalone run
+whose own checkpoint records its merged pull request, when the worktree is clean, unlocked, not in
+use, and has no commit after the merge. A parallel planner record and a standalone checkpoint
+authorize only a plain removal command: no force flag, second operand, or chained command.
 
 **Invocation-origin extension.** `.claude/hooks/enforce-epic-invocation-origin.ps1` was extended
 additively so `$script:GatedSubagentTypes` lists `epic-planner`, `epic-orchestrator`,

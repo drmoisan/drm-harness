@@ -588,13 +588,13 @@ Test cadence follows `## Test Cadence (Mandatory)` in the `atomic-plan-contract`
 ````Current
 - Parallel workers reduce wall-clock time only: they are capped by the slowest test and leave the cost in the product.
 - pytest: pass `-n auto` (pytest-xdist) on the command line of the CI step `Run tests with Pytest`, of the parallel VS Code tasks, of the `fix_all` pytest step, and of the full-suite pytest commands of the atomic executor tool (its preflight QC, its phase-gate QC loop, and the commands its prompts state), never in `addopts`, because the VS Code Test Explorer keys results to the wrong file when `addopts` carries it. `-n auto` counts physical cores, so a runner can start fewer workers than it has vCPUs; measure it against an explicit count such as `-n 4` before keeping it. pytest-cov combines the worker coverage into one report.
-- Pester: parallel validation uses separate Pester 6 processes: `Invoke-PoshQCTest -ShardIndex -ShardCount` on the CI runners and `Invoke-PoshQCParallelTest` locally. Read the per-file `time` of the JUnit `testsuite` elements before changing the shard count or the weights in `config/poshqc-shard-weights.json`.
+- Pester: parallel validation uses separate Pester 6 processes: `Invoke-PoshQCParallelTest` runs them locally and, with `-ShardIndex` and `-ShardCount`, in each shard job on the CI runners. Read the per-file `time` of the JUnit `testsuite` elements before changing the shard count or the weights in `config/poshqc-shard-weights.json`.
 ````
 
 ````Prior
 - Parallel workers reduce wall-clock time only: they are capped by the slowest test and leave the cost in the product.
 - pytest: pass `-n auto` (pytest-xdist) on the command line of the CI step `Run tests with Pytest`, of the parallel VS Code tasks, of the `fix_all` pytest step, and of the full-suite pytest commands of the atomic executor tool (its preflight QC, its full QC loop, and the commands its prompts state), never in `addopts`, because the VS Code Test Explorer keys results to the wrong file when `addopts` carries it. `-n auto` counts physical cores, so a runner can start fewer workers than it has vCPUs; measure it against an explicit count such as `-n 4` before keeping it. pytest-cov combines the worker coverage into one report.
-- Pester: parallel validation uses separate Pester 6 processes: `Invoke-PoshQCTest -ShardIndex -ShardCount` on the CI runners and `Invoke-PoshQCParallelTest` locally. Read the per-file `time` of the JUnit `testsuite` elements before changing the shard count or the weights in `config/poshqc-shard-weights.json`.
+- Pester: parallel validation uses separate Pester 6 processes: `Invoke-PoshQCParallelTest` runs them locally and, with `-ShardIndex` and `-ShardCount`, in each shard job on the CI runners. Read the per-file `time` of the JUnit `testsuite` elements before changing the shard count or the weights in `config/poshqc-shard-weights.json`.
 ````
 
 ### Revert Block: .claude/skills/execution-environment/SKILL.md

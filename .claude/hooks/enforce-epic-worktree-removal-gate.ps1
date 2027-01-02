@@ -60,14 +60,14 @@
     token and ends with a diagnostics clause naming each run kind's status, checkpoint
     path, and matched record; the allow-or-deny decision is unchanged.
 
-    Issue #1161: after the epic and parallel allows and before the manifest branch, a planner branch
-    (enforce-worktree-removal-gate-planner.ps1) allows the removal of a preparation worktree that an
-    epic-planner-state.json planner_worktrees record names by branch, when the record is eligible, the worktree
-    is not in use, is clean, and its HEAD is on a remote-tracking ref. A refusal does not stop the cascade; when
-    the final deny is reached it appends one sentence with a code: PLANNER_WORKTREE_NOT_ELIGIBLE,
-    PLANNER_WORKTREE_DIRTY, PLANNER_WORKTREE_NOT_PUSHED, PLANNER_WORKTREE_IN_USE, PLANNER_WORKTREE_AMBIGUOUS, or
-    PLANNER_WORKTREE_GIT_FAILED. The branch is a policy-level control, not a security control: any same-session
-    writer can author a record, and the git checks bound what a record can authorize.
+    Issues #1161 and #1298: after the epic and parallel allows and before the manifest branch, a recorded-branch decision
+    (enforce-worktree-removal-gate-planner.ps1, enforce-worktree-removal-gate-standalone.ps1) allows a preparation worktree that
+    a planner_worktrees record of artifacts/orchestration/epic-planner-state.json or artifacts/orchestration/parallel-planner-state.json
+    names, when it is eligible, not in use, clean, and pushed, and a clean standalone worktree whose own checkpoint records its merge.
+    A parallel record and a standalone checkpoint authorize only a plain command. A refusal does not stop the cascade; the final deny
+    appends its code: PLANNER_WORKTREE_NOT_ELIGIBLE, PLANNER_WORKTREE_DIRTY, PLANNER_WORKTREE_NOT_PUSHED, PLANNER_WORKTREE_IN_USE,
+    PLANNER_WORKTREE_AMBIGUOUS, PLANNER_WORKTREE_GIT_FAILED, PLANNER_WORKTREE_COMMAND_NOT_PLAIN, or STANDALONE_WORKTREE_<CODE>.
+    This is a policy-level control, not a security control: any same-session writer can author a record, and git checks bound it.
 
 .NOTES
     Compatible with PowerShell 7+. Depends on WorktreeRunResolution.psm1 through the dot-sourced resolution
@@ -356,7 +356,7 @@ function Invoke-EpicWorktreeRemovalGateDecision {
         return Get-EpicWorktreeGateBlockDecision -Reason 'EPIC_WORKTREE_REMOVAL_BLOCKED: TARGET_WORKTREE_NOT_DERIVABLE: the git worktree remove target cannot be derived from the command text. No checkpoint can authorize this removal.'
     }
     foreach ($target in @($resolution.Targets)) {
-        $denial = Get-EpicWorktreeRemovalTargetDenial -WorktreePath $target -BranchWorktreeResolver $BranchWorktreeResolver
+        $denial = Get-EpicWorktreeRemovalTargetDenial -WorktreePath $target -BranchWorktreeResolver $BranchWorktreeResolver -CommandText $commandText
         if ($null -ne $denial) {
             return $denial
         }
@@ -370,7 +370,7 @@ function Get-EpicWorktreeRemovalTargetDenial {
         Evaluate one derived removal target and return its deny decision, or $null when authorized.
     .DESCRIPTION
         Holds the per-path authorization cascade (epic checkpoint, parallel checkpoint,
-        sanctioned-removal manifest) for a single worktree path (issue #824).
+        sanctioned-removal manifest) for a single worktree path (issue #824). CommandText reaches the recorded branches only.
     .PARAMETER WorktreePath
         One removal target derived by Resolve-CommandLineInvocationTarget.
     .OUTPUTS
@@ -382,7 +382,7 @@ function Get-EpicWorktreeRemovalTargetDenial {
         [Parameter(Mandatory)]
         [string] $WorktreePath,
 
-        [AllowNull()][scriptblock] $BranchWorktreeResolver = $null
+        [AllowNull()][scriptblock] $BranchWorktreeResolver = $null, [AllowNull()][AllowEmptyString()][string] $CommandText
     )
 
     # Each run checkpoint is read beneath the worktree that records this path (issue #690);
@@ -412,8 +412,8 @@ function Get-EpicWorktreeRemovalTargetDenial {
     if (Test-ParallelCheckpointAllowsWorktreeRemoval -Checkpoint $parallelCheckpoint -WorktreePath $worktreePath -BaseRoot $parallelBaseRoot -LiveWorktreeRoot $parallelLive -BranchWorktreeResolver $BranchWorktreeResolver) {
         return $null
     }
-    # Planner branch (issue #1161); a refusal falls through and closes the final deny.
-    $planner = Get-PlannerWorktreeRemovalTargetDecision -WorktreePath $worktreePath -SessionRoot (Get-Location).Path
+    # Planner and standalone branches (issues #1161 and #1298); a refusal falls through and closes the final deny.
+    $planner = Get-WorktreeRemovalRecordedBranchDecision -WorktreePath $worktreePath -SessionRoot (Get-Location).Path -CommandText $CommandText
     if ($planner.Outcome -eq 'Allow') { return $null }
 
     # Sanctioned-removal manifest branch (issue #635). It runs last, so an
