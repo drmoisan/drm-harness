@@ -33,10 +33,10 @@
 
 ### Phase 0 — Static Baselines
 
-- [ ] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`.
+- [x] [P0-T1] Record the PowerShell static baseline in `<FEATURE>/evidence/baseline/static-powershell.<timestamp>.md`.
   - Run the PoshQC format check and PSScriptAnalyzer with the repository settings on `scripts/ci/Select-PythonTestShard.ps1` and `tests/scripts/ci/Select-PythonTestShard.Tests.ps1`.
   - Acceptance: the artifact has the command, exit code, and finding count of each step, and states whether the formatter would change either file.
-- [ ] [P0-T2] Record the Python and workflow static baseline in `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`.
+- [x] [P0-T2] Record the Python and workflow static baseline in `<FEATURE>/evidence/baseline/static-python.<timestamp>.md`.
   - Run Black in check mode, Ruff without fixes, and Pyright for the repository, and actionlint (the version pinned in the `execution-environment` skill) on `.github/workflows/_quality-checks.yml`.
   - actionlint is not installed on the host. Every actionlint step of this plan runs version 1.7.12 from the local devcontainer image `vsc-drm-harness-e85d5073930e56a1c478cb48a0e920b26bd0176aa05f7feafea65331db6d781d:latest`: `docker run --rm -i --network none --entrypoint actionlint <image> -no-color -`, with the workflow file as standard input. The image also has ShellCheck, which actionlint uses for the `run` text. A clean file gives exit 0 and no output. Do not use `scripts/dev-tools/run-actionlint.ps1`, because it downloads a Windows program.
   - Acceptance: the artifact has the command, exit code, and finding count of each of the four steps.
