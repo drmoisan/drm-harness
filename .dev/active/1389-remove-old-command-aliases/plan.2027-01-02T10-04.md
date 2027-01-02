@@ -64,7 +64,7 @@ Both phase gates run inline, because concurrent gates bring no benefit at this s
     - Test: `extensions/drm-harness/test/lib/push-down-integration/integration-legacy-names.test.ts` | `reports an old command id with the new command prefix token`
   - It scans a `.claude/settings.local.json` fixture that holds `toLegacyName("drmHarnessExtension.runPoshQCSuite")`. It expects one item whose `old_token` is `toLegacyName("drmHarnessExtension")` and whose `new_token` is `drmHarnessExtension`. The file holds no old-name literal. No production change is needed.
   - Acceptance: the test passes.
-- [ ] [P1-T4] [phase-gate] Run the Phase 1 gate for `extensions/drm-harness` inline per `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill.
+- [x] [P1-T4] [phase-gate] Run the Phase 1 gate for `extensions/drm-harness` inline per `## Test Cadence (Mandatory)` of the `atomic-plan-contract` skill.
   - Unit stage: the changed test files of this phase, plus every `EXT/test` file that imports or names a changed module, the harness, or the doubles. Files of the integration lane, such as `*.integration.test.ts`, are left out because they run in CI only.
   - Acceptance: one clean pass with no failing test, recorded in `<FEATURE>/evidence/qa-gates/phase-gate.P1.<timestamp>.md`.
 
