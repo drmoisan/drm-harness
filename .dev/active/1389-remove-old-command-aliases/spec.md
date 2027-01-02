@@ -88,13 +88,13 @@ The value of `SETTINGS_MIGRATION_MARKER_KEY` must not change. A new value would 
 
 ## Acceptance Criteria
 
-- [ ] `registered-command-ids.test.ts` passes with the previous extension absent and installed. In both cases no registered id starts with `drmCopilotExtension.`, and the sorted registered ids equal the sorted `contributes.commands` ids of `package.json`.
-- [ ] The same test, run against the code before the removal, fails in the case where the previous extension is absent, and the failure is recorded under `evidence/regression-testing/`.
-- [ ] `command-aliases.ts`, its test, its coverage entry, its wiring in `activateLegacyIdentity` and `activate`, and the exports `LEGACY_COMMAND_SUFFIXES`, `LEGACY_COMMAND_IDS`, and `LEGACY_EXTENSION_ID` no longer exist, and no comment under `src/` still describes the command aliases.
-- [ ] The settings migration tests pass and show that each old setting is copied once per scope and that a value under the new key is not overwritten. The value of `SETTINGS_MIGRATION_MARKER_KEY` is unchanged.
-- [ ] The plan lists every file outside `.dev/` that a search for `drmCopilotExtension` finds after the change, each with its reason. Any use that is not migration data, a test of the old name, a user instruction, or history has the new name.
-- [ ] A unit test in `integration-legacy-names.test.ts` shows that the push-down check reports an old command id in a destination file together with the new name `drmHarnessExtension`.
-- [ ] The README section `Removed command ids` states the removal in 3.0.0, tells users how to update keybindings, tasks, and scripts, and shows an old and a new example. `readme-deprecation-note.test.ts` checks the version and both example ids.
-- [ ] The changelog has the breaking-change entry for issue #1389 under `[Unreleased]`, the entry for issue #1249 is corrected as described above, and the `package.json` version is unchanged.
-- [ ] `Invoke-ProductRenameGuard.ps1` passes, and `rename-mapping.json` is unchanged.
-- [ ] Formatting, lint, type check (including `typecheck:test`), and the extension unit tests with their coverage thresholds pass in one clean run.
+- [x] `registered-command-ids.test.ts` passes with the previous extension absent and installed. In both cases no registered id starts with `drmCopilotExtension.`, and the sorted registered ids equal the sorted `contributes.commands` ids of `package.json`.
+- [x] The same test, run against the code before the removal, fails in the case where the previous extension is absent, and the failure is recorded under `evidence/regression-testing/`.
+- [x] `command-aliases.ts`, its test, its coverage entry, its wiring in `activateLegacyIdentity` and `activate`, and the exports `LEGACY_COMMAND_SUFFIXES`, `LEGACY_COMMAND_IDS`, and `LEGACY_EXTENSION_ID` no longer exist, and no comment under `src/` still describes the command aliases.
+- [x] The settings migration tests pass and show that each old setting is copied once per scope and that a value under the new key is not overwritten. The value of `SETTINGS_MIGRATION_MARKER_KEY` is unchanged.
+- [x] The plan lists every file outside `.dev/` that a search for `drmCopilotExtension` finds after the change, each with its reason. Any use that is not migration data, a test of the old name, a user instruction, or history has the new name.
+- [x] A unit test in `integration-legacy-names.test.ts` shows that the push-down check reports an old command id in a destination file together with the new name `drmHarnessExtension`.
+- [x] The README section `Removed command ids` states the removal in 3.0.0, tells users how to update keybindings, tasks, and scripts, and shows an old and a new example. `readme-deprecation-note.test.ts` checks the version and both example ids.
+- [x] The changelog has the breaking-change entry for issue #1389 under `[Unreleased]`, the entry for issue #1249 is corrected as described above, and the `package.json` version is unchanged.
+- [x] `Invoke-ProductRenameGuard.ps1` passes, and `rename-mapping.json` is unchanged.
+- [x] Formatting, lint, type check (including `typecheck:test`), and the extension unit tests with their coverage thresholds pass in one clean run.

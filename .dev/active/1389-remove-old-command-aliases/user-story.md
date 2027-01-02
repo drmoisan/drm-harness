@@ -29,11 +29,11 @@ The extension still registers every old `drmCopilotExtension.` command id as a d
 
 ## Acceptance Criteria
 
-- [ ] No `drmCopilotExtension.` command id is registered, also when the old extension is not installed; the alias registrar, its wiring, and its tests are removed, and a test fails when an old command id is registered again.
-- [ ] The settings migration still copies each old setting once per scope and does not overwrite a value set under the new key.
-- [ ] Every remaining `drmCopilotExtension` text outside `.dev/` is listed in the plan with its reason; any use that is not migration data, a test of the old name, a user instruction, or history is changed to the new name.
-- [ ] The push-down integration check still reports the old name in a destination's files together with the new name to use.
-- [ ] The changelog states the removal as a breaking change for 3.0.0, and the README tells users how to update keybindings, tasks, and scripts, with an old and a new example.
+- [x] No `drmCopilotExtension.` command id is registered, also when the old extension is not installed; the alias registrar, its wiring, and its tests are removed, and a test fails when an old command id is registered again.
+- [x] The settings migration still copies each old setting once per scope and does not overwrite a value set under the new key.
+- [x] Every remaining `drmCopilotExtension` text outside `.dev/` is listed in the plan with its reason; any use that is not migration data, a test of the old name, a user instruction, or history is changed to the new name.
+- [x] The push-down integration check still reports the old name in a destination's files together with the new name to use.
+- [x] The changelog states the removal as a breaking change for 3.0.0, and the README tells users how to update keybindings, tasks, and scripts, with an old and a new example.
 
 ## Non-Goals
 
