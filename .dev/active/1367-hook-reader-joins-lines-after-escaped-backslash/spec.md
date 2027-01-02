@@ -282,43 +282,43 @@ P8 is a case of the preimplementation gate. It is recognized when `Test-Implemen
 
 Every criterion, including AC-21, is verified locally except AC-20, which depends on CI. In AC-1 to AC-4 and AC-6, "other text" is text without `<<` and without a backslash directly before CRLF.
 
-- [ ] AC-1: For unquoted other text, runs of one and three backslashes before LF each become the run without its last backslash, followed by one space in place of the break.
-- [ ] AC-2: For unquoted other text, runs of two and four backslashes before LF are returned unchanged with the break, and the reader reports the next line as a separate command.
-- [ ] AC-3: Inside double quotes in other text, runs of one to four backslashes before LF give the same results as AC-1 and AC-2 for the normalized text.
-- [ ] AC-4: In other text with no fallback trigger, a closed single-quoted span holding runs of one to four backslashes before LF is returned unchanged. A single quote inside double quotes and an escaped single quote do not open a span.
-- [ ] AC-5: The output equals the output before the change, for odd and even runs, unquoted, inside double quotes, inside single quotes, and when a word-start `#` is also present, in two kinds of text: text with `<<` anywhere, including inside quotes and as a here-string or a shift; and text with a backslash directly before CRLF anywhere, including text that also holds runs before LF. CRLF without a preceding backslash does not trigger this rule. In other text, with a word-start `#` at the text start and after whitespace, `;`, `&`, `|`, `(`, and `)`, odd runs before LF are joined and even runs are unchanged, including inside single quotes. A `#` inside a word does not trigger the fallback.
-- [ ] AC-6: In other text, after an unclosed single quote and after an unclosed double quote, odd runs before LF are joined and even runs are unchanged to the end of the text, while a closed single-quoted span before the unclosed quote is returned unchanged.
-- [ ] AC-7: A governed command continued with one backslash stays denied when it follows a heredoc whose body holds an apostrophe, and when it follows a comment that holds an apostrophe.
-- [ ] AC-8: Applying the function to its own output returns the same text for every reader case in AC-1 to AC-6, including the CRLF cases and the mixed LF and CRLF cases.
-- [ ] AC-9: Null and empty input, text with no backslash before a line break, and `{}` placeholder text, including `{}` before a continuation, yield the same output as before the change.
-- [ ] AC-10: For each gate in the Gate cases table with basis "Measured" or "Measured on Claude", the listed text is now recognized as governed and denied, or classified as governed by the function that decides the denial, in every runtime listed for the gate.
-- [ ] AC-11: `enforce-epic-merge-gate-direct` recognizes the direct `git merge` on the second line in both runtimes.
-- [ ] AC-12: `enforce-epic-merge-gate-review` binds no PR number for `gh pr merge --merge --body x BS BS LF 42` in both runtimes.
-- [ ] AC-13: The gate cases for AC-10 to AC-12 fail against the unfixed reader, and that run is recorded under `evidence/regression-testing/`.
-- [ ] AC-14: The single-quoted payloads `pwsh -NoProfile -Command 'Set-Location C:BS LF poetry install'` and the same text with `pytest tests` are recognized as governed by the Poetry and test-execution gates in both runtimes.
-- [ ] AC-15: For each gate in the Gate cases table, a governed command continued with one backslash that is denied today stays denied, and the ungoverned control is not denied. Each text in the Heredoc control cases table is denied with the unfixed and with the fixed reader in every runtime listed.
-- [ ] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except the expected value of a row that admitted a text G1 to G4 deny, and a row selection narrowed so that a test covers the same rows as before, each with the reason recorded, and no file listed as not writable under Existing test files is changed.
-- [ ] AC-17: Every copy listed under Files to change equals its bundle copy; the reader, the command helper, and the direct helper are byte-identical in every directory listed there; the reader and both merge gates have at most 500 lines and the direct helper fewer than 700; and the reader function help states R1 to R3.
+- [x] AC-1: For unquoted other text, runs of one and three backslashes before LF each become the run without its last backslash, followed by one space in place of the break.
+- [x] AC-2: For unquoted other text, runs of two and four backslashes before LF are returned unchanged with the break, and the reader reports the next line as a separate command.
+- [x] AC-3: Inside double quotes in other text, runs of one to four backslashes before LF give the same results as AC-1 and AC-2 for the normalized text.
+- [x] AC-4: In other text with no fallback trigger, a closed single-quoted span holding runs of one to four backslashes before LF is returned unchanged. A single quote inside double quotes and an escaped single quote do not open a span.
+- [x] AC-5: The output equals the output before the change, for odd and even runs, unquoted, inside double quotes, inside single quotes, and when a word-start `#` is also present, in two kinds of text: text with `<<` anywhere, including inside quotes and as a here-string or a shift; and text with a backslash directly before CRLF anywhere, including text that also holds runs before LF. CRLF without a preceding backslash does not trigger this rule. In other text, with a word-start `#` at the text start and after whitespace, `;`, `&`, `|`, `(`, and `)`, odd runs before LF are joined and even runs are unchanged, including inside single quotes. A `#` inside a word does not trigger the fallback.
+- [x] AC-6: In other text, after an unclosed single quote and after an unclosed double quote, odd runs before LF are joined and even runs are unchanged to the end of the text, while a closed single-quoted span before the unclosed quote is returned unchanged.
+- [x] AC-7: A governed command continued with one backslash stays denied when it follows a heredoc whose body holds an apostrophe, and when it follows a comment that holds an apostrophe.
+- [x] AC-8: Applying the function to its own output returns the same text for every reader case in AC-1 to AC-6, including the CRLF cases and the mixed LF and CRLF cases.
+- [x] AC-9: Null and empty input, text with no backslash before a line break, and `{}` placeholder text, including `{}` before a continuation, yield the same output as before the change.
+- [x] AC-10: For each gate in the Gate cases table with basis "Measured" or "Measured on Claude", the listed text is now recognized as governed and denied, or classified as governed by the function that decides the denial, in every runtime listed for the gate.
+- [x] AC-11: `enforce-epic-merge-gate-direct` recognizes the direct `git merge` on the second line in both runtimes.
+- [x] AC-12: `enforce-epic-merge-gate-review` binds no PR number for `gh pr merge --merge --body x BS BS LF 42` in both runtimes.
+- [x] AC-13: The gate cases for AC-10 to AC-12 fail against the unfixed reader, and that run is recorded under `evidence/regression-testing/`.
+- [x] AC-14: The single-quoted payloads `pwsh -NoProfile -Command 'Set-Location C:BS LF poetry install'` and the same text with `pytest tests` are recognized as governed by the Poetry and test-execution gates in both runtimes.
+- [x] AC-15: For each gate in the Gate cases table, a governed command continued with one backslash that is denied today stays denied, and the ungoverned control is not denied. Each text in the Heredoc control cases table is denied with the unfixed and with the fixed reader in every runtime listed.
+- [x] AC-16: The full PowerShell suite passes. No test file of `main` is changed, except the expected value of a row that admitted a text G1 to G4 deny, and a row selection narrowed so that a test covers the same rows as before, each with the reason recorded, and no file listed as not writable under Existing test files is changed.
+- [x] AC-17: Every copy listed under Files to change equals its bundle copy; the reader, the command helper, and the direct helper are byte-identical in every directory listed there; the reader and both merge gates have at most 500 lines and the direct helper fewer than 700; and the reader function help states R1 to R3.
 - [ ] AC-18: For every changed production file, line coverage is at least 85% for each measured copy and does not drop from the baseline, and every changed executable line is covered.
-- [ ] AC-19: The branch diff changes no production file other than the copies listed under Files to change, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
+- [x] AC-19: The branch diff changes no production file other than the copies listed under Files to change, adds no production file, and changes no settings permission, hook registration, manifest, dependency list, skill, rule, `CLAUDE.md`, or `AGENTS.md`.
 - [ ] AC-20 (CI-dependent): The required CI checks, including the PowerShell tests on Windows and Linux where CI runs them, pass on the pull request head.
-- [ ] AC-21: In the recorded comparison of today's code and the changed code, which covers the gate classifications and the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text whose governed command runs loses its denial, and each kind of denial that disappears is listed with the reason why it is incorrect. If a text whose governed command runs loses its denial, work stops and the change does not merge.
-- [ ] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
-- [ ] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.
-- [ ] AC-24: In both runtimes, the merge gate denies two merges in each wrapped form listed under G1.
-- [ ] AC-25: In both runtimes, the merge gate denies a merge together with a `--disable-auto` command in both orders.
-- [ ] AC-26: In both runtimes, a denial under G1 has a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_MULTIPLE_ACTIONS: ` and says that each merge must be its own command.
-- [ ] AC-27: In both runtimes, a text that the review guard denies keeps the reason of the review guard when it also holds more than one merge.
-- [ ] AC-28: In both runtimes, each merge gate row in the table Commands that stay admitted is admitted when the session proves pull request 99.
-- [ ] AC-29: In both runtimes, each G1 row in the table Commands newly denied is denied.
-- [ ] AC-30: In both runtimes, `pwsh -c 'gh pr merge 12 --merge BS LF --squash'`, `$GH pr merge 99 --merge`, and `gh pr merge 99 --merge # it's the merge` are denied when the session proves pull request 99 only, with a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `.
-- [ ] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. The stage named in the reason may differ from the one for the second command alone, because the text is not one command.
-- [ ] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
-- [ ] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
-- [ ] AC-34: The pull request author gate denies each G4 text in the table Commands newly denied, also with `BS BS LF` between the commands, when the first command alone is admitted, with a reason that starts with `PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: `.
-- [ ] AC-35: The pull request author gate admits each of its rows in the table Commands that stay admitted when the single command is admissible.
-- [ ] AC-36: In both runtimes, the safety-stop texts N1, N3, N4, M1, and M3 are denied by the full merge gate decision, and P8 is recognized by `Test-ImplementationCommand`.
-- [ ] AC-37: For each of G1 to G4, the denial cases that today's code admits fail against the gate scripts without the new rule, and that run is recorded under `evidence/regression-testing/`.
+- [x] AC-21: In the recorded comparison of today's code and the changed code, which covers the gate classifications and the full decisions of the merge gate and the direct leg in both runtimes and of the pull request author gate on Claude, no text whose governed command runs loses its denial, and each kind of denial that disappears is listed with the reason why it is incorrect. If a text whose governed command runs loses its denial, work stops and the change does not merge.
+- [x] AC-22: In both runtimes, the merge gate denies a text with two actions for every kind of action listed under G1, including two mutation fields in one GraphQL call, also when the session proves one of the pull requests.
+- [x] AC-23: In both runtimes, the merge gate denies a merge of 99 and a merge of 12 in both orders with each separator listed under G1.
+- [x] AC-24: In both runtimes, the merge gate denies two merges in each wrapped form listed under G1.
+- [x] AC-25: In both runtimes, the merge gate denies a merge together with a `--disable-auto` command in both orders.
+- [x] AC-26: In both runtimes, a denial under G1 has a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_MULTIPLE_ACTIONS: ` and says that each merge must be its own command.
+- [x] AC-27: In both runtimes, a text that the review guard denies keeps the reason of the review guard when it also holds more than one merge.
+- [x] AC-28: In both runtimes, each merge gate row in the table Commands that stay admitted is admitted when the session proves pull request 99.
+- [x] AC-29: In both runtimes, each G1 row in the table Commands newly denied is denied.
+- [x] AC-30: In both runtimes, `pwsh -c 'gh pr merge 12 --merge BS LF --squash'`, `$GH pr merge 99 --merge`, and `gh pr merge 99 --merge # it's the merge` are denied when the session proves pull request 99 only, with a reason that starts with `EPIC_MERGE_GATE_BLOCKED: EPIC_MERGE_GATE_UNREADABLE_ACTION: `.
+- [x] AC-31: In both runtimes, each G3 text in the table Commands newly denied is denied with a reason of the direct leg. The stage named in the reason may differ from the one for the second command alone, because the text is not one command.
+- [x] AC-32: In both runtimes, each direct leg text in the table Commands that stay admitted is admitted.
+- [x] AC-33: The existing tests of the planner fan-in route of #1331 pass unchanged in both runtimes.
+- [x] AC-34: The pull request author gate denies each G4 text in the table Commands newly denied, also with `BS BS LF` between the commands, when the first command alone is admitted, with a reason that starts with `PR_AUTHOR_SKILL_BLOCKED: PR_AUTHOR_MULTIPLE_COMMANDS: `.
+- [x] AC-35: The pull request author gate admits each of its rows in the table Commands that stay admitted when the single command is admissible.
+- [x] AC-36: In both runtimes, the safety-stop texts N1, N3, N4, M1, and M3 are denied by the full merge gate decision, and P8 is recognized by `Test-ImplementationCommand`.
+- [x] AC-37: For each of G1 to G4, the denial cases that today's code admits fail against the gate scripts without the new rule, and that run is recorded under `evidence/regression-testing/`.
 
 ## Risks & Mitigations
 
