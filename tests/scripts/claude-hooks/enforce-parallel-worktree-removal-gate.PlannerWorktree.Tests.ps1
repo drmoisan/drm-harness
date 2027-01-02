@@ -42,6 +42,14 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             foreach ($key in $Git.Keys) { $script:GitResult[$key] = $Git[$key] }
         }
 
+        function Use-GateStateRead {
+            # Give one checkpoint path a state read other than the absent baseline.
+            param([string] $StatePath, [AllowNull()] $Text)
+            $script:GateStatePath = $StatePath
+            $script:GateStateText = $Text
+            Mock Get-RemovalGateStateRead -ParameterFilter { $Path -ceq $script:GateStatePath } { [pscustomobject]@{ Presence = 'Present'; Text = $script:GateStateText } }
+        }
+
         function Invoke-ParallelPlannerRow {
             # Run the gate for one command and return the decision.
             param([string] $Command = "git worktree remove $($script:Target)")
@@ -123,6 +131,78 @@ Describe 'enforce-parallel-worktree-removal-gate.ps1 planner branch' {
             Mock Test-CleanupWorktreeManifestAuthorizesRemoval { $true }
             (Invoke-ParallelPlannerRow).hookSpecificOutput.permissionDecision | Should -Be 'allow'
             Should -Invoke Invoke-PlannerWorktreeGitExe -Times 2 -Exactly
+        }
+    }
+
+    Context 'parallel planner rows (issue #1298)' {
+        BeforeAll {
+            # One named and one detached record of the same planning worktree path.
+            $script:ParallelNamed = '{"planner_worktrees":[{"branch":"replan/item-a","path":".claude/worktrees/agent-alpha","purpose":"preparation","preparation_status":"prepared","item_branch":"feature/item-a"}]}'
+            $script:ParallelDetached = $script:ParallelNamed.Replace('"branch":"replan/item-a"', '"branch":null')
+            $script:NamedListing = @('worktree /synthetic-worktrees/session', 'branch refs/heads/main', '', "worktree $($script:Target)", 'branch refs/heads/replan/item-a', '')
+            $script:DetachedListing = @('worktree /synthetic-worktrees/session', 'branch refs/heads/main', '', "worktree $($script:Target)", 'HEAD abc1234', 'detached', '')
+        }
+        BeforeEach {
+            Mock Get-ParallelWorktreeRemovalGateCheckpointContent { '{"route_id":"parallel","items":[]}' }
+            Mock Get-ParallelWorktreeRemovalGateEpicCheckpointContent { '{"features":[]}' }
+            Mock Get-PlannerWorktreeCheckpointText {
+                if ($AdditionalRelativePath -ccontains 'artifacts/orchestration/parallel-planner-state.json') {
+                    [pscustomobject]@{ Root = '/synthetic-worktrees/session'; Text = $script:ParallelText; RelativePath = 'artifacts/orchestration/parallel-planner-state.json' }
+                }
+            }
+            Mock Invoke-PlannerWorktreeGitExe {
+                param([string[]] $GitArgs)
+                $lines = switch ($GitArgs[2]) { 'worktree' { $script:ParallelListing } 'rev-parse' { 'abc1234' } default { @() } }
+                [pscustomobject]@{ ExitCode = 0; Output = $lines }
+            }
+        }
+
+        It 'allows a recorded named parallel planning worktree' {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+        }
+        It 'allows a recorded detached parallel planning worktree' {
+            $script:ParallelText = $script:ParallelDetached
+            $script:ParallelListing = $script:DetachedListing
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'allow' -Because $output.permissionDecisionReason
+        }
+        It 'denies an unrecorded parallel planning worktree with the unchanged text' {
+            $script:ParallelText = $script:ParallelNamed.Replace('replan/item-a', 'replan/item-b').Replace('agent-alpha', 'agent-beta')
+            $script:ParallelListing = $script:NamedListing
+            (Invoke-ParallelPlannerRow).hookSpecificOutput.permissionDecisionReason | Should -BeExactly $script:DenySource.Replace('$worktreePath', $script:Target)
+        }
+        It 'denies a parallel planning worktree that contains a registered worktree' {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing + @("worktree $($script:Target)/.claude/worktrees/agent-inner", 'branch refs/heads/inner', '')
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenySource.Replace('$worktreePath', $script:Target) + " Planner worktree: PLANNER_WORKTREE_IN_USE: the worktree contains the registered worktree '$($script:Target)/.claude/worktrees/agent-inner'.")
+        }
+        It 'denies a parallel planning worktree with <Case>' -ForEach @(
+            @{ Case = 'a truncated parallel checkpoint'; File = '/synthetic-worktrees/main/artifacts/orchestration/parallel-orchestrator-state.json'; Text = '{"route_id":' }
+            @{ Case = 'an unreadable target checkpoint'; File = '/synthetic-worktrees/session/.claude/worktrees/agent-alpha/artifacts/orchestration/orchestrator-state.json'; Text = $null }
+        ) {
+            $script:ParallelText = $script:ParallelNamed
+            $script:ParallelListing = $script:NamedListing
+            Use-GateStateRead -StatePath $File -Text $Text
+            $output = (Invoke-ParallelPlannerRow).hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeLike "* Planner worktree: PLANNER_WORKTREE_IN_USE: the checkpoint '$File' *."
+        }
+        It 'denies <Flag> for a <Kind> parallel record' -ForEach @(
+            @{ Flag = '--force'; Kind = 'named'; Label = "branch 'replan/item-a'" }
+            @{ Flag = '-f'; Kind = 'named'; Label = "branch 'replan/item-a'" }
+            @{ Flag = '--force'; Kind = 'detached'; Label = "detached worktree '.claude/worktrees/agent-alpha'" }
+            @{ Flag = '-f'; Kind = 'detached'; Label = "detached worktree '.claude/worktrees/agent-alpha'" }
+        ) {
+            $script:ParallelText = if ($Kind -eq 'named') { $script:ParallelNamed } else { $script:ParallelDetached }
+            $script:ParallelListing = if ($Kind -eq 'named') { $script:NamedListing } else { $script:DetachedListing }
+            $output = (Invoke-ParallelPlannerRow -Command "git worktree remove $Flag $($script:Target)").hookSpecificOutput
+            $output.permissionDecision | Should -BeExactly 'deny'
+            $output.permissionDecisionReason | Should -BeExactly ($script:DenySource.Replace('$worktreePath', $script:Target) + " Planner worktree: PLANNER_WORKTREE_COMMAND_NOT_PLAIN: $Label is removed only by a plain git worktree remove command.")
         }
     }
 }
