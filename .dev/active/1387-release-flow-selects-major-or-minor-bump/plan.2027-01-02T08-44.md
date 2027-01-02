@@ -54,7 +54,7 @@
   - The 2.0.6 to 3.0.0 test uses the real `Get-NpmVersion` and `Set-CodexMcpVersionPin` over mocked `Test-Path`, `Get-Content`, and `Set-Content`. The mocked manifest version is 2.0.6 until the npm mock receives `major`, and 3.0.0 after it.
   - In "opens the release PR, waits for checks, merges, pulls main, and invokes tag push", child 0 becomes exactly `-ConfirmToken`, `yes`, `-BumpLevel`, `patch`; child 1 stays `-ConfirmToken`, `yes`.
   - Acceptance: `<FEATURE>/evidence/regression-testing/fail-before.scripts.<timestamp>.md` records a run of the three files in which every new or changed level, refusal, pass-through, and help test fails, and lists each by name. The omitted-level test of `Invoke-FullRelease.ps1` passes before and after the change, and the artifact states this.
-- [ ] [P1-T2] [expect-fail] Add the task and documentation tests in `tests/scripts/workflows/ReleaseBumpLevel.Contract.Tests.ps1`.
+- [x] [P1-T2] [expect-fail] Add the task and documentation tests in `tests/scripts/workflows/ReleaseBumpLevel.Contract.Tests.ps1`.
   - Context:
     - Edit: `tests/scripts/workflows/ReleaseBumpLevel.Contract.Tests.ps1` | `ReleaseBumpLevel input offers patch minor and major with patch as default`
     - Match: `tests/scripts/workflows/VsCodeQualityTasks.Tests.ps1` | `.vscode/tasks.json quality task invariants`
