@@ -12,8 +12,12 @@
     Covered tools: Write and Edit (tool_input.file_path), NotebookEdit (tool_input.notebook_path),
     and Bash for the modelled write commands of ux-write-boundary-command.ps1 (output redirection,
     cp, mv, tee, sed -i, touch, mkdir, and rm with literal operands). A matched file tool whose path
-    field is absent or empty, which covers legacy MultiEdit, and an operand that cannot be derived
-    on a modelled Bash write command, are denied while a run is active in the session-root worktree.
+    field is absent or empty, which covers legacy MultiEdit, is denied while a run is active in the
+    session-root worktree. A hidden target, which is an operand that cannot be derived on a modelled
+    Bash write command, is denied while a run is active, until G1, G2, G3, and G4 each have
+    the recorded status approved. Issue #1386 introduced this exception to AC-36 of issue #1327. The
+    statuses are compared, and no hash is recomputed. The state that decides is the one of the
+    session-root worktree, also for a hidden target in a sibling worktree.
 
     Outcomes: with no ux-state.json in the target worktree and no receipt-store target the hook
     emits nothing. A denied call emits the PreToolUse deny decision JSON and exits 0; the reason
@@ -25,7 +29,7 @@
     Uncovered classes (listed apart from the covered tools):
       - Bash targets not visible in command text: variables, substitutions, and shell-expanded
         globs outside modelled commands. On a modelled write command such an operand is denied
-        while a run is active.
+        while a run is active, until all four gates are approved (issue #1386).
       - Recognized command forms, reported while a run is active and never denied: script files,
         interpreters with inline programs, xargs, find -exec, git checkout and git apply, package
         scripts, and formatters with a write option.
@@ -39,6 +43,22 @@
     under the receipt store root is denied with and without a run. A text of plain forms in which a
     message heredoc hides an operand or an option name gives such records as well, and its literal
     operands stay exact targets, each judged by the gate state of its own worktree.
+    A text that holds an operand that
+    cannot be derived and names the parent folder of the store as a whole path segment, or directly
+    after a variable, is denied as a store write in every state (issue #1386).
+    A hidden target of a call whose working directory is the parent folder of the store or a folder
+    below it is denied as a store write in every state, whatever the text names.
+    Accepted cost: a text that only reads the store and also holds a target that cannot be derived is
+    denied in every state, with no run too.
+    Limits: the name rule does not recognize a path held wholly in a variable set elsewhere, a glob
+    in the folder name, a script file, and the literal parent folder itself. The comparison of the
+    name is case-sensitive, so on a file system that ignores case the folder name in another letter
+    case is not recognized.
+    The accepted cost applies to every text with a hidden target that names the folder, not only to
+    one that reads the store, and to every call with a hidden target from such a working directory.
+    A folder name that a variable, a brace expansion, or an escape sequence forms only in part is not
+    recognized. The working directory is compared as text and with letter case, the drive letter
+    included.
 
     Limit statement (DD-12): the receipt prevents fabrication by assertion.
     It is not cryptographic authentication.
@@ -78,8 +98,9 @@ function Get-UxWriteBoundaryEntryWorktreeState {
     .SYNOPSIS
         Return the gate state and the profile patterns of one worktree for the policy.
     .OUTPUTS
-        Hashtable with StateStatus, PermittedScope, ProductionPattern, PreviewPattern, and
-        ProfileUnreadable. The state file is read at most once.
+        Hashtable with StateStatus, PermittedScope, EveryGateApproved (G1 to G4 each have the
+        recorded status approved), ProductionPattern, PreviewPattern, and ProfileUnreadable. The
+        state file is read at most once.
     #>
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -90,7 +111,7 @@ function Get-UxWriteBoundaryEntryWorktreeState {
         [AllowEmptyString()] [string] $ProfileRoot = ''
     )
 
-    $result = @{ StateStatus = 'none'; PermittedScope = 'none'; ProductionPattern = @(); PreviewPattern = @(); ProfileUnreadable = $false }
+    $result = @{ StateStatus = 'none'; PermittedScope = 'none'; EveryGateApproved = $false; ProductionPattern = @(); PreviewPattern = @(); ProfileUnreadable = $false }
     $statePath = $Root.TrimEnd('/', '\') + '/' + $script:UxWriteBoundaryEntryStatePath
     $present = $true
     try { $present = [bool] (& $StateExists $statePath) } catch { $present = $true }
@@ -105,7 +126,10 @@ function Get-UxWriteBoundaryEntryWorktreeState {
             if ($slug -isnot [string] -or $slug -cnotmatch $script:UxWriteBoundaryEntrySlugPattern) {
                 $result.StateStatus = 'invalid'
             } else {
-                $result.PermittedScope = [string] (Get-UxGateState -State $read.State).PermittedScope
+                $gateState = Get-UxGateState -State $read.State
+                $gate = $gateState.Gates
+                $result.PermittedScope = [string] $gateState.PermittedScope
+                $result.EveryGateApproved = $gate.Count -eq 4 -and @('G1', 'G2', 'G3', 'G4' | Where-Object { $gate[$_].Status -ceq 'approved' }).Count -eq 4
                 $result.StateStatus = 'active'
             }
         }
@@ -161,6 +185,53 @@ function Resolve-UxWriteBoundaryEntryStoreOperand {
     if ($blank -gt 0 -and [string]::Equals($path, $store.Substring(0, $blank), [System.StringComparison]::Ordinal)) { $path = $store }
     $inStore = [string]::Equals($path, $store, [System.StringComparison]::Ordinal) -or $path.StartsWith($store + '/', [System.StringComparison]::Ordinal)
     return [pscustomobject]@{ Path = $path; InStore = $inStore }
+}
+
+function Test-UxWriteBoundaryEntryStoreNamed {
+    <#
+    .SYNOPSIS
+        Return true when a command text names the folder that holds the receipt store (issue #1386).
+    .DESCRIPTION
+        The name is the parent folder of the store root. Line continuations and quotes are removed,
+        and two forms are tested: each backslash as a forward slash, and each backslash removed. The
+        name matches with no letter, digit, dot, underscore, or hyphen directly before or after it. It
+        also matches directly after a plain variable reference, which can end with a slash.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $CommandText,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+    )
+
+    $segment = @((Resolve-UxWriteBoundaryPathText -Path $StoreRoot).Split('/') | Where-Object { $_.Length -gt 0 })
+    if ($segment.Count -lt 2) { return $false }
+    $pattern = '(?:(?<![\p{L}\p{Nd}._-])|(?<=\$[\p{L}\p{Nd}_]+))' + [regex]::Escape($segment[-2]) + '(?![\p{L}\p{Nd}._-])'
+    $text = ([string] $CommandText) -creplace '\\\r?\n', '' -creplace '["'']', ''
+    return (($text.Replace('\', '/') -cmatch $pattern) -or ($text.Replace('\', '') -cmatch $pattern))
+}
+
+function Test-UxWriteBoundaryEntryStoreCwd {
+    <#
+    .SYNOPSIS
+        Return true when a working directory is the parent folder of the receipt store or a folder below it (issue #1386).
+    .DESCRIPTION
+        Both paths are resolved in the text only, and whole segments are compared with letter case.
+        An empty working directory, an empty store root, and a store root with fewer than two
+        segments give false.
+    #>
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param(
+        [AllowNull()] [AllowEmptyString()] [string] $Cwd,
+        [AllowNull()] [AllowEmptyString()] [string] $StoreRoot
+    )
+
+    $folder = Resolve-UxWriteBoundaryPathText -Path $Cwd
+    $store = Resolve-UxWriteBoundaryPathText -Path $StoreRoot
+    $cut = $store.LastIndexOf('/')
+    if ($folder.Length -eq 0 -or $cut -lt 1) { return $false }
+    return ($folder + '/').StartsWith($store.Substring(0, $cut + 1), [System.StringComparison]::Ordinal)
 }
 
 function Get-UxWriteBoundaryEntryTarget {
@@ -221,6 +292,17 @@ function Get-UxWriteBoundaryEntryTarget {
                     $absolute = Resolve-UxWriteBoundaryEntryStoreOperand -Operand ([string] $word) -Cwd $Cwd -ProfilePath $ProfilePath -StoreRoot $StoreRoot
                     if ($absolute.InStore) { $storeTarget.Add(@{ Path = [string] $word; AbsolutePath = $absolute.Path; ForcedCode = $code.TargetNotDerivable }) }
                 }
+            }
+            # An operand that cannot be derived is a store write in every state when the text names the store folder,
+            # or when the working directory is that folder or lies below it (issue #1386).
+            if ($operandList.Count -gt 0 -and $storeTarget.Count -eq 0) {
+                $entry = @{ Path = ''; AbsolutePath = $StoreRoot; ForcedCode = $code.TargetNotDerivable }
+                if (Test-UxWriteBoundaryEntryStoreNamed -CommandText $command -StoreRoot $StoreRoot) {
+                    $entry.Path = 'the receipt store named in the command text'
+                } elseif (Test-UxWriteBoundaryEntryStoreCwd -Cwd $Cwd -StoreRoot $StoreRoot) {
+                    $entry.Path = 'the receipt store of the working directory'
+                }
+                if ($entry.Path) { $storeTarget.Add($entry) }
             }
             $target.AddRange($storeTarget)
             $target.AddRange($otherTarget)
@@ -306,6 +388,7 @@ function Invoke-UxWriteBoundaryDecision {
             $policyArgument = @{
                 Target = @($target); StateStatus = $state.StateStatus; PermittedScope = $state.PermittedScope; StoreRoot = $storeRoot
                 ProductionPattern = $state.ProductionPattern; PreviewPattern = $state.PreviewPattern; ProfileUnreadable = $state.ProfileUnreadable
+                EveryGateApproved = $state.EveryGateApproved
             }
             $decisionList.Add((Get-UxWriteBoundaryDecision @policyArgument))
         }
@@ -315,7 +398,7 @@ function Invoke-UxWriteBoundaryDecision {
         $active = $true
         try { $active = [bool] (& $StateExists ($session + '/' + $script:UxWriteBoundaryEntryStatePath)) } catch { $active = $true }
         if (-not $active) { return $null }
-        $decision = Get-UxWriteBoundaryDecision -StateStatus 'internal-error' -Target @(@{ Path = 'the tool call'; AbsolutePath = ''; ForcedCode = $script:UxWriteBoundaryReasonCode.InternalError })
+        $decision = Get-UxWriteBoundaryDecision -EveryGateApproved:$false -StateStatus 'internal-error' -Target @(@{ Path = 'the tool call'; AbsolutePath = ''; ForcedCode = $script:UxWriteBoundaryReasonCode.InternalError })
     }
 
     if ($decision.Decision -ceq 'deny') {

@@ -18,6 +18,13 @@
 
 .PARAMETER ObservationPath
     JSON observation of one Penpot tool call.
+    The input-file form is a .json file that holds one JSON object, in a folder under the temporary
+    folder of the operating system, outside every registered worktree. The scratch rule (#1026) of
+    the preimplementation gate admits such a file with no checkpoint. The gate refuses it in three
+    cases: with a registered worktree under the temporary folder, on Codex through apply_patch, and
+    in an epic scope. In the first two cases the step then needs a ready checkpoint of the session's
+    feature. In an epic scope, no checkpoint admits the file, so the step then needs a session in a
+    feature worktree with a ready checkpoint.
 
 .PARAMETER FileId
     Explicit Penpot file.
@@ -32,7 +39,7 @@
     Write kind for next and record: create or property-change.
 
 .PARAMETER PayloadPath
-    JSON payload of the write for next and record.
+    JSON payload of the write for next and record, in the input-file form of ObservationPath.
 
 .PARAMETER State
     Record state: planned, dispatched, confirmed, or failed. Only resume records unknown.
@@ -47,7 +54,7 @@
     Optional SHA-256 that the plugin computed over the export.
 
 .EXAMPLE
-    pwsh -File .claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1 -Action capability -WorkflowSlug settings-redesign -ObservationPath observation.json
+    pwsh -File .claude/lib/ux-evidence/Invoke-UxPenpotAdapter.ps1 -Action capability -WorkflowSlug settings-redesign -ObservationPath <temporary folder>/ux-penpot/observation.json
 #>
 [CmdletBinding()]
 param(

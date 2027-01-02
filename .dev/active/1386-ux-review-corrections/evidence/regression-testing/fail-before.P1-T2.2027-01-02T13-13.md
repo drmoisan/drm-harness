@@ -1,0 +1,122 @@
+# Fail-before run of [P1-T2] (issue #1386, AC-2 to AC-4)
+
+Timestamp: 2027-01-02T13-13
+Command: `run-test-suite.sh pester -TestPath tests/scripts/claude-hooks/enforce-ux-write-boundary.ApprovedGates.Tests.ps1 tests/scripts/codex-hooks/enforce-ux-write-boundary.ApprovedGates.Tests.ps1 tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation.Discovery.Tests.ps1`
+EXIT_CODE: 1
+ExpectedExitCode: 1
+Output Summary: 1202 tests: 1090 passed, 112 failed (56 for each runtime). No entry file and no policy file was changed before this run. Exactly the tests that the plan marks "fail before" fail: 4 cases of AC-2, 49 cases of `AC-4 refuses`, and 3 near misses for each runtime. Every AC-3 case, the three cases of the readable text, and the 1023 tests of the suite guard pass.
+
+Failing cases (expected):
+
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-2 does not refuse mkdir -p with a variable with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-2 does not refuse npm test with a redirection to a variable with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-2 does not refuse rm -rf with a glob with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-2 does not refuse a heredoc written to a variable path with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with no run
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 has the unknown status revoked
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the state file is unreadable
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the state file is malformed
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the gate evaluation throws
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the profile is unreadable with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the profile holds a malformed pattern with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 does not refuse the near miss .drm-harness-other with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 does not refuse the near miss drm-harness with four gates approved
+- enforce-ux-write-boundary.ps1 (Claude): approved gates and the receipt store.AC-4 does not refuse the near miss .claude/lib/ux-approval/ with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-2 does not refuse mkdir -p with a variable with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-2 does not refuse npm test with a redirection to a variable with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-2 does not refuse rm -rf with a glob with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-2 does not refuse a heredoc written to a variable path with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store path behind a home variable as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable file name in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a variable that the same text sets to the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm after cd into the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob after cd into the parent folder as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a substitution and a glob in the store as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the parent folder as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with no run
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with no gate approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a store folder name with a wildcard as a store write with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G1 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G3 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is not_started and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is in_review and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is stale and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G4 is reopened and the other gates are approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write G2 has the unknown status revoked
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the state file is unreadable
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the state file is malformed
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the gate evaluation throws
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the profile is unreadable with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 refuses rm of a glob in the store as a store write the profile holds a malformed pattern with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 does not refuse the near miss .drm-harness-other with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 does not refuse the near miss drm-harness with four gates approved
+- enforce-ux-write-boundary.ps1 (Codex): approved gates and the receipt store.AC-4 does not refuse the near miss .claude/lib/ux-approval/ with four gates approved
