@@ -172,15 +172,15 @@ Sibling item #1386 merges into the integration branch first. It removes one refu
 
 ## Acceptance Criteria
 
-- [ ] AC-1: The reader files are split by responsibility before logic is added. Each part keeps its four byte-identical copies, is loaded by the hooks on both runtimes, is listed in the manifests and parity checks that list its siblings, and stays within the line bound of its parity test without raising that bound. The split alone changes no result.
-- [ ] AC-2: A `cp`, `mv`, or `sed` command with a span in an option name is unreadable and goes through rules Q and S. It is refused with a governed path while a run is active, and with a path under the approval receipt store with and without a run, on both runtimes. Failing tests come first.
-- [ ] AC-3: Over generated texts, the hook decision of the new reader is compared with the decision of the reader before #1381 (commit 4e067b323f3284ad7cd7f720ebba74cb9d900e29). No refusal is lost and no approval-store path is lost, with no excepted class. The record states the generator, the seed, the number of texts, and the result. If F8 is not corrected, its texts are the one difference that AC-7 names.
-- [ ] AC-4: Ordinary commands stay admitted: a commit with a here-document message and a Co-Authored-By line, a pull request body, and a read-only command with a span.
-- [ ] AC-5: The file-tool rule of the UX agent write-scope hook recognizes an approval path and the run-state file without regard to letter case and trailing dots, in the same way as the command rule of that hook. Tests use synthetic Windows and POSIX path forms.
-- [ ] AC-6: The implementation handoff writer refuses a list that holds an empty list or an empty object with its named refusal line and exit code. It no longer ends with an exception, and it writes nothing.
-- [ ] AC-7: Finding F8 of #1381 (a counted span removes the exact targets of literal operands beside it, so a removal in a sibling worktree with its own run is not refused) is corrected if the change is small and in the same function. Otherwise it is recorded as a follow-up with the reason.
-- [ ] AC-8: `docs/ux-gated-workflow.md` states what was verified live in the Penpot scenario and what is open, and the #1330 spec states that #1327 is merged. No acceptance criterion is changed.
-- [ ] AC-9: Failures that the CI run of pull request #1384 shows, Windows jobs included, are corrected, or their cause outside this change is recorded.
+- [x] AC-1: The reader files are split by responsibility before logic is added. Each part keeps its four byte-identical copies, is loaded by the hooks on both runtimes, is listed in the manifests and parity checks that list its siblings, and stays within the line bound of its parity test without raising that bound. The split alone changes no result.
+- [x] AC-2: A `cp`, `mv`, or `sed` command with a span in an option name is unreadable and goes through rules Q and S. It is refused with a governed path while a run is active, and with a path under the approval receipt store with and without a run, on both runtimes. Failing tests come first.
+- [x] AC-3: Over generated texts, the hook decision of the new reader is compared with the decision of the reader before #1381 (commit 4e067b323f3284ad7cd7f720ebba74cb9d900e29). No refusal is lost and no approval-store path is lost, with no excepted class. The record states the generator, the seed, the number of texts, and the result. If F8 is not corrected, its texts are the one difference that AC-7 names.
+- [x] AC-4: Ordinary commands stay admitted: a commit with a here-document message and a Co-Authored-By line, a pull request body, and a read-only command with a span.
+- [x] AC-5: The file-tool rule of the UX agent write-scope hook recognizes an approval path and the run-state file without regard to letter case and trailing dots, in the same way as the command rule of that hook. Tests use synthetic Windows and POSIX path forms.
+- [x] AC-6: The implementation handoff writer refuses a list that holds an empty list or an empty object with its named refusal line and exit code. It no longer ends with an exception, and it writes nothing.
+- [x] AC-7: Finding F8 of #1381 (a counted span removes the exact targets of literal operands beside it, so a removal in a sibling worktree with its own run is not refused) is corrected if the change is small and in the same function. Otherwise it is recorded as a follow-up with the reason.
+- [x] AC-8: `docs/ux-gated-workflow.md` states what was verified live in the Penpot scenario and what is open, and the #1330 spec states that #1327 is merged. No acceptance criterion is changed.
+- [x] AC-9: Failures that the CI run of pull request #1384 shows, Windows jobs included, are corrected, or their cause outside this change is recorded.
 
 ## Risks & Mitigations
 
