@@ -116,10 +116,10 @@ If a target is missed, the measurement is reported and the criterion stays open.
 - [x] AC7: Every job in the scope of section 5 has `timeout-minutes`. The contract test derives the jobs from `ci.yml`, fails for a job without a limit, and names the `harness-*.yml` exception.
 - [x] AC8: The documents in section 6 match the new behavior, and the mirror and brief contract tests pass.
 - [x] AC9: The full local toolchain passes, and the temporary workflow and the failing probe test are not in the pull request diff.
-- [ ] AC10 (CI-dependent): The shard matrix, job names, check names, existing artifact names, and the number of jobs in a full run equal those before the change, compared with a full run of the same event type (38 jobs on `main`, 32 to 38 on a pull request, depending on the harness self-test selection).
-- [ ] AC11 (CI-dependent): The number of discovered tests equals that of the merge-base run, apart from tests that this change adds, and the completeness and count checks pass. The same comparison holds for the Linux job.
-- [ ] AC12 (CI-dependent): Merged PowerShell line coverage is not below the merge-base run (97.3%), and no changed PowerShell production file is below 85%.
-- [ ] AC13 (CI-dependent): At least two full CI runs on the pull request each end within 15 minutes of the start of their first job. Queue time is reported separately.
+- [x] AC10 (CI-dependent): The shard matrix, job names, check names, existing artifact names, and the number of jobs in a full run equal those before the change, compared with a full run of the same event type (38 jobs on `main`, 32 to 38 on a pull request, depending on the harness self-test selection).
+- [x] AC11 (CI-dependent): The number of discovered tests equals that of the merge-base run, apart from tests that this change adds, and the completeness and count checks pass. The same comparison holds for the Linux job.
+- [x] AC12 (CI-dependent): Merged PowerShell line coverage is not below the merge-base run (97.3%), and no changed PowerShell production file is below 85%.
+- [x] AC13 (CI-dependent): At least two full CI runs on the pull request each end within 15 minutes of the start of their first job. Queue time is reported separately.
 - [ ] AC14 (CI-dependent): Each PowerShell job takes about 8 minutes or less on a normal runner.
 - [x] AC15 (CI-dependent): The failure probe shows that a shard with a failing test fails, prints the log of the failed child, and uploads it. The run link is recorded under `evidence/`.
 
