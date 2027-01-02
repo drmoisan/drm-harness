@@ -146,7 +146,7 @@ Describe 'enforce-epic-merge-gate one merge for each text (issue #1367)' {
         Import-Module (Resolve-Path (Join-Path $PSScriptRoot '../../../.claude/lib/worktree-resolution/WorktreeItemResolution.psm1')).Path -ErrorAction Stop
         Import-Module (Resolve-Path (Join-Path $PSScriptRoot '../../../.claude/lib/worktree-resolution/WorktreeRunResolution.psm1')).Path -ErrorAction Stop
         Mock Get-ChildOrchestratorCheckpointContent { $null }
-        Mock Get-EpicOrchestratorCheckpointContent { '{"epic_merge_pr":{"pr_number":99,"ci_gate":{"conclusion":"success"}}}' }
+        Mock Get-EpicOrchestratorCheckpointContent { $null }
         Mock Get-ParallelOrchestratorCheckpointContent { $null }
         Mock Get-WorktreeItemCheckpointText -ModuleName WorktreeItemResolution { $null }
         Mock Get-WorktreeItemLiveRoot -ModuleName WorktreeItemResolution { $null }
@@ -172,6 +172,11 @@ Describe 'enforce-epic-merge-gate one merge for each text (issue #1367)' {
             $decision = Invoke-EpicMergeGateDecision -ToolInputRaw $envelope
             return [pscustomobject]@{ Decision = [string]$decision.hookSpecificOutput.permissionDecision; Reason = [string]$decision.hookSpecificOutput.permissionDecisionReason }
         }
+    }
+
+    BeforeEach {
+        # The baseline reads no state; each row then gets the epic checkpoint that records 99.
+        Mock Get-EpicOrchestratorCheckpointContent { '{"epic_merge_pr":{"pr_number":99,"ci_gate":{"conclusion":"success"}}}' }
     }
 
     It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }

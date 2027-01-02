@@ -27,6 +27,17 @@ BeforeDiscovery {
     )
 }
 
+BeforeAll {
+    # Baseline isolation of the shared read seams for every Describe. No hook is loaded here, so the
+    # seams that a hook defines are mocked again in the BeforeAll that loads the hook.
+    . (Join-Path $PSScriptRoot 'EpicStateIsolation.Baseline.Helpers.ps1')
+    Register-EpicStateBaselineMock -Seam 'Get-EpicScopeCheckpointText', 'Get-OrchestratorStateCheckpoint', 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText', 'Get-CleanupWorktreeManifestContent' -Surface 'Claude'
+    if (Get-Command Get-PrAuthorCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-PrAuthorCheckpointContent { $null } }
+    if (Get-Command Get-PrAuthorReceiptContent -ErrorAction SilentlyContinue) { Mock Get-PrAuthorReceiptContent { $null } }
+    if (Get-Command Get-ParallelWorktreeRemovalGateCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-ParallelWorktreeRemovalGateCheckpointContent { $null } }
+    if (Get-Command Get-ParallelWorktreeRemovalGateEpicCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-ParallelWorktreeRemovalGateEpicCheckpointContent { $null } }
+}
+
 Describe 'pr-author skill gate, claude copy (issue #1367)' {
     BeforeAll {
         $script:RepoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path

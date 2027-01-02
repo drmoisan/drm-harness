@@ -74,12 +74,10 @@ Describe 'direct leg with more than one target, <Runtime> copy (issue #1367)' -F
         Mock Invoke-DocsOnlyGhExe { throw 'The direct leg must not start gh.' }
         Mock Invoke-DocsOnlyGitExe { [pscustomobject]@{ ExitCode = 1; Output = '' } }
         Mock Invoke-DocsOnlyGitExe -ParameterFilter { ($GitArgs -join ' ') -ceq 'worktree list --porcelain' } -MockWith { [pscustomobject]@{ ExitCode = 0; Output = $script:ListingText } }
-        if ($Runtime -ceq 'claude') {
-            Mock Get-EpicMergeGateSessionWorktreeRoot { $script:Session }
-            Mock Get-ChildOrchestratorCheckpointContent { $null }
-            Mock Get-ParallelOrchestratorCheckpointContent { $null }
-            Mock Get-EpicOrchestratorCheckpointContent { if (([string]$Path).Replace([char]92, '/') -clike '/int/*orchestrator-state.json') { $script:EpicText } }
-        }
+        # Only the Claude gate has these read seams; the Codex gate receives its readers as arguments.
+        if (Get-Command Get-ChildOrchestratorCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-ChildOrchestratorCheckpointContent { $null } }
+        if (Get-Command Get-ParallelOrchestratorCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-ParallelOrchestratorCheckpointContent { $null } }
+        if (Get-Command Get-EpicOrchestratorCheckpointContent -ErrorAction SilentlyContinue) { Mock Get-EpicOrchestratorCheckpointContent { $null } }
 
         function Initialize-DirectRow {
             # Select the session root and the worktree listing of one row.
@@ -106,6 +104,13 @@ Describe 'direct leg with more than one target, <Runtime> copy (issue #1367)' -F
             }
             if ($null -eq $decision) { return [pscustomobject]@{ Decision = 'allow'; Reason = '' } }
             return [pscustomobject]@{ Decision = [string]$decision.hookSpecificOutput.permissionDecision; Reason = [string]$decision.hookSpecificOutput.permissionDecisionReason }
+        }
+    }
+
+    BeforeEach {
+        if ($Runtime -ceq 'claude') {
+            Mock Get-EpicMergeGateSessionWorktreeRoot { $script:Session }
+            Mock Get-EpicOrchestratorCheckpointContent { if (([string]$Path).Replace([char]92, '/') -clike '/int/*orchestrator-state.json') { $script:EpicText } }
         }
     }
 

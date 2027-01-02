@@ -76,9 +76,8 @@ Describe 'enforce-pr-author-skill one command for each text (issue #1367)' {
         Mock Get-PrAuthorCheckpointContent { $null }
         Mock Get-PrContextArtifactExistence { $true }
         Mock Invoke-OrchestratorStatePreflight { @{ HasErrors = $false; ErrorText = '' } }
-        # The body is the single byte 0x41; the receipt holds its SHA-256 and is newer than the summary.
+        Mock Get-PrAuthorReceiptContent { $null }
         Mock Get-PrBodyFileBytes { [byte[]]@(0x41) }
-        Mock Get-PrAuthorReceiptContent { '{"number":12,"sha256":"559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd","created_at":"2026-06-24T12:00:05Z"}' }
         Mock Get-PrContextSummaryLastWriteUtc { [DateTime]::Parse('2026-06-24T12:00:00Z').ToUniversalTime() }
         Mock Resolve-PrAuthorWorktreeTarget { [pscustomobject]@{ Status = 'SessionRoot'; WorktreeRoot = '/synthetic-worktrees/session-1367'; ReasonCode = $null; Detail = 'session root' } }
 
@@ -93,6 +92,11 @@ Describe 'enforce-pr-author-skill one command for each text (issue #1367)' {
             $decision = Invoke-PrAuthorSkillDecision -ToolInputRaw (@{ tool_name = 'Bash'; tool_input = @{ command = $Command } } | ConvertTo-Json -Compress -Depth 5)
             return [pscustomobject]@{ Decision = [string]$decision.hookSpecificOutput.permissionDecision; Reason = [string]$decision.hookSpecificOutput.permissionDecisionReason }
         }
+    }
+
+    BeforeEach {
+        # The body is the single byte 0x41; the receipt holds its SHA-256 and is newer than the summary.
+        Mock Get-PrAuthorReceiptContent { '{"number":12,"sha256":"559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd","created_at":"2026-06-24T12:00:05Z"}' }
     }
 
     It 'baseline mock interception probe' { Invoke-EpicStateInterceptionProbe -Surface 'Claude' -Seam 'Get-EpicScopeCheckpointText', 'Get-WorktreeItemCheckpointText', 'Get-WorktreeItemLiveRoot', 'Get-WorktreeRunCheckpointText' }
