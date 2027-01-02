@@ -49,7 +49,7 @@
   - Then add `--dist worksteal` to the pytest command of the shard step, and a short YAML comment above the step with the reason: the default mode leaves one worker alone with the slow tests at the end. Put the comment outside the `run` text.
   - Existing tests of this step stay unchanged and pass, among them `test_pytest_step_runs_xdist_workers`, `test_pytest_step_uses_bare_cov_with_branch`, and `test_pyproject_addopts_carries_no_xdist_flag`; they assert other tokens.
   - Acceptance: both failing runs are recorded, every test in the contract file passes, and the diff of the workflow against the merge base of `origin/main` and `HEAD` contains only the flag and the comment.
-- [ ] [P1-T2] Reject repeated test ids in `scripts/ci/Select-PythonTestShard.ps1`, function `Test-PythonTestShardResult`, with tests in `tests/scripts/ci/Select-PythonTestShard.Tests.ps1`.
+- [x] [P1-T2] Reject repeated test ids in `scripts/ci/Select-PythonTestShard.ps1`, function `Test-PythonTestShardResult`, with tests in `tests/scripts/ci/Select-PythonTestShard.Tests.ps1`.
   - First add these cases. Each fixture has complete shards, and its collected count equals its JUnit sum unless stated otherwise:
     - `SH13-DUPLICATE-ID-ONE-REPORT`: a repeated id inside one report throws, and the message holds the class name and the test name.
     - `SH13-DUPLICATE-ID-TWO-REPORTS`: the same for an id that occurs in two reports.
