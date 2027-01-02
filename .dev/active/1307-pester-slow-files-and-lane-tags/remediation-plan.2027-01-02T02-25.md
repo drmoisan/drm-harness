@@ -78,7 +78,7 @@
   - The artifact has one row per rewritten function with the answer to each question of DD-3, and a run of each `Array.Sort` call with an unsorted input.
   - A further difference is corrected in this task, with a case that fails first, in the existing suite of that file and with its mirror copies. An intended change of the spec is recorded as such and not reverted.
   - Acceptance: 0 differences for the committed and the generated inputs, and no open row.
-- [ ] [P1-T5] [phase-gate] Run the gate over the union of the [P1-T1] to [P1-T4] selections (all `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation*.Tests.ps1` files and `tests/scripts/claude-runtime/test-name-uniqueness.Tests.ps1`, plus the suite of any file that [P1-T4] corrected) and record `<FEATURE>/evidence/qa-gates/remediation2-phase-gate.P1.<timestamp>.md`.
+- [x] [P1-T5] [phase-gate] Run the gate over the union of the [P1-T1] to [P1-T4] selections (all `tests/scripts/claude-hooks/enforce-gate-suites.EpicStateIsolation*.Tests.ps1` files and `tests/scripts/claude-runtime/test-name-uniqueness.Tests.ps1`, plus the suite of any file that [P1-T4] corrected) and record `<FEATURE>/evidence/qa-gates/remediation2-phase-gate.P1.<timestamp>.md`.
   - Acceptance: one clean pass of format, analyze, leak scan, and the unit stage with zero failures, and a clean `git status --porcelain` after the commit.
 
 ### Phase 2 — Merge of main (CR-7)
